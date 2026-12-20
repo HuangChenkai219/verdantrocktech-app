@@ -14,8 +14,9 @@ if ($StopDirectory) {
     & $python -B $script stop --directory $StopDirectory
     exit $LASTEXITCODE
 }
-$exe=Join-Path $repoRoot $(if($Materials){'desktop\artifacts\windows\verdantrock-desktop-d3.exe'}elseif($Crm){'desktop\artifacts\windows\verdantrock-desktop-d2.exe'}elseif($Experience){'desktop\artifacts\windows\verdantrock-desktop-d15.exe'}elseif($ControlWrites){'desktop\artifacts\windows\verdantrock-desktop-d14c.exe'}elseif($ConfigurationWrites){'desktop\artifacts\windows\verdantrock-desktop-d14c1.exe'}elseif($ExportWrites){'desktop\artifacts\windows\verdantrock-desktop-d14b.exe'}elseif($ReviewWrites){'desktop\artifacts\windows\verdantrock-desktop-d14a.exe'}else{'desktop\artifacts\windows\verdantrock-desktop-d13.exe'})
-if (!(Test-Path -LiteralPath $exe)) { throw 'Desktop executable missing; build and copy the validated artifact first.' }
+# Use the verified desktop binary while keeping the D1.3 fixture and permissions isolated.
+$exe = & $python -I -B -X utf8 -c "import sys;sys.path.insert(0,sys.argv[1]);import windows_dev as dev;print(dev.artifact_path(dev.check_artifact()))" (Join-Path $repoRoot 'scripts')
+if ($LASTEXITCODE -ne 0 -or !(Test-Path -LiteralPath $exe -PathType Leaf)) { throw 'Verified desktop build required.' }
 Push-Location -LiteralPath $repoRoot
 try {
     $prepareArgs=@('-B',$script,'prepare');if($ReviewWrites){$prepareArgs+='--review-writes'}

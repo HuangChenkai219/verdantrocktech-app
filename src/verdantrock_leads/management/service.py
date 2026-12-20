@@ -49,9 +49,10 @@ def digest(value):
 
 
 class ManagementService:
-    def __init__(self, path: Path, *, isolated_root: Path, read_only=False):
+    def __init__(self, path: Path, *, isolated_root: Path, read_only=False, exclusive_writes=False):
         self.path=Path(path).resolve()
         self.read_only=read_only
+        self.exclusive_writes=exclusive_writes
         if is_d22_database(self.path, 'management.sqlite3'):
             raise ValueError(RETIRED)
         root=Path(isolated_root).resolve()
@@ -95,7 +96,13 @@ class ManagementService:
         con.row_factory=sqlite3.Row
         try:
             if not write: con.execute('PRAGMA query_only=ON')
-            con.execute('BEGIN IMMEDIATE' if write else 'BEGIN')
+            if write and self.exclusive_writes:
+                # Short native field reviews acquire the write window before
+                # reading evidence, avoiding lock upgrades behind live readers.
+                con.execute('PRAGMA busy_timeout=30000')
+                con.execute('BEGIN EXCLUSIVE')
+            else:
+                con.execute('BEGIN IMMEDIATE' if write else 'BEGIN')
             yield con
             con.commit()
         except BaseException:

@@ -1,5 +1,7 @@
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 import sqlite3
+from types import SimpleNamespace
 from uuid import uuid4
 
 import pytest
@@ -7,13 +9,13 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from fastapi.testclient import TestClient
 
-from verdantrock_crm.models import CustomerWrite, LeadLinkWrite
+from verdantrock_crm.models import CustomerWrite, LeadLinkPreview, LeadLinkWrite, UnlinkWrite
 from verdantrock_crm.repository import CrmRepository
 from verdantrock_crm.service import CrmService
 from verdantrock_leads.api.auth import ApiError, Principal
 from verdantrock_leads.api.formal_lead_routes import install
 from verdantrock_leads.lead_collection.contracts import stable_id
-from verdantrock_leads.lead_collection.formal_leads import DestinationReview, FormalLeadService
+from verdantrock_leads.lead_collection.formal_leads import AdmissionField, DestinationReview, FormalLeadService, ProfileDestinationReview
 from verdantrock_leads.management.contracts import EmployeeWrite
 from verdantrock_leads.management.service import ManagementService
 
@@ -51,6 +53,27 @@ def workflow(tmp_path):
 
 def admit(formal, employee, entity, operation=None):
     return formal.admit(employee,entity,operation or key(),formal.preview(employee,entity)['revision'],confirmed=True)
+
+
+def test_linked_list_uses_single_evidence_snapshot_per_read(workflow):
+    employee,entity,_,observations,formal,review,crm,*_=workflow
+    formal.review_destination(employee,key(),review.model_copy(update={'crm_fields':['name','registration_id']}))
+    lead=admit(formal,employee,entity)['id']
+    crm.link(employee,key(),LeadLinkWrite(lead_id=lead,confirmed=True,reason='Isolated conversion'))
+    calls=[]
+    def source(identity):
+        calls.append(identity)
+        return observations
+    formal.source=source
+    assert formal.list(employee)['items'][0]['state']=='converted'
+    assert calls==[entity]
+    assert formal.workbench_counts(employee)['converted_leads']==1
+    assert calls==[entity,entity]
+    # A legacy CRM link remains available without contributing to the daily four-field list.
+    assert formal.workbench_counts(employee, complete_only=True)==dict(
+        formal_leads=0,converted_leads=0,formal_counts_partial=False)
+    assert formal.business_page(employee)['total'] == 0
+    assert formal.get(employee,lead)['state']=='converted'
 
 
 def test_formal_conversion_and_restart_have_one_enterprise_and_one_customer(workflow,tmp_path):
@@ -111,6 +134,212 @@ def test_revocation_expiry_and_material_change_remove_destination_access(workflo
     formal.review_destination(employee,key(),renewed,revoke=True)
     assert formal.projection(lead,employee)['prefills']=={}
     assert crm.customers(employee,country_code='SG')['total']==0
+
+
+def test_crm_omits_optional_uen_when_one_current_destination_review_is_name_only(workflow):
+    employee, entity, _, observations, formal, review, crm, *_ = workflow
+    second_dataset = 'd_00000000000000000000000000000002'
+    observations['dataset_ids'].append(second_dataset)
+    formal.review_destination(employee, key(), review.model_copy(update={'crm_fields': ['name', 'registration_id']}))
+    scoped = review.model_copy(update={'dataset_id': second_dataset, 'lead_fields': ['name'], 'crm_fields': ['name']})
+    formal.review_destination(employee, key(), scoped)
+    lead = admit(formal, employee, entity)['id']
+    projection = formal.projection(lead, employee)
+    assert projection['prefills'] == {'name': observations['name']}
+    assert len(projection['provenance']['destination_reviews']) == 2
+    operation = key()
+    command = LeadLinkWrite(lead_id=lead, confirmed=True, reason='Isolated name-only conversion')
+    link = crm.link(employee, operation, command)
+    assert crm.link(employee, operation, command) == link
+    customer = crm.get_customer(employee, link['value']['customer_id'])['value']
+    assert customer['registration_id'] == '' and customer['provenance']['enterprise_id'] == entity
+    customer_id = link['value']['customer_id']
+    crm.unlink(employee, key(), link['id'], link['revision'], UnlinkWrite(reason='Isolated unlink'))
+    with pytest.raises(ValueError, match='duplicate_customer'):
+        crm.link(employee, key(), command)
+    same_name = crm.write_customer(employee, key(), CustomerWrite(
+        name=observations['name'], country_code='SG', owner_id=employee.employee_id))
+    candidates = crm.preview_link(employee, LeadLinkPreview(lead_id=lead))['duplicate_candidates']
+    assert [row['id'] for row in candidates['reliable_identifier']] == [customer_id]
+    assert [row['id'] for row in candidates['name_only']] == [same_name['id']]
+    body = command.model_dump()
+    with pytest.raises(ValueError, match='identity_conflict'):
+        crm.link(employee, key(), LeadLinkWrite.model_validate(body | {'customer_id':same_name['id']}))
+    same_customer = LeadLinkWrite.model_validate(body | {'customer_id':customer_id})
+    relink_operation = key()
+    relinked = crm.link(employee, relink_operation, same_customer)
+    assert relinked['value']['customer_id'] == customer_id
+    assert crm.link(employee, relink_operation, same_customer) == relinked
+    assert crm.customers(employee, country_code='SG')['total'] == 2
+    formal.review_destination(employee, key(), scoped, revoke=True)
+    assert formal.projection(lead, employee)['prefills'] == {}
+
+
+def test_new_singapore_admission_requires_four_current_approved_fields(workflow):
+    employee, entity, now, observations, formal, review, crm, *_ = workflow
+    formal.review_destination(employee, key(), review.model_copy(update={'crm_fields':['name','registration_id']}))
+    formal.require_complete_profile = True
+    preview = formal.preview(employee, entity)
+    assert preview['blocked_reason'] == 'required_company_fields_missing'
+    assert preview['missing_required_fields'] == ['address', 'company_type', 'business_contact']
+    assert preview['eligible'] is False
+    assert formal.list(employee)['total'] == 0
+
+    def observed(field, value, **kwargs):
+        return dict(field=field, source_provider='official_website', evidence_id=key(),
+                    permission_id=key(), expires_at=(now[0] + timedelta(days=2)),
+                    fact=dict(value=value, source_url='https://concrete.fixture.invalid/contact',
+                              observed_at=now[0], evidence_kind='official_company', **kwargs))
+
+    address = observed('address', '1 Test Street, Singapore')
+    company_type = observed('company_type', 'Ready-mixed concrete supplier')
+    public_contact = observed('business_contact', 'sales@concrete.fixture.invalid')
+    observations['qualification_fields'] = [address, company_type, public_contact]
+
+    def decision(field, *, crm=False):
+        return ProfileDestinationReview(enterprise_id=entity, evidence_id=field['evidence_id'],
+            evidence_revision=AdmissionField.model_validate(field).revision,
+            review_reference='Owner fixture evidence and destination rights', expires_at=now[0]+timedelta(days=1), crm=crm)
+
+    with pytest.raises(ApiError, match='profile_evidence_unavailable'):
+        formal.review_profile_destination(employee, key(), decision(address))
+    address['address_type'] = 'operating_place'
+    address['crm_source_permitted'] = True
+    public_contact['fact']['public_business_contact'] = True
+    assert formal.preview(employee, entity)['missing_required_fields'] == ['address', 'company_type', 'business_contact']
+    with pytest.raises(ApiError, match='destination_field_scope'):
+        formal.review_profile_destination(employee, key(), decision(public_contact,crm=True))
+    with pytest.raises(ApiError, match='destination_field_scope'):
+        formal.review_profile_destination(employee, key(), decision(company_type,crm=True))
+    stale = decision(address).model_copy(update={'evidence_revision':'0'*64})
+    with pytest.raises(ApiError, match='revision_conflict'):
+        formal.review_profile_destination(employee, key(), stale)
+    for field in observations['qualification_fields']:
+        formal.review_profile_destination(employee, key(), decision(field,crm=field is address))
+    eligibility = formal.preview(employee, entity)
+    assert eligibility['eligible'] and eligibility['missing_required_fields'] == []
+    assert eligibility['revision'] != preview['revision']
+    observations['qualification_conflict'] = True
+    assert formal.preview(employee, entity)['blocked_reason'] == 'company_field_evidence_conflict'
+    with pytest.raises(ApiError, match='revision_conflict'):
+        formal.admit(employee, entity, key(), eligibility['revision'], confirmed=True)
+    observations['qualification_conflict'] = False
+    receipt = formal.admit(employee, entity, key(), eligibility['revision'], confirmed=True)
+    lead = receipt['id']
+    formal_view = formal.get(employee, lead)
+    assert formal_view['state'] == 'prospect'
+    assert [field['field'] for field in formal_view['profile_fields']] == ['address','company_type','business_contact']
+    assert formal_view['profile_fields'][0]['source_url'] == address['fact']['source_url']
+    assert formal_view['profile_fields'][0]['address_type'] == 'operating_place'
+    assert formal.workbench_counts(employee, complete_only=True)['formal_leads'] == 1
+    assert formal.current_map_enterprises(employee) == {entity}
+    formal.enable_directory(lambda:formal.management.path.stat().st_mtime_ns, lambda:True)
+    page = formal.business_page(employee, limit=1)
+    assert page == dict(items=[formal_view], total=1, partial=False, next_offset=None, all_count=1,converted_count=0)
+    assert formal.business_page(employee, limit=1)['items']==[formal_view]
+    assert formal.current_map_enterprises(employee,[entity])=={entity}
+    assert formal.business_page(employee, text=address['fact']['value'])['total'] == 1
+    assert formal.business_page(employee, text='no-match-here')['total'] == 0
+    assert formal.business_page(employee, offset=1)['items'] == []
+    crm_projection = formal.projection(lead, employee)
+    assert crm_projection['prefills'] == dict(name=observations['name'],registration_id=observations['uen'],
+                                              address=address['fact']['value'])
+    assert crm_projection['provenance']['profile_reviews']['address']['address_type'] == 'operating_place'
+    linked = crm.link(employee,key(),LeadLinkWrite(lead_id=lead,confirmed=True,reason='Isolated profile conversion'))
+    customer = crm.get_customer(employee,linked['value']['customer_id'])['value']
+    assert customer['address'] == address['fact']['value'] and customer['contacts'] == [] and customer['industry'] == ''
+
+    company_type['fact']['value'] = 'Different company type'
+    assert formal.preview(employee, entity)['missing_required_fields'] == ['company_type']
+    company_type['fact']['value'] = 'Ready-mixed concrete supplier'
+    formal.review_profile_destination(employee, key(), decision(public_contact), revoke=True)
+    assert formal.get(employee,lead)['profile_fields'] == []
+    assert not formal.current_map_enterprises(employee)
+    assert not formal.business_page(employee)['items']
+    assert formal.workbench_counts(employee, complete_only=True)['formal_leads'] == 0
+    assert formal.projection(lead,employee)['prefills'] == {}
+    formal.review_profile_destination(employee, key(), decision(public_contact))
+
+    now[0] += timedelta(days=1)
+    formal.require_complete_profile = False
+    assert formal.get(employee, receipt['id'])['state'] == 'needs_recheck'
+    assert formal.preview(employee, entity)['missing_required_fields'] == ['address', 'company_type', 'business_contact']
+
+
+def test_formal_completion_preview_only_plans_current_missing_fields(workflow, tmp_path):
+    employee, entity, now, observations, formal, review, *_ = workflow
+    app = FastAPI()
+    database = tmp_path / 'uncreated-source.sqlite3'
+    app.state.settings = SimpleNamespace(config_dir=Path('config'), database=database)
+
+    @app.exception_handler(ApiError)
+    async def handled(_, error):
+        return JSONResponse({'error': error.code}, status_code=error.status)
+
+    install(app, require=lambda _:lambda:employee,
+            ok=lambda _,data:dict(api_version='lead-http.v1',request_id=key(),data=data), service=formal)
+    path = f'/v1/formal-leads/{entity}/admission'
+    target = {'region':'sg_west_tile8','industry':'ready_mix_concrete_manufacturer'}
+    with TestClient(app) as client:
+        preview = client.get(path)
+        assert preview.headers['ETag'] and preview.json()['data']['completion_regions'] == [
+            {'key':'sg_west_tile8','industries':['ready_mix_concrete_manufacturer','concrete_products_manufacturer']}]
+        pending = client.get(path, params=target).json()['data']
+        assert {field:pending[field] for field in target} == target and pending['enterprise_id'] == entity
+        assert pending['destination_review_required'] == ['name']
+        assert pending['missing_required_fields'] == ['name', 'address', 'company_type', 'business_contact']
+        assert pending['website_fields_for_review'] == ['industry_category', 'business_role', 'phone', 'email']
+        assert [task['provider'] for task in pending['plan']['tasks']] == ['osm']
+        assert 'batch_request_limit' in pending['plan']['tasks'][0]['blocked_reasons']
+        assert not pending['plan']['tasks'][0]['execution_ready']
+        assert not pending['authorization_created'] and not pending['worker_started'] and pending['actual_requests'] == 0
+        assert client.get(path, params={'region':target['region']}).status_code == 422
+        assert client.get(path, params=target | {'industry':'out_of_scope'}).status_code == 422
+
+        observations['address_attribution_pending'] = True
+        advisory = client.get(path, params=target).json()['data']
+        assert advisory['attribution_review_required'] == ['address']
+        assert advisory['destination_review_required'] == ['name']
+        assert advisory['missing_required_fields'] == pending['missing_required_fields']
+        assert advisory['plan'] is None and advisory['actual_requests'] == 0
+        assert advisory['evidence_revision'] != pending['evidence_revision']
+
+        observations['address_observed_for_review'] = True
+        retained_address = client.get(path, params=target).json()['data']
+        assert retained_address['missing_required_fields'] == pending['missing_required_fields']
+        assert retained_address['destination_review_required'] == ['name', 'address']
+        assert retained_address['attribution_review_required'] == []
+        assert retained_address['plan'] is None
+        assert retained_address['evidence_revision'] != pending['evidence_revision']
+
+        formal.review_destination(employee, key(), review)
+        observations['qualification_fields'] = [dict(field='address', source_provider='official_website',
+            evidence_id=key(), permission_id=key(), expires_at=now[0]+timedelta(days=2), address_type='office_address',
+            fact=dict(value='1 Test Street, Singapore', source_url='https://concrete.fixture.invalid/contact',
+                      observed_at=now[0], evidence_kind='official_company'))]
+        [pending_address] = client.get(path, params=target).json()['data']['destination_evidence']
+        assert pending_address['evidence_id'] == observations['qualification_fields'][0]['evidence_id']
+        assert pending_address['address_type'] == 'office_address' and not pending_address['approved']
+        assert '1 Test Street' not in str(pending_address)
+        formal.review_profile_destination(employee, key(), ProfileDestinationReview(enterprise_id=entity,
+            evidence_id=observations['qualification_fields'][0]['evidence_id'],review_reference='Fixture destination rights',
+            evidence_revision=AdmissionField.model_validate(observations['qualification_fields'][0]).revision,
+            expires_at=now[0]+timedelta(days=1)))
+        current = client.get(path, params=target).json()['data']
+        assert current['missing_required_fields'] == ['company_type', 'business_contact']
+        assert current['destination_review_required'] == [] and current['plan'] is None
+        assert current['destination_evidence'][0]['approved']
+        assert current['evidence_revision'] != pending['evidence_revision']
+
+        observations['qualification_conflict'] = True
+        conflicting = client.get(path, params=target).json()['data']
+        assert conflicting['evidence_conflict'] and conflicting['plan'] is None
+        assert conflicting['website_fields_for_review'] == []
+        assert conflicting['destination_evidence'] == []
+
+        formal.verify_owner = lambda _:None
+        assert client.get(path, params=target).status_code == 401
+    assert not database.exists() and formal.list(employee)['total'] == 0
 
 
 def test_formal_pages_recheck_only_visible_rows_and_batch_name_search(workflow):

@@ -26,6 +26,7 @@ from verdantrock_leads.worker.collection_live import _verified_decision
 from verdantrock_leads.worker.contracts import OvertureRangeLimits, WorkerError
 from verdantrock_leads.worker.overture_range import (
     DECISION_ACTION, DECISION_KIND, PREFIX, NativeRangeApproval, OvertureSealedPlan, RangeDecision, stage_range_review,
+    verified_range_history,
 )
 from verdantrock_leads.worker.runtime import Worker
 from verdantrock_leads.worker.service import WorkerService
@@ -208,6 +209,12 @@ def _footer_closure_facts(worker_con, execution, *, grouped_decision=None):
         raise WorkerError('unsafe_resume')
     evidence = dict(usage=usage, steps=steps, receipt=run['receipt_json'], ended_at=run['ended_at'])
     group_counts = {}
+    if grouped_decision is not None and grouped_decision.contact_footer_etag is not None:
+        from verdantrock_leads.worker.sg_contact_footer import verify_pending_range, TrialError
+        try:
+            group_counts = verify_pending_range(worker_con, grouped_decision, run, steps, usage, calls)
+        except (KeyError, TypeError, ValueError, TrialError) as error:
+            raise WorkerError('unsafe_resume') from error
     if grouped:
         try:
             evidence['group_receipts'],group_counts = _committed_closure_proof(grouped_decision,steps,len(usage))
@@ -226,28 +233,27 @@ def _close_footer_review(owner, connection, worker, operation, prior, dialog):
     principal = Principal(employee_id=employee['id'],role='admin',countries=employee['value']['countries'])
 
     def verify(con):
-        try:
-            evidence, actor = _verified_decision(con, management, DECISION_KIND, original, DECISION_ACTION)
-        except WorkerError as error:
-            if error.code != 'authorization_missing':
-                raise
-            from verdantrock_leads.worker.overture_batch import previous_dispatch
-
-            evidence, actor = previous_dispatch(con,management,original)
-        decision = RangeDecision.model_validate(evidence['execution'])
+        decision = verified_range_history(con, management, prior['authorization_id'])
+        actor = str(decision.owner_id)
         current = owner._current(con)
         if (not current or actor != current['id'] or actor != principal.employee_id or 'SG' not in principal.countries
                 or not owner._reusable(con, current, connection, datetime.now(timezone.utc))
                 or decision.scope.synthetic or decision.target != owner.directory / 'leads.sqlite3'
-                or str(decision.owner_id) != actor or decision.worker_authority != worker.authority_id
+                or decision.worker_authority != worker.authority_id
                 or str(decision.operation_id) != original
-                or stable_id(PREFIX, worker.authority_id, original, 'execution') != execution
-                or fingerprint(evidence['permission']) != decision.permission_sha256):
+                or stable_id(PREFIX, worker.authority_id, original, 'execution') != execution):
             raise WorkerError('authorization_scope')
         return decision
 
     with management.connect() as con, worker.store.connect() as worker_con:
-        preview = _footer_closure_facts(worker_con, execution, grouped_decision=verify(con))
+        decision = verify(con)
+        preview = _footer_closure_facts(worker_con, execution, grouped_decision=decision)
+        if decision.contact_footer_etag is not None:
+            # History remains reviewable after expiry. No closure, release or resend on unknown transfer.
+            if preview['state'] != 'needs_reconciliation' or 'unknown_usage_id' not in preview:
+                raise WorkerError('unsafe_resume')
+            return dict(preview, error='authorization_expired' if worker.clock() >= decision.valid_until
+                        else 'unsafe_resume', settlement='pending')
         pending = con.execute("SELECT natural_key FROM objects WHERE kind=? AND json_extract(value,'$.execution')=?",
                               (CLOSURE_KIND,execution)).fetchall()
         if len(pending) > 1:

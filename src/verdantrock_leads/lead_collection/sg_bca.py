@@ -97,9 +97,8 @@ def _reject_constant(_):
     raise ValueError('bca_invalid_response')
 
 
-def validate_response(raw: bytes, *, uen: str) -> DirectoryPage:
-    """Return dated directory observations, without retaining response metadata."""
-    _require_uen(uen)
+def directory_result(raw: bytes, *, offset=0, maximum=MAXIMUM_RECORDS) -> dict:
+    """Shared envelope checks before applying the particular authorized projection."""
     if type(raw) is not bytes or not 0 < len(raw) <= MAXIMUM_RESPONSE_BYTES:
         raise ValueError('bca_response_limit')
     try:
@@ -110,17 +109,25 @@ def validate_response(raw: bytes, *, uen: str) -> DirectoryPage:
         raise ValueError('bca_invalid_response')
     result = value['result']
     records = result['records']
-    if result['resource_id'] != DATASET_ID or len(records) > MAXIMUM_RECORDS:
+    if not 1 <= maximum <= 100 or result['resource_id'] != DATASET_ID or len(records) > maximum:
         raise ValueError('bca_response_scope')
-    descriptors = result['fields']
+    limit = result.get('limit', maximum)
+    total = result.get('total')
+    if (not max(len(records), 1) <= limit <= maximum or ('offset' in result and
+            (type(result['offset']) is not int or result['offset'] != offset)) or
+            (total is not None and total < offset + len(records))):
+        raise ValueError('bca_response_scope')
+    return result
+
+
+def validate_response(raw: bytes, *, uen: str) -> DirectoryPage:
+    """Return dated directory observations, without retaining response metadata."""
+    _require_uen(uen)
+    result = directory_result(raw)
+    records, descriptors = result['records'], result['fields']
     field_names = [descriptor.get('id') for descriptor in descriptors]
     columns = set(FIELDS)
-    limit = result.get('limit', MAXIMUM_RECORDS)
-    total = result.get('total')
-    if (not max(len(records), 1) <= limit <= MAXIMUM_RECORDS or ('offset' in result and
-            (type(result['offset']) is not int or result['offset'] != 0)) or
-            (total is not None and total < len(records))):
-        raise ValueError('bca_response_scope')
+    limit, total = result.get('limit', MAXIMUM_RECORDS), result.get('total')
     if (not records and total in (None, 0) and len(descriptors) == len(columns)
             and all(type(name) is not str for name in field_names)):
         # Zero rows under the published envelope cannot supply business fields.

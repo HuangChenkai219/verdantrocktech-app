@@ -1,5 +1,6 @@
+import {PageActions} from '../layouts/PageActions';
 import {useEffect,useMemo,useRef,useState} from 'react';
-import {CollectionControlPanel} from './CollectionControlPanel';
+
 import {useSearchParams} from 'react-router-dom';
 import {Tag} from '../components/ui/Tag';
 import {Table,type Column} from '../components/ui/Table';
@@ -17,13 +18,15 @@ import type {ApiFault,ApiPage} from './contracts';
 import {configurationTarget,planningContextKey} from './d5-planning';
 
 import PublicationPanel from './PublicationPanel';
+import {LeadOperations} from './LeadOperations';
 const TABS=[{key:'country',label:'国家配置'},{key:'region',label:'地区配置'},{key:'industry',label:'行业优先级'},
  {key:'keyword',label:'关键词配置'},{key:'search_rule',label:'搜索规则'},{key:'provider',label:'Provider配置'},
- {key:'dedup',label:'去重规则 · 未接入'},{key:'execution_policy',label:'运行计划'}];
+ {key:'dedup',label:'去重规则'},{key:'execution_policy',label:'运行计划'}];
 interface Activation {id:string;saved_revision:string;effective:boolean;published_snapshots:unknown[];blocked_reasons:string[];real_network_enabled:boolean}
 /** Workbuddy header/card/Tabs/Table/Modal are preserved; data and delivery use M3.1. */
 export default function ConnectedConfigPage(){const c=useConnection();return <ConfigurationPage key={planningContextKey(c.session,c.generation)+String(c.error?.code)}/>;}
 function ConfigurationPage(){
+ const normal=useConnection().health?.startup_profile==='DEV_LOCAL_NORMAL';
  const [publicationOpen,setPublicationOpen]=useState(false);
  const [query,setQuery]=useSearchParams();const target=configurationTarget(query);const queryKey=query.toString();
  const connection=useConnection();const [tab,setTab]=useState(target.tab);const kind=tab as ConfigKind;
@@ -61,7 +64,7 @@ function ConfigurationPage(){
   // A backend receipt triggers a fresh GET; it is never replaced with local form values.
   // eslint-disable-next-line react-hooks/exhaustive-deps
  },[state.receipt,verificationTick]);
- const blocked=state.busy||!!state.pending||!connection.session||!!connection.error||!schemas.data||!!schemas.error||!!directoryError||!directory||verifying||state.error?.code==='configuration_storage_unavailable';
+ const blocked=normal||state.busy||!!state.pending||!connection.session||!!connection.error||!schemas.data||!!schemas.error||!!directoryError||!directory||verifying||state.error?.code==='configuration_storage_unavailable';
  const providerFilter=tab==='provider'?target.provider:'';
  const rows=(list.data?.items||[]).filter(r=>(!providerFilter||r.value.provider===providerFilter)&&(!keyword||JSON.stringify(r.value).toLowerCase().includes(keyword.toLowerCase())||r.id.includes(keyword)));
  const newDraft=()=>defaultValue(schemas.data![kind]);
@@ -91,12 +94,15 @@ function ConfigurationPage(){
    <button className="btn btn--text btn--sm" disabled title="后端未提供删除配置API"><TrashIcon size={13}/>删除</button>
   </div>},
  ];
- return <div className="page">
-  <CollectionControlPanel compact/>
-  <header className="page__header"><div><div className="page__title">采集配置</div><div className="page__subtitle">隔离真实配置草稿 · 保存不发布，不改变Worker运行配置或采集授权</div></div>
-   <button className="btn btn--primary" data-config-add disabled={blocked||tab==='dedup'} onClick={()=>add()}><PlusIcon size={14}/>新增配置</button>
-  </header>
-  <ConnectionBar configuration/><button className="btn" onClick={()=>setPublicationOpen(true)}>配置发布与交接</button><Drawer open={publicationOpen} title="配置发布与授权交接" width={1040} onClose={()=>setPublicationOpen(false)}><PublicationPanel/></Drawer>
+   if(normal)return <div className="page" data-live-page="configs"><LeadOperations mode="parameters" pageActions/></div>;
+return <div className="page">
+  <PageActions>
+    <button className="btn" onClick={refresh}>刷新真实配置</button>
+    <button className="btn" onClick={()=>setPublicationOpen(true)}>配置发布与交接</button>
+    <button className="btn" disabled={blocked||tab==='dedup'} onClick={()=>add(true)}>批量新增</button>
+    <button className="btn btn--primary" data-config-add disabled={blocked||tab==='dedup'} onClick={()=>add()}><PlusIcon size={14}/>新增配置</button>
+  </PageActions>
+  <ConnectionBar configuration/>{normal?<p>下方通用配置草稿仅供本机查阅。修改和发布需配置写入权限，实际 BCA 参数使用上方表单。</p>:<><Drawer open={publicationOpen} title="配置发布与授权交接" width={1040} onClose={()=>setPublicationOpen(false)}><PublicationPanel/></Drawer></>}
   <ErrorNotice error={schemas.error||list.error||directoryError||state.error||localError}/>
   {state.pending&&<div className="notice notice--warning" data-config-pending>保存结果尚待确认，禁止再次提交。{state.pending.operation_id}<button className="btn btn--sm" disabled={state.busy} onClick={()=>void flow.reconcile()}>查询配置操作结果</button></div>}
   {state.receipt&&<div className="notice" data-config-receipt>后台保存回执已收到，{verifying?'正在重新读取…':verified.length?'已从API重新读取草稿：':'重新读取未确认，请刷新查询。'}{verified.map(r=><span key={r.id} data-config-verified={r.id}> {r.id} / revision {r.revision}；effective={String(r.effective)} </span>)}</div>}
@@ -104,12 +110,12 @@ function ConfigurationPage(){
    <div style={{padding:'4px 12px 0'}}><Tabs items={TABS} activeKey={tab} onChange={k=>{if(modal||state.busy)return;editRead.current.invalidate();setTab(k);setOffset(0);setKeyword('');setSelected([]);setOpened(null);if(k!=='dedup'){const next=new URLSearchParams(query);next.set('tab',k);if(k!=='provider')next.delete('provider');setQuery(next,{replace:true});}}}/></div>
    <div style={{padding:12,display:'flex',flexDirection:'column',gap:12}}>
     <div className="toolbar"><div style={{position:'relative'}}><input className="input input--search" style={{paddingLeft:30}} placeholder="搜索名称 / 说明（本批）" value={keyword} onChange={e=>setKeyword(e.target.value)}/><span style={{position:'absolute',left:9,top:7,color:'var(--color-text-tertiary)'}}><SearchIcon size={14}/></span></div>
-     <span className="toolbar__spacer"/><button className="btn" disabled={blocked||tab==='dedup'} onClick={()=>add(true)}>批量新增</button>
-     <button className="btn" disabled title="当前API仅支持单项更新和原子新增">批量修改 · 未接入</button><button className="btn" disabled>批量启用 · 未接入</button><button className="btn" disabled>批量停用 · 未接入</button><span className="toolbar__meta">已选 {selected.length} 项</span>
+     <span className="toolbar__spacer"/>{!normal&&<>
+     <button className="btn" disabled title="当前API仅支持单项更新和原子新增">批量修改 · 未接入</button><button className="btn" disabled>批量启用 · 未接入</button><button className="btn" disabled>批量停用 · 未接入</button><span className="toolbar__meta">已选 {selected.length} 项</span></>}
     </div>
-    <div className="toolbar"><button className="btn btn--sm" onClick={refresh}>刷新真实配置</button><span className="toolbar__meta">{tab==='dedup'?'去重配置暂无Typed API，保留模板入口，不执行演示写入。':`总量未知 · 本批 ${list.data?.items.length??0} 条。点击行查看版本审计和激活阻碍。`}</span></div>
+    <div className="toolbar"><span className="toolbar__meta">{tab==='dedup'?'新加坡企业按 UEN 匹配。只有名称相同、地址重合或号码共享，不自动合并。':`总量未知 · 本批 ${list.data?.items.length??0} 条。点击行查看版本审计和激活阻碍。`}</span></div>
     {providerFilter&&<p>当前来源：{providerFilter}；仅定位本批已保存草稿，不代表所有分页。<button className="btn btn--text btn--sm" onClick={()=>{const next=new URLSearchParams(query);next.delete('provider');setQuery(next,{replace:true});}}>显示本批全部来源</button></p>}
-    <Table columns={columns} data={rows} rowKey={r=>r.id} selectable selectedKeys={selected} onSelectionChange={setSelected} onRowClick={r=>{setOpened(r.id);setHistoryOffset(0);setDrawerTab('detail');}} pageSize={10} emptyTitle={tab==='dedup'?'去重规则未接入':'该分类下暂无可显示的真实配置'} emptyDesc="不使用演示数据填充；新增配置需后台管理权限。"/>
+     {tab==='dedup'?<div className="admin-note">相同企业键复用已有记录。缺字段时保留原来源并补证。遇到归属冲突请在企业地图中核对关联证据。</div>:<Table columns={normal?columns.filter(col=>col.key!=='actions'):columns} data={rows} rowKey={r=>r.id} selectable={!normal} selectedKeys={selected} onSelectionChange={setSelected} onRowClick={r=>{setOpened(r.id);setHistoryOffset(0);setDrawerTab('detail');}} pageSize={10} emptyTitle="该分类下暂无可显示的配置" emptyDesc="新增配置需后台管理权限。"/>}
     <div><button className="btn btn--sm" disabled={!offset||tab==='dedup'} onClick={()=>setOffset(Math.max(0,offset-100))}>上一批配置</button><button className="btn btn--sm" disabled={list.data?.next_offset==null||tab==='dedup'} onClick={()=>setOffset(list.data!.next_offset!)}>下一批配置</button></div>
    </div>
   </div>
@@ -122,7 +128,7 @@ function ConfigurationPage(){
    </form>
    {batch&&<button className="btn btn--sm" disabled={blocked||drafts.length>=20} onClick={()=>setDrafts(all=>[...all,newDraft()])}>再加一项（最多20项）</button>}
    {editing&&<button className="btn btn--sm" disabled={state.busy||!!state.pending} onClick={()=>void edit(editing)}>丢弃本表单修改并重新读取当前版本</button>}
-   <p>保存仅写入独立管理库。不会发布、激活或启动真实Provider。删除、批量更新、发布/激活未接入。</p>
+   <p>通用配置与来源权限分开管理。保存草稿不会启动采集。</p>
   </Modal>
   <Drawer open={!!opened} title="配置详情与生效状态" width={620} onClose={()=>setOpened(null)}>
    <ErrorNotice error={detail.error||history.error||activation.error}/>

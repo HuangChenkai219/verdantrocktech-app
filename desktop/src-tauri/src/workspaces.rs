@@ -1,6 +1,6 @@
 //! Development-only workspace supervisor. No renderer-selected file, program, role or URL.
 use crate::bridge::{fault, identifier, Fault};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::{collections::HashMap, fs::File, io::{Read, Write}, path::{Path, PathBuf}, process::{Command, Stdio}, sync::{LazyLock, Mutex}, time::{Duration, Instant}};
 
@@ -28,6 +28,8 @@ pub enum WorkspaceRequest {
     AcraStandingRevoke { operation_id: String },
     WindowsLoginStartup {operation_id:String, enabled:bool},
     FormalDestinationReview {operation_id:String,shards:Vec<crate::bridge::AcraShard>,scope:DestinationScope},
+    FormalProfileDestination { operation_id: String, scope: DestinationScope, evidence: ProfileDestination,
+        #[serde(default)] receipt_only: bool },
     SgOsmStatus {},
     SgOsmImport {operation_id:String},
     SgOvertureStatus {},
@@ -43,7 +45,8 @@ pub enum WorkspaceRequest {
     AcraWideCampaign { operation_id:String, action:WideCampaignAction },
     AcraStandingSchedule { operation_id: String, shards: Vec<crate::bridge::AcraShard>, enabled: bool,
         time: Option<String>, times: Option<Vec<String>>, timezone: String, missed: MissedSchedule,
-        code: Option<String>, side: Option<IndustrySide>, queries: Option<Vec<IndustryChoice>>, #[serde(default)] background:bool },
+        code: Option<String>, side: Option<IndustrySide>, queries: Option<Vec<IndustryChoice>>, #[serde(default)] background:bool,
+        #[serde(default)] joint_overture:bool },
     AcraCloseUnresolved { operation_id: String, batch_id: String, execution_id: String },
 }
 
@@ -319,6 +322,17 @@ fn dispatch(request: WorkspaceRequest) -> Result<Value, Fault> {
 #[serde(rename_all="snake_case")]
 pub enum DestinationScope { Lead, LeadCrm, Revoke }
 
+#[derive(Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ProfileDestination {
+    enterprise_id: String,
+    evidence_id: String,
+    evidence_revision: String,
+    review_reference: String,
+    expires_at: String,
+    address_type: Option<String>,
+}
+
 fn rights_arguments(request: &WorkspaceRequest) -> Option<Result<Vec<String>, Fault>> {
     Some(match request {
         WorkspaceRequest::AcraRightsStatus {} => Ok(vec!["--preflight".into()]),
@@ -413,6 +427,14 @@ fn rights_arguments(request: &WorkspaceRequest) -> Option<Result<Vec<String>, Fa
                 args
             })
         },
+        WorkspaceRequest::FormalProfileDestination {operation_id, scope, receipt_only, ..} =>
+            identifier(operation_id).map(|_| {
+                let mut args = vec!["--formal-profile-destination".into(),
+                match scope { DestinationScope::Lead => "lead", DestinationScope::LeadCrm => "lead-crm",
+                    DestinationScope::Revoke => "revoke" }.into(), "--automation-operation".into(), operation_id.clone()];
+                if *receipt_only { args.push("--profile-review-receipt-only".into()); }
+                args
+            }),
         WorkspaceRequest::AcraStandingManual { operation_id, shards, records, code, side, queries } => {
             if !(1..=20).contains(records) { return Some(Err(fault("invalid_batch_selection",422))); }
             automation_args("manual",operation_id,shards).and_then(|mut args| {
@@ -421,7 +443,7 @@ fn rights_arguments(request: &WorkspaceRequest) -> Option<Result<Vec<String>, Fa
                 Ok(args)
             })
         }
-        WorkspaceRequest::AcraStandingSchedule { operation_id, shards, enabled, time, times, timezone, missed, background, code, side, queries } => {
+        WorkspaceRequest::AcraStandingSchedule { operation_id, shards, enabled, time, times, timezone, missed, background, joint_overture, code, side, queries } => {
             let schedule = match (time,times) {
                 (Some(value),None)=>std::slice::from_ref(value),
                 (None,Some(values))=>values.as_slice(),
@@ -437,6 +459,7 @@ fn rights_arguments(request: &WorkspaceRequest) -> Option<Result<Vec<String>, Fa
                 let missed=match missed { MissedSchedule::Skip=>"skip",MissedSchedule::Coalesce=>"coalesce" };
                 if *enabled { args.push("--auto-enabled".into()); }
                 if *background { args.push("--auto-background".into()); }
+                if *joint_overture { args.push("--joint-overture".into()); }
                 for value in schedule { args.extend(["--auto-time".into(),value.clone()]); }
                 args.extend(["--auto-timezone".into(),timezone.clone(),"--auto-missed".into(),missed.into()]);
                 Ok(args)
@@ -518,6 +541,24 @@ fn identity_input(request: &WorkspaceRequest) -> Result<Option<Vec<u8>>, Fault> 
     Ok(Some(serde_json::to_vec(&body).map_err(|_|fault("invalid_acra_identity_scope",422))?))
 }
 
+fn rights_input(request: &WorkspaceRequest) -> Result<Option<Vec<u8>>, Fault> {
+    if let WorkspaceRequest::FormalProfileDestination { evidence, .. } = request {
+        identifier(&evidence.enterprise_id)?;
+        if evidence.evidence_id.is_empty() || evidence.evidence_id.len() > 120
+            || evidence.evidence_id.chars().any(char::is_control) || evidence.evidence_revision.len() != 64
+            || !evidence.evidence_revision.bytes().all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
+            || evidence.review_reference.trim().is_empty() || evidence.review_reference.chars().count() > 200
+            || evidence.review_reference.chars().any(char::is_control) || evidence.expires_at.len() > 40
+            || evidence.address_type.as_deref().is_some_and(|kind|
+                !matches!(kind, "registered_address" | "office_address" | "operating_place" | "production_facility"))
+        {
+            return Err(fault("destination_field_scope",422));
+        }
+        return Ok(Some(serde_json::to_vec(evidence).map_err(|_|fault("destination_field_scope",422))?));
+    }
+    identity_input(request)
+}
+
 fn rights(args: Vec<String>, parent: isize, input: Option<Vec<u8>>) -> Result<Value, Fault> {
     if !cfg!(debug_assertions) { return Err(fault("workspace_development_only",403)); }
     let root = PathBuf::from(std::env::var_os("VERDANTROCK_ACRA_RIGHTS_ROOT")
@@ -593,6 +634,10 @@ fn rights(args: Vec<String>, parent: isize, input: Option<Vec<u8>>) -> Result<Va
         return Ok(json!({"state":value["state"],"execution_id":value["execution_id"],"requests":value["requests"],
             "fields":value["fields"],"error":value["error"]}));
     }
+    if args[0] == "--formal-profile-destination" {
+        return Ok(json!({"state":value["state"],"error":value["error"],
+            "operation_id":value["operation_id"],"revision_id":value["revision_id"]}));
+    }
     if matches!(args[0].as_str(),"--acra-automation"|"--acra-wide-campaign"|"--formal-destination") {
         return Ok(json!({"state":value["state"],"error":value["error"],"excluded":value["excluded"]}));
     }
@@ -604,7 +649,7 @@ pub async fn api_workspace(request: WorkspaceRequest, window: tauri::WebviewWind
     if let Some(args) = rights_arguments(&request) {
         if window.label() != "main" { return Err(fault("acra_rights_safe_start_required",403)); }
         let args = args?;
-        let input = identity_input(&request)?;
+        let input = rights_input(&request)?;
         #[cfg(windows)]
         let parent = window.hwnd().map_err(|_| fault("acra_rights_host_unavailable",503))?.0 as isize;
         #[cfg(not(windows))]
@@ -621,6 +666,22 @@ pub async fn api_workspace(request: WorkspaceRequest, window: tauri::WebviewWind
 mod tests {
     use super::*;
     const ID: &str = "12345678-1234-4234-8234-123456789abc";
+    #[test]
+    fn profile_review_binds_fixed_host_and_keeps_evidence_out_of_arguments() {
+        let mut value = json!({"operation":"formal_profile_destination","scope":"lead","operation_id":ID,
+            "receipt_only":true,"evidence":{"enterprise_id":ID,"evidence_id":ID,"evidence_revision":"a".repeat(64),
+            "review_reference":"local evidence rights","expires_at":"2026-12-24T00:00:00+00:00","address_type":"office_address"}});
+        let request: WorkspaceRequest = serde_json::from_value(value.clone()).unwrap();
+        assert_eq!(rights_arguments(&request).unwrap().unwrap(), vec!["--formal-profile-destination","lead",
+            "--automation-operation", ID, "--profile-review-receipt-only"]);
+        let body: Value = serde_json::from_slice(&rights_input(&request).unwrap().unwrap()).unwrap();
+        assert_eq!(body,value["evidence"]);
+        value["evidence"]["approved"] = json!(true);
+        assert!(serde_json::from_value::<WorkspaceRequest>(value.clone()).is_err());
+        value["evidence"].as_object_mut().unwrap().remove("approved");
+        value["evidence"]["evidence_revision"] = json!("invalid");
+        assert!(rights_input(&serde_json::from_value(value).unwrap()).is_err());
+    }
     #[test]
     fn rights_commands_only_emit_fixed_arguments() {
         fn parse(value:Value) -> WorkspaceRequest { serde_json::from_value(value).unwrap() }

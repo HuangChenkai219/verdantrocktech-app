@@ -1,22 +1,33 @@
-import { useEffect, useState } from "react";
-import { useConnection } from "../api/connection";
+import {sessionProfile} from '../system/flow';
+import {ChevronRight} from 'lucide-react';
+import {NavLink} from 'react-router-dom';
+import {useEffect,useState} from 'react';
+import {useConnection} from '../api/connection';
+import {useSystemRead} from '../system/client';
+import type {Employee} from '../system/flow';
 
-export function DemoStatus({live=false}:{live?:boolean}) {
-  const connection=useConnection();
-  const [blocked, setBlocked] = useState(false);
-  useEffect(() => {
-    const show = () => setBlocked(true);
-    window.addEventListener("d1:external-blocked", show);
-    return () => window.removeEventListener("d1:external-blocked", show);
-  }, []);
+/** The indicator describes connection state only. Permissions remain server-side. */
+export function DemoStatus({local=false}:{local?:boolean}){
+  const {session,health,error,checking}=useConnection();
+  const initial=health?.startup_profile==='DEV_LOCAL_NORMAL'?sessionProfile(session?.desktop_profile,session?.employee_id):null;
+  const profile=useSystemRead<Employee>(session&&!initial&&!error?{operation:'profile'}:null);
+  const [blocked,setBlocked]=useState(false);
+  useEffect(()=>{
+    const show=()=>setBlocked(true);
+    window.addEventListener('d1:external-blocked',show);
+    return ()=>window.removeEventListener('d1:external-blocked',show);
+  },[]);
+  const name=initial?.value.display_name??(profile.data?.id===session?.employee_id?profile.data?.value.display_name:undefined);
+  const label=name||session?.role||'工作区';
+  const status=checking?'正在连接':error||!session?'未连接':health?.startup_profile==='DEV_LOCAL_NORMAL'?'本机工作区':health?.startup_profile==='SAFE_START'?'安全启动':'隔离 API';
   return <>
-    <div data-d1-status={live?"live":"mock"} style={{ position: "fixed", bottom: 76, left: 4, zIndex: 3000, fontSize: 10,
-      padding: "2px 5px", borderRadius: 4, background: "var(--bg-primary, white)", color: "var(--text-secondary, #4e5969)" }}
-      title="隔离API：当前页面的真实接线、部分与未接线能力以各操作标识和业务回执为准；研发、CRM、线索、工作台及个人设置分别受后端权限限制。其余仍Mock/未接入，保存不等于发布或采集。演示进入不是员工认证。">{live?(connection.session?"隔离 API":"API 未连接"):"Mock · 未接线"}</div>
-    {blocked && <div role="alert" style={{ position: "fixed", top: 16, right: 16, zIndex: 4000,
-      padding: 16, background: "var(--bg-primary, white)", boxShadow: "0 4px 20px #0003", borderRadius: 8 }}>
-      隔离演示：外部网站和地图尚未接入，未打开或发送地址。
-      <button className="btn" onClick={() => setBlocked(false)}>关闭</button>
+    <NavLink to="/settings/account" aria-label="账户设置" className="user-line" data-d1-status={local?'local':'live'} title={label+' · 账户设置'}>
+      <span className="avatar">{label.slice(0,1).toUpperCase()}</span>
+      <div className="nav-text"><b>{label}</b><small>{status}{local?' · 本地偏好':''}</small></div>
+      <ChevronRight className="account-chevron nav-text" size={15} aria-hidden="true"/>
+    </NavLink>
+    {blocked&&<div className="external-blocked" role="alert">已拦截外部导航，未发送数据。
+      <button className="btn" onClick={()=>setBlocked(false)}>关闭</button>
     </div>}
   </>;
 }

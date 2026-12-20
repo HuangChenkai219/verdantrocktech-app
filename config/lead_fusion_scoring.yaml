@@ -20,11 +20,12 @@ freshness_days: 30
 industry_priority: {}
 map_category_priority:
   ready_mix_concrete: P1
-  ready_mix_concrete_supplier: P1
+  concrete_batching_plant: P1
+  spun_pile_manufacturer: P1
   precast_concrete: P1
   concrete_manufacturer: P1
   concrete_products_manufacturer: P1
   cement_manufacturer: P2
-  slag_and_admixtures: P2
-  building_materials_supplier: P2
-  construction_materials_supplier: P2
+  cement_grinding_plant: P2
+  dry_mix_mortar_manufacturer: P2
+  cementitious_ground_treatment: P2

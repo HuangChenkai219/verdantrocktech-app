@@ -5,7 +5,7 @@ from .config import Config
 
 
 # Bump when classification code changes so completed jobs never silently reuse old results.
-RULE_ENGINE_VERSION = "task3.0"
+RULE_ENGINE_VERSION = "task3.1"
 
 
 def rule_hash(config: Config) -> str:

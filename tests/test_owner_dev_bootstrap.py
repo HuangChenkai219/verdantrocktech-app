@@ -140,6 +140,62 @@ def test_normal_workbench_summary_uses_owner_scope_and_reports_unavailable_metri
         assert summary['recent_runs'] == [] and summary['network_requests'] == 0
         assert client.post(endpoint, headers=headers).status_code == 403
 
+        # The workspace total is an independent owner-only read, not an SG summary override.
+        total='/v1/experience/lead-total'
+        assert client.get(total).status_code==401
+        assert client.post(total,headers=headers,json={}).status_code==403
+        assert client.get(total,headers=headers).json()['data']=={'total':0,'partial':False}
+        def sg(principal,*,complete_only):
+            assert complete_only and 'SG' in principal.countries
+            return dict(formal_leads=70,converted_leads=2,formal_counts_partial=False)
+        monkeypatch.setattr(app.state.formal_leads,'workbench_counts',sg)
+        # One MY company has two sources. Each country's read has already applied visibility gates.
+        def row(key):
+            return dict(enterprise_id=key,phone='office',email='',source='local',cidb={})
+        monkeypatch.setattr(app.state.myhijau,'read',lambda:[row('A'),row('B')])
+        monkeypatch.setattr(app.state.cidb,'read',lambda:[row('B'),row('C')])
+        monkeypatch.setattr(app.state.vietnam,'active',lambda:True)
+        monkeypatch.setattr(app.state.vietnam,'read',lambda **kwargs:[row('V')])
+        monkeypatch.setattr(app.state.china,'active',lambda:True)
+        monkeypatch.setattr(app.state.china,'read',lambda:[row('C'),row('D')])
+        assert client.get(total,headers=headers).json()['data']=={'total':76,'partial':False}
+        assert client.get(endpoint,params={'country_code':'SG'},headers=headers).json()['data']['formal_leads']==70
+        monkeypatch.setattr(app.state.china,'active',lambda:False)
+        assert client.get(total,headers=headers).json()['data']=={'total':74,'partial':False}
+        def fail():
+            raise OSError('regional read failed')
+        monkeypatch.setattr(app.state.myhijau,'read',fail)
+        assert client.get(total,headers=headers).status_code==503
+        monkeypatch.setattr(app.state.formal_leads,'workbench_counts',
+                            lambda *args,**kw:dict(formal_leads=70,formal_counts_partial=True))
+        assert client.get(total,headers=headers).json()['data']=={'total':None,'partial':True}
+
+
+def test_normal_owner_lead_reads_and_no_global_write_escalation(workspace,monkeypatch):
+    from fastapi.testclient import TestClient
+    from dev_safe_start import create_safe_api
+    from verdantrock_crm.repository import CrmRepository
+    from verdantrock_leads.worker.service import WorkerService
+    directory,service,_,_=workspace
+    owner=dev_owner(monkeypatch)(directory)
+    config=ws.read_json(directory/'desktop-connection.json')
+    config.update(owner.session(config))
+    worker=WorkerService.create(directory/'worker.sqlite3')
+    CrmRepository.create(directory/'crm.sqlite3',isolated_root=directory)
+    for name in ('leads.sqlite3','osm_leads.sqlite3'):
+        (directory/name).touch(exist_ok=True)
+    rights=_bound_review_registry(directory,service,worker.authority_id)
+    app=create_safe_api(directory,config,candidate_stores={'rights_registry':rights},operational=True)
+    headers={'Authorization':'Bearer '+config['token']}
+    with TestClient(app) as client:
+        for path in ('/v1/worker/history','/v1/worker/logs','/v1/worker/budget',
+                     '/v1/configuration-schema','/v1/configurations?kind=country'):
+            assert client.get(path,headers=headers).status_code==200,path
+            assert client.get(path).status_code==401
+        for path in ('/v1/worker/plans','/v1/publications','/v1/exports','/v1/auth/login'):
+            assert client.post(path,headers=headers,json={}).status_code==403
+        assert client.get('/v1/employees',headers=headers).status_code==404
+
 
 def test_normal_host_unlinks_fixture_lead_with_version_and_receipt(workspace, monkeypatch):
     from fastapi.testclient import TestClient
@@ -147,7 +203,7 @@ def test_normal_host_unlinks_fixture_lead_with_version_and_receipt(workspace, mo
     from verdantrock_crm.repository import CrmRepository
     from verdantrock_leads.api.auth import Principal
     from verdantrock_leads.lead_collection.contracts import stable_id
-    from verdantrock_leads.lead_collection.formal_leads import DestinationReview
+    from verdantrock_leads.lead_collection.formal_leads import AdmissionField, DestinationReview, FormalLeadService, ProfileDestinationReview
     from verdantrock_leads.worker.service import WorkerService
 
     directory, management, employees, _ = workspace
@@ -166,11 +222,17 @@ def test_normal_host_unlinks_fixture_lead_with_version_and_receipt(workspace, mo
     batch_uen='202600002A'
     batch_entity=stable_id('registered_entity','SG-ACRA',batch_uen)
     batch_fixture=dict(fixture,enterprise_id=batch_entity,uen=batch_uen,automatic_commercial_relevance=True)
-    sources={enterprise:fixture,batch_entity:batch_fixture}
+    legacy_uen = '202600003A'
+    legacy_entity = stable_id('registered_entity','SG-ACRA',legacy_uen)
+    sources = {enterprise: fixture, batch_entity: batch_fixture,
+               legacy_entity: dict(fixture, enterprise_id=legacy_entity, uen=legacy_uen)}
     install = dev_safe_start.install_formal_leads
+    wired = []
+    legacy_admission = {}
 
     def install_fixture(app, *, service, **kwargs):
         assert service.management.path == directory / 'management.sqlite3'
+        assert service.require_complete_profile
         service.synthetic = True
         service.source = sources.get
         service.source_many = lambda identities: {identity:sources.get(identity) for identity in identities}
@@ -180,6 +242,11 @@ def test_normal_host_unlinks_fixture_lead_with_version_and_receipt(workspace, mo
                 dataset_id=dataset, review_reference='isolated fixture rights',
                 expires_at=datetime.now(timezone.utc) + timedelta(days=1),
                 lead_fields=['name', 'registration_id'], crm_fields=['name', 'registration_id']))
+        if kwargs['allow_admission'] and not legacy_admission:
+            legacy_formal = FormalLeadService(service.management, sources.get, verify_owner=service.verify_owner, synthetic=True)
+            legacy = legacy_formal.preview(actor,legacy_entity)
+            legacy_admission.update(legacy_formal.admit(actor,legacy_entity,str(uuid4()),legacy['revision'],confirmed=True))
+        wired.append(service)
         install(app, service=service, **kwargs)
 
     monkeypatch.setattr(dev_safe_start, 'install_formal_leads', install_fixture)
@@ -189,15 +256,57 @@ def test_normal_host_unlinks_fixture_lead_with_version_and_receipt(workspace, mo
     def versioned(revision):
         return auth | {'If-Match': revision, 'Idempotency-Key': str(uuid4())}
 
+    def approve_fixture_fields(entity, observation):
+        now = datetime.now(timezone.utc)
+        values = (
+            ('address','1 Fictional Way, Singapore','office_address'),
+            ('company_type','Ready-mixed concrete manufacturer',None),
+            ('business_contact','sales@fictional.fixture.invalid',None),
+        )
+        fields = [AdmissionField(field=field, source_provider='official_website', evidence_id=str(uuid4()),
+            permission_id=str(uuid4()), expires_at=now+timedelta(days=1), address_type=address_type,
+            fact=dict(value=value, source_url='https://fictional.fixture.invalid/contact', observed_at=now,
+                      evidence_kind='official_company', public_business_contact=field=='business_contact'))
+            for field,value,address_type in values]
+        observation['qualification_fields'] = fields
+        for field in fields:
+            wired[0].review_profile_destination(actor,str(uuid4()),ProfileDestinationReview(enterprise_id=entity,
+                evidence_id=field.evidence_id,evidence_revision=field.revision,
+                review_reference='Isolated fixture destination and provenance',expires_at=now+timedelta(hours=1)))
+
     app = dev_safe_start.create_safe_api(directory, config, candidate_stores=stores, operational=True)
     with TestClient(app) as client:
         admission = f'/v1/formal-leads/{enterprise}/admission'
+        plan = client.get(admission, headers=auth,
+                          params={'region':'sg_west_tile8','industry':'ready_mix_concrete_manufacturer'})
+        assert plan.status_code == 200
+        completion = plan.json()['data']
+        assert completion['missing_required_fields'] == ['address', 'company_type', 'business_contact']
+        assert completion['plan']['limits']['max_requests'] == 0 and not completion['worker_started']
+        single_preview = client.get(admission, headers=auth)
+        assert not single_preview.json()['data']['eligible']
+        assert single_preview.json()['data']['missing_required_fields'] == ['address','company_type','business_contact']
+        old_etag = single_preview.headers['ETag']
+        denied = client.post(f'/v1/formal-leads/{enterprise}/admit',
+            headers=versioned(old_etag), json={'confirmed':True})
+        assert denied.status_code == 403 and denied.json()['error']['code'] == 'required_company_fields_missing'
+        batch_path='/v1/formal-leads/batch-admission'
+        incomplete_batch = client.get(batch_path,headers=auth)
+        assert incomplete_batch.json()['data']['eligible'] == 0
+        assert incomplete_batch.json()['data']['blocked'] == {'required_company_fields_missing':1}
+        assert client.post(batch_path,headers=versioned(incomplete_batch.headers['ETag']),
+                           json={'confirmed':True}).status_code == 409
+
+        approve_fixture_fields(enterprise,fixture)
+        approve_fixture_fields(batch_entity,batch_fixture)
+        stale_profile = client.post(f'/v1/formal-leads/{enterprise}/admit',
+            headers=versioned(old_etag),json={'confirmed':True})
+        assert stale_profile.status_code == 409 and stale_profile.json()['error']['code'] == 'revision_conflict'
         etag = client.get(admission, headers=auth).headers['ETag']
         admitted = client.post(f'/v1/formal-leads/{enterprise}/admit', headers=versioned(etag),
                                json={'confirmed': True})
         assert admitted.status_code == 201
         lead = admitted.json()['data']['id']
-        batch_path='/v1/formal-leads/batch-admission'
         batch_preview=client.get(batch_path,headers=auth)
         assert batch_preview.json()['data']['eligible']==1
         batch_headers=versioned(batch_preview.headers['ETag'])
@@ -216,6 +325,20 @@ def test_normal_host_unlinks_fixture_lead_with_version_and_receipt(workspace, mo
         assert link.is_success
         link = link.json()['data']
         customer = link['value']['customer_id']
+        crm_followups = '/v1/crm/followups'
+        crm_note = {'customer_id': customer, 'content': 'Isolated internal follow-up',
+                    'due_at': (datetime.now(timezone.utc) + timedelta(days=2)).isoformat()}
+        crm_headers = versioned('"0"')
+        assert client.post(crm_followups, json=crm_note).status_code == 401
+        assert client.post(crm_followups, headers=auth, json=crm_note).status_code == 428
+        crm_saved = client.post(crm_followups, headers=crm_headers, json=crm_note)
+        assert crm_saved.is_success
+        crm_receipt = crm_saved.json()['data']
+        assert client.post(crm_followups, headers=crm_headers, json=crm_note).json()['data'] == crm_receipt
+        assert client.post(crm_followups, headers=crm_headers,
+                           json=crm_note | {'content': 'Different operation'}).status_code == 409
+        receipts = f"/v1/crm/operations/{crm_headers['Idempotency-Key']}"
+        assert client.get(receipts, headers=auth).json()['data']['result'] == crm_receipt
         path = f"/v1/crm/lead-links/{link['id']}/unlink"
         payload = {'reason': 'Isolated fixture relationship correction'}
         headers = versioned('"' + link['revision'] + '"')
@@ -232,6 +355,8 @@ def test_normal_host_unlinks_fixture_lead_with_version_and_receipt(workspace, mo
         assert len(history['items']) == 1 and not history['items'][0]['value']['active']
         assert client.get(f'/v1/crm/customers/{customer}', headers=auth).status_code == 200
         assert client.get(f'/v1/formal-leads/{lead}', headers=auth).json()['data']['state'] == 'prospect'
+        legacy_view = client.get(f"/v1/formal-leads/{legacy_admission['id']}", headers=auth).json()['data']
+        assert legacy_view['state'] == 'prospect' and not legacy_view['complete_profile_admission']
         retained = client.get(followups, headers=auth).json()['data']['items']
         assert len(retained) == 1 and retained[0]['id'] == saved.json()['data']['id']
         assert retained[0]['outcome'] == 'internal_review'
@@ -242,6 +367,107 @@ def test_normal_host_unlinks_fixture_lead_with_version_and_receipt(workspace, mo
         assert blocked.status_code == 403 and blocked.json()['error']['code'] == 'dev_local_safe_start_read_only'
         forbidden=client.post(batch_path,headers=batch_headers,json={'confirmed':True})
         assert forbidden.status_code==403 and forbidden.json()['error']['code']=='dev_local_safe_start_read_only'
+        assert client.post(crm_followups, headers=crm_headers, json=crm_note).status_code == 403
+
+    restarted = dev_safe_start.create_safe_api(directory, config, candidate_stores=stores, operational=True)
+    with TestClient(restarted) as client:
+        persisted = client.get(crm_followups, headers=auth, params={'country_code': 'SG', 'customer_id': customer})
+        assert persisted.json()['data']['total'] == 1
+        assert persisted.json()['data']['items'][0]['id'] == crm_receipt['id']
+        profile = client.get(f'/v1/formal-leads/{lead}',headers=auth).json()['data']
+        assert profile['complete_profile_admission'] and len(profile['profile_fields']) == 3
+        sources[enterprise] = dict(fixture, identity_conflict=True)
+        denied = client.post(crm_followups, headers=versioned('"0"'), json=crm_note)
+        assert denied.status_code == 403 and denied.json()['error']['code'] == 'source_ineligible'
+
+
+def test_native_profile_review_confirms_exact_evidence_and_readback_does_not_prompt(workspace, monkeypatch):
+    from types import SimpleNamespace
+    import dev_acra_c_rights
+    import dev_formal_lead_rights as native
+    import dev_safe_start
+    from verdantrock_leads.api.auth import ApiError, Principal
+    from verdantrock_leads.lead_collection.contracts import stable_id
+    from verdantrock_leads.lead_collection.formal_leads import AdmissionField, DestinationReview, FormalLeadService
+
+    directory, management, employees, _ = workspace
+    owner = dev_owner(monkeypatch)(directory)
+    config = ws.read_json(directory / 'desktop-connection.json')
+    config.update(owner.session(config))
+    actor = Principal(employee_id=employees['admin'], role='admin', countries=['SG'])
+    uen, dataset = '202600001A', 'd_c0650f23e94c42e7a20921f4c5b75c24'
+    enterprise = stable_id('registered_entity','SG-ACRA',uen)
+    now = datetime.now(timezone.utc)
+    field = AdmissionField(field='address', source_provider='official_website', evidence_id=str(uuid4()),
+        business_location_id=str(uuid4()), permission_id=str(uuid4()), expires_at=now+timedelta(days=1),
+        fact=dict(value='1 Fictional Office, Singapore', source_url='https://sample.fixture.invalid/contact',
+                  observed_at=now, evidence_kind='official_company'))
+    source = dict(enterprise_id=enterprise, country_code='SG', uen=uen, name='Isolated owner review fixture',
+        dataset_ids=[dataset], source_revision='isolation', identity_confirmed=True, synthetic=True,
+        commercial_relevance=False, identity_conflict=False, qualification_fields=[field])
+
+    def verify(con):
+        employee = owner._current(con)
+        return employee if owner._reusable(con,employee,config,datetime.now(timezone.utc)) else None
+
+    service = FormalLeadService(management,lambda _:source,verify_owner=verify,synthetic=True,require_complete_profile=True)
+    service.review_destination(actor,str(uuid4()),DestinationReview(dataset_id=dataset,
+        review_reference='isolated name rights',expires_at=now+timedelta(days=1),lead_fields=['name']))
+    registry = _bound_review_registry(directory,management,str(uuid4()))
+    stores = {'rights_registry': registry}
+    monkeypatch.setattr(dev_acra_c_rights,'require_local_target',lambda binding:None)
+    monkeypatch.setattr(native,'actual_stores',lambda path,current:stores)
+    monkeypatch.setattr(native,'validate_local',lambda path:config)
+    monkeypatch.setattr(dev_safe_start,'create_safe_api',
+        lambda *args, **kwargs:SimpleNamespace(state=SimpleNamespace(formal_leads=service)))
+    backups = []
+    monkeypatch.setattr(type(owner),'_backup',lambda self:backups.append(self.directory))
+    calls = []
+    body = dict(enterprise_id=enterprise,evidence_id=field.evidence_id,evidence_revision=field.revision,
+        review_reference='isolated source and field purpose',expires_at=(now+timedelta(hours=1)).isoformat(),
+        address_type='office_address')
+
+    def approve(_window, message, _title, _flags):
+        assert '1 Fictional Office, Singapore' in message and 'https://sample.fixture.invalid/contact' in message
+        assert '办公地址' in message
+        calls.append(message)
+        return 6
+
+    def review(operation, *, scope='lead', dialog=approve, receipt_only=False, document=None):
+        return native.native_profile_destination(directory,config,stores,operation,body if document is None else document,
+            scope=scope,dialog=dialog,receipt_only=receipt_only)
+
+    operation = str(uuid4())
+    assert review(operation,receipt_only=True)['state'] == 'not_found'
+    assert review(operation,dialog=lambda *_:7)['state'] == 'cancelled'
+    assert backups == [] and calls == []
+    with pytest.raises(ApiError,match='destination_field_scope'):
+        review(operation,scope='lead-crm')
+    result = review(operation)
+    assert result['state'] == 'approved'
+    assert review(operation,receipt_only=True) == result and len(calls) == len(backups) == 1
+    assert service.preview(actor,enterprise)['missing_required_fields'] == ['company_type','business_contact']
+    with pytest.raises(ApiError,match='operation_conflict'):
+        review(operation,receipt_only=True,document=body | {'review_reference':'altered purpose'})
+    with pytest.raises(ApiError,match='revision_conflict'):
+        review(str(uuid4()),document=body | {'evidence_revision':'0'*64})
+    revoke_operation = str(uuid4())
+    assert review(revoke_operation,scope='revoke')['state'] == 'revoked'
+    assert review(revoke_operation,scope='revoke',receipt_only=True)['state'] == 'revoked'
+    assert service.preview(actor,enterprise)['missing_required_fields'] == ['address','company_type','business_contact']
+
+    def evidence_changed_during_confirmation(*_):
+        source['qualification_fields'] = [field.model_copy(update={
+            'fact':field.fact.model_copy(update={'value':'2 Updated Fictional Office, Singapore'})})]
+        return 6
+
+    raced = str(uuid4())
+    with pytest.raises(ApiError,match='revision_conflict'):
+        review(raced,dialog=evidence_changed_during_confirmation)
+    assert review(raced,receipt_only=True)['state'] == 'not_found'
+    config['token'] = 'unusable-' * 6
+    with pytest.raises(ws.WorkspaceError,match='dev_local_existing_owner_session_required'):
+        review(str(uuid4()))
 
 
 def test_safe_launcher_serves_session_without_spawning_worker(workspace, monkeypatch):
@@ -371,10 +597,12 @@ def test_normal_launcher_reports_actual_scheduler_host_without_dispatch(workspac
     import socket
     import dev_acra_automation as automation
     import dev_acra_c_review as review_module
+    from verdantrock_leads.worker.service import WorkerService
     from verdantrock_crm.repository import CrmRepository
 
     directory,management,_,_=workspace
     owner=dev_owner(monkeypatch)(directory)
+    WorkerService.create(directory / 'worker.sqlite3')
     CrmRepository.create(directory/'crm.sqlite3',isolated_root=directory)
     with socket.socket() as sock:
         sock.bind(('127.0.0.1',0))
@@ -389,6 +617,14 @@ def test_normal_launcher_reports_actual_scheduler_host_without_dispatch(workspac
 
     def desktop(*args,**kwargs):
         result=windows_dev.get_local_api(port,'/v1/health')['data']
+        assert result['desktop_reopen_check'] is True
+        with pytest.raises(windows_dev.LaunchError):
+            windows_dev.get_local_api(port,'/v1/dev-local/reopen-status')
+        assert not windows_dev.background_current(directory,configuration,result)
+        with monkeypatch.context() as allowed:
+            allowed.setattr(automation,'wide_background_enabled',lambda *args:True)
+            assert windows_dev.background_current(directory,configuration,result)
+            assert not windows_dev.background_current(directory,configuration,dict(result,desktop_sha256='different'))
         observed.append(result)
 
     def no_dispatch(*args,**kwargs):
@@ -412,6 +648,38 @@ def test_normal_launcher_reports_actual_scheduler_host_without_dispatch(workspac
     assert observed[0]['worker_state']=='WORKER_DISABLED' and observed[0]['acra_worker_mode']=='scoped_on_demand'
     assert observed[0]['real_network_enabled'] is False
     assert ws.port_available(port)
+
+
+def test_normal_host_can_reattach_only_to_bound_window_without_listener(monkeypatch, tmp_path):
+    from types import SimpleNamespace
+    process = SimpleNamespace(pid=11, environ=lambda: {'VERDANTROCK_ACRA_RIGHTS_ROOT':str(windows_dev.ROOT)})
+    monkeypatch.setattr(windows_dev,'existing_dev_window',lambda *_:process)
+    monkeypatch.setattr(ws,'port_available',lambda _:True)
+    attach = windows_dev.window_launch(tmp_path, 'binary', {'port':1234}, normal=True)
+    assert attach()==11
+    with pytest.raises(windows_dev.LaunchError):
+        windows_dev.window_launch(tmp_path, 'binary', {'port':1234}, normal=False)
+    monkeypatch.setattr(ws,'port_available',lambda _:False)
+    with pytest.raises(windows_dev.LaunchError):
+        windows_dev.window_launch(tmp_path, 'binary', {'port':1234}, normal=True)
+    monkeypatch.setattr(ws,'port_available',lambda _:True)
+    process.environ=lambda:{}
+    with pytest.raises(windows_dev.LaunchError):
+        windows_dev.window_launch(tmp_path, 'binary', {'port':1234}, normal=True)
+
+
+def test_background_reuse_requires_current_build_and_bca(monkeypatch):
+    config = dict(port=1234, token='fixture')
+    health = dict(desktop_sha256='approved')
+    monkeypatch.setattr(windows_dev, 'check_artifact', lambda:dict(desktop_sha256='approved'))
+    monkeypatch.setattr(windows_dev, 'get_local_api', lambda port,path,token:
+        {'data':{'state':'idle','synthetic':False}} if (port,path,token)==(1234,'/v1/bca-collection','fixture') else {})
+    windows_dev.require_current_host(config,health)
+    with pytest.raises(windows_dev.LaunchError):
+        windows_dev.require_current_host(config,dict(desktop_sha256='old'))
+    monkeypatch.setattr(windows_dev, 'get_local_api', lambda *a,**kw: {'data':{'state':'idle','synthetic':True}})
+    with pytest.raises(windows_dev.LaunchError):
+        windows_dev.require_current_host(config,health)
 
 
 def test_safe_desktop_uses_existing_connection_and_waits_for_exit(workspace, monkeypatch):

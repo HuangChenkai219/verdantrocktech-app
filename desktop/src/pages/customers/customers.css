@@ -1,33 +1,5 @@
 /* ===== 客户管理模块专属样式（通用框架样式复用 leads.css） ===== */
 
-/* --- 视图切换 --- */
-.view-switch {
-  display: inline-flex;
-  gap: 2px;
-  background: var(--color-bg-secondary);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  padding: 2px;
-}
-.view-switch__btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 5px 12px;
-  border: none;
-  border-radius: calc(var(--radius-md) - 2px);
-  background: transparent;
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
-  cursor: pointer;
-}
-.view-switch__btn--active {
-  background: var(--color-bg-white);
-  color: var(--color-primary);
-  font-weight: 500;
-  box-shadow: var(--shadow-card);
-}
-
 /* --- 轻量横向条形图（客户分布 / 状态 / 结构分析共用） --- */
 .hbar {
   display: flex;
@@ -251,12 +223,6 @@
   word-break: break-all;
 }
 
-/* --- 逾期高亮 --- */
-.overdue {
-  color: var(--color-danger);
-  font-weight: 500;
-}
-
 /* --- 简易日历 --- */
 .calendar {
   border: 1px solid var(--color-border);
@@ -352,6 +318,18 @@
   border-color: var(--color-primary);
   color: var(--color-primary);
   font-weight: 500;
+}
+
+.page-actions .chip-row {
+  flex-wrap: nowrap;
+  flex: none;
+}
+.page-actions .chip {
+  white-space: nowrap;
+}
+@media (max-width: 1180px) {
+  .page-actions .chip { padding-inline: 8px; }
+  .page-actions:has(> .chip-row) > .btn { padding-inline: 10px; }
 }
 
 /* --- 线索转化提示条 --- */

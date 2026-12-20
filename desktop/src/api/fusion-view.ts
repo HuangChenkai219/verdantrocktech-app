@@ -1,4 +1,5 @@
-import type {BcaDirectoryHistory, FormalFollowupPage, FormalLeadAdmission, FormalLeadDto, FusionPage, FusionRow, FusionScore} from './contracts.ts';
+import type {BcaDirectoryHistory, FormalFollowupPage, FormalLeadAdmission, FormalLeadCompletionPlan, FormalLeadDto, FusionPage, FusionRow, FusionScore, RequiredCompanyField} from './contracts.ts';
+import {requiredCompanyFields} from './contracts.ts';
 import {point, type Coordinates} from './place-map.ts';
 
 export const fusionStatusLabels = {
@@ -81,6 +82,13 @@ export function isFormalLead(value: unknown): value is FormalLeadDto {
   return record(value) && string(value.id) && string(value.enterprise_id) && string(value.country_code)
     && nullableString(value.name) && string(value.state) && typeof value.crm_eligible === 'boolean'
     && (string(value.revision) || offset(value.revision)) && string(value.admitted_at)
+    && (value.complete_profile_admission === undefined || typeof value.complete_profile_admission === 'boolean')
+    && (value.profile_fields === undefined || Array.isArray(value.profile_fields) && value.profile_fields.length <= 30
+      && value.profile_fields.every(field => record(field) && ['address','company_type','business_contact'].some(key => key === field.field)
+        && string(field.value) && string(field.source_provider) && string(field.source_url) && string(field.observed_at)
+        && string(field.evidence_id) && string(field.destination_review_id)
+        && (field.address_type === null || ['registered_address','office_address','operating_place','production_facility']
+          .some(kind => kind === field.address_type))))
     && (value.follow_up_stage==null || followupStage(value.follow_up_stage))
     && (value.follow_up_priority==null || followupPriority(value.follow_up_priority));
 }
@@ -112,5 +120,33 @@ export function isFormalLeadPage(value: unknown) {
 
 export function isFormalAdmission(value: unknown): value is FormalLeadAdmission {
   return record(value) && typeof value.eligible === 'boolean' && nullableString(value.lead_id)
-    && nullableString(value.blocked_reason) && (string(value.revision) || offset(value.revision));
+    && nullableString(value.blocked_reason) && (string(value.revision) || offset(value.revision))
+    && (value.missing_required_fields === undefined || validCompanyFields(value.missing_required_fields))
+    && (value.completion_regions === undefined || Array.isArray(value.completion_regions)
+      && value.completion_regions.every(region => record(region) && string(region.key) && strings(region.industries)));
+}
+
+function validCompanyFields(value: unknown): value is RequiredCompanyField[] {
+  return Array.isArray(value) && value.length <= requiredCompanyFields.length
+    && value.every(field => requiredCompanyFields.some(known => known === field));
+}
+
+export function isFormalCompletionPlan(value: unknown): value is FormalLeadCompletionPlan {
+  return record(value) && string(value.enterprise_id) && string(value.region) && string(value.industry)
+    && validCompanyFields(value.missing_required_fields) && validCompanyFields(value.destination_review_required)
+    && (value.attribution_review_required === undefined || validCompanyFields(value.attribution_review_required)
+      && value.attribution_review_required.every(field => field === 'address'))
+    && (value.destination_evidence === undefined || Array.isArray(value.destination_evidence)
+      && value.destination_evidence.length <= 30 && value.destination_evidence.every(item =>
+        record(item) && ['address','company_type','business_contact'].some(field => field === item.field)
+        && string(item.evidence_id) && typeof item.evidence_revision === 'string' && /^[a-f0-9]{64}$/.test(item.evidence_revision)
+        && string(item.provider) && typeof item.expires_at === 'string' && Number.isFinite(Date.parse(item.expires_at))
+        && (item.address_type === null || ['registered_address','office_address','operating_place','production_facility']
+          .some(type => type === item.address_type))
+        && typeof item.approved === 'boolean' && typeof item.crm_allowed === 'boolean'))
+    && strings(value.website_fields_for_review) && typeof value.evidence_conflict === 'boolean'
+    && typeof value.evidence_revision === 'string' && /^[a-f0-9]{64}$/.test(value.evidence_revision)
+    && value.actual_requests === 0 && value.authorization_created === false && value.worker_started === false
+    && (value.plan === null || record(value.plan) && Array.isArray(value.plan.tasks)
+      && value.plan.tasks.every(task => record(task) && string(task.provider) && strings(task.blocked_reasons)));
 }

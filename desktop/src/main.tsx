@@ -8,6 +8,12 @@ import { initPrefs } from "./utils/prefs";
 import "./styles/theme.css";
 import "./styles/global.css";
 import "./components/ui/ui.css";
+import "./styles/desktop.css";
+import "./styles/business.css";
+import "./styles/header.css";
+import "./styles/pickers.css";
+import "./styles/interaction.css";
+import "./layouts/sidebar.css";
 
 initPrefs();
 installIsolation();

@@ -57,6 +57,29 @@ def test_dual_modes_reuse_enterprise_namespace_and_preserve_many_places():
         assert app.detail(first['id'])['enterprise_id']==first['enterprise_id']
 
 
+def test_daily_map_enforces_formal_scope_before_paging_and_keeps_conflicting_claims():
+    first, other = registration(), registration('r2', UBL)
+    confirmed = [reviewed('r1','p1')]
+    service = application([first, other], [place(),place('p2')], confirmed)
+    calls = []
+    def lookup(*, enterprise_ids, case_ids):
+        calls.append((enterprise_ids, case_ids))
+        return [r for r in [first, other] if r.enterprise_id in enterprise_ids or r.case_id in case_ids], False
+    service.registry_lookup = lookup
+    selected = frozenset([first.enterprise_id])
+    assert not service.query(FusionQuery(), map_enterprises=frozenset())['items']
+    assert not calls
+    page = service.query(FusionQuery(limit=1), map_enterprises=selected)
+    assert page['total'] == 1 and page['next_offset'] is None
+    assert page['items'][0]['enterprise_id'] == first.enterprise_id
+    assert [site['id'] for site in page['items'][0]['locations']] == ['p1']
+    confirmed.append(reviewed('r2','p1'))
+    page = service.query(FusionQuery(), map_enterprises=selected)
+    assert calls[-1] == (selected, {'r1','r2'})
+    assert len(page['items']) == 1 and not page['items'][0]['locations']
+    assert service.query(FusionQuery())['total'] > 1
+
+
 def test_name_only_recommendation_does_not_place_registry_enterprise_on_map():
     rows = application([registration()],[place()]).query(FusionQuery())['items']
     registry = next(row for row in rows if row['enterprise_id'])
@@ -65,6 +88,53 @@ def test_name_only_recommendation_does_not_place_registry_enterprise_on_map():
     assert registry['matches'][0]['score_kind']=='ranking_not_probability'
     assert discovery['locations'][0]['longitude']==103.85
     assert not discovery['can_admit'] and not registry['can_admit']
+
+
+def test_visible_address_of_a_current_confirmed_place_is_for_review_only():
+    reg = registration(rights_revision='active-registry-rights', review_revision='active-registry-review')
+    base_place = place()
+    mapped = base_place.model_copy(update={
+        'fields': dict(base_place.fields, address='31 Synthetic Road'),
+        'permitted_destinations': [*base_place.permitted_destinations, 'map_api:address'],
+        'persistence': {'policy_hash': 'active-map-policy'},
+    })
+    relation = reviewed(reg.case_id, mapped.id, registry_rights=reg.rights_revision,
+                        registry_review=reg.review_revision, map_policy='active-map-policy')
+    source = application([reg], [mapped], [relation]).source(reg.enterprise_id)
+    assert source['address_observed_for_review'] is True
+    assert not source['address_attribution_pending']
+    assert 'qualification_fields' not in source and '31 Synthetic Road' not in str(source)
+
+    withheld = mapped.model_copy(update={'permitted_destinations': base_place.permitted_destinations})
+    assert not application([reg],[withheld],[relation]).source(reg.enterprise_id)['address_observed_for_review']
+    assert not application([reg],[withheld]).source(reg.enterprise_id)['address_attribution_pending']
+    stale = dict(relation, map_policy='previous-map-policy')
+    assert not application([reg],[mapped],[stale]).source(reg.enterprise_id)['address_observed_for_review']
+
+    candidate = application([reg], [mapped]).source(reg.enterprise_id)
+    assert candidate['address_attribution_pending'] and not candidate['address_observed_for_review']
+    assert 'qualification_fields' not in candidate and '31 Synthetic Road' not in str(candidate)
+    other = registration('another-r1', uen=UBL, rights_revision='alternate-rights', review_revision='alternate-review')
+    other_link = dict(relation,candidate_id=other.case_id,registry_rights=other.rights_revision,
+                      registry_review=other.review_revision)
+    assert not application([reg,other],[mapped],[other_link]).source(reg.enterprise_id)['address_attribution_pending']
+
+
+def test_admission_website_lookup_is_private_and_requires_current_legal_identity():
+    current = registration(synthetic=False)
+    synthetic = registration('synthetic', uen=UBL)
+    calls = []
+    app = application([current, synthetic], [])
+
+    def lookup(identity, name):
+        calls.append((identity, name))
+        return ['fixture field']
+
+    app.admission_website = lookup
+    assert app.query(FusionQuery())['total'] == 2 and not calls
+    assert app.source(current.enterprise_id)['qualification_fields'] == ['fixture field']
+    assert 'qualification_fields' not in app.source(synthetic.enterprise_id)
+    assert calls == [(current.enterprise_id, current.name)]
 
 
 @pytest.mark.parametrize(('new_digest','previous_status','previous_expired','confirmed'), [
@@ -181,7 +251,8 @@ def test_current_scoring_uses_formal_website_evidence_without_copying_it_to_hist
     ('No ready mix concrete, but we sell spun piles', True),
     ('Not only precast concrete', True),
     ('We supply ready-mix concrete', True),
-    ('不生产混凝土，但是供应矿物掺合料', True),
+    ('不生产混凝土，但是供应矿物掺合料', False),
+    ('不生产混凝土，但是生产复合胶凝材料', True),
 ])
 def test_product_points_require_positive_in_scope_website_evidence(claim, fit):
     from verdantrock_leads.enrichment.fusion import WebsiteFieldObservation

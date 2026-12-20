@@ -306,6 +306,46 @@ def test_task_list_pagination_traverses_beyond_first_service_page(api):
     assert len(r.json()['data']['items'])==1
 
 
+def test_inaccessible_legacy_relation_does_not_hide_other_reviews(api, monkeypatch):
+    from uuid import uuid4
+    hidden = str(uuid4())
+    monkeypatch.setattr(api['app'].state.leads, 'relationships', lambda: [{'candidate_id': hidden}])
+    for endpoint in ('reviews','relationships'):
+        response=api['client'].get('/v1/'+endpoint, headers=headers(api))
+        assert response.status_code==200
+        assert response.json()['data']['partial'] is True
+        assert response.json()['data']['total'] is None
+        assert hidden not in response.text
+
+
+def test_log_cursor_stops_on_last_event_and_legacy_budget_uses_visible_scope(api):
+    from verdantrock_leads.worker.contracts import TaskSpec
+    worker = api['worker']
+    plan = worker.create_plan(TaskSpec.model_validate(spec()), enabled=True)
+    for index in range(2):
+        worker.trigger(plan['plan_id'], f'log-page-{index}')
+    client = api['client']
+    def page(after):
+        response = client.get('/v1/worker/logs', params={'limit': 1, 'after_id': after}, headers=headers(api))
+        assert response.status_code == 200
+        return response.json()['data']
+    cursor = 0
+    events = worker.logs()
+    assert len(events) >= 2
+    for idx, event in enumerate(events):
+        data = page(cursor)
+        cursor = event['id']
+        assert [r['id'] for r in data['items']] == [cursor]
+        assert data['next_after_id'] == (cursor if idx + 1 < len(events) else None)
+        assert data['partial'] == (idx + 1 < len(events))
+    for dimension, key in [('provider', 'fixture'), ('country', 'SG')]:
+        result = client.get('/v1/worker/desktop-budget', params={'dimension': dimension, 'key': key}, headers=headers(api))
+        assert result.status_code == 200
+        assert result.json()['data']['schema'] == 'worker-budget-legacy-desktop.v1'
+    denied = client.get('/v1/worker/desktop-budget', params={'dimension':'country','key':'MY'}, headers=headers(api))
+    assert denied.status_code == 403
+
+
 def test_worker_log_country_scope_and_private_apis_are_not_exposed(api):
     from verdantrock_leads.worker.contracts import TaskSpec
     data=spec();data['scope']['country_code']='MY'

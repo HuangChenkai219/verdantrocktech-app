@@ -12,7 +12,11 @@ export interface LeadDto {
 export interface EvidenceDto { id: string; fields: Record<string,string>; field_evidence: Record<string,unknown>; source_version: string | null; source_url: string | null; source_license: string | null; attribution: string; confirmations: Record<string,string>; allowed_fields: string[]; blocked_fields: string[] }
 export interface HealthDto { status: string; api_version: string; lead_contract: string; worker_contract: string; mode: string; real_network_enabled: boolean;
   startup_profile?:"SAFE_START"|"DEV_LOCAL_NORMAL"; acra_scheduler_host?:boolean; local_business_writes?:boolean }
-export interface SessionDto { employee_id: string; role: string; countries: string[] }
+export interface SessionDto {
+  employee_id: string; role: string; countries: string[]
+  desktop_profile?: unknown
+  startup_counts?: {formal_leads:number;converted_leads:number}|null
+}
 export interface PlanDto { plan_id: string; revision: string; enabled: boolean; spec: {provider:string;handler:string;scope:{country_code:string;region:string;industries:string[]};schedule:{timezone:string;local_time:string}}; next_run_at:string;last_attempt_at:string|null;last_success_at:string|null;authorization_id:string|null;execution_mode:string }
 export interface RunDto { revision:string;execution_id:string;plan_id:string;status:string;created_at:string;started_at:string|null;ended_at:string|null;heartbeat_at:string|null;checkpoint:Record<string,number>;error_code:string|null;receipt:Record<string,unknown>|null;provider_execution:Record<string,unknown>|null }
 export type BudgetDimension = 'company'|'provider'|'account'|'dataset'|'country'|'region'|'employee'|'grant'|'grant_revision'|'task'|'run'|'plan'|'usage'|'operation';
@@ -90,6 +94,17 @@ export interface FormalLeadDto {
   crm_eligible: boolean;
   revision: string|number;
   admitted_at: string;
+  complete_profile_admission?: boolean;
+  profile_fields?: {
+    field: Exclude<RequiredCompanyField,'name'>;
+    value:string;
+    address_type:'registered_address'|'office_address'|'operating_place'|'production_facility'|null;
+    source_provider:string;
+    source_url:string;
+    observed_at:string;
+    evidence_id:string;
+    destination_review_id:string;
+  }[];
   follow_up_stage?: FollowUpStage|null;
   follow_up_priority?: FollowUpPriority|null;
 }
@@ -112,11 +127,42 @@ export interface FormalFollowupPage {
   items:(FormalFollowup & {id:string;recorded_at:string})[];
   next_offset:number|null;
 }
+export const requiredCompanyFields = ['name', 'address', 'company_type', 'business_contact'] as const;
+export type RequiredCompanyField = typeof requiredCompanyFields[number];
+
 export interface FormalLeadAdmission {
   eligible: boolean;
   blocked_reason: string|null;
   revision: string|number;
   lead_id: string|null;
+  missing_required_fields?: RequiredCompanyField[];
+  completion_regions?: {key:string;industries:string[]}[];
+}
+export interface FormalLeadCompletionPlan {
+  enterprise_id:string;
+  region:string;
+  industry:string;
+  missing_required_fields:RequiredCompanyField[];
+  destination_review_required:RequiredCompanyField[];
+  attribution_review_required?:RequiredCompanyField[];
+  destination_evidence?:FormalProfileDestinationEvidence[];
+  website_fields_for_review:string[];
+  evidence_conflict:boolean;
+  evidence_revision:string;
+  plan:{tasks:{provider:string;blocked_reasons:string[]}[]}|null;
+  actual_requests:0;
+  authorization_created:false;
+  worker_started:false;
+}
+export interface FormalProfileDestinationEvidence {
+  field: 'address'|'company_type'|'business_contact';
+  evidence_id:string;
+  evidence_revision:string;
+  provider:string;
+  expires_at:string;
+  address_type:'registered_address'|'office_address'|'operating_place'|'production_facility'|null;
+  approved:boolean;
+  crm_allowed:boolean;
 }
 export type ReadRequest =
   | {operation:'fusion_scoring'|'formal_destinations'}
@@ -125,9 +171,11 @@ export type ReadRequest =
   | {operation:'lead_fusion_detail';id:string}
   | {operation:'fusion_relationship';candidate_id:string;place_id:string}
   | {operation:'fusion_relationship_operation';candidate_id:string;place_id:string;id:string}
-  | {operation:'formal_leads';country_code:string;offset?:number;limit?:number;text?:string;
+  | {operation:'formal_leads';country_code:string;offset?:number;limit?:number;text?:string;business_profiles?:boolean;
+      converted_only?:boolean;map_search?:boolean;industry?:string;ids?:string[];
       stage?:FollowUpStage;priority?:FollowUpPriority;sort?:'newest'|'priority'}
   | {operation:'formal_lead'|'formal_lead_admission'|'formal_lead_operation';id:string}
+  | {operation:'formal_lead_completion_plan';id:string;region:string;industry:string}
   | {operation:'formal_batch_admission'} | {operation:'formal_batch_admission_operation';id:string}
   | {operation:'formal_followups';id:string;offset?:number;limit?:number}
   | {operation:'formal_followup_operation';id:string}

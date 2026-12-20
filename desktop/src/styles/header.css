@@ -1,0 +1,192 @@
+/* All page actions and the utility cluster share one line. */
+.shell-toolbar {
+  display:flex;
+  column-gap:12px;
+  align-items:center;
+  height:56px;
+  flex-shrink:0;
+}
+.shell-toolbar,.brand-row { user-select:none }
+.shell-toolbar:has(.window-controls) { padding-right:12px; gap:9px }
+.shell-toolbar:has(.window-controls) .flexfill { min-width:18px }
+.shell-toolbar:has(.window-controls) .page-actions {
+  overflow-x:auto;
+  justify-content:safe flex-end;
+  padding-block:4px;
+  overscroll-behavior-x:none;
+}
+.window-controls {
+  display:flex;
+  flex:none;
+  align-items:center;
+  gap:2px;
+  color:var(--secondary);
+}
+.window-controls::before {
+  content:'';
+  width:1px;
+  height:18px;
+  margin-right:6px;
+  background:color-mix(in srgb,var(--ink) 16%,transparent);
+}
+.window-controls button {
+  display:grid;
+  place-items:center;
+  width:38px;
+  height:32px;
+  border-radius:9px;
+  border:0;
+  padding:0;
+  color:inherit;
+  background:transparent;
+}
+.window-controls button:hover { background:var(--hover) }
+.window-controls .window-close:hover { color:#fff; background:#c42b1c }
+.window-controls--standalone {
+  position:fixed;
+  inset:0 0 auto;
+  padding:8px 12px;
+  justify-content:flex-end;
+  z-index:2;
+}
+.window-controls--standalone::before { display:none }
+.shell-toolbar h1,.shell-toolbar .region,.tool-icons { flex:none; white-space:nowrap }
+.shell-toolbar .flexfill { flex:1 1 0; min-width:0 }
+.shell-toolbar .tool-icons {
+  align-items:center;
+  gap:4px;
+  justify-content:flex-end;
+}
+.shell-toolbar .icon-btn {
+  flex:none;
+  width:34px;
+  height:34px;
+  color:var(--secondary);
+}
+.shell-toolbar .icon-btn:hover { color:var(--ink); background:color-mix(in srgb,var(--ink) 6%,transparent) }
+.page-actions {
+  display:flex;
+  flex:0 1 auto;
+  gap:8px;
+  white-space:nowrap;
+  align-items:center;
+  justify-content:flex-end;
+  min-width:0;
+}
+.page-actions:empty { display:none }
+.page-actions > * { flex-shrink:0 }
+.page-actions .btn,.page-actions .select {
+  min-height:var(--control-height);
+  border-radius:999px;
+  line-height:1.45;
+  white-space:nowrap;
+  font-size:var(--font-size-sm);
+}
+.page-actions .btn {
+  padding:4px 11px;
+  box-shadow:0 1px 2px #18202808;
+}
+.page-actions .select { width:auto; padding:5px 11px; }
+.page-actions .btn:not(.btn--primary):enabled:hover,.page-actions a.btn:not(.btn--primary):hover {
+  background:var(--panel);
+  border-color:color-mix(in srgb,var(--muted) 38%,var(--line));
+}
+.page-actions .btn--primary { order:2 }
+/* A navigation action has the same affordance in a heading, a card or a drawer. */
+:is(.page-actions,.body-inner,.drawer,.modal) a.btn.btn--text,
+.wb-panel .wb-panel__more {
+  background:transparent;
+  color:var(--brand);
+  border:1px solid transparent;
+  padding-inline:7px;
+  min-height:32px;
+  font-size:var(--font-size-sm);
+  font-weight:520;
+  border-radius:10px;
+  box-shadow:none;
+  text-decoration:none;
+}
+:is(.page-actions,.body-inner,.drawer,.modal) a.btn.btn--text:hover,
+.wb-panel .wb-panel__more:hover {
+  background:var(--soft);
+  color:var(--brand);
+  border-color:transparent;
+}
+.body-inner .card > :is(.table-wrap,.timeline,.hbar) + a.btn--text { margin-top:10px; }
+.page-actions .biz-segments {
+  margin:0;
+  padding:3px;
+  border-radius:999px;
+  gap:1px;
+}
+.page-actions .biz-segments button { padding:4px 10px; border-radius:999px; font-size:var(--font-size-sm) }
+.page-actions .biz-segments small { margin-left:6px }
+.page-actions .mat-switch,.page-actions .chip-row {
+  background:color-mix(in srgb,var(--ink) 5%,var(--canvas));
+  gap:1px;
+  padding:3px;
+  border-radius:999px;
+  border:0;
+  display:inline-flex;
+}
+.page-actions .chip-row .chip,.page-actions .mat-switch__btn {
+  line-height:1.4;
+  border:0;
+  background:transparent;
+  border-radius:999px;
+  color:var(--secondary);
+  padding:4px 9px;
+  font-size:var(--font-size-sm);
+}
+.page-actions .chip-row .chip:hover,.page-actions .mat-switch__btn:hover { color:var(--ink) }
+.page-actions .chip-row .chip--active,.page-actions .mat-switch__btn--active {
+  background:var(--panel);
+  color:var(--brand);
+  font-weight:600;
+  box-shadow:0 1px 4px #15261b16;
+}
+.shell-toolbar .page-actions .top-action { min-width:0; height:var(--control-height) }
+.body-inner { padding-top:2px }
+.body-inner .page,.body-inner .settings-page { gap:var(--section-gap) }
+.body-inner .settings-page>div:has(>.settings-page__title):not(:has(button,select,a,input)),
+.body-inner .settings-page>div:empty { display:none }
+.body-inner .page>div[data-connection-state="connected"][hidden],
+.body-inner .page>.toolbar:empty { display:none }
+.body-inner .lead-ops,.body-inner .page>:first-child,.body-inner .page>[hidden]+* { margin-block-start:0 }
+.body-inner .page>.collection-control { margin-block:0 }
+.body-inner .toolbar :is(input,select){ margin-block:0 }
+.body-inner .biz-list.card { padding:0 }
+.task-preview { display:grid; gap:10px; color:var(--secondary) }
+.task-preview h3 { color:var(--ink); font-size:var(--font-size-lg) }
+.task-preview [role=status] { padding:8px 10px; border-radius:12px; background:var(--subtle) }
+.task-preview button { justify-self:end }
+.module-symbol svg { overflow:visible }
+.module-symbol[data-selected=true] svg { width:19px;height:19px }
+.module-symbol [data-glyph] :is(.vessel,.liquid) { transform-box:view-box;transform-origin:12px 14px }
+.module-symbol [data-glyph] .liquid { transform-origin:12px 14.8px }
+.module-symbol [data-glyph] rect { transform-box:fill-box;transform-origin:center }
+@container main-view (max-width:960px) {
+  .shell-toolbar { gap:7px;height:53px }
+  .shell-toolbar .region { display:none }
+  .shell-toolbar .tool-icons { gap:1px }
+  .shell-toolbar .page-actions { gap:6px }
+  .page-actions .btn,.page-actions .select { padding-inline:11px }
+  .page-actions .chip-row .chip,.page-actions .mat-switch__btn { padding-inline:8px }
+  .shell-toolbar h1 {font-size:var(--font-size-xl)}
+}
+@container main-view (max-width:800px) {
+  .shell-toolbar:has(.window-controls) { gap:4px; padding-inline:12px 8px }
+  .shell-toolbar:has(.window-controls) .region { display:none }
+  .window-controls button { width:32px }
+  .window-controls::before { margin-right:3px }
+  .page-actions .biz-segments button { padding-inline:6px; font-size:var(--font-size-xs) }
+  .shell-toolbar { gap:5px }
+  .shell-toolbar .page-actions { gap:5px }
+  .shell-toolbar .icon-btn { width:30px;height:30px }
+  .shell-toolbar .page-actions .btn,.page-actions .select {font-size:var(--font-size-sm);padding-inline:10px}
+  .page-actions .chip-row .chip,.page-actions .mat-switch__btn {font-size:var(--font-size-sm);padding-inline:6px}
+}
+@container main-view (max-width:655px) {
+  .shell-toolbar .page-actions {justify-content:safe end;overflow:auto;padding:4px 1px}
+  .page-actions .btn,.page-actions .chip-row .chip,.page-actions .mat-switch__btn {font-size:var(--font-size-xs);padding-inline:7px}
+}

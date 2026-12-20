@@ -41,6 +41,9 @@ REJECTION_STAGES = {
     'bca_row_scope': 'projection',
     'bca_row_system_id': 'projection',
     'bca_response_scope': 'projection',
+    'bca_filter_encoding': 'projection',
+    'bca_filter_mismatch': 'projection',
+    'bca_workhead_mismatch': 'projection',
     'bca_record_format': 'content',
     'bca_duplicate_record': 'content',
 }
@@ -191,7 +194,9 @@ class BcaLookupRegistry:
         self.adapter = adapter
 
     def validate(self, spec, path):
-        if type(self.adapter) is not BcaLookup or spec != self.adapter.spec or path != self.adapter.worker_path:
+        from .sg_bca_bulk import BulkLookup
+        from .sg_bca_leads import Page
+        if type(self.adapter) not in (BcaLookup, BulkLookup, Page) or spec != self.adapter.spec or path != self.adapter.worker_path:
             raise WorkerError('authorization_scope')
 
 
@@ -222,6 +227,12 @@ def _get(context, plan):
 class BcaLookup:
     requires_directed_execution = True
     operations = frozenset({OPERATION})
+    operation = OPERATION
+    parser_version = PARSER_VERSION
+    summary = None
+    interval = 13
+    page_size = MAXIMUM_RECORDS
+    industry = 'contractor_directory'
 
     def __init__(self, service, decision, verify, fixture_transport):
         self.decision = decision = BcaLookupDecision.model_validate(decision.model_dump())
@@ -230,19 +241,29 @@ class BcaLookup:
                 or not decision.synthetic and type(verify) is not NativeBcaApproval):
             raise WorkerError('authorization_scope')
         self.worker_path, self.verify_approval, self.transport = service.path, verify, fixture_transport or _get
+        self._configure(service, decision, fingerprint(decision.review_payload()), ['registry_identity'],
+                        'Attended BCA directory observation')
+
+    def _configure(self, service, decision, permission, purposes, reference):
         self.plan = stable_id(MODE, service.authority_id, str(decision.operation_id), 'plan')
         self.execution = lookup_execution_id(service.authority_id, decision.operation_id)
-        self.permission_version = fingerprint(decision.review_payload())
+        self.permission_version = permission
         self.spec = TaskSpec.model_validate(dict(provider=SG_BCA_PROVIDER, handler='provider', timeout_seconds=30,
-            scope=dict(country_code='SG', region='Singapore', industries=['contractor_directory'],
-                       purposes=['registry_identity'], providers=[SG_BCA_PROVIDER]),
+            scope=dict(country_code='SG', region='Singapore', industries=[self.industry],
+                       purposes=purposes, providers=[SG_BCA_PROVIDER]),
             schedule=dict(anchor_date=decision.issued_at.date()), bca_scope_sha256=self.permission_version,
-            limits=dict(max_requests=1, max_records=MAXIMUM_RECORDS, max_bytes=MAXIMUM_RESPONSE_BYTES, max_cost_usd=0)))
+            limits=dict(max_requests=1, max_records=self.page_size, max_bytes=MAXIMUM_RESPONSE_BYTES, max_cost_usd=0)))
         self.grant = BcaLookupAuthorization(authorization_id=PREFIX + str(decision.operation_id),
             authority_id=service.authority_id, scope_hash=task_hash(self.spec), actor=str(decision.owner_id),
-            valid_from=decision.issued_at, valid_until=decision.valid_until, minimum_interval_seconds=13,
+            valid_from=decision.issued_at, valid_until=decision.valid_until, minimum_interval_seconds=self.interval,
             version_policy='pinned', pinned_version=self.permission_version, synthetic=decision.synthetic,
-            license_version=self.permission_version, reference='Attended BCA directory observation')
+            license_version=self.permission_version, reference=reference)
+
+    def query(self):
+        return request_plan(self.decision.uen)
+
+    def decode(self, body):
+        return validate_response(body, uen=self.decision.uen)
 
     def verify(self, service):
         if not self.decision.issued_at <= service.clock() < self.decision.valid_until:
@@ -267,9 +288,9 @@ class BcaLookup:
         if self.decision.evidence_candidate_id is not None:
             self.verify_approval.require_evidence_subject(self.decision)
         ledger = service.ledger(identity, token)
-        limits = service.request_limits(identity).model_copy(update={'min_interval_seconds':13})
+        limits = service.request_limits(identity).model_copy(update={'min_interval_seconds':self.interval})
         try:
-            usage = ledger.reserve(SG_BCA_PROVIDER, identity, OPERATION, 'public_datastore_get', 0, limits)
+            usage = ledger.reserve(SG_BCA_PROVIDER, identity, self.operation, 'public_datastore_get', 0, limits)
         except ProviderError as error:
             raise WorkerError('rate_limit_busy' if error.code == 'rate_limit_busy' else 'request_budget') from None
         context.delay(ledger.wait_seconds(usage))
@@ -281,7 +302,7 @@ class BcaLookup:
 
         count, partial, outcome, failure, rejection, structure = 0, False, 'ok', None, None, None
         try:
-            status, media, body = self.transport(context, request_plan(self.decision.uen))
+            status, media, body = self.transport(context, self.query())
             state = 'complete' if body is not None else 'not_captured'
             if status != 200:
                 outcome, failure = 'http_error', 'api_http_error'
@@ -294,14 +315,14 @@ class BcaLookup:
             self._record(context, usage, 'UNKNOWN', None, ResponseRejection(stage='transport', code='response_read'))
             raise WorkerError('unsafe_resume') from None
         received = ResponseFingerprint.from_body(execution_id=identity, usage_id=usage, format='json',
-            parser_version=PARSER_VERSION, http_status=status, content_type=media, body=body, body_state=state)
+            parser_version=self.parser_version, http_status=status, content_type=media, body=body, body_state=state)
         with service.store.queue_write('request') as con:
             service._leased_run(con, identity, token)
             con.execute('INSERT INTO worker_steps VALUES (?,?,?,0)',
                         (identity, f'bca-response:{usage}', received.model_dump_json()))
         if failure is None:
             try:
-                page = validate_response(body, uen=self.decision.uen)
+                page = self.decode(body)
                 count, partial = len(page.records), page.possibly_truncated
             except ValueError as error:
                 outcome, failure = 'format_error', 'response_format'
@@ -332,6 +353,10 @@ class BcaLookup:
             if structure is not None:
                 con.execute('INSERT INTO worker_steps VALUES (?,?,?,0)',
                             (identity, f'bca-structure:{usage}', json.dumps(structure, sort_keys=True)))
+            if outcome == 'ok' and self.summary is not None:
+                service._checked(con, identity, token)
+                con.execute('INSERT INTO worker_steps VALUES (?,?,?,0)',
+                            (identity, f'bca-summary:{usage}', json.dumps(self.summary, sort_keys=True)))
             con.execute('UPDATE provider_usage SET status=? WHERE id=? AND run_id=?', (outcome, usage, identity))
         if outcome != 'UNKNOWN':
             service.acknowledge_request(identity, token, usage, {'observed_count': count}, count, settled_status=outcome)
@@ -349,6 +374,11 @@ def require_lookup_available(service, con, *, execution=None):
 def stage_lookup(service, decision, verify, *, fixture_transport=None):
     """Stage a disabled one-use task, without creating or expanding source rights."""
     adapter = BcaLookup(service, decision, verify, fixture_transport)
+    return _stage(service, adapter)
+
+
+def _stage(service, adapter):
+    decision = adapter.decision
     with service.store.queue_write('collection') as con:
         adapter.verify(service)
         require_lookup_available(service, con, execution=adapter.execution)

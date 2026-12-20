@@ -8,10 +8,25 @@ pub enum Action {Enable,Pause,Trigger,Cancel,Resume,Validate,Decision,Publish,Ha
 #[derive(Debug,Deserialize)]
 #[serde(rename_all="snake_case")]
 pub enum CollectionAction {Start,AutoEnable,AutoDisable,Pause,Continue,Stop}
+#[derive(Debug,Deserialize,serde::Serialize)]
+#[serde(rename_all="snake_case")]
+pub enum VietnamSource {All,Yellow,Materials,Provincial}
 #[derive(Debug,Deserialize)]
 #[serde(tag="operation",rename_all="snake_case",deny_unknown_fields)]
 pub enum ControlRequest {
  CollectionCatalog{},CollectionTasks{},CollectionTask{id:String},CollectionReceipt{operation_id:String},
+ BcaCollectionStatus{},BcaCollectionStart{operation_id:String},
+ BcaCollectionSummary{},
+ MyhijauStatus{},MyhijauCollect{operation_id:String,#[serde(default)] refresh:bool},
+ MalaysiaLeads{},CidbCollect{operation_id:String},CreamCollect{operation_id:String},
+ VietnamLeads{},VietnamCollect{operation_id:String,source:Option<VietnamSource>},
+ ChinaLeads{},ChinaCollect{operation_id:String},
+ WorkbenchLeadTotal{},
+ CollectionEmergencyStatus{},
+ AcraRetentionCleanup{operation_id:String},
+ BcaCollectionControl{operation_id:String,target:String,action:String},
+ BcaCollectionOptions{operation_id:String,revision:String,cache_only:bool,workheads:Vec<String>},
+ BcaCollectionQuery{operation_id:String,field:String,value:String,offset:u32,limit:u32,execute:bool},
  CollectionCreateTask{operation_id:String,body:serde_json::Map<String,Value>},
  CollectionTaskAction{operation_id:String,id:String,expected_revision:String,action:CollectionAction,body:serde_json::Map<String,Value>},
  CollectionGrant{operation_id:String,body:serde_json::Map<String,Value>},
@@ -54,6 +69,59 @@ pub(crate) fn route(r:&ControlRequest)->Result<(String,Vec<(String,String)>,Deli
  };
  let path=match r {
   ControlRequest::CollectionCatalog{}=>"/v1/collection-control/catalog".into(),
+  ControlRequest::BcaCollectionStatus{}=>"/v1/bca-collection".into(),
+  ControlRequest::BcaCollectionSummary{}=>"/v1/bca-collection/summary".into(),
+  ControlRequest::MyhijauStatus{}=>"/v1/myhijau".into(),
+  ControlRequest::MalaysiaLeads{}=>"/v1/malaysia-leads".into(),
+  ControlRequest::VietnamLeads{}=>"/v1/vietnam".into(),
+  ControlRequest::ChinaLeads{}=>"/v1/china".into(),
+  ControlRequest::WorkbenchLeadTotal{}=>"/v1/experience/lead-total".into(),
+  ControlRequest::ChinaCollect{operation_id}=>{
+   write(operation_id,None,None,json!({}),false)?;
+   "/v1/china".into()
+  },
+  ControlRequest::VietnamCollect{operation_id,source}=>{
+   let body=source.as_ref().map(|v|json!({"source":v})).unwrap_or_else(||json!({}));
+   write(operation_id,None,None,body,false)?;
+   "/v1/vietnam".into()
+  },
+  ControlRequest::CreamCollect{operation_id}=>{
+   write(operation_id,None,None,json!({}),false)?;
+   "/v1/cream".into()
+  },
+  ControlRequest::CidbCollect{operation_id}=>{
+   write(operation_id,None,None,json!({}),false)?;
+   "/v1/cidb".into()
+  },
+  ControlRequest::MyhijauCollect{operation_id,refresh}=>{
+   write(operation_id,None,None,json!({"refresh":refresh}),false)?;
+   "/v1/myhijau".into()
+  },
+  ControlRequest::CollectionEmergencyStatus{}=>"/v1/collection-control/emergency".into(),
+  ControlRequest::AcraRetentionCleanup{operation_id}=>{
+   write(operation_id,None,None,json!({}),false)?;
+   "/v1/acra-candidates/retention/cleanup".into()
+  },
+  ControlRequest::BcaCollectionControl{operation_id,target,action}=>{
+   if !matches!(action.as_str(),"pause"|"resume"|"stop"){return Err(fault("invalid_input",422));}
+   write(operation_id,Some(target),None,json!({"target":target,"action":action}),false)?;
+   "/v1/bca-collection".into()
+  },
+  ControlRequest::BcaCollectionOptions{operation_id,revision,cache_only,workheads}=>{
+   write(operation_id,None,Some(revision),json!({"action":"save","revision":revision,"cache_only":cache_only,"workheads":workheads}),true)?;
+   "/v1/bca-collection".into()
+  },
+  ControlRequest::BcaCollectionQuery{operation_id,field,value,offset,limit,execute}=>{
+   if !matches!(field.as_str(),"keyword"|"workhead")||value.len()>80||*limit==0||*limit>100||*offset>1000{
+    return Err(fault("invalid_input",422));
+   }
+   write(operation_id,None,None,json!({"action":"query","field":field,"value":value,"offset":offset,"limit":limit,"execute":execute}),false)?;
+   "/v1/bca-collection".into()
+  },
+  ControlRequest::BcaCollectionStart{operation_id}=>{
+   write(operation_id,None,None,json!({}),false)?;
+   "/v1/bca-collection".into()
+  },
   ControlRequest::CollectionTasks{}=>"/v1/collection-control/tasks".into(),
   ControlRequest::CollectionTask{id}=>format!("/v1/collection-control/tasks/{}",identifier(id)?),
   ControlRequest::CollectionReceipt{operation_id}=>format!("/v1/collection-control/operations/{}",identifier(operation_id)?),
@@ -125,6 +193,67 @@ pub async fn api_control(request:ControlRequest,state:tauri::State<'_,Bridge>)->
 #[cfg(test)]
 mod tests {
  use super::*;
+ #[test] fn workbench_lead_total_is_read_only_and_unfiltered(){
+  let (path,query,write)=route(&serde_json::from_value(json!({"operation":"workbench_lead_total"})).unwrap()).unwrap();
+  assert_eq!(path,"/v1/experience/lead-total");
+  assert!(query.is_empty()&&write.is_none());
+  for field in ["url","path","method","country_code","operation_id"]{
+   let mut input=json!({"operation":"workbench_lead_total"});
+   input[field]=json!("override");
+   assert!(serde_json::from_value::<ControlRequest>(input).is_err());
+  }
+ }
+ #[test] fn china_directory_routes_are_closed_and_keyed(){
+  let id="12345678-1234-4234-8234-123456789abc";
+  let (path,query,delivery)=route(&serde_json::from_value(json!({"operation":"china_leads"})).unwrap()).unwrap();
+  assert_eq!(path,"/v1/china");
+  assert!(query.is_empty()&&delivery.is_none());
+  let collect=json!({"operation":"china_collect","operation_id":id});
+  let (path,query,delivery)=route(&serde_json::from_value(collect.clone()).unwrap()).unwrap();
+  assert_eq!(path,"/v1/china");
+  assert!(query.is_empty());
+  assert_eq!(delivery,Some((id.to_owned(),String::new(),json!({}))));
+  for key in ["url","path","body","country_code","actor","authorization","source"]{
+   let mut request=collect.clone();
+   request[key]=json!("override");
+   assert!(serde_json::from_value::<ControlRequest>(request).is_err());
+  }
+  let bad=json!({"operation":"china_collect","operation_id":"bad"});
+  assert!(route(&serde_json::from_value(bad).unwrap()).is_err());
+ }
+ #[test] fn vietnam_collect_routes_only_known_source_options(){
+  let id="12345678-1234-4234-8234-123456789abc";
+  let mut req=json!({"operation":"vietnam_collect","operation_id":id});
+  let (_,_,delivery)=route(&serde_json::from_value(req.clone()).unwrap()).unwrap();
+  assert_eq!(delivery.unwrap().2,json!({}));
+  for source in ["provincial","yellow","materials","all"]{
+   req["source"]=json!(source);
+   let (path,q,delivery)=route(&serde_json::from_value(req.clone()).unwrap()).unwrap();
+   assert_eq!(path,"/v1/vietnam");
+   assert!(q.is_empty());
+   let (key,_,body)=delivery.unwrap();
+   assert_eq!(key,id);
+   assert_eq!(body,json!({"source":source}));
+  }
+  req["source"]=json!("https://example.com/");
+  assert!(serde_json::from_value::<ControlRequest>(req).is_err());
+ }
+ #[test] fn bca_only_allows_a_fixed_task_and_key(){
+  let id="12345678-1234-4234-8234-123456789abc";
+  let (path,_,w)=route(&ControlRequest::BcaCollectionStart{operation_id:id.into()}).unwrap();
+  assert_eq!(path,"/v1/bca-collection");
+  assert_eq!(w.unwrap().2,json!({}));
+  assert!(route(&ControlRequest::BcaCollectionStart{operation_id:"bad".into()}).is_err());
+  assert!(serde_json::from_value::<ControlRequest>(json!({"operation":"bca_collection_start","operation_id":id,"url":"test"})).is_err());
+ }
+ #[test] fn cleanup_only_accepts_a_fixed_endpoint_and_key(){
+  let id="12345678-1234-4234-8234-123456789abc";
+  let r:ControlRequest=serde_json::from_value(json!({"operation":"acra_retention_cleanup","operation_id":id})).unwrap();
+  let (path,_,delivery)=route(&r).unwrap();
+  assert_eq!(path,"/v1/acra-candidates/retention/cleanup");
+  assert_eq!(delivery.unwrap().2,json!({}));
+  assert!(serde_json::from_value::<ControlRequest>(json!({"operation":"acra_retention_cleanup","operation_id":id,"path":"other"})).is_err());
+ }
  #[test] fn d18_collection_commands_are_closed_and_versioned(){
   let id="12345678-1234-4234-8234-123456789abc";
   for (op,path) in [("collection_catalog","catalog"),("collection_tasks","tasks")]{let (actual,_,delivery)=route(&serde_json::from_value(json!({"operation":op})).unwrap()).unwrap();assert_eq!(actual,format!("/v1/collection-control/{path}"));assert!(delivery.is_none());}

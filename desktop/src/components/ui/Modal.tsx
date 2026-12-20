@@ -7,6 +7,7 @@ interface ModalProps {
   onConfirm?: () => void;
   confirmText?: string;
   danger?: boolean;
+  focusCancel?: boolean;
   width?: number;
   children: ReactNode;
 }
@@ -19,6 +20,7 @@ export function Modal({
   onConfirm,
   confirmText = "确定",
   danger = false,
+  focusCancel = false,
   width = 480,
   children,
 }: ModalProps) {
@@ -30,12 +32,19 @@ export function Modal({
         style={{ width }}
         role="dialog"
         aria-modal="true"
+        aria-label={title}
+        onKeyDown={focusCancel ? event => {
+          if (event.key === "Escape" && !event.nativeEvent.isComposing) {
+            event.stopPropagation();
+            onClose();
+          }
+        } : undefined}
         onClick={(e) => e.stopPropagation()}
       >
         <header className="modal__header">{title}</header>
         <div className="modal__body">{children}</div>
         <footer className="modal__footer">
-          <button className="btn" onClick={onClose}>
+          <button className="btn" autoFocus={focusCancel} onClick={onClose}>
             取消
           </button>
           {onConfirm && (

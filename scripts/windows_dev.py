@@ -23,7 +23,11 @@ from d22_windows import DesktopWindowError, WORKSPACE_ID as D22_WORKSPACE_ID, cu
 
 EXE = ROOT / 'desktop/src-tauri/target/debug/verdantrock-desktop.exe'
 DEV_LOCAL_PACKAGE = 'desktop/artifacts/windows/dev-local/verdantrock-desktop.exe'
-PROFILE = ROOT / 'config/windows_dev.json'
+# The local preview uses the same launcher and all normal artifact / host checks.
+# Both __main__ and the scheduler's import must resolve the same manifest.
+PROFILE = (ROOT / 'desktop/artifacts/windows/dev-local/candidate-windows-dev.json'
+           if os.environ.get('VERDANTROCK_DEV_CANDIDATE') == '1'
+           else ROOT / 'config/windows_dev.json')
 MAIN_WINDOW = '绿磐科技 · D5 隔离开发工作区'
 LOCAL_FLAGS = {'crm_writes', 'material_writes', 'review_writes', 'export_writes'}
 FOREIGN_MARKERS = {'owner-host.json', 'owner-bound', 'owner-session.dpapi', 'owner-csv'}
@@ -240,10 +244,61 @@ def start_owner_workspace(directory, owner):
         workspaces.refresh_session = fixture_login
 
 
-def reopen_acra_background(executable):
-    from dev_acra_automation import background_enabled, wide_background_enabled
-    from dev_acra_c_readiness import safe_listener
+def window_launch(directory, executable, connection, *, normal):
+    """Keep the bound window alive when only its local API needs a restart."""
+    window = existing_dev_window(directory, executable)
+    if not window:
+        return partial(show_window, directory, executable, safe_start=True, follow_window=normal)
+    if (not normal or not workspaces.port_available(connection['port'])
+            or window.environ().get('VERDANTROCK_ACRA_RIGHTS_ROOT') != str(ROOT)):
+        raise LaunchError('dev_local_safe_start_window_already_open')
 
+    def attach():
+        current = existing_dev_window(directory, executable)
+        if current != window:
+            raise LaunchError('dev_local_window_changed')
+        return current.pid
+    return attach
+
+
+def require_current_host(connection, health):
+    if health.get('desktop_sha256') != check_artifact()['desktop_sha256']:
+        raise LaunchError('dev_local_background_version_mismatch')
+    task = get_local_api(connection['port'], '/v1/bca-collection', token=connection['token'])['data']
+    if task.get('synthetic') is not False or not task.get('state'):
+        raise LaunchError('dev_local_collection_unavailable')
+
+
+def safe_listener(port):
+    import psutil
+
+    pids={item.pid for item in psutil.net_connections(kind='tcp')
+          if item.status==psutil.CONN_LISTEN and item.laddr==( '127.0.0.1',port)}
+    if len(pids)!=1 or None in pids:raise ValueError('acra_readiness_listener_unverified')
+    process=psutil.Process(pids.pop())
+    args=process.cmdline()
+    launcher=ROOT/'scripts'/'windows_dev.py'
+    script_at=next((index for index,arg in enumerate(args) if arg.endswith('windows_dev.py')
+                    and Path(arg).resolve()==launcher),None)
+    modes={(): 'SAFE_START', ('--safe-start',): 'SAFE_START', ('--normal',): 'DEV_LOCAL_NORMAL'}
+    profile=modes.get(tuple(args[script_at+1:])) if script_at is not None else None
+    if profile is None:
+        raise ValueError('acra_readiness_listener_unverified')
+    return process.pid,process.create_time(),profile
+
+
+def background_current(directory, connection, health):
+    # A bound, authenticated normal host can recheck its current background grant
+    # without loading the full provider stack a second time in the launcher.
+    if health.get('desktop_reopen_check') is True:
+        response = get_local_api(connection['port'], '/v1/dev-local/reopen-status',
+                                 token=connection['token'])['data']
+        return response.get('eligible') is True and response.get('desktop_sha256') == health.get('desktop_sha256')
+    from dev_acra_automation import background_enabled, wide_background_enabled
+    return wide_background_enabled(directory,connection) or background_enabled(directory,connection)
+
+
+def reopen_acra_background(executable):
     directory=local_workspace(create=False)
     with workspaces.file_lock(directory/'windows-dev-reopen.lock'):
         if existing_dev_window(directory,executable):
@@ -253,8 +308,10 @@ def reopen_acra_background(executable):
         health=get_local_api(connection['port'],'/v1/health')['data']
         if (listener[2]!='DEV_LOCAL_NORMAL' or health['startup_profile']!=listener[2]
                 or health['worker_state']!='WORKER_DISABLED' or health.get('acra_scheduler_host') is not True
-                or not (wide_background_enabled(directory,connection) or background_enabled(directory,connection))
                 or listener!=safe_listener(connection['port'])):
+            raise LaunchError('acra_background_host_unverified')
+        require_current_host(connection, health)
+        if not background_current(directory,connection,health) or listener != safe_listener(connection['port']):
             raise LaunchError('acra_background_host_unverified')
         show_window(directory,executable,safe_start=True,follow_window=True)
 
@@ -272,27 +329,30 @@ def main():
     if not args.worker_enabled and not args.acceptance:
         from threading import Event
 
-        from dev_safe_start import serve_safe_start
-        from dev_acra_c_review import actual_stores, fixture_stores
         mode='DEV_LOCAL_NORMAL' if args.normal else 'SAFE_START'
         try:
-            executable = artifact_path(check_artifact())
+            profile = check_artifact()
+            executable = artifact_path(profile)
             with workspaces.file_lock(workspaces.base_path() / 'windows-dev-launch.lock'):
+                from dev_safe_start import serve_safe_start
+                from dev_acra_c_review import actual_stores, fixture_stores
                 directory = local_workspace(create=False)
-                if existing_dev_window(directory, executable):
+                connection = validate_local(directory)
+                if args.prepare_only and existing_dev_window(directory, executable):
                     raise LaunchError('dev_local_safe_start_window_already_open')
-                launch = None if args.prepare_only else partial(show_window, directory, executable,
-                                                                 safe_start=True, follow_window=args.normal)
+                launch = None if args.prepare_only else window_launch(directory, executable, connection,
+                                                                       normal=args.normal)
                 if launch and args.acra_review_ui_fixture:
                     launch = partial(launch, rights_enabled=False)
-                connection = validate_local(directory)
                 scheduler_ready=Event() if launch and args.normal else None
                 if scheduler_ready is not None:
                     from dev_acra_automation import window_scheduler
-                    launch=partial(window_scheduler,directory,connection,launch,ready=scheduler_ready)
+                    launch=partial(window_scheduler,directory,connection,launch,ready=scheduler_ready,
+                                   desktop_sha256=profile.get('desktop_sha256'))
                 stores = fixture_stores() if args.acra_review_ui_fixture else actual_stores(directory, connection)
                 serve_safe_start(directory, connection, launch, candidate_stores=stores,
-                                 acra_scheduler_ready=scheduler_ready,operational=args.normal)
+                                 acra_scheduler_ready=scheduler_ready,operational=args.normal,
+                                 desktop_sha256=profile.get('desktop_sha256'))
             return 0
         except KeyboardInterrupt:
             return 0

@@ -1,95 +1,100 @@
-/* ===== 整体布局 ===== */
-.app-layout {
+.app {
   display: flex;
-  height: 100vh;
-  overflow: hidden;
-}
-
-.app-layout__content {
-  flex: 1;
-  overflow-y: auto;
-  padding: var(--spacing-lg);
-  background-color: var(--color-bg-page);
-}
-
-/* ===== 侧边导航栏 ===== */
-.sidebar {
-  width: var(--sidebar-width);
-  flex-shrink: 0;
   height: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  padding-top: var(--spacing-sm);
-  background-color: var(--color-bg-sidebar);
-  border-right: 1px solid var(--color-border);
+  overflow: hidden;
+  --rail-width: 210px;
+  --gutter: clamp(15px, 1.55vw, 24px);
 }
-
-.sidebar__item {
+.main-view {
+  margin: 9px 9px 9px 0;
+  flex: 1;
+  min-width: 0;
+  background: var(--canvas);
+  container: main-view / inline-size;
+  border-radius: 21px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+  box-shadow: 0 1px 7px #171f2905;
   display: flex;
   flex-direction: column;
+  position: relative;
+}
+.shell-toolbar {
+  display: flex;
   align-items: center;
-  gap: var(--spacing-xs);
-  margin: var(--spacing-xs) var(--spacing-sm);
-  padding: var(--spacing-sm) 0;
-  border-radius: var(--radius-md);
-  color: var(--color-text-tertiary);
-  transition:
-    background-color 0.15s ease,
-    color 0.15s ease;
+  height: 52px;
+  flex: none;
+  gap: 10px;
+  background: transparent;
+  padding-inline: var(--gutter);
 }
-
-.sidebar__item:hover {
-  background-color: var(--color-hover-bg);
-  color: var(--color-text-secondary);
-}
-
-/* 选中态：绿色图标文字 + 浅色背景块 */
-.sidebar__item--active,
-.sidebar__item--active:hover {
-  background-color: var(--color-primary-light);
-  color: var(--color-primary);
-}
-
-.sidebar__icon {
-  width: var(--nav-icon-size);
-  height: var(--nav-icon-size);
-}
-
-.sidebar__label {
-  font-size: var(--font-size-sm);
-  line-height: 1.2;
-  text-align: center;
-  /* 4 字以上标签自动换两行，保持窄栏不破版 */
-  max-width: calc(var(--sidebar-width) - var(--spacing-md));
-  word-break: break-all;
-}
-
-.sidebar__item--bottom {
-  margin-top: auto;
-}
-
-.app-layout__content {
-  padding: 0;
-}
-
-/* ===== 占位页 ===== */
-.page-placeholder {
-  max-width: 960px;
-  margin: var(--spacing-lg) auto;
-  padding: var(--spacing-xl);
-  background-color: var(--color-bg-white);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-}
-
-.page-placeholder__title {
+.shell-toolbar h1 {
   font-size: var(--font-size-xl);
-  font-weight: 600;
-  margin-bottom: var(--spacing-md);
+  letter-spacing: -0.02em;
+  font-weight: 655;
+}
+.shell-toolbar .region {
+  display: flex;
+  gap: 13px;
+  align-items: center;
+  font-size: var(--font-size-sm);
+  color: var(--muted);
+}
+.region:before {
+  content: '';
+  width: 1px;
+  height: 14px;
+  background: color-mix(in srgb, var(--ink) 15%, transparent);
 }
 
-.page-placeholder__desc {
-  color: var(--color-text-secondary);
-  line-height: 1.6;
+.bell {
+  position: relative;
+}
+.bell i {
+  width: 8px;
+  height: 8px;
+  background: var(--brand);
+  border-radius: 50%;
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  border: 1px solid var(--panel);
+}
+.shell-toolbar .top-action {
+  height: 36px;
+  padding-inline: 17px;
+  gap: 7px;
+}
+.tool-icons {
+  display: flex;
+  gap: 5px;
+}
+.shell-toolbar .refresh[aria-busy='true'] {
+  color: var(--brand);
+  opacity: 0.88;
+}
+.main-view > main {
+  overflow: auto;
+  min-width: 0;
+  flex: 1;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--muted) 34%, transparent) transparent;
+}
+.body-inner {
+  max-width: 1620px;
+  margin: auto;
+  padding: 0 var(--gutter) var(--panel-padding);
+}
+.page-in {
+  animation: page-in 0.23s cubic-bezier(0.22, 0.7, 0.25, 1);
+}
+@keyframes page-in {
+  from {
+    opacity: 0.48;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }

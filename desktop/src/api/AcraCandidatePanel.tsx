@@ -1,3 +1,4 @@
+import {useSearchParams} from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import { Table, type Column } from "../components/ui/Table";
 import { Tag } from "../components/ui/Tag";
@@ -35,8 +36,18 @@ const products=["超级粉煤灰","超级掺合料","管桩免压蒸掺合料"];
 type Search={batch_id:string;code:string;uen:string;name:string;product:string;side:""|"primary"|"secondary"};
 const emptySearch:Search={batch_id:"",code:"",uen:"",name:"",product:"",side:""};
 
-export function AcraCandidatePanel(){
-  const [status,setStatus]=useState("");
+export function AcraCandidatePanel({routeFilters=false}:{routeFilters?:boolean}){
+  const [params,setParams]=useSearchParams();
+  const [localStatus,setLocalStatus]=useState("");
+  const routeStatus=params.get('review')||'';
+  const status=routeFilters?(['pending','evidence_usable','rejected','needs_supplement'].includes(routeStatus)?routeStatus:''):localStatus;
+  function setStatus(value:string){
+    if(!routeFilters){setLocalStatus(value);return;}
+    const next=new URLSearchParams(params);
+    if(value)next.set('review',value);else next.delete('review');
+    setParams(next);
+  }
+  useEffect(()=>{setOffset(0);setSelected(null);},[status]);
   const [since,setSince]=useState("");
   const [offset,setOffset]=useState(0);
   const [source,setSource]=useState("");

@@ -459,3 +459,29 @@ def test_wide_background_does_not_enable_daily_dispatch(monkeypatch, tmp_path):
 
     assert host.window_scheduler(tmp_path, 'connection', lambda: 42) == 42
     assert calls == [('wide', True), ('wide_after_disable', False), ('daily', False)]
+
+
+def test_retire_previous_build_only_after_window_closes(monkeypatch, tmp_path):
+    from pathlib import Path
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / 'scripts'))
+    import dev_acra_automation as host
+
+    visible = iter([True, False])
+    builds = iter([{'desktop_sha256':'r20'}, {'desktop_sha256':'r21'}])
+    retired = []
+    class SchedulerThread:
+        def __init__(self, *, name, target):
+            self.name = name
+        def start(self):
+            pass
+        def join(self):
+            retired.append(self.name)
+
+    monkeypatch.setattr(host, 'Thread', SchedulerThread)
+    monkeypatch.setattr(host, 'check_artifact', lambda:next(builds))
+    monkeypatch.setattr(host, 'artifact_path', lambda profile:profile['desktop_sha256'])
+    monkeypatch.setattr(host, 'existing_dev_window', lambda *_:next(visible))
+    monkeypatch.setattr(host.workspaces, 'read_json', lambda _:dict(desktop_sha256='r21'))
+    monkeypatch.setattr(host, 'validate_local', lambda _:pytest.fail('must retire before new dispatch'))
+    assert host.window_scheduler(tmp_path, {}, lambda:42, desktop_sha256='r20') == 42
+    assert retired == ['acra-standing-scheduler','overture-source-work']

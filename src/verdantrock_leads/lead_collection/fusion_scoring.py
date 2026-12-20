@@ -25,7 +25,9 @@ class ScoringRules(SafeModel):
     freshness_days: int = Field(default=30, ge=1, le=365)
     industry_priority: dict[str, Literal['P1', 'P2', 'P3']] = Field(default_factory=dict)
     map_category_priority: dict[str, Literal['P1', 'P2', 'P3']] = Field(default_factory=dict)
-    application_terms: tuple[str, ...] = ('ready mix concrete','precast concrete','spun pile','混凝土','管桩','胶凝材料','矿物掺合料')
+    application_terms: tuple[str, ...] = ('ready mix concrete','ready mixed concrete','precast concrete','spun pile',
+        'phc piles','concrete products','cement grinding','portland cement','dry mix mortar','fibre cement board',
+        'jet grouting','soil stabilisation','mine backfill','混凝土','管桩','复合胶凝材料','水泥','砂浆','地基固化','矿山充填')
 
     @field_validator('application_terms')
     @classmethod

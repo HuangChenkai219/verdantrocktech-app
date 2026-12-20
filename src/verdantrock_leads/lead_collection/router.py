@@ -1,4 +1,5 @@
 """Pure multi-provider planning; never issues authorizations or network calls."""
+from collections.abc import Iterable
 from pathlib import Path
 from decimal import Decimal
 from typing import Literal
@@ -11,7 +12,7 @@ from ..search_planning.planner import usage_snapshot
 from ..search_planning.catalog import load_catalog
 from ..search_planning.geography import load_boundary
 from ..scanning import build_tiles
-from .contracts import CollectionScope, PlanLimits, PlanSnapshot, SourceTask, fingerprint, stable_id, Purpose
+from .contracts import CollectionScope, PlanLimits, PlanSnapshot, SourceTask, fingerprint, stable_id, Purpose, REQUIRED_COMPANY_FIELDS
 from .errors import LeadError, safe_boundary
 
 CAPABILITIES = {'sg_acra': {'registry_identity'}, 'osm': {'place_discovery', 'facility_discovery'},
@@ -67,6 +68,49 @@ class CountrySourceRouter:
             raise LeadError('invalid_input') from None
 
     @staticmethod
+    def plan_china(config_dir, *, country_code, provider):
+        """Mainland housing bureau lists, with the newer qualification edition first."""
+        if country_code != 'CN' or provider != 'cn_gd_readymix':
+            raise LeadError('scope_not_configured')
+        country = load_catalog(config_dir).country(country_code)
+        if not country.enabled or country.status == 'paused':
+            raise LeadError('scope_not_configured')
+        return ('yf_active','zj_notice','zj_xls','zj_history')
+
+    @staticmethod
+    def plan_vietnam(config_dir, *, country_code, provider):
+        if country_code!='VN' or provider not in ('vn_materials','vn_yellowpages','vn_provincial'):
+            raise LeadError('scope_not_configured')
+        country=load_catalog(config_dir).country(country_code)
+        if not country.enabled or country.status=='paused':
+            raise LeadError('scope_not_configured')
+        if provider=='vn_provincial':
+            return ('production_4','production_5','conformity_8','registration_143','conformity_1','enterprises_12')
+        if provider=='vn_yellowpages':
+            return ('491959','3092245','67210')
+        return ('asem','institute','prices','camau','angiang','ag_index')
+
+    @staticmethod
+    def plan_cidb(config_dir, *, country_code, provider):
+        if country_code != 'MY' or provider != 'cidb':
+            raise LeadError('scope_not_configured')
+        country = load_catalog(config_dir).country(country_code)
+        if not country.enabled or country.status == 'paused':
+            raise LeadError('scope_not_configured')
+        return ('book', 'local', 'online')
+
+    @staticmethod
+    def plan_myhijau(config_dir, *, country_code, provider, available_requests):
+        """MY is a national product directory, independent of map tiles and SG grants."""
+        from .myhijau import GROUPS
+        if country_code!='MY' or provider!='myhijau':
+            raise LeadError('scope_not_configured')
+        country=load_catalog(config_dir).country(country_code)
+        if not country.enabled or country.status=='paused':
+            raise LeadError('scope_not_configured')
+        return dict(groups=GROUPS, max_requests=min(100,max(0,available_requests)))
+
+    @staticmethod
     def plan_acra_batch(config_dir, selection, limits, batch_id):
         """ACRA identity planning uses explicit datasets and needs no map geometry."""
         from ..b2b_sources.acra.collection_plan import preview
@@ -85,13 +129,50 @@ class CountrySourceRouter:
                 raise LeadError('invalid_input')
         return self.plan(scope, limits=limits, fusion_mode=mode)
 
+    def _region(self, scope: CollectionScope):
+        region = self.config.regions.get(scope.region)
+        if not region or region.country_code != scope.country_code or not set(scope.industries) <= set(region.industries):
+            raise LeadError('scope_not_configured')
+        return region
+
+    def plan_missing_company_fields(self, scope: CollectionScope, missing_fields: Iterable[str], *, limits: PlanLimits):
+        """Narrow an existing dry run to uncovered fields without granting source access."""
+        missing = set(missing_fields)
+        if scope.country_code != 'SG' or not missing <= set(REQUIRED_COMPANY_FIELDS):
+            raise LeadError('invalid_input')
+        self._region(scope)
+        wanted = {'name': 'registry_identity', 'address': 'place_discovery'}
+        wanted_purposes = {purpose for field, purpose in wanted.items() if field in missing}
+        purposes = [purpose for purpose in scope.purposes if purpose in wanted_purposes]
+        selected = self.config.providers if scope.providers is None else scope.providers
+        providers = [provider for provider in selected
+                     if provider in self.config.providers and self.config.providers[provider].enabled
+                     and set(purposes).intersection(self.config.providers[provider].capabilities)]
+        plan = None
+        if providers:
+            narrowed = scope.model_copy(update=dict(purposes=purposes, providers=providers))
+            plan = self.plan(narrowed, limits=limits).model_dump(mode='json')
+
+        # The attended website workflow has its own exact pages and field grant.
+        # These selectors are advice for that review, never a Worker task.
+        from ..worker.contracts import SG_WEBSITE_PROVIDER
+
+        website_fields = []
+        if 'contact_evidence' in scope.purposes and (scope.providers is None or SG_WEBSITE_PROVIDER in scope.providers):
+            from ..enrichment.fusion import WEBSITE_COLLECTION_FIELDS
+
+            for field, selectors in (('name', ('company_name',)), ('company_type', ('industry_category', 'business_role')),
+                                     ('business_contact', ('phone', 'email'))):
+                if field in missing:
+                    website_fields.extend(selector for selector in selectors if selector in WEBSITE_COLLECTION_FIELDS)
+        return dict(plan=plan, website_fields_for_review=website_fields,
+                    actual_requests=0, authorization_created=False, worker_started=False)
+
     @safe_boundary
     def plan(self, scope: CollectionScope, *, limits: PlanLimits | None = None,
              fusion_mode: FusionMode | None = None) -> PlanSnapshot:
         limits = limits or PlanLimits()
-        region = self.config.regions.get(scope.region)
-        if not region or region.country_code != scope.country_code or not set(scope.industries) <= set(region.industries):
-            raise LeadError('scope_not_configured')
+        region = self._region(scope)
         # Pin the cached geography: a named city point is not an administrative polygon.
         catalog = load_catalog(self.directory)
         area = catalog.area(region.parent_area_id)

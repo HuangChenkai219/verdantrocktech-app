@@ -3,5 +3,9 @@
   "identifier": "main-local-only",
   "description": "Local main window: closed M3/CRM/R&D operations; user-selected bounded document upload and new file save. No generic HTTP, shell or filesystem commands.",
   "windows": ["main"],
-  "permissions": ["allow-api-read","allow-api-review","allow-api-export","allow-api-config","allow-api-control","allow-api-crm","allow-api-material","allow-api-system","allow-api-workspace","allow-api-acra-csv","allow-api-owner"]
+  "permissions": [
+    "allow-api-read","allow-api-review","allow-api-export","allow-api-config","allow-api-control","allow-api-crm","allow-api-material","allow-api-system","allow-api-workspace","allow-api-acra-csv","allow-api-owner",
+    "core:window:allow-minimize","core:window:allow-toggle-maximize","core:window:allow-is-maximized",
+    "core:window:allow-close","core:window:allow-start-dragging","core:window:allow-internal-toggle-maximize"
+  ]
 }

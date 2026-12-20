@@ -18,7 +18,17 @@ if (Test-Path "$toolsRoot\msvc\VC\Tools\MSVC") {
     $env:LIB = "$($vcDir.FullName)\lib\x64;$sdkRoot\Lib\$($sdkDir.Name)\ucrt\x64;$sdkRoot\Lib\$($sdkDir.Name)\um\x64"
 }
 switch ($Action) {
-    'build' { npm.cmd run tauri -- build --debug --no-bundle; exit $LASTEXITCODE }
+    'build' {
+        npm.cmd run tauri -- build --debug --no-bundle
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        # Never select a build automatically. Collect only older, unpinned packages.
+        $python = Join-Path $repoRoot '.venv/Scripts/python.exe'
+        if (Test-Path -LiteralPath $python -PathType Leaf) {
+            & $python -I -B (Join-Path $PSScriptRoot 'retain_windows_builds.py') --apply
+            if ($LASTEXITCODE -ne 0) { Write-Warning 'Retention skipped. Verify the current and previous package manifests.' }
+        }
+        exit 0
+    }
     'dev' { npm.cmd run desktop:dev; exit $LASTEXITCODE }
     'test' { npm.cmd test; exit $LASTEXITCODE }
     'rust-test' { cargo test --manifest-path src-tauri/Cargo.toml --features custom-protocol; exit $LASTEXITCODE }

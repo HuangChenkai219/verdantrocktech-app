@@ -366,6 +366,42 @@ def test_country_limited_admin_cannot_change_global_emergency_gate(env):
             EmergencyBody(provider='*',stopped=False,reason='Must not reopen other country gate'),'1')
 
 
+def test_bound_owner_stop_only_across_workspace(env):
+    from verdantrock_leads.worker.autonomy_contracts import EmergencyBody
+    mgmt=env['management']
+    user=mgmt.bootstrap_employee(EmployeeWrite(issuer='https://fixture.invalid',subject='owner-sg',
+        display_name='Bound owner',role='admin',countries=['SG']))
+    actor=Principal(employee_id=user['id'],role='admin',countries=['SG'])
+    control=env['control']
+    check=lambda db:mgmt.get(actor.employee_id,con=db)
+    stop=EmergencyBody(provider='*',stopped=True,reason='Protect workspace')
+    state=control.emergency_status(actor,verify_owner=check)
+    assert state['can_stop'] and not state['can_reopen']
+    with pytest.raises(ApiError,match='scope_forbidden'):
+        control.emergency(actor,'wrong-owner',stop,'0',verify_owner=lambda _:None)
+    receipt=control.emergency(actor,'owner-stop',stop,'0',verify_owner=check)
+    assert receipt['resource']['stopped']
+    assert control.emergency(actor,'owner-stop',stop,'0',verify_owner=check)==receipt
+    with pytest.raises(ApiError,match='scope_forbidden'):
+        control.emergency(actor,'owner-reopen',stop.model_copy(update={'stopped':False}),'1',verify_owner=check)
+    assert env['worker'].emergency_state()['stopped']
+
+
+def test_joint_schedule_at_creation_uses_both_original_providers(env):
+    from verdantrock_leads.worker.autonomy import CollectionControlService
+    worker=env['worker']
+    env['control']=CollectionControlService(worker,env['management'],fixture_providers=['fixture','fixture_b'])
+    worker.set_source_policy('fixture_b',approved=True,license_version='fixture-v1')
+    grant(env,provider_ids=['fixture','fixture_b'])
+    create(env,provider_ids=['fixture','fixture_b'],targets=[dict(country_code='SG')],
+           schedule=dict(enabled=True,timezone='UTC',local_times=['01:00:02']))
+    assert Worker(worker).run_once() and Worker(worker).run_once()
+    env['now'][0]+=timedelta(seconds=2)
+    runs=worker.tick()
+    assert {worker.run(k)['spec']['provider'] for k in runs}=={'fixture','fixture_b'}
+    assert not worker.tick()
+
+
 def test_receipt_replay_rechecks_current_country_scope(env):
     grant(env); receipt=create(env)
     actor=env['actors']['researcher']

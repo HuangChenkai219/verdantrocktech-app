@@ -13,6 +13,7 @@ from ..enrichment.http import validate_url
 from . import CONTRACT_VERSION
 
 Purpose = Literal['registry_identity', 'place_discovery', 'facility_discovery', 'contact_evidence']
+REQUIRED_COMPANY_FIELDS = ('name', 'address', 'company_type', 'business_contact')
 Kind = Literal['registry_candidate', 'map_place', 'suspected_facility', 'confirmed_facility', 'sales_customer']
 
 

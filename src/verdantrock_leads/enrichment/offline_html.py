@@ -3,14 +3,14 @@
 from __future__ import annotations
 
 import codecs
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 from hashlib import sha256
 import json
 import platform
 import re
 from urllib.parse import urljoin, urlsplit
 
-from .contacts import extract_contacts
+from .contacts import ContactParse, extract_contacts
 from .extractor import Page, _Parser
 from .http import validate_url
 
@@ -91,6 +91,8 @@ class OfflineResult:
     products: tuple[StructuredProduct, ...] = ()
     content_sha256: str = ''
     page_id: str = ''
+    # Parser diagnostics only. Rejected values must never become proposals or logs.
+    contact_parses: tuple[ContactParse, ...] = field(default=(), repr=False)
 
     def field_status(self, field: str) -> str:
         distinct = {item.value for item in self.observations if item.field == field}
@@ -133,6 +135,7 @@ class _OfflineParser(_Parser):
         self.page_id, self.digest, self.country = page_id, digest, country
         self.issues = set()
         self.observations = []
+        self.contact_parses = []
         self.ignored = []
         self.script_count = 0
         self.jsonld_root = ''
@@ -249,7 +252,14 @@ class _OfflineParser(_Parser):
         return value
 
     def _contact_observations(self, fragment, locator, method):
-        values = extract_contacts(fragment, self.host, self.country)
+        def remember(item):
+            if len(self.contact_parses) >= 256:
+                self.issues.add('contact_parse_limit')
+                return
+            self.contact_parses.append(replace(item, page_id=self.page_id,
+                                               content_sha256=self.digest, method=method, locator=locator))
+
+        values = extract_contacts(fragment, self.host, self.country, on_parse=remember)
         for key in ('email', 'phone'):
             for value in values[key]:
                 self._record(key, value, method, locator)
@@ -468,4 +478,4 @@ def parse_offline_html(url: str, body: bytes, *, country: str, page_id: str = ''
     status = 'partial' if parser.issues else 'parsed'
     return OfflineResult(parser.page, status, tuple(sorted(parser.issues)), tuple(parser.observations), codec,
                          tuple(parser.blocks), tuple(row for row in parser.rows if row.table not in parser.invalid_tables),
-                         tuple(parser.products), parser.digest, page_id)
+                         tuple(parser.products), parser.digest, page_id, tuple(parser.contact_parses))

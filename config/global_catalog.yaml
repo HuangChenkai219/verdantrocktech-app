@@ -2161,7 +2161,7 @@ industries:
   - equipment manufacturer
   countries: []
   rule_version: '5.0'
-  enabled: true
+  enabled: false
   business_role: producer
 - id: slag_powder_manufacturer
   name_en: Slag Powder Manufacturer
@@ -2176,7 +2176,7 @@ industries:
   - equipment manufacturer
   countries: []
   rule_version: '5.0'
-  enabled: true
+  enabled: false
   business_role: producer
 - id: mineral_admixture_manufacturer
   name_en: Mineral Admixture Manufacturer
@@ -2193,7 +2193,7 @@ industries:
   - equipment manufacturer
   countries: []
   rule_version: '5.0'
-  enabled: true
+  enabled: false
   business_role: producer
 - id: cement_manufacturer
   name_en: Cement Manufacturer
@@ -2306,7 +2306,7 @@ industries:
   - equipment manufacturer
   countries: []
   rule_version: '5.0'
-  enabled: true
+  enabled: false
   business_role: distributor
 - id: construction_materials_distributor
   name_en: Construction Materials Distributor
@@ -2323,9 +2323,534 @@ industries:
   - equipment manufacturer
   countries: []
   rule_version: '5.0'
-  enabled: true
+  enabled: false
   business_role: distributor
+- id: cementitious_ground_treatment
+  name_en: Cement grouting, stabilisation and backfill
+  name_zh: 专项工程应用
+  priority: P2
+  keyword_group_id: cementitious_ground_treatment
+  legacy_industry_id: construction_materials
+  synonyms: [jet grouting, soil stabilisation, mine backfill]
+  exclusions: [equipment rental, equipment manufacturer]
+  countries: []
+  rule_version: '5.0'
+  enabled: true
+  business_role: contractor
 keywords:
+- industry_id: cementitious_ground_treatment
+  language: en
+  text: jet grouting
+  country_codes: []
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: MY-LEAD-COVERAGE-02
+  enabled: true
+- industry_id: cementitious_ground_treatment
+  language: en
+  text: cement grouting
+  country_codes: []
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: MY-LEAD-COVERAGE-02
+  enabled: true
+- industry_id: cementitious_ground_treatment
+  language: en
+  text: soil stabilisation
+  country_codes: []
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: MY-LEAD-COVERAGE-02
+  enabled: true
+- industry_id: cementitious_ground_treatment
+  language: en
+  text: cemented paste backfill
+  country_codes: []
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: MY-LEAD-COVERAGE-02
+  enabled: true
+- industry_id: cementitious_ground_treatment
+  language: en
+  text: mine backfill
+  country_codes: []
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: MY-LEAD-COVERAGE-02
+  enabled: true
+- industry_id: cementitious_ground_treatment
+  language: en
+  text: cement deep mixing
+  country_codes: []
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: MY-LEAD-COVERAGE-02
+  enabled: true
+- industry_id: cementitious_ground_treatment
+  language: en
+  text: flowable fill
+  country_codes: []
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: MY-LEAD-COVERAGE-02
+  enabled: true
+- industry_id: cementitious_ground_treatment
+  language: ms
+  text: penstabilan tanah
+  country_codes: []
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: MY-LEAD-COVERAGE-02
+  enabled: true
+- industry_id: cementitious_ground_treatment
+  language: ms
+  text: grout simen
+  country_codes: []
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: MY-LEAD-COVERAGE-02
+  enabled: true
+- industry_id: cementitious_ground_treatment
+  language: zh
+  text: 高压旋喷注浆
+  country_codes: []
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: MY-LEAD-COVERAGE-02
+  enabled: true
+- industry_id: cementitious_ground_treatment
+  language: zh
+  text: 地基固化
+  country_codes: []
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: MY-LEAD-COVERAGE-02
+  enabled: true
+- industry_id: cementitious_ground_treatment
+  language: zh
+  text: 矿山充填
+  country_codes: []
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: MY-LEAD-COVERAGE-02
+  enabled: true
+- industry_id: cementitious_ground_treatment
+  language: zh
+  text: 水泥土搅拌
+  country_codes: []
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: MY-LEAD-COVERAGE-02
+  enabled: true
+- industry_id: ready_mix_concrete_manufacturer
+  language: en
+  text: low carbon concrete
+  country_codes: []
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: MY-LEAD-COVERAGE-02
+  enabled: true
+- industry_id: ready_mix_concrete_manufacturer
+  language: en
+  text: high performance concrete
+  country_codes: []
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: MY-LEAD-COVERAGE-02
+  enabled: true
+- industry_id: ready_mix_concrete_manufacturer
+  language: en
+  text: site mixed concrete
+  country_codes: []
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: MY-LEAD-COVERAGE-02
+  enabled: true
+- industry_id: ready_mix_concrete_manufacturer
+  language: en
+  text: UHPC
+  country_codes: []
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: MY-LEAD-COVERAGE-02
+  enabled: true
+- industry_id: ready_mix_concrete_manufacturer
+  language: ms
+  text: konkrit siap campur
+  country_codes: []
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: MY-LEAD-COVERAGE-02
+  enabled: true
+- industry_id: ready_mix_concrete_manufacturer
+  language: zh
+  text: 自拌混凝土
+  country_codes: []
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: MY-LEAD-COVERAGE-02
+  enabled: true
+- industry_id: ready_mix_concrete_manufacturer
+  language: zh
+  text: 低碳混凝土
+  country_codes: []
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: MY-LEAD-COVERAGE-02
+  enabled: true
+- industry_id: ready_mix_concrete_manufacturer
+  language: zh
+  text: 高性能混凝土
+  country_codes: []
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: MY-LEAD-COVERAGE-02
+  enabled: true
+- industry_id: spun_pile_manufacturer
+  language: en
+  text: prestressed spun concrete piles
+  country_codes: []
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: MY-LEAD-COVERAGE-02
+  enabled: true
+- industry_id: spun_pile_manufacturer
+  language: en
+  text: PHC piles
+  country_codes: []
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: MY-LEAD-COVERAGE-02
+  enabled: true
+- industry_id: spun_pile_manufacturer
+  language: en
+  text: spun concrete poles
+  country_codes: []
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: MY-LEAD-COVERAGE-02
+  enabled: true
+- industry_id: spun_pile_manufacturer
+  language: en
+  text: prestressed concrete poles
+  country_codes: []
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: MY-LEAD-COVERAGE-02
+  enabled: true
+- industry_id: spun_pile_manufacturer
+  language: ms
+  text: tiang konkrit berputar
+  country_codes: []
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: MY-LEAD-COVERAGE-02
+  enabled: true
+- industry_id: spun_pile_manufacturer
+  language: zh
+  text: 离心电杆
+  country_codes: []
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: MY-LEAD-COVERAGE-02
+  enabled: true
+- industry_id: spun_pile_manufacturer
+  language: zh
+  text: 预应力高强混凝土管桩
+  country_codes: []
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: MY-LEAD-COVERAGE-02
+  enabled: true
+- industry_id: precast_concrete_manufacturer
+  language: en
+  text: precast concrete sleepers
+  country_codes: []
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: MY-LEAD-COVERAGE-02
+  enabled: true
+- industry_id: precast_concrete_manufacturer
+  language: en
+  text: concrete culverts
+  country_codes: []
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: MY-LEAD-COVERAGE-02
+  enabled: true
+- industry_id: precast_concrete_manufacturer
+  language: en
+  text: precast concrete wall panels
+  country_codes: []
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: MY-LEAD-COVERAGE-02
+  enabled: true
+- industry_id: precast_concrete_manufacturer
+  language: en
+  text: concrete square piles
+  country_codes: []
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: MY-LEAD-COVERAGE-02
+  enabled: true
+- industry_id: precast_concrete_manufacturer
+  language: en
+  text: concrete pavers
+  country_codes: []
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: MY-LEAD-COVERAGE-02
+  enabled: true
+- industry_id: precast_concrete_manufacturer
+  language: ms
+  text: paip konkrit
+  country_codes: []
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: MY-LEAD-COVERAGE-02
+  enabled: true
+- industry_id: precast_concrete_manufacturer
+  language: zh
+  text: 混凝土轨枕
+  country_codes: []
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: MY-LEAD-COVERAGE-02
+  enabled: true
+- industry_id: precast_concrete_manufacturer
+  language: zh
+  text: 预制管涵
+  country_codes: []
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: MY-LEAD-COVERAGE-02
+  enabled: true
+- industry_id: precast_concrete_manufacturer
+  language: zh
+  text: 预制方桩
+  country_codes: []
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: MY-LEAD-COVERAGE-02
+  enabled: true
+- industry_id: precast_concrete_manufacturer
+  language: zh
+  text: 混凝土铺路砖
+  country_codes: []
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: MY-LEAD-COVERAGE-02
+  enabled: true
+- industry_id: cement_manufacturer
+  language: en
+  text: blended binder
+  country_codes: []
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: MY-LEAD-COVERAGE-02
+  enabled: true
+- industry_id: cement_manufacturer
+  language: en
+  text: low carbon cement
+  country_codes: []
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: MY-LEAD-COVERAGE-02
+  enabled: true
+- industry_id: cement_manufacturer
+  language: en
+  text: blended cement
+  country_codes: []
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: MY-LEAD-COVERAGE-02
+  enabled: true
+- industry_id: cement_manufacturer
+  language: en
+  text: cement grinding plant
+  country_codes: []
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: MY-LEAD-COVERAGE-02
+  enabled: true
+- industry_id: cement_manufacturer
+  language: zh
+  text: 复合胶凝材料
+  country_codes: []
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: MY-LEAD-COVERAGE-02
+  enabled: true
+- industry_id: cement_manufacturer
+  language: zh
+  text: 水泥粉磨站
+  country_codes: []
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: MY-LEAD-COVERAGE-02
+  enabled: true
+- industry_id: building_materials_manufacturer
+  language: en
+  text: fibre cement board
+  country_codes: []
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: MY-LEAD-COVERAGE-02
+  enabled: true
+- industry_id: building_materials_manufacturer
+  language: en
+  text: autoclaved aerated concrete
+  country_codes: []
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: MY-LEAD-COVERAGE-02
+  enabled: true
+- industry_id: building_materials_manufacturer
+  language: en
+  text: concrete masonry units
+  country_codes: []
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: MY-LEAD-COVERAGE-02
+  enabled: true
+- industry_id: building_materials_manufacturer
+  language: en
+  text: cement bricks
+  country_codes: []
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: MY-LEAD-COVERAGE-02
+  enabled: true
+- industry_id: building_materials_manufacturer
+  language: ms
+  text: bata simen
+  country_codes: []
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: MY-LEAD-COVERAGE-02
+  enabled: true
+- industry_id: building_materials_manufacturer
+  language: zh
+  text: 纤维水泥板
+  country_codes: []
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: MY-LEAD-COVERAGE-02
+  enabled: true
+- industry_id: building_materials_manufacturer
+  language: zh
+  text: 加气混凝土
+  country_codes: []
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: MY-LEAD-COVERAGE-02
+  enabled: true
+- industry_id: dry_mix_mortar_manufacturer
+  language: en
+  text: cementitious grout
+  country_codes: []
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: MY-LEAD-COVERAGE-02
+  enabled: true
+- industry_id: dry_mix_mortar_manufacturer
+  language: en
+  text: cementitious repair mortar
+  country_codes: []
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: MY-LEAD-COVERAGE-02
+  enabled: true
+- industry_id: dry_mix_mortar_manufacturer
+  language: en
+  text: cementitious screed
+  country_codes: []
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: MY-LEAD-COVERAGE-02
+  enabled: true
+- industry_id: dry_mix_mortar_manufacturer
+  language: en
+  text: non shrink grout
+  country_codes: []
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: MY-LEAD-COVERAGE-02
+  enabled: true
+- industry_id: dry_mix_mortar_manufacturer
+  language: zh
+  text: 水泥基灌浆料
+  country_codes: []
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: MY-LEAD-COVERAGE-02
+  enabled: true
+- industry_id: dry_mix_mortar_manufacturer
+  language: zh
+  text: 水泥基修补砂浆
+  country_codes: []
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: MY-LEAD-COVERAGE-02
+  enabled: true
 - industry_id: ready_mix_concrete_manufacturer
   language: en
   text: ready mix concrete
@@ -4530,8 +5055,8 @@ keywords:
   - VN
   area_id: null
   kind: positive
-  status: pending_review
-  evidence: Proposed translation, requires local industry reviewer
+  status: reviewed
+  evidence: VN-LEAD-SOURCE-01
   enabled: true
 - industry_id: ready_mix_concrete_manufacturer
   language: th
@@ -4552,6 +5077,510 @@ keywords:
   kind: positive
   status: pending_review
   evidence: Proposed translation, requires local industry reviewer
+  enabled: true
+- industry_id: spun_pile_manufacturer
+  language: vi
+  text: cọc bê tông ly tâm
+  country_codes: [VN]
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: VN-LEAD-SOURCE-01
+  enabled: true
+- industry_id: spun_pile_manufacturer
+  language: vi
+  text: cọc PHC
+  country_codes: [VN]
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: VN-LEAD-SOURCE-01
+  enabled: true
+- industry_id: spun_pile_manufacturer
+  language: vi
+  text: cọc PC
+  country_codes: [VN]
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: VN-LEAD-SOURCE-01
+  enabled: true
+- industry_id: spun_pile_manufacturer
+  language: vi
+  text: cọc ống ly tâm
+  country_codes: [VN]
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: VN-LEAD-SOURCE-01
+  enabled: true
+- industry_id: spun_pile_manufacturer
+  language: vi
+  text: bê tông ly tâm
+  country_codes: [VN]
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: VN-LEAD-SOURCE-01
+  enabled: true
+- industry_id: spun_pile_manufacturer
+  language: vi
+  text: cột điện ly tâm
+  country_codes: [VN]
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: VN-LEAD-SOURCE-01
+  enabled: true
+- industry_id: spun_pile_manufacturer
+  language: vi
+  text: cọc dự ứng lực PHC
+  country_codes: [VN]
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: VN-LEAD-SOURCE-01
+  enabled: true
+- industry_id: precast_concrete_manufacturer
+  language: vi
+  text: cấu kiện bê tông
+  country_codes: [VN]
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: VN-LEAD-SOURCE-01
+  enabled: true
+- industry_id: precast_concrete_manufacturer
+  language: vi
+  text: cấu kiện đúc sẵn
+  country_codes: [VN]
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: VN-LEAD-SOURCE-01
+  enabled: true
+- industry_id: precast_concrete_manufacturer
+  language: vi
+  text: bê tông đúc sẵn
+  country_codes: [VN]
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: VN-LEAD-SOURCE-01
+  enabled: true
+- industry_id: precast_concrete_manufacturer
+  language: vi
+  text: cống bê tông
+  country_codes: [VN]
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: VN-LEAD-SOURCE-01
+  enabled: true
+- industry_id: precast_concrete_manufacturer
+  language: vi
+  text: ống cống bê tông
+  country_codes: [VN]
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: VN-LEAD-SOURCE-01
+  enabled: true
+- industry_id: precast_concrete_manufacturer
+  language: vi
+  text: gạch bê tông
+  country_codes: [VN]
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: VN-LEAD-SOURCE-01
+  enabled: true
+- industry_id: precast_concrete_manufacturer
+  language: vi
+  text: cọc bê tông cốt thép
+  country_codes: [VN]
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: VN-LEAD-SOURCE-01
+  enabled: true
+- industry_id: precast_concrete_manufacturer
+  language: vi
+  text: cọc vuông
+  country_codes: [VN]
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: VN-LEAD-SOURCE-01
+  enabled: true
+- industry_id: precast_concrete_manufacturer
+  language: vi
+  text: bó vỉa bê tông
+  country_codes: [VN]
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: VN-LEAD-SOURCE-01
+  enabled: true
+- industry_id: precast_concrete_manufacturer
+  language: vi
+  text: cột điện bê tông
+  country_codes: [VN]
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: VN-LEAD-SOURCE-01
+  enabled: true
+- industry_id: precast_concrete_manufacturer
+  language: vi
+  text: phụ kiện bê tông
+  country_codes: [VN]
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: VN-LEAD-SOURCE-01
+  enabled: true
+- industry_id: precast_concrete_manufacturer
+  language: vi
+  text: con kê bê tông
+  country_codes: [VN]
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: VN-LEAD-SOURCE-01
+  enabled: true
+- industry_id: precast_concrete_manufacturer
+  language: vi
+  text: tấm tường bê tông
+  country_codes: [VN]
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: VN-LEAD-SOURCE-01
+  enabled: true
+- industry_id: precast_concrete_manufacturer
+  language: vi
+  text: hố ga bê tông
+  country_codes: [VN]
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: VN-LEAD-SOURCE-01
+  enabled: true
+- industry_id: precast_concrete_manufacturer
+  language: vi
+  text: bê tông dự ứng lực
+  country_codes: [VN]
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: VN-LEAD-SOURCE-01
+  enabled: true
+- industry_id: dry_mix_mortar_manufacturer
+  language: vi
+  text: vữa khô
+  country_codes: [VN]
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: VN-LEAD-SOURCE-01
+  enabled: true
+- industry_id: dry_mix_mortar_manufacturer
+  language: vi
+  text: vữa trộn sẵn
+  country_codes: [VN]
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: VN-LEAD-SOURCE-01
+  enabled: true
+- industry_id: dry_mix_mortar_manufacturer
+  language: vi
+  text: vữa xây
+  country_codes: [VN]
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: VN-LEAD-SOURCE-01
+  enabled: true
+- industry_id: dry_mix_mortar_manufacturer
+  language: vi
+  text: vữa tô
+  country_codes: [VN]
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: VN-LEAD-SOURCE-01
+  enabled: true
+- industry_id: dry_mix_mortar_manufacturer
+  language: vi
+  text: vữa không co ngót
+  country_codes: [VN]
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: VN-LEAD-SOURCE-01
+  enabled: true
+- industry_id: dry_mix_mortar_manufacturer
+  language: vi
+  text: vữa sửa chữa
+  country_codes: [VN]
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: VN-LEAD-SOURCE-01
+  enabled: true
+- industry_id: dry_mix_mortar_manufacturer
+  language: vi
+  text: keo dán gạch
+  country_codes: [VN]
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: VN-LEAD-SOURCE-01
+  enabled: true
+- industry_id: dry_mix_mortar_manufacturer
+  language: vi
+  text: tấm xi măng
+  country_codes: [VN]
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: VN-LEAD-SOURCE-01
+  enabled: true
+- industry_id: dry_mix_mortar_manufacturer
+  language: vi
+  text: bê tông khí chưng áp
+  country_codes: [VN]
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: VN-LEAD-SOURCE-01
+  enabled: true
+- industry_id: dry_mix_mortar_manufacturer
+  language: vi
+  text: gạch xi măng
+  country_codes: [VN]
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: VN-LEAD-SOURCE-01
+  enabled: true
+- industry_id: dry_mix_mortar_manufacturer
+  language: vi
+  text: gạch không nung
+  country_codes: [VN]
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: VN-LEAD-SOURCE-01
+  enabled: true
+- industry_id: dry_mix_mortar_manufacturer
+  language: vi
+  text: vữa xi măng
+  country_codes: [VN]
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: VN-LEAD-SOURCE-01
+  enabled: true
+- industry_id: cementitious_ground_treatment
+  language: vi
+  text: khoan phụt vữa
+  country_codes: [VN]
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: VN-LEAD-SOURCE-01
+  enabled: true
+- industry_id: cementitious_ground_treatment
+  language: vi
+  text: phun vữa áp lực
+  country_codes: [VN]
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: VN-LEAD-SOURCE-01
+  enabled: true
+- industry_id: cementitious_ground_treatment
+  language: vi
+  text: gia cố nền đất bằng xi măng
+  country_codes: [VN]
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: VN-LEAD-SOURCE-01
+  enabled: true
+- industry_id: cementitious_ground_treatment
+  language: vi
+  text: cọc xi măng đất
+  country_codes: [VN]
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: VN-LEAD-SOURCE-01
+  enabled: true
+- industry_id: cementitious_ground_treatment
+  language: vi
+  text: jet grouting
+  country_codes: [VN]
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: VN-LEAD-SOURCE-01
+  enabled: true
+- industry_id: cementitious_ground_treatment
+  language: vi
+  text: trộn sâu
+  country_codes: [VN]
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: VN-LEAD-SOURCE-01
+  enabled: true
+- industry_id: cementitious_ground_treatment
+  language: vi
+  text: bơm vữa gia cố
+  country_codes: [VN]
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: VN-LEAD-SOURCE-01
+  enabled: true
+- industry_id: cementitious_ground_treatment
+  language: vi
+  text: phun vữa xi măng
+  country_codes: [VN]
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: VN-LEAD-SOURCE-01
+  enabled: true
+- industry_id: ready_mix_concrete_manufacturer
+  language: vi
+  text: bê tông tươi
+  country_codes: [VN]
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: VN-LEAD-SOURCE-01
+  enabled: true
+- industry_id: ready_mix_concrete_manufacturer
+  language: vi
+  text: bê tông trộn sẵn
+  country_codes: [VN]
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: VN-LEAD-SOURCE-01
+  enabled: true
+- industry_id: ready_mix_concrete_manufacturer
+  language: vi
+  text: trạm trộn bê tông
+  country_codes: [VN]
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: VN-LEAD-SOURCE-01
+  enabled: true
+- industry_id: ready_mix_concrete_manufacturer
+  language: vi
+  text: bê tông cường độ cao
+  country_codes: [VN]
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: VN-LEAD-SOURCE-01
+  enabled: true
+- industry_id: ready_mix_concrete_manufacturer
+  language: vi
+  text: bê tông tự lèn
+  country_codes: [VN]
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: VN-LEAD-SOURCE-01
+  enabled: true
+- industry_id: ready_mix_concrete_manufacturer
+  language: vi
+  text: bê tông lạnh
+  country_codes: [VN]
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: VN-LEAD-SOURCE-01
+  enabled: true
+- industry_id: ready_mix_concrete_manufacturer
+  language: vi
+  text: bê tông nhẹ
+  country_codes: [VN]
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: VN-LEAD-SOURCE-01
+  enabled: true
+- industry_id: ready_mix_concrete_manufacturer
+  language: vi
+  text: bê tông siêu tính năng
+  country_codes: [VN]
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: VN-LEAD-SOURCE-01
+  enabled: true
+- industry_id: cement_manufacturer
+  language: vi
+  text: xi măng
+  country_codes: [VN]
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: VN-LEAD-SOURCE-01
+  enabled: true
+- industry_id: cement_manufacturer
+  language: vi
+  text: trạm nghiền xi măng
+  country_codes: [VN]
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: VN-LEAD-SOURCE-01
+  enabled: true
+- industry_id: cement_manufacturer
+  language: vi
+  text: nhà máy xi măng
+  country_codes: [VN]
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: VN-LEAD-SOURCE-01
+  enabled: true
+- industry_id: cement_manufacturer
+  language: vi
+  text: xi măng poóc lăng
+  country_codes: [VN]
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: VN-LEAD-SOURCE-01
+  enabled: true
+- industry_id: cement_manufacturer
+  language: vi
+  text: chất kết dính
+  country_codes: [VN]
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: VN-LEAD-SOURCE-01
+  enabled: true
+- industry_id: cement_manufacturer
+  language: vi
+  text: nghiền clinker
+  country_codes: [VN]
+  area_id: null
+  kind: positive
+  status: reviewed
+  evidence: VN-LEAD-SOURCE-01
   enabled: true
 settings:
   languages:

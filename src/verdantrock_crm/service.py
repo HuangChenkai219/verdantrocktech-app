@@ -256,19 +256,27 @@ class CrmService:
                         amounts[v['currency']]=amounts.get(v['currency'],Decimal('0'))+Decimal(v['amount']);stages[v['stage']]=stages.get(v['stage'],0)+1
                         bucket=stage_amounts.setdefault(v['stage'],{});bucket[v['currency']]=bucket.get(v['currency'],Decimal('0'))+Decimal(v['amount'])
                 counts['opportunities' if kind=='opportunity' else kind+'s']=count
+        # Only a completed, access-filtered scan can establish a zero won count.
+        stages.setdefault('won', 0)
         return dict(counts,classification_counts=classifications,owner_counts=owners,stage_amounts_by_currency={stage:{currency:format(amount,'.2f') for currency,amount in bucket.items()} for stage,bucket in stage_amounts.items()},amounts_by_currency={key:format(value,'.2f') for key,value in amounts.items()},stages=stages)
 
     def preview_link(self,actor,body):
         self._role(actor);lead_id=str(body.lead_id);projection=self._projection(actor,lead_id,preview=True)
         prefills=projection.get('prefills',{}) if projection.get('eligible') else {};reliable=[];names=[]
+        enterprise_id = projection.get('enterprise_id') if projection.get('eligible') else None
+        source_id = (prefills.get('registration_id') or '').strip().casefold()
         with self.repository.connect() as con:
             for row in self.repository.rows(con,'customer'):
                 if row['value']['country_code'] not in actor.countries or (actor.role=='sales' and row['value']['owner_id']!=actor.employee_id):continue
                 try:self._access(con,actor,row)
                 except ValueError:continue
                 v=row['value'];item=dict(id=row['id'],name=v['name'],revision=row['revision'])
-                if (prefills.get('registration_id') and v.get('registration_id','').strip().casefold()==prefills['registration_id'].strip().casefold()
-                        and v['country_code']==projection.get('country_code')):reliable.append(item)
+                target_id = v.get('registration_id','').strip().casefold()
+                target_enterprise = v.get('provenance',{}).get('enterprise_id')
+                exact_identity = (source_id == target_id if source_id else bool(enterprise_id and target_enterprise == enterprise_id))
+                if (exact_identity and (not enterprise_id or target_enterprise in {None, enterprise_id})
+                        and v['country_code']==projection.get('country_code')):
+                    reliable.append(item)
                 elif prefills.get('name') and v['name'].casefold()==prefills['name'].casefold():names.append(item)
             active=con.execute('SELECT link_id FROM crm_active_links WHERE lead_id=?',(lead_id,)).fetchone()
             current=None
@@ -296,7 +304,8 @@ class CrmService:
                     raise ValueError('identity_conflict')
                 source_id=str(projection.get('prefills',{}).get('registration_id') or '').strip().casefold()
                 target_id=customer['value'].get('registration_id','').strip().casefold()
-                if enterprise_id and (not source_id or source_id!=target_id):raise ValueError('identity_conflict')
+                if enterprise_id and (source_id != target_id if source_id else target_enterprise != enterprise_id):
+                    raise ValueError('identity_conflict')
                 if source_id:
                     if target_id and target_id!=source_id:raise ValueError('identity_conflict')
                     for candidate in self.repository.rows(con,'customer'):

@@ -22,6 +22,9 @@ from ..lead_collection.fusion_scoring import ScoringRules
 from ..lead_collection.relationships import RelationshipService
 
 
+LEGAL_NAME_MATCH_CAP = 100
+
+
 class FusionRelationshipCommand(SafeModel):
     action: Literal['confirm','reject','revoke']
     evidence_url: str | None = Field(default=None,min_length=1,max_length=1000)
@@ -37,13 +40,18 @@ class FusionRelationshipCommand(SafeModel):
         return self
 
 
-def candidate_observations(store, config_dir, *, enterprise_ids=(), case_ids=()):
+def candidate_observations(store, config_dir, *, enterprise_ids=(), case_ids=(), legal_name=None):
     if store is None:
         return (), False
     catalog = {row.shard:row.dataset_id for row in load_catalog(config_dir).datasets}
     result = []
-    rows, partial = store.fusion_observations(limit=None if enterprise_ids or case_ids else REGISTRY_OBSERVATION_CAP,
-        enterprise_ids=enterprise_ids,case_ids=case_ids)
+    selections = dict(enterprise_ids=enterprise_ids, case_ids=case_ids)
+    if legal_name is not None:
+        selections['legal_name'] = legal_name
+        limit = LEGAL_NAME_MATCH_CAP
+    else:
+        limit = None if enterprise_ids or case_ids else REGISTRY_OBSERVATION_CAP
+    rows, partial = store.fusion_observations(limit=limit, **selections)
     for item in rows:
         fields = item['fields']
         dataset = catalog[item['shard']]
@@ -79,7 +87,8 @@ def map_observations(leads):
 
 
 def install(app, *, require, ok, candidate_store, leads, formal=None, website_evidence=lambda _:(),
-            scoring=None, allow_scoring_save=False, allow_relationship_write=False, bca_history=None):
+            scoring=None, allow_scoring_save=False, allow_relationship_write=False, bca_history=None,
+            admission_website=lambda *_:(), daily_map=None):
     read = Depends(require('read'))
     config_dir = Path(getattr(app.state.settings,'config_dir',Path(__file__).resolve().parents[3]/'config'))
 
@@ -91,7 +100,7 @@ def install(app, *, require, ok, candidate_store, leads, formal=None, website_ev
         return FusionService(registry=registry,registry_lookup=registry,maps=lambda:map_observations(leads),
             relationships=leads.relationships if leads else lambda:(),
             rules=rules if rules is not None else scoring.current_rules() if scoring else load_rules(config_dir),
-            website=website_evidence)
+            website=website_evidence, admission_website=admission_website)
 
     def perform(request, fn):
         try:
@@ -151,6 +160,7 @@ def install(app, *, require, ok, candidate_store, leads, formal=None, website_ev
 
     @app.get('/v1/lead-fusion', response_model=Envelope[dict])
     def fusion_list(request:Request, principal=read, country_code:Literal['SG']='SG',mode:Mode='registry_first',
+            scope:Literal['formal','all']|None=None,
             text:Annotated[str|None,Query(max_length=200)]=None,region:Annotated[str|None,Query(max_length=100)]=None,
             industry:Annotated[str|None,Query(max_length=100)]=None,status:MatchStatus|None=None,
             min_value:Annotated[int|None,Query(ge=0,le=100)]=None,location_precision:LocationPrecision|None=None,
@@ -162,7 +172,15 @@ def install(app, *, require, ok, candidate_store, leads, formal=None, website_ev
                 offset=offset,limit=limit)
         except ValueError:
             raise ApiError('fusion_invalid_query',422) from None
-        return perform(request,lambda:service(principal).query(query))
+        def listing():
+            engine = service(principal)
+            if scope == 'formal' and daily_map is None:
+                raise ApiError('formal_map_unavailable', 503)
+            # Only the bound daily workspace defaults to the admitted enterprise scope.
+            # Full fusion remains available to the existing authorized review client.
+            ids = (lambda candidates: daily_map(principal,candidates)) if daily_map is not None and scope != 'all' else None
+            return engine.query(query, map_enterprises=ids)
+        return perform(request, listing)
 
     def require_scoring():
         if scoring is None:

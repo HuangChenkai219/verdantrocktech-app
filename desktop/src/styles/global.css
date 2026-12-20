@@ -5,9 +5,17 @@
 }
 
 html,
-body,
-#root {
+body {
   height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+/* Anchor the desktop to the WebView, including when the user changes UI zoom. */
+#root {
+  position: fixed;
+  inset: 0;
+  overflow: clip;
 }
 
 body {
@@ -25,16 +33,26 @@ body {
 }
 
 /* ===== 外观偏好：显示密度 ===== */
-[data-density="compact"] .table td { padding: 5px 12px; }
-[data-density="compact"] .card { padding: 12px; }
-[data-density="compact"] .wb-list__item { padding: 6px; }
-[data-density="comfortable"] .table td { padding: 13px 12px; }
-[data-density="comfortable"] .card { padding: 20px; }
-[data-density="comfortable"] .wb-list__item { padding: 14px 6px; }
+[data-density="compact"] {
+  --control-height: 31px;
+  --panel-padding: 12px;
+  --cell-padding: 5px;
+  --table-row: 39px;
+  --section-gap: 10px;
+  --toolbar-gap: 6px;
+}
+[data-density="comfortable"] {
+  --control-height: 38px;
+  --panel-padding: 19px;
+  --cell-padding: 11px;
+  --table-row: 54px;
+  --section-gap: 15px;
+  --toolbar-gap: 10px;
+}
 
 /* ===== 外观偏好：字体大小 ===== */
-[data-fontsize="small"] { --font-size-md: 12px; --font-size-sm: 11px; --font-size-lg: 14px; --font-size-xl: 17px; }
-[data-fontsize="large"] { --font-size-md: 14px; --font-size-sm: 13px; --font-size-lg: 16px; --font-size-xl: 20px; }
+[data-fontsize="small"] { --font-size-xs: 12px; --font-size-sm: 13px; --font-size-md: 14px; --font-size-lg: 16px; --font-size-xl: 18px; }
+[data-fontsize="large"] { --font-size-xs: 14px; --font-size-sm: 15px; --font-size-md: 18px; --font-size-lg: 19px; --font-size-xl: 22px; }
 
 /* ===== 外观偏好：减少动态效果 ===== */
 [data-motion="reduce"] *,

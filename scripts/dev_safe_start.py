@@ -36,6 +36,60 @@ from dev_formal_lead_rights import destination_catalog
 from dev_windows_login_startup import login_startup_status
 
 
+def install_owner_reads(app, directory, connection, owner, leads, existing_owner, response):
+    """Reuse the canonical projections. No generic dispatch, publication or credential endpoints."""
+    from verdantrock_leads.api.app import create_app
+    from verdantrock_leads.api.contracts import ApiSettings
+    paths = {
+        '/v1/leads','/v1/leads/{id}','/v1/leads/{id}/evidence','/v1/leads/{id}/places',
+        '/v1/leads/{id}/suggestions','/v1/map/places','/v1/reviews','/v1/reviews/registrations/{id}/history',
+        '/v1/relationships','/v1/relationships/{id}','/v1/relationships/{id}/history',
+        '/v1/worker/history','/v1/worker/runs/{id}','/v1/worker/logs','/v1/worker/budget',
+        '/v1/worker/desktop-budget','/v1/worker/runs/{id}/execution-evidence','/v1/worker/process-status',
+        '/v1/experience/quality-profiles',
+        '/v1/control-schema','/v1/configuration-schema','/v1/configurations','/v1/configurations/{id}',
+        '/v1/configurations/{id}/history','/v1/configurations/{id}/activation',
+        '/v1/experience/providers','/v1/experience/source-runs','/v1/experience/source-usage',
+        '/v1/experience/quality/{id}','/v1/experience/cross-source/{id}',
+        '/v1/experience/retained-source','/v1/experience/retained-sources',
+        '/v1/notifications','/v1/audit',
+    }
+    settings = ApiSettings(mode='development',isolated_root=directory,config_dir=app.state.settings.config_dir,
+        database=directory/'leads.sqlite3',osm_database=directory/'osm_leads.sqlite3',
+        worker_database=directory/'worker.sqlite3',port=connection['port'])
+    if not all(path.is_file() for path in (settings.database,settings.osm_database,settings.worker_database)):
+        return
+    # The ordinary workspace exposes existing R&D projections only when its
+    # original material store is present. The owner guard below remains mandatory.
+    material = None
+    material_db = directory / 'material.sqlite3'
+    if connection.get('material_writes') is True and material_db.is_file() and material_db.resolve().parent == directory.resolve():
+        from verdantrock_material.repository import MaterialRepository
+        from verdantrock_material.service import MaterialService
+        material = MaterialService(MaterialRepository(material_db, isolated_root=directory),
+                                   employee_directory=lambda _: [owner.require_existing(connection)])
+        paths.update({'/v1/material/stats', '/v1/material/employees', '/v1/material/schema'})
+        for kind in ('products','projects','trials','templates','formulas','folders','files','plans','results'):
+            paths.update({'/v1/material/'+kind+suffix for suffix in ('','/{id}','/{id}/history')})
+    reads=create_app(settings,management=owner.service,material=material)
+    reads.state.leads=leads
+    reads.router.routes[:]=[route for route in reads.router.routes if route.path in paths and route.methods=={'GET'}]
+
+    @reads.middleware('http')
+    async def guard(request, call_next):
+        if request.method!='GET':
+            return response(None,'dev_local_route_write_unavailable',403)
+        user=existing_owner(request)
+        if not user or user['value']['role']!='admin':
+            return response(None,'owner_session_required',401)
+        request.state.dev_local_owner_verified=True
+        result=await call_next(request)
+        result.headers['Cache-Control']='no-store'
+        return result
+
+    app.mount('/',reads)
+
+
 def create_safe_api(directory, connection, *, candidate_stores=None, operational=False):
     if operational and not (candidate_stores and candidate_stores.get('rights_registry')):
         raise workspaces.WorkspaceError('operational_workspace_binding_required')
@@ -55,7 +109,7 @@ def create_safe_api(directory, connection, *, candidate_stores=None, operational
         candidate_stores = dict(candidate_stores, rights_registry=RightsRegistry(
             owner.service, registry.binding, clock=registry.clock))
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
-    app.state.settings = SimpleNamespace(isolated_root=directory,config_dir=config_dir)
+    app.state.settings = SimpleNamespace(isolated_root=directory,config_dir=config_dir,database=directory/'leads.sqlite3')
     app.state.owner_runtime = None
     app.state.windows_login_startup=login_startup_status
 
@@ -82,7 +136,8 @@ def create_safe_api(directory, connection, *, candidate_stores=None, operational
                                                or request.url.path=='/v1/acra-candidates/retention/cleanup')
             if operational and request.method=='POST':
                 allowed=allowed or request.url.path in {'/v1/lead-fusion/scoring','/v1/lead-fusion/scoring/recompute',
-                    '/v1/formal-leads/batch-admission','/v1/crm/lead-links/preview','/v1/crm/lead-links'} or bool(
+                    '/v1/formal-leads/batch-admission','/v1/crm/lead-links/preview','/v1/crm/lead-links','/v1/bca-collection','/v1/myhijau',
+                    '/v1/crm/followups','/v1/collection-control/emergency','/v1/cidb','/v1/cream','/v1/vietnam','/v1/china'} or bool(
                     re.fullmatch(r'/v1/formal-leads/[a-f0-9-]{36}/(?:admit|followups)'
                                  r'|/v1/lead-fusion/relationships/[a-f0-9-]{36}/[a-f0-9-]{36}'
                                  r'|/v1/crm/lead-links/[a-f0-9-]{36}/unlink',
@@ -138,30 +193,184 @@ def create_safe_api(directory, connection, *, candidate_stores=None, operational
             return None
         return current_formal_website_name(row, identity)
 
+    def website_identity_source(identity):
+        return fusion(trusted_principal).identity_source(identity)
+
     app.state.formal_website_retention = 'disabled'
     app.state.formal_score_refresh = 'starting' if operational else 'disabled'
     website = WebsiteEvidenceAccess(owner.service,leads.database,verify_owner=verify_owner,
                                     formal_subject=formal_website_subject,
+                                    candidate_subject=lambda identity:formal.website_candidate_name(
+                                        trusted_principal, identity, website_identity_source),
                                     retention_ready=lambda: app.state.formal_website_retention=='ready')
     app.state.website_evidence = website
     fusion = install_fusion(app,require=require_owner,ok=ok,leads=leads,
         candidate_store=lambda principal:candidates(principal,content=False) if candidate_stores and candidate_stores.get('rights_registry') else None,
-        scoring=scoring,website_evidence=website.project,allow_scoring_save=operational,allow_relationship_write=operational,
+        scoring=scoring,website_evidence=website.project,admission_website=website.admission_fields,
+        allow_scoring_save=operational,allow_relationship_write=operational,
+        daily_map=(lambda principal, ids: app.state.formal_leads.current_map_enterprises(principal, ids)) if operational else None,
         bca_history=lambda principal,row,store:project_directory_history(owner.service,verify_owner,principal,row,store))
     trusted_principal = Principal(employee_id=expected,role='admin',countries=employee['value']['countries'])
-    formal = FormalLeadService(owner.service,lambda entity:fusion(trusted_principal).source(entity),verify_owner=verify_owner,
-                               source_many=lambda entities:fusion(trusted_principal).sources(entities),
-                               admission_cohort=lambda:fusion(trusted_principal).admission_cohort(BATCH_ADMISSION_LIMIT))
+    def bca_sources(entities, reader=None):
+        if not operational:
+            return {}
+        from dev_sg_bca_leads import read_formal
+        from verdantrock_leads.worker.contracts import WorkerError
+        try:
+            return (reader or read_formal)(owner, entities)
+        except (WorkerError, ApiError, OSError, ValueError, sqlite3.Error, workspaces.WorkspaceError):
+            return {}
+
+    def formal_sources(entities, reader=None):
+        saved = bca_sources(entities,reader)
+        remaining = tuple(key for key in entities if key not in saved)
+        return {**(fusion(trusted_principal).sources(remaining) if remaining else {}), **saved}
+
+    formal = FormalLeadService(owner.service,
+                               lambda entity:bca_sources([entity]).get(entity) or fusion(trusted_principal).source(entity),
+                               verify_owner=verify_owner, source_many=formal_sources,
+                               admission_cohort=lambda:fusion(trusted_principal).admission_cohort(BATCH_ADMISSION_LIMIT),
+                               require_complete_profile=True)
+    app.state.formal_leads = formal
     install_formal_leads(app,require=require_owner,ok=ok,service=formal,allow_admission=operational,
+        website_identity_source=website_identity_source,
         destinations=lambda:destination_catalog(candidate_stores.get('rights_registry') if candidate_stores else None,formal))
     if operational:
+        from dev_sg_bca_oneclick import Task, install as install_bca, install_emergency, run_local
+        from verdantrock_leads.worker.autonomy import CollectionControlService
+
+        def authorize_bca(request):
+            employee = existing_owner(request)
+            if (not employee or employee['value']['role'] != 'admin'
+                    or 'SG' not in employee['value']['countries']):
+                raise ApiError('owner_session_required',401)
+
+        from dev_lead_operations import LeadOperations, install_plan_reads
+        operations=LeadOperations(owner,connection,verify_owner)
+        install_plan_reads(app,operations.worker,require_owner,ok)
+        task=Task(lambda update: run_local(directory, connection, update,settings=operations.settings()['settings']))
+        task.worker=operations.worker
+        install_bca(app,task,authorize_bca,response,operations=operations)
+        from dev_myhijau import Directory,install as install_my
+        my=Directory(owner,connection,verify_owner)
+        app.state.myhijau=my
+        my_task=Task(my.run)
+        my_task.worker=operations.worker
+        install_my(app,my,my_task,require_owner('read'),response)
+        from dev_cidb import Certification, install as install_cidb, malaysia_directory
+        cidb=Certification(owner,connection,verify_owner)
+        cidb_task=Task(cidb.run)
+        cidb_task.worker=operations.worker
+        app.state.cidb=cidb
+        from dev_cream import Cream
+        cream=Cream(owner,connection,verify_owner)
+        cream_task=Task(cream.run)
+        cream_task.worker=operations.worker
+        app.state.cream=cream
+        from dev_vietnam import Vietnam, install as install_vietnam
+        app.state.vietnam=Vietnam(owner,connection,verify_owner)
+        vn_task=Task(app.state.vietnam.collect)
+        vn_task.worker=operations.worker
+        install_vietnam(app,app.state.vietnam,vn_task,require_owner('read'),response)
+        from dev_china import China, install as install_china
+        app.state.china=China(owner,connection,verify_owner)
+        cn_task=Task(app.state.china.run)
+        cn_task.worker=operations.worker
+        install_china(app,app.state.china,cn_task,require_owner('read'),response)
+        install_cidb(app,my,my_task,cidb,cidb_task,require_owner('read'),response,
+                     cream=cream,cream_task=cream_task)
+
+        @app.get('/v1/experience/lead-total')
+        def visible_lead_total(request: Request):
+            # Only SG uses the session's country list. The other directories have
+            # independent Owner grants. Use their live projections, never raw admissions.
+            from verdantrock_leads.worker.contracts import WorkerError
+            principal=require_owner('read')(request)
+            try:
+                total=0
+                if 'SG' in principal.countries:
+                    sg=formal.workbench_counts(principal,complete_only=True)
+                    if (sg.get('formal_counts_partial') or sg.get('directory_building')
+                            or sg.get('formal_leads') is None):
+                        return response(dict(total=None,partial=True))
+                    total=sg['formal_leads']
+                total+=len(malaysia_directory(my,cidb,cream)['items'])
+                vn=app.state.vietnam
+                total+=len(vn.combined(vn.active(),vn.yellow.active(),vn.provincial.active()))
+                if app.state.china.active():
+                    total+=len(app.state.china.read())
+                return response(dict(total=total,partial=False))
+            except (WorkerError,LeadError,workspaces.WorkspaceError,sqlite3.Error,OSError,ValueError):
+                raise ApiError('directory_unavailable',503) from None
+
+        try:
+            control=CollectionControlService(operations.worker, owner.service, bind=False)
+        except ApiError as exc:
+            if exc.code!='collection_control_unconfigured':
+                raise
+        else:
+            install_emergency(app,task,control,require_owner,response,verify_owner=verify_owner)
         from verdantrock_crm.repository import CrmRepository
         from verdantrock_crm.service import CrmService
         from verdantrock_leads.api.crm_routes import install as install_crm
 
         app.state.crm=CrmService(CrmRepository(directory/'crm.sqlite3',isolated_root=directory),
             employee_directory=lambda _:[owner.require_existing(connection)],lead_projection=formal.projection)
+        warm_lock = threading.Lock()
+
+        def warm_counts():
+            # The normal workspace already has a verified session. Prepare only
+            # the permitted read projection, in parallel with WebView creation.
+            if not warm_lock.acquire(blocking=False):
+                return
+            def read_counts():
+                try:
+                    if session_current():
+                        formal.workbench_counts(trusted_principal,complete_only=True)
+                except (ApiError,LeadError,sqlite3.Error,OSError,ValueError):
+                    pass  # The regular workbench request remains authoritative.
+                finally:
+                    warm_lock.release()
+            threading.Thread(target=read_counts,name='desktop-summary-read',daemon=True).start()
+        app.state.warm_counts = warm_counts
+
+        @app.get('/v1/dev-local/reopen-status')
+        def reopen_status(request: Request):
+            from dev_acra_automation import background_enabled, wide_background_enabled
+            if existing_owner(request) is None:
+                return response(None,'owner_session_required',401)
+            scheduler = getattr(app.state,'acra_scheduler_ready',None)
+            eligible = bool(scheduler and scheduler.is_set() and
+                            (wide_background_enabled(directory,connection) or background_enabled(directory,connection)))
+            if eligible:
+                warm_counts()
+            return response(dict(eligible=eligible,desktop_sha256=getattr(app.state,'desktop_sha256',None)))
+
         formal.crm_status=app.state.crm.active_lead_customer
+        # Bind the transient index to this Owner session and its existing source stores.
+        resources = [directory / (stem+'.sqlite3'+suffix)
+                     for stem in ('management','crm','worker','leads','osm_leads',
+                                  'acra-c-pilot-candidates','acra-c-pilot-protocol')
+                     for suffix in ('','-wal')]
+        resources.append(directory / 'source-cache')
+
+        def directory_version():
+            versions = []
+            for path in resources:
+                try:
+                    stat = path.stat()
+                except FileNotFoundError:
+                    versions.append(None)
+                else:
+                    versions.append((stat.st_ino,stat.st_size,stat.st_mtime_ns))
+            return tuple(versions)
+
+        from dev_sg_bca_leads import DailyBcaProfiles
+        def session_current():
+            return owner.reusable(connection)
+        app.state.bca_view = DailyBcaProfiles(owner,directory_version,session_current)
+        formal.enable_directory(directory_version, session_current,
+            source_many=lambda ids:formal_sources(ids,app.state.bca_view.read))
         install_crm(app,require=require_owner,ok=ok,key_revision=operation_preconditions)
         from verdantrock_leads.api.owner_workbench import install as install_owner_workbench
 
@@ -183,29 +392,37 @@ def create_safe_api(directory, connection, *, candidate_stores=None, operational
                              worker_contract='lead-worker.v1', mode='development',
                              production_auth_configured=False, real_network_enabled=False,
                              startup_profile=profile_name, worker_state='WORKER_DISABLED', scheduler_enabled=False,
+                             desktop_sha256=getattr(app.state,'desktop_sha256',None),
                              acra_scheduler_host=scheduler is not None and scheduler.is_set(),
                              acra_worker_mode='scoped_on_demand',
                              formal_website_retention=app.state.formal_website_retention,
                              formal_score_refresh=app.state.formal_score_refresh,
-                             local_business_writes=operational))
+                             desktop_reopen_check=operational, local_business_writes=operational))
 
     @app.get('/v1/session')
     def session(request: Request):
         employee = existing_owner(request)
         if employee is None:
             return response(None, 'owner_session_required', 401)
-        return response(dict(employee_id=employee['id'], role='admin', countries=employee['value']['countries']))
+        identity = dict(employee_id=employee['id'], role='admin', countries=employee['value']['countries'])
+        if operational:
+            identity['desktop_profile'] = public_profile(employee)
+            identity['startup_counts'] = formal.directory.ready_counts(trusted_principal)
+        return response(identity)
 
     @app.get('/v1/me')
     def profile(request: Request):
         employee = existing_owner(request)
         if employee is None:
             return response(None, 'owner_session_required', 401)
+        return response(public_profile(employee))
+
+    def public_profile(employee):
         value = {key: employee['value'][key] for key in ('display_name', 'role', 'countries', 'enabled', 'issuer')}
         preferences = employee['value'].get('preferences', {})
         value['preferences'] = {key: preferences[key] for key in ('locale', 'theme', 'timezone') if key in preferences}
         public = {key: employee[key] for key in ('id', 'kind', 'owner', 'revision')}
-        return response(public | {'value': value})
+        return public | {'value': value}
 
     @app.get('/v1/owner/desktop-status')
     def owner_status(request: Request):
@@ -214,11 +431,13 @@ def create_safe_api(directory, connection, *, candidate_stores=None, operational
         return response(dict(schema='owner-desktop-status.v1', enrolled=True, native_host_configured=False,
                              startup_profile=profile_name, worker_state='WORKER_DISABLED'))
 
+    if operational:
+        install_owner_reads(app,directory,connection,owner,leads,existing_owner,response)
     return app
 
 
 def serve_safe_start(directory, connection, launch_window=None, *, candidate_stores=None, acra_scheduler_ready=None,
-                     operational=False):
+                     operational=False, desktop_sha256=None):
     """Keep the local API alive for the GUI, or until interrupted in API-only mode."""
     import uvicorn
 
@@ -229,15 +448,41 @@ def serve_safe_start(directory, connection, launch_window=None, *, candidate_sto
             raise workspaces.WorkspaceError('safe_start_backend_already_running')
         app = create_safe_api(directory, connection, candidate_stores=candidate_stores,operational=operational)
         app.state.acra_scheduler_ready=acra_scheduler_ready
+        app.state.desktop_sha256=desktop_sha256
         cleanup_stop = threading.Event()
 
         def maintain_evidence():
             score_offset = 0
+            first = True
             while not cleanup_stop.is_set():
+                directory_index = app.state.formal_leads.directory
+                if directory_index is not None:
+                    directory_index.expire()
+                    app.state.bca_view.expire()
+                from dev_sg_bca_leads import maintain as maintain_bca
+                from verdantrock_leads.worker.contracts import WorkerError
+                try:
+                    if hasattr(app.state,'myhijau'):
+                        app.state.myhijau.cleanup()
+                        app.state.cidb.cleanup()
+                        app.state.cream.cleanup()
+                        app.state.vietnam.cleanup()
+                        app.state.china.cleanup()
+                    maintain_bca(directory)
+                    app.state.bca_retention = 'ready'
+                except (WorkerError, ApiError, workspaces.WorkspaceError, sqlite3.Error, OSError, ValueError):
+                    app.state.bca_retention = 'blocked'
                 result = app.state.website_evidence.sweep_formal_retention()
                 if result['state'] != 'busy':
                     app.state.formal_website_retention = result['state']
                 if result['state']=='ready':
+                    if first and launch_window is not None:
+                        # Retention is checked first. Avoid competing with initial
+                        # reads for the same files during a cold window launch.
+                        first = False
+                        app.state.warm_counts()
+                        if cleanup_stop.wait(6):
+                            return
                     try:
                         score_offset = app.state.refresh_formal_scores(score_offset)
                     except (ApiError,CandidateError,LeadError,workspaces.WorkspaceError,sqlite3.Error,OSError):
@@ -278,6 +523,8 @@ def serve_safe_start(directory, connection, launch_window=None, *, candidate_sto
                 cleanup_stop.set()
                 if operational:
                     cleanup.join(timeout=5)
+                    if app.state.formal_leads.directory is not None:
+                        app.state.formal_leads.directory.close()
                 server.should_exit = True
                 thread.join(timeout=10)
                 if thread.is_alive():

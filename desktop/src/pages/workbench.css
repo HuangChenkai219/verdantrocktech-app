@@ -1,235 +1,34 @@
-/* ===== 工作台首页 ===== */
-.wb {
-  height: 100%;
-  overflow-y: auto;
-  padding: var(--spacing-xl) var(--spacing-lg) var(--spacing-lg);
-}
-.wb__inner {
-  max-width: 1080px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-xl);
-}
-
-/* 第一区域：品牌展示 */
-.wb-brand {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  padding: var(--spacing-lg) 0 var(--spacing-sm);
-}
-.wb-brand__name {
-  font-size: 40px;
-  font-weight: 600;
-  color: var(--color-primary);
-  letter-spacing: 0.12em;
-  text-indent: 0.12em; /* 补偿末字间距，保持视觉居中 */
-  line-height: 1.3;
-}
-.wb-brand__sub {
-  margin-top: 10px;
-  font-size: var(--font-size-lg);
-  color: var(--color-text-tertiary);
-  letter-spacing: 0.06em;
-  text-indent: 0.06em;
-}
-.wb-brand__line {
-  margin-top: 18px;
-  width: 56px;
-  height: 2px;
-  border-radius: 1px;
-  background: var(--color-primary);
-  opacity: 0.35;
-}
-
-/* 第二区域：业务快捷入口 */
-.wb-entries {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--spacing-md);
-}
-@media (max-width: 1100px) {
-  .wb-entries {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-@media (max-width: 720px) {
-  .wb-entries {
-    grid-template-columns: 1fr;
-  }
-}
-.wb-entry {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 20px;
-  background: var(--color-bg-white);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-card);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
-}
-.wb-entry:hover {
-  border-color: var(--color-primary-border);
-  box-shadow: var(--shadow-popup);
-  transform: translateY(-2px);
-}
-.wb-entry__icon {
-  width: 40px;
-  height: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius-lg);
-  background: var(--color-primary-light);
-  color: var(--color-primary);
-}
-.wb-entry__name {
-  font-size: var(--font-size-lg);
-  font-weight: 600;
-}
-.wb-entry__desc {
-  font-size: var(--font-size-md);
-  color: var(--color-text-secondary);
-  line-height: 1.6;
-  min-height: 42px;
-}
-.wb-entry__link {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: var(--font-size-md);
-  color: var(--color-primary);
-}
-.wb-entry:hover .wb-entry__link {
-  text-decoration: underline;
-}
-
-/* 第三区域：运营概览 */
-.wb-stats {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: var(--spacing-md);
-}
-@media (max-width: 900px) {
-  .wb-stats {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-.wb-stat {
-  padding: 14px 16px;
-  background: var(--color-bg-white);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
-}
-.wb-stat__name {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: var(--font-size-sm);
-  color: var(--color-text-tertiary);
-}
-.wb-stat__value {
-  margin-top: 6px;
-  font-size: 24px;
-  font-weight: 600;
-  color: var(--color-text-primary);
-  line-height: 1.3;
-}
-.wb-stat__value--pending {
-  color: var(--color-text-tertiary);
-  font-size: var(--font-size-lg);
-  font-weight: 400;
-}
-
-/* 第四区域：待办与动态 */
-.wb-panels {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--spacing-md);
-  align-items: start;
-}
-@media (max-width: 900px) {
-  .wb-panels {
-    grid-template-columns: 1fr;
-  }
-}
-.wb-panel {
-  background: var(--color-bg-white);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
-  padding: var(--spacing-md);
-}
-.wb-panel__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 4px;
-}
-.wb-panel__title {
-  font-size: var(--font-size-lg);
-  font-weight: 600;
-}
-.wb-panel__more {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-tertiary);
-  background: none;
-  border: none;
-  font-family: inherit;
-  cursor: pointer;
-  padding: 0;
-}
-.wb-panel__more:hover {
-  color: var(--color-primary);
-}
-.wb-list {
-  display: flex;
-  flex-direction: column;
-}
-.wb-list__item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 6px;
-  border-radius: var(--radius-md);
-  border-bottom: 1px dashed var(--color-border);
-  cursor: pointer;
-  transition: background-color 0.12s ease;
-}
-.wb-list__item:last-child {
-  border-bottom: none;
-}
-.wb-list__item:hover {
-  background: var(--color-hover-bg);
-}
-.wb-list__main {
-  min-width: 0;
-}
-.wb-list__title {
-  font-size: var(--font-size-md);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.wb-list__sub {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-tertiary);
-  margin-top: 2px;
-}
-.wb-list__side {
-  flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 4px;
-}
-.wb-list__time {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-tertiary);
-}
+.wb__inner{display:flex;flex-direction:column;gap:var(--section-gap)}
+.wb-stats,.wb-entries,.wb-panels{display:grid;min-width:0;gap:var(--section-gap)}
+.wb-stats{order:-2;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);grid-template-columns:repeat(6,minmax(0,1fr));gap:0;padding:20px 0}
+.wb-stat{padding:0 clamp(12px,1.5vw,25px);min-width:0;display:grid;grid-template-rows:1fr auto}
+.wb-stat+.wb-stat{border-left:1px solid var(--line)}
+.wb-stat__name{font-size:var(--font-size-sm);color:var(--secondary);display:flex;flex-wrap:wrap;align-items:start;gap:4px}
+.wb-stat__name .tag{font-size:11px;min-height:18px;padding:0 5px}
+.wb-stat__value{font-size:28px;line-height:1.3;font-weight:620;letter-spacing:-.5px;margin-top:5px}
+.wb-stat__value--pending{color:var(--muted);font-weight:400}
+.wb-entries{grid-template-columns:repeat(3,minmax(0,1fr));order:-1}
+.wb-entry,.wb-panel,.wb-diagnostics{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);min-width:0;padding:var(--panel-padding)}
+.wb-entry{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto 1fr auto;align-items:center;gap:5px 8px}
+.wb-entry:hover{border-color:var(--color-primary-border)}
+.wb-entry__icon{display:flex;color:var(--secondary)}
+.wb-entry__name,.wb-panel__title{font-size:var(--font-size-lg);font-weight:625}
+.wb-entry__desc,.wb-entry__link{grid-column:span 2;font-size:var(--font-size-sm);color:var(--muted)}
+.wb-entry__desc{align-self:start}
+.wb-entry__link{display:flex;gap:4px;align-items:center;color:var(--brand);font-weight:540;margin-top:5px}
+.wb-panels{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.wb-panel__head,.wb-list__item{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.wb-panel__head{padding-bottom:10px}
+.wb-panel__more{color:var(--brand);font-size:var(--font-size-sm)}
+.wb-list__item{min-height:calc(var(--table-row) + 10px);padding:var(--cell-padding) 5px;border-top:1px solid var(--line);cursor:pointer}
+.wb-list__item:hover{background:var(--subtle)}
+.wb-list__main{min-width:0}
+.wb-list__title{font-weight:550}
+.wb-list__sub,.wb-list__title{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.wb-list__sub,.wb-list__time{font-size:var(--font-size-xs);margin-top:3px;color:var(--muted)}
+.wb-list__side{display:flex;flex-direction:column;align-items:flex-end;max-width:44%;text-align:right;flex:none}
+.wb-panel .empty{padding:22px 12px}
+.wb-diagnostics{order:1;display:flex;flex-direction:column;gap:10px;font-size:var(--font-size-sm)}
+.wb-diagnostics>div:empty{display:none}
+.wb-diagnostics>.btn{align-self:flex-start}
+@media(max-width:1190px){.wb-stats{grid-template-columns:repeat(3,1fr);row-gap:14px;padding-block:14px}.wb-stat:nth-child(4){border:0}.wb-stat__value{font-size:23px;margin-top:3px}.wb-entry,.wb-panel{padding:min(14px,var(--panel-padding))}.wb-entries,.wb-panels{gap:12px}}

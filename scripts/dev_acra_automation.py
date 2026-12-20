@@ -62,6 +62,22 @@ def _start(directory,connection,operation,shards,records,*,mode,settings_revisio
     background=mode=='schedule' or resume_manual
     with workspaces.file_lock(directory/'acra-c-pilot-readiness.lock'),idle_or_safe_start(directory,connection,background=background):
         _,stores,registry,worker=_targets(directory,connection,background=background)
+        # Check before creating a durable draft as well as at Worker stage/claim.
+        # A slot that elapsed during an emergency must not run on reopening.
+        with worker.store.connect() as con:
+            worker._emergency_gate(con,'sg_acra')
+            gate=worker.emergency_state(connection=con)
+        if mode=='schedule' and gate['updated_at']:
+            config=configuration(registry)
+            if not config or settings_revision!=config['revision']:
+                raise WorkerError('plan_paused')
+            configured=AcraAutomationSchedule.model_validate(config['settings'])
+            reopened=datetime.fromisoformat(gate['updated_at'])
+            due=evaluate_schedule(configured,now=registry.clock(),
+                next_run_at=evaluate_schedule(configured,now=datetime.fromisoformat(config['activated_at']),
+                                              next_run_at=None).next_run_at)
+            if due.due_at and due.due_at<=reopened:
+                return
         prior=last_batch(registry)
         progress=summary(registry,worker,CandidateStore(stores['candidate']))
         if allow_dispatch is not None and not allow_dispatch():
@@ -168,11 +184,13 @@ def native_action(directory,connection,args,dialog):
         if isinstance(times,str):
             times=[times]
         settings=AcraAutomationSchedule(enabled=args.auto_enabled,local_time=times[0],
+                                       joint_overture=getattr(args,'joint_overture',False),
                                        local_times=times if len(times)>1 else None,timezone=args.auto_timezone,
                                        missed_policy=args.auto_missed,shards=shards,background=getattr(args,'auto_background',False),
                                        query=query if raw_queries is None and query!=IndustryQuery() else None,
                                        queries=queries if raw_queries is not None else None)
         if settings.enabled and dialog(None,
+            ('联合计划：主窗口打开时，每个时段最多派发一组已独立批准的 Overture 数据。\n' if settings.joint_overture else '单源计划：Overture 保持原独立队列。\n')+
             f'允许在{"关闭窗口后继续后台运行" if settings.background else "主窗口运行期间"}，于 '
             f'{settings.timezone} 每日 {"、".join(settings.schedule_times)} 自动采集 {"、".join(shards)}，{filter_label}？'
             f'\n以当前常设授权、逐数据集权利、{policy(registry)} 次内部共享日额度和零费用为限。可随时关闭。',
@@ -281,6 +299,55 @@ def scheduled_tick(directory,connection,*,resume_manual=False,allow_dispatch=Non
                settings_revision=config['revision'],queries=settings.industry_queries,allow_dispatch=allow_dispatch)
 
 
+def joint_tick(directory, connection, window_open, dispatch):
+    """Schedule the existing finite Overture lane, never grant it new work or quota."""
+    if not window_open():
+        return
+    owner, _, registry, worker = _targets(directory,connection,background=True,check_region=False)
+    config = configuration(registry)
+    if not config or not config['settings'].get('joint_overture'):
+        return dispatch(directory,connection,allow_dispatch=window_open)
+    settings = AcraAutomationSchedule.model_validate(config['settings'])
+    if not settings.enabled:
+        return
+    activated = datetime.fromisoformat(config['activated_at'])
+    cursor = evaluate_schedule(settings,now=activated,next_run_at=None).next_run_at
+    due = evaluate_schedule(settings,now=registry.clock(),next_run_at=cursor).due_at
+    if not due:
+        return
+    grant, employee = standing(registry)
+    if (grant['revision']!=config['grant_revision'] or not grant['scope']['automatic']
+            or len(settings.schedule_times)>grant['scope']['max_daily_slots']):
+        raise WorkerError('authorization_scope')
+    current = owner.require_existing(connection)
+    if current['id']!=employee or 'SG' not in current['value']['countries']:
+        raise WorkerError('authorization_scope')
+    actor=Principal(employee_id=employee,role='admin',countries=current['value']['countries'])
+    key=stable_id('sg-overture-daily',registry.binding['workspace_id'],due.astimezone(timezone.utc).isoformat())
+    def permitted():
+        if not window_open() or configuration(registry)!=config:
+            return False
+        with worker.store.connect() as db:
+            worker._emergency_gate(db,'overture')
+            gate=worker.emergency_state(connection=db)
+        return not gate['updated_at'] or due>datetime.fromisoformat(gate['updated_at'])
+    if not permitted():
+        return
+    # Reserve one opportunity, not one network request. The original batch still
+    # verifies its own signed plan, Worker binding, group, expiry and UsageLedger.
+    fresh=False
+    def claim(db,_):
+        nonlocal fresh
+        if configuration(registry,con=db)!=config:
+            raise ApiError('revision_conflict',409)
+        fresh=True
+        return dict(id=key,schedule=config['revision'],due=due.isoformat())
+    registry.management._command(actor,key,None,'sg_joint_overture_slot',None,
+        dict(slot=due.isoformat()),claim,admin=True)
+    if fresh and permitted():
+        return dispatch(directory,connection,allow_dispatch=permitted)
+
+
 def background_enabled(directory, connection):
     _,_,registry,_=_targets(directory,connection,background=True,check_region=False)
     config=configuration(registry)
@@ -329,7 +396,7 @@ def native_wide_background(directory, connection, operation, enable, dialog):
     return dict(state='background_enabled' if enable else 'background_disabled')
 
 
-def window_scheduler(directory, connection, launch_window, *, ready=None):
+def window_scheduler(directory, connection, launch_window, *, ready=None, desktop_sha256=None):
     """Use the existing launcher lifetime and exact-ID Worker, leaving SAFE_START opt-out intact."""
     from dev_acra_wide_review import wide_campaign_tick
     from dev_sg_overture_batch import BATCH_LANE_LOCK, batch_tick
@@ -372,7 +439,7 @@ def window_scheduler(directory, connection, launch_window, *, ready=None):
             with workspaces.file_lock(directory/BATCH_LANE_LOCK):
                 while not stop.wait(5):
                     try:
-                        batch_tick(directory,validate_local(directory),allow_dispatch=window_open)
+                        joint_tick(directory,validate_local(directory),window_open,batch_tick)
                     except (ApiError,WorkerError,workspaces.WorkspaceError,ValueError,OSError,sqlite3.Error):
                         continue
         except (workspaces.WorkspaceError,OSError):
@@ -388,6 +455,13 @@ def window_scheduler(directory, connection, launch_window, *, ready=None):
             if existing_dev_window(directory,executable):
                 continue
             try:
+                # Retire the old host after the window closes on a verified package change.
+                # The finally block drains the scheduler threads before the API releases its port.
+                if desktop_sha256:
+                    from windows_dev import PROFILE
+                    if (workspaces.read_json(PROFILE).get('desktop_sha256') != desktop_sha256
+                            and check_artifact()['desktop_sha256'] != desktop_sha256):
+                        break
                 active = validate_local(directory)
                 if not wide_background_enabled(directory, active) and not background_enabled(directory, active):
                     break

@@ -12,7 +12,7 @@ from shapely.ops import unary_union
 from shapely import wkt
 from sqlalchemy import select
 from sqlalchemy.orm import Session
-from .classifier import classify
+from .classifier import classify, is_review_candidate
 from .config import Config
 from .geo import Boundary, fetch_boundary
 from .models import ScanJob, ScanTile, utcnow
@@ -201,7 +201,7 @@ def scan_region(config: Config, country_code: str, region_name: str, *, grid_siz
                             logger.info("industry_excluded source_record_id=%s name=%s evidence=%s",
                                         record.source_record_id, record.company_name, match.evidence)
                             continue
-                        if match.status == "unmatched" or match.match_score < config.search_rules.review_candidate_min_score:
+                        if not is_review_candidate(match,config.search_rules.review_candidate_min_score):
                             continue
                         counts["matched"] += 1
                         with Session(engine) as session, session.begin():

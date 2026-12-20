@@ -9,7 +9,7 @@ export function expandAcraQueries(codes:string[], side:IndustryQuery["side"]|"ei
 }
 
 type QuerySelection = Partial<IndustryQuery> | {queries:IndustryQuery[]};
-export type AcraSchedule = {enabled:boolean; shards:string[]; local_time:string;local_times?:string[]|null;
+export type AcraSchedule = {enabled:boolean; joint_overture?:boolean; shards:string[]; local_time:string;local_times?:string[]|null;
   query?:IndustryQuery|null;queries?:IndustryQuery[]|null;timezone:string; missed_policy:"skip"|"coalesce"; background:boolean};
 export type AcraStandingStatus = {
   rights:Record<string,string>;
@@ -27,7 +27,7 @@ type Command = ({operation:"acra_standing_approve"; shards:string[]; slots?:numb
   | {operation:"acra_wide_measurement"; shard:string}
   | {operation:"acra_wide_campaign"; action:"review"|"revoke"|"background_enable"|"background_disable"}
   | ({operation:"acra_standing_schedule"; shards:string[]; enabled:boolean; times:string[]; timezone:string;
-      missed:"skip"|"coalesce"; background?:boolean}&QuerySelection)
+      missed:"skip"|"coalesce"; background?:boolean;joint_overture?:boolean}&QuerySelection)
   | {operation:"windows_login_startup"; enabled:boolean}
   | {operation:"acra_close_unresolved"; batch_id:string; execution_id:string};
 

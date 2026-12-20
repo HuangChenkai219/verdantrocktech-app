@@ -74,6 +74,17 @@ class SingaporePbfLimits(LocalLimits):
     max_seconds: float=Field(default=120,gt=0,le=120)
 
 
+GEOFABRIK_SG = ('https://download.geofabrik.de/asia/malaysia-singapore-brunei/'
+                'malaysia-singapore-brunei-261211.osm.pbf')
+
+
+class RegionalContactLimits(LocalLimits):
+    max_file_mb: float=Field(default=260000000/1048576,gt=0,le=260000000/1048576)
+    max_scan_elements: int=Field(default=8000000,ge=1,le=8000000)
+    max_seconds: float=Field(default=180,gt=0,le=180)
+    max_rss_mb: int=Field(default=1536,ge=64,le=1536)
+
+
 def require_singapore_extract(manifest):
     source = urlsplit(manifest.source_url)
     if (manifest.country_codes != ['SG'] or source.hostname not in {'download.bbbike.org','download2.bbbike.org'}
@@ -109,12 +120,36 @@ def preflight(path: Path,manifest: ExtractManifest | dict,limits: LocalLimits | 
 
 
 def _parse(path: str,manifest_data: dict,request_data: dict,limit_data: dict,tag_path: str | None,
-           boundary_wkt: str | None=None, singapore=False, company_names=(),target_industries=False) -> tuple[dict,dict]:
+           boundary_wkt: str | None=None, singapore=False, company_names=(),target_industries=False,
+           coverage_keywords=None) -> tuple[dict,dict]:
     """Consume ephemeral pyosmium views immediately; never retain native objects."""
     import osmium
     manifest=ExtractManifest.model_validate(manifest_data);req=SearchRequest.model_validate(request_data)
-    limits=(SingaporePbfLimits if singapore else LocalLimits).model_validate(limit_data)
-    if singapore:require_singapore_extract(manifest)
+    regional = singapore == 'geofabrik_sg_contacts'
+    contacts = regional or singapore == 'bbbike_sg_contacts'
+    coverage=None
+    if coverage_keywords is not None:
+        if singapore!='bbbike_sg_contacts':
+            raise LocalError('pbf_sg_provenance_required')
+        from .osm import sg_coverage_levels
+        from ..lead_collection.osm_coverage import Coverage
+        coverage=Coverage()
+    limits=(RegionalContactLimits if regional else SingaporePbfLimits if singapore else LocalLimits).model_validate(limit_data)
+    if contacts:
+        from ..lead_collection.osm_package import contact_tags, singapore_pbf_review_scope
+        from ..search_planning.catalog import load_catalog
+        from ..search_planning.geography import load_boundary
+        root = Path(__file__).resolve().parents[3]/'config'
+        area = load_catalog(root).area('5fc98424-0388-5a16-bba1-2b5dc04e5fb5')
+        boundary_wkt = load_boundary(area).geometry.wkt
+        if not regional:
+            require_singapore_extract(manifest)
+        if ((regional and (manifest.source_url != GEOFABRIK_SG or manifest.country_codes != ['MY','SG','BN']))
+                or (not regional and req.max_records>50)
+                or req.country_code != 'SG' or not target_industries or company_names
+                or req.bbox != singapore_pbf_review_scope(root)['bbox']):
+            raise LocalError('pbf_sg_provenance_required')
+    elif singapore:require_singapore_extract(manifest)
     if company_names and not singapore:raise ValueError('sg_review_scope_required')
     from ..lead_collection.cross_source import _name_parts
     names={_name_parts(name,'SG')[1] for name in company_names}
@@ -137,7 +172,10 @@ def _parse(path: str,manifest_data: dict,request_data: dict,limit_data: dict,tag
     # Area assembly resolves multipolygon relations; pyosmium performs a relation
     # pre-pass. Worker RSS/deadline cover it even though primitive counts do not.
     processor=osmium.FileProcessor(path).with_locations().with_areas()
-    if names:
+    if coverage is not None:
+        processor=processor.with_filter(osmium.filter.KeyFilter('name','name:en','operator'))
+        metrics['primitive_count_excludes_native_name_filter']=True
+    elif names:
         processor=processor.with_filter(osmium.filter.KeyFilter('name','name:en','operator'))
         metrics['primitive_count_excludes_native_name_filter']=True
     elif target_industries:
@@ -151,11 +189,18 @@ def _parse(path: str,manifest_data: dict,request_data: dict,limit_data: dict,tag
         native_tags=obj.tags
         if names and not any(_name_parts(name,'SG')[1] in names for key in ('name','name:en','operator')
             if (name:=native_tags.get(key))):continue
-        if target_industries:
+        if coverage is not None:
+            levels=sg_coverage_levels(native_tags,mappings,coverage_keywords)
+            if not levels:continue
+        elif target_industries:
             if not sg_target_categories(native_tags,mappings):continue
             metrics['industry_matches_before_geography']+=1
         elif not any(all(v in native_tags.get(k,'').split(';') for k,v in m['selector'].items()) for m in mappings):continue
         tags={str(t.k):str(t.v) for t in native_tags}
+        if contacts:
+            if tags.get('addr:country','SG').upper() not in ('SG','SGP','SINGAPORE'):
+                continue
+            tags=contact_tags(tags)
         if target_industries:
             identities=[tags[key] for key in ('name','name:en','operator') if tags.get(key)]
             metrics['named_industry_matches']+=bool(tags.get('name') or tags.get('name:en'))
@@ -188,10 +233,12 @@ def _parse(path: str,manifest_data: dict,request_data: dict,limit_data: dict,tag
             if geometry.is_empty or not geometry.is_valid:raise ValueError('invalid geometry')
             if key in pending:raw=pending.pop(key)
             if not geometry.intersects(selected):metrics['outside_bbox']+=1;continue
+            if contacts and not selected.covers(geometry.representative_point()):
+                metrics['outside_bbox']+=1;continue
             if target_industries:
                 metrics['in_scope_valid_observations']+=1
                 metrics['duplicate_source_observations']+=key in by_id
-            if key not in by_id and len(by_id)>=req.max_records:
+            if coverage is None and key not in by_id and len(by_id)>=req.max_records:
                 metrics['max_records_reached']=True
                 truncated=True
                 break
@@ -200,6 +247,9 @@ def _parse(path: str,manifest_data: dict,request_data: dict,limit_data: dict,tag
             if kind=='node':raw.update(lon=point.x,lat=point.y)
             else:raw['center']={'lon':point.x,'lat':point.y}
             candidate=adapt_osm(raw,req.country_code,req.region,mappings,sg_target_review=target_industries)
+            if coverage is not None:
+                coverage.observe(candidate,levels)
+                continue
             candidate.metadata.update(coordinate_kind='node' if kind=='node' else 'in_scope_geometry_representative_point',
                 geometry_type=geometry.geom_type,geometry_wkt=geometry.wkt,
                 element_kind=kind,object_version=raw['version'],extract_sha256=manifest.sha256,
@@ -214,6 +264,9 @@ def _parse(path: str,manifest_data: dict,request_data: dict,limit_data: dict,tag
         except Exception:
             metrics['unresolved_geometry']+=1
     metrics['unresolved_geometry']+=len(pending)
+    if coverage is not None:
+        metrics['coverage']=coverage.summary()
+        by_id=coverage.sample(req.max_records)
     batch=SearchBatch(candidates=list(by_id.values()),returned=len(by_id),queries=0,
         invalid=metrics['invalid_records'],truncated=truncated,
         exhaustive=not truncated and not metrics['unresolved_geometry'] and not metrics['invalid_records'],
@@ -222,8 +275,8 @@ def _parse(path: str,manifest_data: dict,request_data: dict,limit_data: dict,tag
 
 
 def _worker(connection,path: str,manifest: dict,request: dict,limits: dict,tag_path: str | None,boundary_wkt: str | None,
-            singapore=False,company_names=(),target_industries=False):
-    try:connection.send({'result':_parse(path,manifest,request,limits,tag_path,boundary_wkt,singapore,company_names,target_industries)})
+            singapore=False,company_names=(),target_industries=False,coverage_keywords=None):
+    try:connection.send({'result':_parse(path,manifest,request,limits,tag_path,boundary_wkt,singapore,company_names,target_industries,coverage_keywords)})
     except Exception:connection.send({'error':'local_pbf_parse_failed'})
     finally:connection.close()
 
@@ -232,11 +285,21 @@ class LocalOSMSource:
     """SourceAdapter-compatible local mode; transport is intentionally unused."""
     mode='local'
     def __init__(self,transport=None,options: dict | None=None,*,singapore_limits: SingaporePbfLimits|None=None,
-                 company_names=(),target_industries=False):
+                 company_names=(),target_industries=False,bbbike_contacts=False):
         options=options or {};self.path=Path(options.get('path',''))
         self.manifest=checked_manifest(options.get('manifest',{}))
-        if singapore_limits is not None:require_singapore_extract(self.manifest)
-        self.singapore=singapore_limits is not None
+        if type(singapore_limits) is RegionalContactLimits:
+            if (self.manifest.source_url != GEOFABRIK_SG or self.manifest.country_codes != ['MY','SG','BN']
+                    or not target_industries or company_names):
+                raise LocalError('pbf_sg_provenance_required')
+            self.singapore='geofabrik_sg_contacts'
+        else:
+            if singapore_limits is not None:require_singapore_extract(self.manifest)
+            self.singapore=singapore_limits is not None
+        if bbbike_contacts:
+            if type(singapore_limits) is not SingaporePbfLimits or not target_industries or company_names:
+                raise LocalError('pbf_sg_provenance_required')
+            self.singapore='bbbike_sg_contacts'
         if company_names and (not self.singapore or not 1<=len(company_names)<=20 or any(not isinstance(name,str) or not 5<=len(name)<=250 for name in company_names)):
             raise ValueError('sg_review_company_scope')
         self.company_names=tuple(company_names)
@@ -245,13 +308,13 @@ class LocalOSMSource:
         self.limits=singapore_limits or LocalLimits(**{k:v for k,v in options.items() if k in LocalLimits.model_fields})
         self.tag_path=options.get('tag_config');self.boundary_wkt=options.get('boundary_wkt');self.statistics={}
 
-    def search(self,request: SearchRequest) -> SearchBatch:
+    def search(self,request: SearchRequest,*,coverage_keywords=None) -> SearchBatch:
         self.statistics=preflight(self.path,self.manifest,self.limits)
         if not self.statistics['parser_available']:raise LocalError('local_dependency_missing')
         if request.country_code not in self.manifest.country_codes:raise LocalError('local_country_mismatch')
         batch,metrics=supervised_pbf(_worker,(str(self.path),self.manifest.model_dump(mode='json'),
             request.model_dump(mode='json'),self.limits.model_dump(),self.tag_path,self.boundary_wkt,self.singapore,self.company_names,
-            self.target_industries),
+            self.target_industries,coverage_keywords),
             self.limits,self.statistics)
         self.statistics.update(metrics)
         if _hash(self.path)!=self.manifest.sha256:raise LocalError('local_hash_mismatch')

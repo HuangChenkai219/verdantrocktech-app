@@ -18,7 +18,11 @@ export function Drawer({ open, title, width = 520, onClose, children, footer }: 
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key !== "Escape" || e.defaultPrevented || e.isComposing) return;
+      // A customizable select receives Escape in the document before its picker closes.
+      if (CSS.supports("selector(select:open)") && document.querySelector("select:open")) return;
+      if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
+      onClose();
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);

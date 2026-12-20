@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "icon": "node scripts/package-icon.mjs",
+    "check:lead-routes": "node --test tests/lead-routing.test.mjs",
+    "build": "npm run check:lead-routes && tsc -b && vite build",
     "preview": "vite preview --host 127.0.0.1",
     "test": "node --test tests/*.test.mjs",
     "tauri": "tauri",
@@ -13,6 +15,7 @@
     "desktop:build": "tauri build --no-bundle"
   },
   "dependencies": {
+    "lucide-react": "0.544.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^6.30.0"

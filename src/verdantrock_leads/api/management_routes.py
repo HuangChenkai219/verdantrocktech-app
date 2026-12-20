@@ -23,7 +23,8 @@ def install(app, *, require, ok, key_revision):
         if not request.client or request.client.host not in {'127.0.0.1','::1','testclient'}:
             raise ApiError('development_loopback_only',403)
         if service is None: raise ApiError('management_unconfigured',503)
-        if app.state.identity_adapter is None and app.state.identity_flow is None and app.state.wecom_flow is None:
+        if (app.state.identity_adapter is None and app.state.identity_flow is None and app.state.wecom_flow is None
+                and not getattr(request.state,'dev_local_owner_verified',False)):
             raise ApiError('identity_adapter_unconfigured',503)
 
     def result(request,response,row):

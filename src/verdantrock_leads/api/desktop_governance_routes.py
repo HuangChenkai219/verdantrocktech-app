@@ -84,13 +84,20 @@ def _budget(worker, dimension, key, actor):
     return dict(schema='worker-budget-desktop.v1', **result)
 
 
-def _legacy_overview(worker, actor):
-    placeholders = ','.join('?' for _ in actor.countries)
+def _legacy_overview(worker, actor, dimension='company', key=None):
+    countries = actor.countries
+    if dimension == 'country':
+        if key not in countries:
+            raise ApiError('scope_forbidden', 403)
+        countries = [key]
+    placeholders = ','.join('?' for _ in countries)
+    provider = key if dimension == 'provider' else None
     with worker.store.connect() as con:
         rows = con.execute(f'''SELECT u.provider,u.status,count(*) entries,sum(u.cost_microusd) estimated_microusd
             FROM provider_usage u JOIN worker_runs w ON w.id=u.run_id
             WHERE json_extract(w.spec_json,'$.scope.country_code') IN ({placeholders})
-            GROUP BY u.provider,u.status ORDER BY u.provider,u.status''', tuple(actor.countries))
+            AND (? IS NULL OR u.provider=?)
+            GROUP BY u.provider,u.status ORDER BY u.provider,u.status''', (*countries, provider, provider))
         return dict(schema='worker-budget-legacy-desktop.v1', country_filtered=True,
                     items=[dict(row) for row in rows], real_network_enabled=False)
 
@@ -121,8 +128,9 @@ def install(app, *, require, ok):
                 key = app.state.worker.store.governed_usage(clock=app.state.worker.clock).company
             result = _budget(app.state.worker, dimension, key, actor)
         except ProviderError as error:
-            if error.code == 'usage_governance_unconfigured' and dimension == 'company' and key is None:
-                return ok(request, _legacy_overview(app.state.worker, actor))
+            if error.code == 'usage_governance_unconfigured' and (
+                    (dimension == 'company' and key is None) or dimension in {'country', 'provider'}):
+                return ok(request, _legacy_overview(app.state.worker, actor, dimension, key))
             statuses = {'usage_governance_unconfigured': 503, 'budget_scope_denied': 403, 'usage_not_found': 404}
             raise ApiError(error.code, statuses.get(error.code, 422)) from None
         return ok(request, result)

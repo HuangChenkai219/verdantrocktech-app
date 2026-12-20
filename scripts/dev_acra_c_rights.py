@@ -24,7 +24,7 @@ from verdantrock_leads.worker.acra_quota import AcraCQuota, INTERVAL_SECONDS, WI
 from verdantrock_leads.worker.observed_live import COMMAND, GRANT_KIND, PREFIX, ObservedLiveApproval, unfinished_execution
 from verdantrock_leads.worker.observed_live import preview as directed_execution_preview
 from verdantrock_leads.worker.contracts import TaskSpec
-from windows_dev import ROOT, check_artifact, local_workspace, validate_local
+from windows_dev import ROOT, LaunchError, check_artifact, local_workspace, validate_local
 
 
 def review_preview(binding, terms=None):
@@ -203,6 +203,7 @@ def main():
     action.add_argument('--collection-batch',choices=('start','pause','resume','stop'))
     action.add_argument('--acra-automation',choices=('approve','approve-sources','revoke','configure','manual','close-unresolved'))
     action.add_argument('--formal-destination',choices=('lead','lead-crm','revoke'))
+    action.add_argument('--formal-profile-destination',choices=('lead','lead-crm','revoke'))
     action.add_argument('--sg-osm-review',choices=('status','import'))
     action.add_argument('--sg-overture-review',choices=('status','receive','reconcile','batch-status','batch-review','batch-revoke'))
     action.add_argument('--sg-website-review',choices=('status','collect','receipt','batch-status','batch-collect',
@@ -226,6 +227,7 @@ def main():
     parser.add_argument('--bca-candidate',type=UUID)
     parser.add_argument('--auto-enabled',action='store_true')
     parser.add_argument('--auto-background',action='store_true')
+    parser.add_argument('--joint-overture',action='store_true')
     parser.add_argument('--auto-time',action='append')
     parser.add_argument('--auto-slots',type=int,choices=range(1,5),default=1,
                         help='Maximum daily slots in a new standing grant')
@@ -235,9 +237,12 @@ def main():
     parser.add_argument('--country',help='Actual physical processing and local storage country (ISO alpha-2)')
     parser.add_argument('--attest-local-only',action='store_true',help='No cloud sync, content backups or external processing')
     parser.add_argument('--desktop-parent',type=int,help=argparse.SUPPRESS)
+    parser.add_argument('--profile-review-receipt-only', action='store_true', help=argparse.SUPPRESS)
     args=parser.parse_args()
     if args.approve and not (args.country and args.attest_local_only):
         parser.error('approval requires actual --country and --attest-local-only')
+    if args.profile_review_receipt_only and not args.formal_profile_destination:
+        parser.error('profile review action required')
     try:
         profile=check_artifact()
         directory=local_workspace(create=False)
@@ -256,7 +261,7 @@ def main():
             print(json.dumps(pilot_preflight(directory,stores),ensure_ascii=False,indent=2))
             return 0
         if not (args.approve or args.revoke or args.execute_observed or args.identity_lookup or args.collection_batch or args.acra_automation
-                or args.wide_measurement or args.acra_wide_campaign or args.formal_destination
+                or args.wide_measurement or args.acra_wide_campaign or args.formal_destination or args.formal_profile_destination
                 or args.windows_login_startup or args.sg_osm_review or args.sg_overture_review or args.sg_website_review
                 or args.sg_bca_review):
             print(json.dumps(preview,ensure_ascii=False,indent=2))
@@ -267,6 +272,7 @@ def main():
             return windll.user32.MessageBoxW(c_void_p(args.desktop_parent),message,title,flags)
 
         if (args.execute_observed or args.identity_lookup or args.collection_batch or args.acra_automation or args.formal_destination
+                or args.formal_profile_destination
                 or args.wide_measurement or args.acra_wide_campaign or args.windows_login_startup
                 or args.sg_osm_review or args.sg_overture_review or args.sg_website_review or args.sg_bca_review):
             if args.desktop_parent is None or not windll.user32.IsWindow(c_void_p(args.desktop_parent)):
@@ -375,7 +381,6 @@ def main():
         if args.sg_bca_review:
             from dev_sg_bca_review import native_bca_lookup,verify_parent_window
             from verdantrock_leads.worker.contracts import WorkerError
-            from windows_dev import LaunchError
 
             try:
                 if (not args.bca_target or (args.sg_bca_review!='status' and args.automation_operation is None)
@@ -406,6 +411,22 @@ def main():
             except (OSError, ValueError) as error:
                 result=dict(state='blocked',error=str(error) if isinstance(error,ValueError) else 'windows_login_startup_unavailable')
             print(json.dumps(result,ensure_ascii=False))
+            return 0
+        if args.formal_profile_destination:
+            from dev_formal_lead_rights import native_profile_destination
+
+            try:
+                raw = sys.stdin.buffer.read(4097)
+                if not args.automation_operation or not 0 < len(raw) <= 4096:
+                    raise ApiError('destination_field_scope', 422)
+                result = native_profile_destination(directory, connection, stores, str(args.automation_operation),
+                    json.loads(raw), scope=args.formal_profile_destination, dialog=dialog,
+                    receipt_only=args.profile_review_receipt_only)
+            except ApiError as error:
+                result = dict(state='blocked', error=error.code)
+            except (ValueError, OSError, sqlite3.Error, workspaces.WorkspaceError, LaunchError, RightsError):
+                result = dict(state='blocked', error='profile_destination_review_unavailable')
+            print(json.dumps(result, ensure_ascii=False))
             return 0
         if args.formal_destination:
             from dev_formal_lead_rights import native_destination

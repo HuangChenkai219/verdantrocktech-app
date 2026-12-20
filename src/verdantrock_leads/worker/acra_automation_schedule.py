@@ -25,6 +25,7 @@ class AcraAutomationSchedule(SafeModel):
     missed_policy: Literal['skip', 'coalesce'] = 'skip'
     shards: list[str] = Field(default_factory=lambda: ['Others'], min_length=1, max_length=27)
     background: bool = Field(default=False, strict=True)
+    joint_overture: bool = Field(default=False, strict=True, exclude_if=lambda value:not value)
     query: IndustryQuery | None = Field(default=None, exclude_if=lambda value: value is None)
     queries: list[IndustryQuery] | None = Field(default=None, min_length=1, max_length=20,
                                                 exclude_if=lambda value: value is None)

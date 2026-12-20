@@ -23,6 +23,12 @@ def validate_source_url(url: str) -> None:
 class EvidenceManager:
     def __init__(self,session: Session): self.session=session
 
+    @staticmethod
+    def validate_email_value(value: str) -> None:
+        """Syntax only. Isolated observations do not acquire central storage rights."""
+        from .contacts import valid_email
+        if not valid_email(value,value.rsplit('@',1)[-1]):raise ValueError('invalid_business_email')
+
     def _validate(self,p: Proposal) -> None:
         if p.source_provider not in {'overture','manual','official_website','sg_acra'} or p.license_status!='permitted':
             raise ValueError('central_evidence_license_denied')
@@ -55,8 +61,7 @@ class EvidenceManager:
             from .contacts import normalize_phone
             if normalize_phone(p.field_value,company.country_code)!=p.field_value:raise ValueError('invalid_phone_format')
         if p.field_name=='email':
-            from .contacts import valid_email
-            if not valid_email(p.field_value,p.field_value.rsplit('@',1)[-1]):raise ValueError('invalid_business_email')
+            self.validate_email_value(p.field_value)
         limits={'company_name':500,'country_code':2,'region':200,'city':200,'phone':100,'email':300,'industry_category':120}
         if len(p.field_value)>limits.get(p.field_name,1000):raise ValueError('field_value_too_long')
         if p.source_provider=='official_website':

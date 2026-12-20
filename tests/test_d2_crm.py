@@ -196,6 +196,7 @@ def test_stats_distribution_and_stage_currency_amounts(env):
     assert stats['classification_counts']=={'Concrete':1}
     assert stats['owner_counts']=={user.employee_id:1}
     assert stats['stage_amounts_by_currency']=={'qualified':{'SGD':'10.00'}}
+    assert stats['stages']['won'] == 0
 
 
 def test_source_permission_revocation_blocks_receipts_replay_and_csv(env):

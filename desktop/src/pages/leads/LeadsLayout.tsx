@@ -1,4 +1,4 @@
-import { NavLink, Navigate, Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 import type { IconComponent } from "../../types/nav";
 import {
   MenuOverviewIcon,
@@ -25,7 +25,7 @@ interface SubMenuItem {
 }
 
 /** 二级菜单配置：增删子页面改这一个数组 */
-const SUB_MENU: SubMenuItem[] = [
+export const SUB_MENU: SubMenuItem[] = [
   { path: "overview", label: "采集总览", icon: MenuOverviewIcon, page: OverviewPage },
   { path: "tasks", label: "采集任务", icon: MenuTasksIcon, page: TasksPage },
   { path: "database", label: "线索数据库", icon: MenuDatabaseIcon, page: DatabasePage },
@@ -36,38 +36,17 @@ const SUB_MENU: SubMenuItem[] = [
 ];
 
 /** 全球线索自动采集模块：左侧二级菜单 + 右侧工作区 */
+
 export default function LeadsLayout() {
   return (
-    <div className="module">
-      <aside className="module-menu">
-        <div className="module-menu__header">
-          <span className="module-menu__title">线索采集</span>
-          <span className="module-menu__badge">隔离 / 部分Mock</span>
-        </div>
-        <nav className="module-menu__nav">
-          {SUB_MENU.map(({ path, label, icon: Icon }) => (
-            <NavLink
-              key={path}
-              to={path}
-              className={({ isActive }) =>
-                `module-menu__item${isActive ? " module-menu__item--active" : ""}`
-              }
-            >
-              <Icon size={15} />
-              <span>{label}</span>
-            </NavLink>
-          ))}
-        </nav>
-      </aside>
-      <section className="module-body">
-        <Routes>
-          <Route index element={<Navigate to="overview" replace />} />
-          {SUB_MENU.map(({ path, page: Page }) => (
-            <Route key={path} path={path} element={<Page />} />
-          ))}
-          <Route path="*" element={<Navigate to="overview" replace />} />
-        </Routes>
-      </section>
-    </div>
+    <section className="module-body">
+      <Routes>
+        <Route index element={<Navigate to="/leads/overview" replace />} />
+        {SUB_MENU.map(({ path, page: Page }) => (
+          <Route key={path} path={path} element={<Page />} />
+        ))}
+        <Route path="*" element={<Navigate to="/leads/overview" replace />} />
+      </Routes>
+    </section>
   );
 }

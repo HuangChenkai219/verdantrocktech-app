@@ -55,6 +55,24 @@ def sg_target_categories(tags, mappings):
     return []
 
 
+def sg_coverage_levels(tags, mappings, keywords=()):
+    """B measures broader industrial context. C independently adds target-specific signals to A."""
+    strict_keys=('industrial','man_made','landuse','office','shop','craft')
+    if any(key in tags for key in strict_keys) and sg_target_categories(tags,mappings):
+        return 'ABC'
+    broad = (bool(tags.get('industrial')) or tags.get('man_made')=='works'
+             or tags.get('landuse')=='industrial' or tags.get('building') in {'industrial','factory','manufacture'}
+             or tags.get('shop') in {'building_materials','trade'} or tags.get('craft')=='concrete')
+    text=' '.join(tags.get(k,'') for k in ('name','name:en','operator','product','industrial','craft','trade'))
+    text=text.replace('_',' ').casefold()
+    related = (any(pattern.search(text) for _,pattern in SG_TARGETS)
+               or re.search(r'\b(?:rmc|ggbs|ggbfs|pre-?cast|phc piles?|cementitious|supplementary cementitious materials|'
+                            r'grinding (?:plant|mill|station)|slag grinding|ball mill|vertical roller mill)\b'
+                            r'|混凝土|预制构件|管桩|粉磨|矿粉|水泥|掺合料',text)
+               or any(k in text for k in keywords))
+    return ('B' if broad else '')+('C' if related else '')
+
+
 def adapt_osm(raw: dict, country_code: str, region: str,
               mappings: list[dict] | None = None, *, sg_target_review=False) -> Candidate:
     tags = raw.get("tags") or {}

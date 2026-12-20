@@ -26,9 +26,11 @@ export function BudgetPanel(){
   <form className="toolbar" onSubmit={event=>{event.preventDefault();setQuery({dimension,key:key.trim()||undefined});}}>
    <label>预算维度<select className="select" value={dimension} onChange={event=>{setDimension(event.target.value as BudgetDimension);setKey('');}}>{Object.entries(labels).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
    <label>范围键<input className="input" maxLength={240} value={key} onChange={event=>setKey(event.target.value)} required={dimension!=='company'}/></label>
-   <button className="btn" type="submit">查询原账本</button>
+   <button className="btn" type="submit" disabled={dimension!=='company'&&!key.trim()}>查询原账本</button>
   </form>
-  <p>地区用 国家:地区ID。授权修订用 Grant ID:修订。数据集用 provider/product/dataset。国家过滤后的分项可能无法确认全局余额。</p>
+  <p>旧账本支持公司（范围键留空）、Provider（如 sg_bca）和国家（如 SG）。治理账本另支持地区（国家:地区ID）、授权修订（Grant ID:修订）和数据集（provider/product/dataset）等。</p>
+  <p role="status">当前查询 · {labels[query.dimension]} {query.key}
+   {(dimension!==query.dimension||key.trim()!==(query.key??''))?' · 新筛选尚未应用':''}</p>
   <BudgetResult key={JSON.stringify(query)} dimension={query.dimension} scopeKey={query.key}/>
  </section>;
 }
@@ -42,6 +44,8 @@ function BudgetResult({dimension,scopeKey}: {dimension:BudgetDimension;scopeKey?
   {reading.loading&&<p>正在读取权威账本。</p>}
   {reading.error?.code==='usage_governance_unconfigured'&&<p>本工作区尚未装配治理分项。可在原运行详情查看旧账本证据。</p>}
   {legacy&&<div data-legacy-budget><p>本工作区读取的是可见国家的旧账本。治理分项、发送次数、可用余额和账单未取得。</p>
+   <p>可见账本记录 {legacy.items.reduce((n,row)=>n+row.entries,0)} 条 · 预估合计 {legacy.items.reduce((n,row)=>n+row.estimated_microusd,0)} 微美元</p>
+   {!legacy.items.length&&<p>所选范围没有可见记录。</p>}
    <ul>{legacy.items.map(row=><li key={`${row.provider}:${row.status}`}>{row.provider} · {row.status} · {row.entries} 条 · 预估 {row.estimated_microusd} 微美元</li>)}</ul></div>}
   {data?.schema==='worker-budget-desktop.v1'&&'periods_utc' in data&&<>
    <p>合成账本 · {labels[dimension]} {data.bucket} · 发送交接 {data.sent} · 已确认 {data.confirmed} · 预留 {data.reserved} · UNKNOWN {data.unknown} · 已释放 {data.released}</p>
@@ -66,7 +70,7 @@ export function RunEvidencePanel({id}:{id:string}){
  return <section data-run-execution-evidence>
   <h4>执行围栏、请求与对账</h4><ErrorNotice error={reading.error}/>
   {reading.loading&&<p>正在读取原运行请求证据。</p>}
-  {data&&<><p>当前授权检查 {data.authority_check} · 运行阻断 {data.blocked_reason??'未记录'} · {data.external_pending?'存在待对账结果':'没有在途标记'} · 真实联网关闭</p>
+  {data&&<><p>当前授权检查 {data.authority_check} · 运行阻断 {data.blocked_reason??'未记录'} · {data.external_pending?'存在待对账结果':'没有在途标记'} · 只读核对，不重发请求</p>
    {data.reference&&<details><summary>执行引用、授权与发布版本</summary><pre style={style}>{JSON.stringify(data.reference,null,2)}</pre></details>}
    {!data.items.length&&<p>此运行没有可见账本记录。</p>}
    {data.truncated&&<p>仅显示最近 100 条。</p>}

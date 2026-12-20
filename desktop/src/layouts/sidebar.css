@@ -1,0 +1,126 @@
+/* Compact workspace navigation. Only the page list may scroll. */
+.rail {
+  --nav-size: var(--font-size-sm);
+  --nav-row: 32px;
+  --group-size: var(--font-size-xs);
+  --nav-hover: color-mix(in srgb, var(--ink) 5%, transparent);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: var(--rail-width);
+  min-height: 0;
+  flex: none;
+  padding: 0 9px 7px;
+  font-size: var(--nav-size);
+  line-height: 1.4;
+  white-space: nowrap;
+  user-select: none;
+}
+[data-density="compact"] .rail { --nav-row: 28px; }
+[data-density="comfortable"] .rail { --nav-row: 36px; }
+.rail :is(a,button):focus-visible { outline-offset: -2px; }
+.brand-row,.brand,.rail .nav-item,.rail .sub-link,.rail .user-line {
+  display: flex;
+  align-items: center;
+}
+.brand-row {
+  justify-content: space-between;
+  flex: none;
+  height: 51px;
+  padding: 0 1px 0 4px;
+}
+.brand { gap: 8px; font-size: var(--font-size-md); }
+.brand b { font-weight: 650; }
+.brand-image { width: 30px; height: 30px; object-fit: contain; }
+.rail .icon-btn { width: 28px; height: 28px; border-radius: 7px; }
+.rail-icon { width: 18px; height: 18px; }
+.rail-scroll {
+  flex: 1;
+  overflow: hidden auto;
+  padding-bottom: 5px;
+}
+.rail :is(.nav-item,.sub-link) {
+  gap: 9px;
+  min-height: var(--nav-row);
+  padding: 0 10px;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: var(--secondary);
+  border-radius: 7px;
+  cursor: pointer;
+}
+.rail .nav-section > .nav-item {
+  margin-top: 6px;
+  font-size: var(--group-size);
+  font-weight: 600;
+  padding-inline: 9px 6px;
+}
+.rail .caret { margin-left: auto; transform: rotate(-90deg); transition: transform .16s var(--settle); }
+.rail .nav-item[aria-expanded="true"] .caret { transform: none; }
+.rail .module-symbol { display: inline-flex; flex: none; }
+.app:not(.mini) .rail .module-symbol svg { width: 15px; height: 15px; }
+.rail :is(a,button):hover { color: var(--ink); background: var(--nav-hover); }
+.rail .nav-item.parent-active { color: var(--brand); }
+.rail .nav-item[aria-current="page"] { background: var(--soft); }
+.rail :is(.active,.user-line[aria-current="page"]) {
+  background: var(--soft);
+  color: var(--brand);
+  font-weight: 600;
+}
+.rail .sub-link.active::after {
+  content: "";
+  margin-left: auto;
+  width: 5px;
+  height: 5px;
+  flex: none;
+  background: currentColor;
+  border-radius: 50%;
+}
+.rail-pins { border-bottom: 1px solid var(--line); padding-bottom: 5px; margin-bottom: 2px; }
+.rail-pins svg { color: var(--brand); }
+.flyout-name { padding: 8px 10px; font-size: var(--group-size); color: var(--muted); }
+.rail-footer { flex: none; border-top: 1px solid var(--line); padding-top: 5px; }
+#root > [data-workspace-manage] { position: fixed; left: 10px; bottom: 10px; z-index: 40; }
+.mini .rail [data-workspace-manage] { justify-content: center; min-height: 36px; }
+.rail-footer .nav-section { display: flex; flex-direction: column-reverse; }
+.rail-footer .nav-section > .nav-item { margin: 0; font-size: inherit; font-weight: 400; }
+.rail-footer .caret { transform: none; }
+.rail-footer .nav-item[aria-expanded="true"] .caret { transform: rotate(180deg); }
+.rail .user-line { gap: 9px; padding: 5px 8px; margin-top: 3px; border-radius: 8px; color: var(--ink); }
+.rail .avatar { display: grid; place-items: center; width: 28px; height: 28px; flex: none; border-radius: 50%; color: var(--brand); background: var(--soft); font-weight: 600; }
+.rail .user-line[aria-current="page"] .avatar { color: var(--panel); background: var(--brand); }
+.rail .user-line .nav-text { flex: 1; min-width: 0; }
+.rail .user-line b,.rail .user-line small { display: block; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.rail .user-line b { font-weight: 550; }
+.rail .user-line small { font-size: var(--group-size); color: var(--muted); }
+.rail .user-line .account-chevron { flex: none; color: var(--muted); }
+.shell-toolbar .pin-page[aria-pressed="true"] { color: var(--brand); background: var(--soft); }
+
+/* Collapsing the rail leaves the work area at full width while choosing a destination. */
+.app.mini .rail { width: 60px; padding-inline: 6px; }
+.mini .rail :is(.brand-row,.nav-item,.user-line) { padding-inline: 0; justify-content: center; }
+.mini .rail .nav-item { min-height: 49px; flex-direction: column; gap: 3px; font-size: var(--group-size); font-weight: 500; border-radius: 9px; }
+.mini .rail .nav-item.parent-active,.mini .rail .nav-item[aria-expanded="true"] { background: var(--soft); color: var(--brand); }
+.mini .rail .nav-text { display: none; }
+.mini .rail .module-symbol svg { width: 19px; height: 19px; }
+.rail-flyout {
+  position: absolute;
+  inset: 55px auto auto calc(100% + 1px);
+  z-index: 40;
+  width: var(--rail-width);
+  max-height: calc(100% - 66px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 8px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  box-shadow: var(--flyout-shadow);
+}
+.rail-footer .rail-flyout { inset-block: auto 48px; }
+.flyout-name { font-weight: 600; }
+@media (pointer:coarse) {
+  .app .rail { --nav-row: 44px; }
+  .rail .icon-btn,.rail .user-line { min-height: 44px; }
+}

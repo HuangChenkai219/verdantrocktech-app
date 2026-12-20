@@ -12,6 +12,8 @@ mod system;
 mod workspaces;
 mod acra_csv;
 mod owner;
+#[cfg(windows)]
+mod taskbar;
 
 fn main() {
     let result = tauri::Builder::default()
@@ -26,7 +28,7 @@ fn main() {
             }
         })
         .setup(|app| {
-            tauri::WebviewWindowBuilder::from_config(app, &app.config().app.windows[0])?
+            let window = tauri::WebviewWindowBuilder::from_config(app, &app.config().app.windows[0])?
                 .on_navigation(|url| {
                     let packaged = (url.scheme() == "http" && url.host_str() == Some("tauri.localhost"))
                         || (url.scheme() == "tauri" && url.host_str() == Some("localhost"));
@@ -36,6 +38,8 @@ fn main() {
                 })
                 .on_new_window(|_, _| tauri::webview::NewWindowResponse::Deny)
                 .build()?;
+            #[cfg(windows)]
+            taskbar::attach(&window);
             Ok(())
         })
         .run(tauri::generate_context!());

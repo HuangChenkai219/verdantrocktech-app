@@ -359,6 +359,26 @@ def create_app(settings: ApiSettings | None = None, *, identities: list[Developm
     def relation_projection(item):
         return {k:item[k] for k in ('relationship_id','candidate_id','place_id','relation','status','revision','review_id','history')}
 
+    def visible_relations(principal):
+        # Fusion-only or expired candidates cannot be resolved by the legacy registry.
+        # Omit those links without losing unrelated records or exposing their identifiers.
+        visible = []
+        incomplete = False
+        for relation in app.state.leads.relationships():
+            try:
+                registry(relation['candidate_id'], principal)
+            except ApiError as exc:
+                if exc.code not in {'scope_forbidden','not_found'}:
+                    raise
+                continue
+            except LeadError as exc:
+                if exc.code != 'not_found':
+                    raise
+                incomplete = True
+                continue
+            visible.append(relation_projection(relation))
+        return visible, incomplete
+
     def page(items,limit,offset,*,partial=False,total_known=True):
         return dict(items=items[offset:offset+limit],limit=limit,offset=offset,total=len(items) if total_known else None,
             next_offset=offset+limit if offset+limit<len(items) else None,partial=partial)
@@ -481,10 +501,10 @@ def create_app(settings: ApiSettings | None = None, *, identities: list[Developm
             else:
                 partial=True
         from ..lead_collection.contracts import stable_id
-        for r in app.state.leads.relationships():
-            try:registry(r['candidate_id'],principal)
-            except ApiError:continue
-            rows.append(dict(review_kind='relationship',id=stable_id('registry_candidate',r['candidate_id']),**relation_projection(r)))
+        links, incomplete = visible_relations(principal)
+        partial = partial or incomplete
+        for r in links:
+            rows.append(dict(review_kind='relationship',id=stable_id('registry_candidate',r['candidate_id']),**r))
         return ok(request,page(sorted(rows,key=lambda r:r.get('id',r.get('relationship_id',''))),limit,offset,
             partial=partial,total_known=not partial))
 
@@ -495,12 +515,9 @@ def create_app(settings: ApiSettings | None = None, *, identities: list[Developm
 
     @app.get('/v1/relationships',response_model=Envelope[Page[dict]])
     def relations(request:Request,principal=read,limit:LIMIT=50,offset:OFFSET=0):
-        rows=[]
-        for r in app.state.leads.relationships():
-            try:registry(r['candidate_id'],principal)
-            except ApiError:continue
-            rows.append(relation_projection(r))
-        return ok(request,page(rows,limit,offset,partial=len(rows)>=1000))
+        rows, incomplete = visible_relations(principal)
+        partial = incomplete or len(rows)>=1000
+        return ok(request,page(rows,limit,offset,partial=partial,total_known=not partial))
 
     @app.get('/v1/relationships/{id}',response_model=Envelope[dict])
     def relationship_detail(id:UUID,request:Request,response:Response,principal=read):
@@ -643,13 +660,16 @@ def create_app(settings: ApiSettings | None = None, *, identities: list[Developm
         batch=app.state.worker.logs(str(execution_id) if execution_id else None,after_id=after_id,limit=limit)
         rows=[]
         for event in batch:
-            if event['run_id']:
+            if event['run_id'] and execution_id is None:
                 run=app.state.worker.run(event['run_id'])
                 if run['spec']['scope']['country_code'] not in principal.countries:
                     continue
             rows.append(event)
-        return ok(request,dict(items=rows,limit=limit,offset=0,total=None,next_offset=None,partial=len(batch)==limit,
-            next_after_id=batch[-1]['id'] if batch else None))
+        # A full page may also be the last page. Look ahead without consuming the next event.
+        more = len(batch) == limit and bool(app.state.worker.logs(
+            str(execution_id) if execution_id else None, after_id=batch[-1]['id'], limit=1))
+        return ok(request,dict(items=rows,limit=limit,offset=0,total=None,next_offset=None,partial=more,
+            next_after_id=batch[-1]['id'] if more else None))
 
     @app.get('/v1/worker/budget',response_model=Envelope[dict])
     def budget(request:Request,principal=budget_read,dimension:Annotated[str|None,Query(max_length=32)]=None,

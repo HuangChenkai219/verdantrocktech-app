@@ -67,7 +67,7 @@ def install(app, *, require, ok, candidates, formal, registry):
         except (WorkerError, RightsError, sqlite3.Error, OSError):
             pass
         try:
-            result.update(formal.workbench_counts(principal))
+            result.update(formal.workbench_counts(principal, complete_only=True))
         except (ApiError, LeadError, sqlite3.Error, OSError, ValueError):
             pass
         return ok(request,result)

@@ -21,7 +21,8 @@ from ..multi_source.overture_controlled.http import ControlledHTTP
 from ..multi_source.config import Limits
 from ..multi_source.types import ProviderError
 from ..response_diagnostics import ResponseRejection
-from .contracts import DailySchedule, OvertureRangeAuthorization, OvertureRangeLimits, TaskSpec, WorkerError, task_hash
+from .contracts import (CONTACT_FOOTER_OPERATION, DailySchedule, OvertureRangeAuthorization,
+                        OvertureRangeLimits, TaskSpec, WorkerError, task_hash)
 from .runtime import ExecutionContext, ResultEnvelope
 from .service import stamp
 from .store import protect
@@ -33,6 +34,7 @@ HEAD_OPERATION = 'overture_places_head'
 STEP_PREFIX = 'places-receive:'
 INDUSTRIES = ['ready_mix_concrete', 'precast_concrete', 'concrete_products', 'cement']
 DECISION_KIND = 'sg_overture_range_decision'
+CONTACT_DECISION_KIND = 'sg_contacts_footer_once'
 DECISION_ACTION = 'sg_overture_range_review'
 
 
@@ -78,14 +80,48 @@ class RangeDecision(SafeModel):
     transport_policy: Literal['overture_resume_transport_v1'] | None = None
     sealed_plan: OvertureSealedPlan | None = None
     batch_group_index: int | None = Field(default=None, ge=0)
+    contact_footer_etag: str | None = Field(default=None, pattern=r'^"[A-Za-z0-9-]{1,100}"$')
 
     def review_payload(self):
         # Earlier decisions retain their exact signed payload and scope hash.
         exclude = {field for field in ('excluded_footer_statistics', 'unreviewed_footer_metadata', 'compact_projection',
                                        'resume_execution_id', 'commit_complete_groups','transport_policy','sealed_plan',
-                                       'batch_group_index')
+                                       'batch_group_index','contact_footer_etag')
                    if getattr(self, field) is None}
         return self.model_dump(mode='json', exclude=exclude)
+
+
+def verified_range_history(con, management, authorization_id):
+    """Resolve a signed historical decision only. Never issue a new execution grant."""
+    from .collection_live import _verified_decision
+
+    if not authorization_id.startswith(PREFIX):
+        raise WorkerError('authorization_scope')
+    operation = authorization_id.removeprefix(PREFIX)
+    contact = operation == CONTACT_FOOTER_OPERATION
+    if contact:
+        value, actor = _verified_decision(con, management, CONTACT_DECISION_KIND, operation, DECISION_ACTION)
+    else:
+        try:
+            value, actor = _verified_decision(con, management, DECISION_KIND, operation, DECISION_ACTION)
+        except WorkerError as error:
+            if error.code != 'authorization_missing':
+                raise
+            from .overture_batch import previous_dispatch
+            value, actor = previous_dispatch(con, management, operation)
+    try:
+        decision = RangeDecision.model_validate(value['execution'])
+        if (decision.scope.synthetic or str(decision.owner_id) != actor
+                or str(decision.operation_id) != operation
+                or contact != (decision.contact_footer_etag is not None)
+                or fingerprint(value['permission']) != decision.permission_sha256):
+            raise WorkerError('authorization_scope')
+        if contact:
+            from .sg_contact_footer import validate_history
+            validate_history(decision, value, actor)
+    except (KeyError, TypeError, ValueError) as error:
+        raise WorkerError('authorization_scope') from error
+    return decision
 
 
 class NativeRangeApproval:
@@ -110,7 +146,8 @@ class NativeRangeApproval:
 
                 verify_dispatch(self.owner, self.connection, con, decision)
                 return
-            value, actor = _verified_decision(con, self.owner.service, DECISION_KIND, str(decision.operation_id), DECISION_ACTION)
+            kind = DECISION_KIND if decision.contact_footer_etag is None else CONTACT_DECISION_KIND
+            value, actor = _verified_decision(con, self.owner.service, kind, str(decision.operation_id), DECISION_ACTION)
             employee = self.owner._current(con)
             if (not employee or employee['id'] != actor or actor != str(decision.owner_id)
                     or value.get('execution') != decision.review_payload()
@@ -119,22 +156,8 @@ class NativeRangeApproval:
                 raise WorkerError('authorization_scope')
 
     def previous_decision(self, authorization_id):
-        from .collection_live import _verified_decision
-
         with self.owner.service.connect() as con:
-            operation = authorization_id.removeprefix(PREFIX)
-            try:
-                value, actor = _verified_decision(con,self.owner.service,DECISION_KIND,operation,DECISION_ACTION)
-            except WorkerError as error:
-                if error.code != 'authorization_missing':
-                    raise
-                from .overture_batch import previous_dispatch
-
-                value, actor = previous_dispatch(con, self.owner.service, operation)
-        decision = RangeDecision.model_validate(value['execution'])
-        if decision.scope.synthetic or str(decision.owner_id) != actor:
-            raise WorkerError('authorization_scope')
-        return decision
+            return verified_range_history(con, self.owner.service, authorization_id)
 
 
 class OvertureRangeRegistry:
@@ -156,6 +179,9 @@ class OvertureRangeProvider:
         self.verify_decision = verify_decision
         self.fixture_transport = fixture_transport
         self.scope = decision.scope
+        if decision.contact_footer_etag is not None:
+            from .sg_contact_footer import validate_decision
+            validate_decision(decision)
         profile = decision.limits.profile
         expanded_budget = profile != 'sg_overture_range_v1'
         daily_ceiling = {'sg_overture_range_v1':24, 'sg_overture_range_v2':72, 'sg_overture_range_v3':256}[profile]
@@ -230,8 +256,13 @@ class OvertureRangeProvider:
             if scope.etag is None:
                 etag = transport.pinned_asset_etag(scope.official_url,scope.expected_size)
                 scope = scope.model_copy(update={'etag':etag})
-            campaign.load_group_checkpoint(scope.scope_hash)
-            result = import_sg_controlled_ranges(self.app, transport, scope, limits=self.decision.places_limits)
+            if self.decision.contact_footer_etag is not None:
+                from .sg_contact_footer import inspect_footer
+                self.contact_summary = inspect_footer(transport, scope, self.decision.contact_footer_etag)
+                result = dict(processed_records=0, network_requests=9, statistics={})
+            else:
+                campaign.load_group_checkpoint(scope.scope_hash)
+                result = import_sg_controlled_ranges(self.app, transport, scope, limits=self.decision.places_limits)
             result['head_requests'] = int(self.scope.etag is None)
             result['network_requests'] += int(not self.scope.synthetic and self.scope.etag is None)
         except TrialError as error:
@@ -399,6 +430,9 @@ class WorkerRangeCampaign:
         decision = self.adapter.decision
         def recorder(con, usage):
             calls = self._calls(con)
+            if decision.contact_footer_etag is not None:
+                from .sg_contact_footer import check_range
+                check_range(len(calls), requested_range)
             if (requested_range is not None and tuple(requested_range) in self.blocked_ranges
                     or any(call['requested_range']==requested_range for call in calls)):
                 raise WorkerError('unsafe_resume')

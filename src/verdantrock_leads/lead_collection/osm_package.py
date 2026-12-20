@@ -9,13 +9,22 @@ from shapely.geometry import box,Point
 
 from ..b2b_sources.models import SafeModel,RightsGrant,Right
 from ..multi_source.osm import adapt_osm,load_tags
-from ..search_planning.catalog import load_catalog
+from ..search_planning.catalog import load_area,load_catalog
 from ..search_planning.geography import load_boundary
 from .contracts import stable_id,fingerprint
 from .provider_protocol import ProviderRecord,ProviderBatch,SourceRights
 
 TAGS={'name','name:en','operator','industrial','man_made','product','shop','addr:housenumber','addr:street','addr:postcode','addr:city','addr:country'}
 SG_REVIEW_TAGS=TAGS|{'landuse','office','craft','building','trade'}
+CONTACT_KEYS = ('phone', 'contact:phone', 'email', 'contact:email')
+
+
+def contact_tags(tags):
+    """Only the dedicated regional contact projection may retain these additional tags."""
+    return {key: value for key, value in tags.items()
+            if key in SG_REVIEW_TAGS or key in CONTACT_KEYS or key.startswith('addr:')
+            or key in {'contact:private', 'phone:private', 'email:private', 'ref:UEN', 'ref:uen'}}
+
 FIELDS={'company_name','address','industry_category'}
 ROOT=Path(__file__).resolve().parents[3]
 SG_PBF_REVIEW='sg_osm_pbf_review'
@@ -40,7 +49,7 @@ def trial_scope(config_dir='config'):
 
 
 def singapore_pbf_review_scope(config_dir='config'):
-    area=load_catalog(config_dir).area('5fc98424-0388-5a16-bba1-2b5dc04e5fb5')
+    area=load_area(config_dir,'5fc98424-0388-5a16-bba1-2b5dc04e5fb5')
     geometry=load_boundary(area).geometry
     return dict(country_code='SG',region=SG_PBF_REVIEW,bbox=geometry.bounds,
         boundary_sha256=area.boundary.geometry_sha256)

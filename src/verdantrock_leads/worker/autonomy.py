@@ -336,7 +336,7 @@ class CollectionControlService:
             {'revision_conflict', 'operation_conflict', 'unsafe_resume', 'run_budget', 'request_budget', 'cost_budget',
              'configuration_changed','configuration_unpinned'} else 403)
 
-    def _command(self, actor, key, kind, target, revision, payload, work, *, admin=False):
+    def _command(self, actor, key, kind, target, revision, payload, work, *, admin=False, stop_owner=None):
         if not isinstance(key, str) or not re.fullmatch(r'[a-zA-Z0-9_-]{1,100}', key): raise ApiError('invalid_input', 422)
         digest = fingerprint(dict(kind=kind, target=target, revision=revision, payload=payload))
         try:
@@ -348,7 +348,9 @@ class CollectionControlService:
                     if old['digest'] != digest: raise ApiError('operation_conflict', 409)
                     stored=json.loads(old['result_json'])
                     if stored['status']=='rejected': raise ApiError(stored['error']['code'],stored['error']['status'])
-                    self._receipt_scope(con,actor,stored,objects)
+                    if not (kind=='emergency' and target=='*' and payload.get('stopped') is True
+                            and self._workspace_owner(con,actor,stop_owner)):
+                        self._receipt_scope(con,actor,stored,objects)
                     return stored
                 resource = work(con, objects)
                 result = dict(operation_id=key, status='committed', type=kind,
@@ -521,8 +523,6 @@ class CollectionControlService:
         definition = TaskDefinition.model_validate(definition); payload = definition.model_dump(mode='json')
         def work(con, objects):
             industry = _definition(objects, definition, actor.countries,_fixture_providers(con))
-            if len(definition.provider_ids)>1 and definition.schedule.enabled:
-                raise WorkerError('invalid_input')
             grant_id, grant = self._select_grant(con, actor, definition, objects)
             identity = str(uuid4()); now = stamp(self.worker.clock())
             con.execute('INSERT INTO worker_collection_tasks(id,owner,grant_id,definition_json,automatic_enabled,created_at,updated_at) VALUES(?,?,?,?,?,?,?)',
@@ -652,16 +652,37 @@ class CollectionControlService:
             return dict(value,resource_id=AUTOMATIC_GATE_ID,task_id=AUTOMATIC_GATE_ID)
         return self._command(actor,key,'task_'+action,AUTOMATIC_GATE_ID,str(revision),body.model_dump(mode='json'),work,admin=True)
 
-    def emergency(self,actor,key,body,revision):
+    @staticmethod
+    def _workspace_owner(con,actor,verify_owner):
+        if verify_owner is None or actor.role!='admin':
+            return False
+        db=_management(con)
+        try:
+            current=verify_owner(db)
+            return bool(current and current['id']==actor.employee_id)
+        finally:
+            db.close()
+
+    def emergency_status(self,actor,*,verify_owner=None):
+        with self.worker.store.connect() as con:
+            objects = self._actor(con,actor,admin=True)
+            state = self.worker.emergency_state(connection=con)
+            full=self._emergency_countries(con,objects)<=set(actor.countries)
+            return dict(stopped=state['stopped'],revision=str(state['revision']),can_change=full,
+                        can_stop=full or self._workspace_owner(con,actor,verify_owner),can_reopen=full)
+
+    def emergency(self,actor,key,body,revision,*,verify_owner=None):
         payload=body.model_dump(mode='json')
         def work(con,objects):
             if body.provider=='fixture_b' and body.provider not in _fixture_providers(con):raise WorkerError('real_network_disabled')
-            if not self._emergency_countries(con,objects)<=set(actor.countries):
+            if not self._emergency_countries(con,objects)<=set(actor.countries) and not (
+                    body.provider=='*' and body.stopped and self._workspace_owner(con,actor,verify_owner)):
                 raise ApiError('scope_forbidden',403)
             value=self.worker.control_emergency(body.provider,body.stopped,actor=actor.employee_id,reason=body.reason,
                 expected_revision=int(revision),connection=con)
             return dict(value,resource_id=body.provider,revision=str(value['revision']))
-        return self._command(actor,key,'emergency',body.provider,str(revision),payload,work,admin=True)
+        return self._command(actor,key,'emergency',body.provider,str(revision),payload,work,admin=True,
+                             stop_owner=verify_owner)
 
     def catalog(self,actor):
         try:

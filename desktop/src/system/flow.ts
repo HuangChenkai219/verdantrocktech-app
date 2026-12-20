@@ -16,6 +16,10 @@ const employee=(v:unknown):v is Employee=>{const e=v as Employee;if(!object(e)||
 const notification=(v:unknown):v is Notification=>{const n=v as Notification;return object(n)&&uuid(n.id)&&n.kind==='notification'&&typeof n.revision==='string'&&uuid(n.owner)&&object(n.value)&&typeof n.value.event==='string'&&typeof n.value.read==='boolean'&&uuid(n.value.resource_id)&&typeof n.created_at==='string';};
 export function profileBody(row:Employee):ProfileBody {const p=row.value.preferences;return {display_name:row.value.display_name,locale:p?.locale||'zh-CN',theme:p?.theme||'system',timezone:p?.timezone||'Asia/Singapore'};}
 
+export function sessionProfile(value:unknown,actor:string|undefined):Employee|null {
+    return employee(value)&&value.id===actor?value:null;
+}
+
 export function isDevLocalOwnerProfile(profile: Employee | null, employeeId: string | undefined): boolean {
     return !!profile && profile.id === employeeId && profile.value.enabled && profile.value.role === 'admin'
         && profile.value.issuer === 'https://dev-local.verdantrock.invalid/windows-owner/v1';

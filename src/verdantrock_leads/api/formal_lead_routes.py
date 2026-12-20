@@ -7,8 +7,10 @@ from pydantic import ValidationError
 
 from ..b2b_sources.acra.isolated_candidates import CandidateError
 from ..b2b_sources.models import SafeModel
+from ..lead_collection.contracts import CollectionScope, PlanLimits
 from ..lead_collection.errors import LeadError
 from ..lead_collection.formal_leads import EXPORT_BLOCKED_REASON, FollowUpCommand, FollowUpPriority, FollowUpSort, FollowUpStage
+from ..lead_collection.router import CountrySourceRouter
 from .auth import ApiError
 from .contracts import Envelope
 from .preconditions import operation_preconditions
@@ -18,7 +20,7 @@ class FormalAdmissionCommand(SafeModel):
     confirmed: bool
 
 
-def install(app, *, require, ok, service=None, allow_admission=False, destinations=None):
+def install(app, *, require, ok, service=None, allow_admission=False, destinations=None, website_identity_source=None):
     """Seat the service only after the hosting workspace has verified its bindings."""
     read = Depends(require('read'))
     write = Depends(require('sales_review'))
@@ -53,9 +55,24 @@ def install(app, *, require, ok, service=None, allow_admission=False, destinatio
     @app.get('/v1/formal-leads', response_model=Envelope[dict])
     def formal_leads(request: Request, text: str = Query('', max_length=300),
                      stage: FollowUpStage | None = None, priority: FollowUpPriority | None = None,
-                     sort: FollowUpSort = 'newest',
-                     offset: int = Query(0, ge=0, le=10000), limit: int = Query(50, ge=1, le=100), principal=read):
-        page = binding().list(principal,text=text,stage=stage,priority=priority,sort=sort,offset=offset,limit=limit)
+                     sort: FollowUpSort = 'newest', business_profiles: bool = False,
+                     converted_only: bool=False, map_search: bool=False,
+                     industry: str | None = Query(None,max_length=500),
+                     ids: str | None = Query(None,max_length=3699),
+                     offset: int = Query(0, ge=0, le=2147483647), limit: int = Query(50, ge=1, le=100), principal=read):
+        service = binding()
+        filters = dict(text=text,stage=stage,priority=priority,sort=sort,offset=offset,limit=limit)
+        if business_profiles:
+            selection = ids.split(',') if ids else None
+            if selection and (len(selection)>100 or any(not re.fullmatch(
+                    '[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}', item) for item in selection)):
+                raise ApiError('invalid_input',422)
+            page = service.business_page(principal,**filters,converted=converted_only,industry=industry,
+                                         map_search=map_search,ids=selection)
+        else:
+            if offset>10000 or converted_only or map_search or industry is not None or ids is not None:
+                raise ApiError('invalid_input',422)
+            page = service.list(principal,**filters)
         return ok(request,dict(page,export_blocked_reason=EXPORT_BLOCKED_REASON))
 
     @app.get('/v1/formal-leads/destinations', response_model=Envelope[dict])
@@ -109,8 +126,43 @@ def install(app, *, require, ok, service=None, allow_admission=False, destinatio
         return committed(request,response,receipt)
 
     @app.get('/v1/formal-leads/{enterprise_id}/admission', response_model=Envelope[dict])
-    def formal_admission_preview(enterprise_id: UUID, request: Request, response: Response, principal=read):
+    def formal_admission_preview(enterprise_id: UUID, request: Request, response: Response,
+                                 region: str | None = Query(None, min_length=1, max_length=100),
+                                 industry: str | None = Query(None, min_length=1, max_length=100),
+                                 website_identity: bool = False, principal=read):
+        if website_identity:
+            if region is not None or industry is not None or website_identity_source is None:
+                raise ApiError('website_identity_unavailable', 422)
+            name = binding().website_candidate_name(principal, str(enterprise_id), website_identity_source)
+            return ok(request, dict(enterprise_id=str(enterprise_id), name=name))
+        if region is not None or industry is not None:
+            if region is None or industry is None:
+                raise ApiError('completion_scope_required',422)
+            service = binding()
+            settings = app.state.settings
+            if settings.database is None:
+                raise ApiError('completion_plan_unavailable',503)
+            scope = CollectionScope(country_code='SG',region=region,industries=[industry],
+                purposes=['registry_identity','place_discovery','contact_evidence'])
+            try:
+                router = CountrySourceRouter(settings.config_dir, settings.database)
+                plan = service.completion_plan(principal,str(enterprise_id),router,scope,PlanLimits(max_requests=0))
+            except CandidateError as error:
+                raise ApiError(error.code,error.status) from None
+            except LeadError as error:
+                code = error.code
+                raise ApiError(code,422 if code=='scope_not_configured' else 503) from None
+            return ok(request, dict(plan, enterprise_id=str(enterprise_id), region=region, industry=industry))
         preview = binding().preview(principal,str(enterprise_id))
+        settings = getattr(app.state, 'settings', None)
+        if (principal.role == 'admin' and getattr(settings, 'database', None) is not None
+                and getattr(settings, 'config_dir', None) is not None):
+            try:
+                router = CountrySourceRouter(settings.config_dir, settings.database)
+                preview['completion_regions'] = [dict(key=key, industries=scope.industries)
+                    for key, scope in sorted(router.config.regions.items()) if scope.country_code == 'SG']
+            except LeadError:
+                preview['completion_regions'] = []
         return versioned(request,response,preview)
 
     @app.get('/v1/formal-leads/{id}', response_model=Envelope[dict])

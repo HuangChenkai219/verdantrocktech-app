@@ -1,0 +1,377 @@
+// Run only with tests/sg_oneclick_host.py. Use the packaged Tauri bridge and isolated WebView profile.
+import {createRequire} from 'node:module';
+import {spawn} from 'node:child_process';
+import {createServer} from 'node:net';
+import {dirname,resolve,basename} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {mkdir} from 'node:fs/promises';
+import assert from 'node:assert/strict';
+const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
+const {chromium}=createRequire(resolve(process.env.CODEX_NODE_MODULES,'playwright/package.json'))('playwright');
+const config=resolve(process.argv[2]);
+const fixture=resolve(dirname(config),'../..');
+const phase=process.argv[3];
+if(phase){
+  assert.equal(process.env.LEAD_CLOSURE_TEST,'1');
+  assert.ok(['configure','stop','reopen','expire'].includes(phase));
+  assert.ok(basename(fixture).startsWith('test_daily_desktop') && basename(dirname(fixture)).startsWith('sg2-')
+    && dirname(dirname(fixture))===resolve(root,'../.pytest-tmp'));
+}else assert.ok(basename(fixture).startsWith('bca-ui-') && dirname(fixture)===resolve(root,'../.pytest-tmp'));
+const finalTest=process.env.LEAD_FINAL_TEST==='1';
+const out=resolve(root,'../docs/acceptance/lead-collection/evidence',
+  finalTest?'sg_lead_core_closure_03/isolated':process.env.BCA_SCALE_TEST==='1'?'sg_lead_scale_01/isolated':'sg_lead_oneclick_01');
+await mkdir(out,{recursive:true});
+const reservation=createServer();
+await new Promise(r=>reservation.listen(0,'127.0.0.1',r));
+const port=reservation.address().port;
+await new Promise(r=>reservation.close(r));
+const child=spawn(resolve(root,'src-tauri/target/debug/verdantrock-desktop.exe'),[],{
+  cwd:root,stdio:['ignore','ignore','inherit'],env:{...process.env,VERDANTROCK_D13_CONFIG:config,
+    VERDANTROCK_ACRA_RIGHTS_ROOT:phase?fixture:'',
+    WEBVIEW2_USER_DATA_FOLDER:resolve(fixture,'webview'),
+    WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS:'--remote-debugging-port='+port}});
+let browser,page;
+try {
+  for(let n=0;n<60&&!browser;n++){
+    try{browser=await chromium.connectOverCDP('http://127.0.0.1:'+port);}
+    catch(e){if(n===50||child.exitCode!==null)console.log('native',child.exitCode,e.message.slice(0,200));if(child.exitCode!==null)break;await new Promise(r=>setTimeout(r,350));}
+  }
+  assert.ok(browser,'WebView not connected');
+  const context=browser.contexts()[0];
+  page=context.pages()[0]||await context.waitForEvent('page');
+  page.setDefaultTimeout(12000);
+  await page.waitForFunction(()=>location.origin==='http://tauri.localhost'&&document.querySelector('#root'));
+  const outbound=[];
+  await context.route('**/*',route=>{
+    const url=route.request().url();
+    if(!/^(https?:\/\/(tauri\.localhost|ipc\.localhost|127\.0\.0\.1)([:/]|$)|data:|ipc:)/.test(url)){
+      outbound.push('blocked');return route.abort();
+    }
+    return route.continue();
+  });
+  await page.evaluate(()=>{sessionStorage.setItem('verdantrock:d1-demo:entered','1');location.hash='/leads/tasks';});
+  await page.reload();
+  if(process.env.MY_DIRECTORY_TEST==='1'){
+    page.setDefaultTimeout(30000);
+    const evidence=resolve(root,process.env.MY_CIDB_TEST==='1'?'evidence/my-coverage/isolated':process.env.MY_SCALE_TEST==='1'?'evidence/my-scale/isolated':'evidence/lead-countries/isolated');
+    await mkdir(evidence,{recursive:true});
+    await page.getByRole('button',{name:'新建任务',exact:true}).click();
+    const my=page.locator('[data-my-directory]');
+    const start=my.getByRole('button',{name:'马来西亚一键采集'});
+    await start.click();
+    await my.getByText(/新增 1 家/).waitFor({timeout:65000});
+    await my.screenshot({path:resolve(evidence,'first.png')});
+    await start.click();
+    await my.getByText(/已有 1 家/).waitFor({timeout:15000});
+    await my.screenshot({path:resolve(evidence,'repeat.png')});
+    await my.getByText('查看马来西亚正式线索').click();
+    await my.getByText(/Fixture MY Sdn Bhd/).click();
+    await page.getByRole('heading',{name:'Fixture MY Sdn Bhd'}).waitFor();
+    await page.locator('.biz-detail').getByText(/60355113257/).waitFor();
+    await page.locator('.biz-detail').screenshot({path:resolve(evidence,'detail.png')});
+    await page.reload();
+    await my.getByRole('button',{name:'Fixture MY Sdn Bhd',exact:true}).waitFor();
+    await page.getByRole('link',{name:'采集任务',exact:true}).click();
+    await page.getByRole('link',{name:'线索数据库',exact:true}).click();
+    const table=page.getByRole('region',{name:'正式线索',exact:true});
+    const country=table.getByRole('button',{name:/国家筛选/});
+    const menu=table.getByRole('group',{name:'筛选国家'});
+    const total=n=>table.getByText('共 '+n+' 家',{exact:true}).waitFor();
+    const selectCountry=async name=>{
+      await country.click();
+      await menu.getByLabel(name,{exact:true}).click();
+      await page.keyboard.press('Escape');
+      await menu.waitFor({state:'hidden'});
+    };
+    await total(52);
+    assert.equal(await page.locator('.shell-toolbar .region').count(),0);
+    const segment=table.getByLabel('行业分类筛选');
+    await segment.selectOption('precast');
+    await total(51);
+    await segment.selectOption('mix');
+    await total(1);
+    await segment.selectOption('');
+    await total(52);
+    assert.equal(await country.innerText(),'全部国家');
+    const names=()=>table.locator('button.biz-name').allTextContents();
+    const first=await names();
+    assert.equal(first.length,50);
+    assert.ok(first.includes('Fixture MY Sdn Bhd'));
+    await country.click();
+    await menu.getByText('马来西亚',{exact:true}).waitFor();
+    await page.screenshot({path:resolve(evidence,'filter.png')});
+    await page.keyboard.press('Escape');
+    await table.getByRole('button',{name:'下一页'}).click();
+    await table.getByText('51–52',{exact:true}).waitFor();
+    const second=await names();
+    assert.equal(second.length,2);
+    assert.equal(new Set([...first,...second]).size,52);
+    await selectCountry('新加坡');
+    await total(51);
+    assert.equal(await country.innerText(),'新加坡');
+    assert.equal((await names()).length,50);
+    assert.ok((await names()).every(n=>n.startsWith('Fixture SG')));
+    await selectCountry('马来西亚');
+    await total(52);
+    await selectCountry('新加坡');
+    await total(1);
+    assert.equal(await country.innerText(),'马来西亚');
+    await table.getByLabel('搜索企业',{exact:true}).fill('missing');
+    await total(0);
+    await table.getByLabel('搜索企业',{exact:true}).fill('Fixture');
+    await total(1);
+    await table.getByRole('button',{name:'收藏Fixture MY Sdn Bhd'}).click();
+    await page.getByRole('button',{name:/已收藏/}).click();
+    await total(1);
+    assert.equal(await country.innerText(),'马来西亚');
+    await page.getByRole('button',{name:/全部企业/}).click();
+    await selectCountry('全部国家');
+    await total(52);
+    await table.getByLabel('跟进状态筛选').selectOption('new');
+    await total(51);
+    await table.getByLabel('优先级筛选').selectOption('high');
+    await total(0);
+    await table.getByRole('button',{name:'重置'}).click();
+    await total(52);
+    assert.equal(await country.innerText(),'全部国家');
+    await page.screenshot({path:resolve(evidence,'all.png')});
+    if(process.env.MY_CIDB_TEST==='1'){
+      await page.getByRole('link',{name:'采集任务',exact:true}).click();
+      await page.getByRole('button',{name:'新建任务',exact:true}).click();
+      const cidb=my.getByRole('button',{name:'CIDB 一键采集'});
+      await cidb.click();
+      await my.getByText(/CIDB 新增 1 家 · 补全 1 家 · 已有 0 家/).waitFor({timeout:45000});
+      await my.screenshot({path:resolve(evidence,'cidb.png')});
+      await cidb.click();
+      await my.getByText(/CIDB 新增 0 家 · 补全 0 家 · 已有 2 家 · 本次请求 0 次/).waitFor();
+      await my.getByText('查看马来西亚线索',{exact:true}).click();
+      await total(2);
+      assert.equal(await country.innerText(),'马来西亚');
+      await table.getByText(/office@fixture.invalid/).waitFor();
+      await segment.selectOption('spun');
+      await total(1);
+      await page.reload();
+      await total(1);
+      assert.equal(await segment.inputValue(),'spun');
+      await table.getByRole('button',{name:'Fixture CIDB Sdn Bhd',exact:true}).click();
+      await page.locator('.biz-detail').getByText('管桩',{exact:true}).waitFor();
+      await page.locator('.biz-detail').getByText(/历史登记，证书已过期/).waitFor();
+      await page.locator('.biz-detail').getByText(/期限内 0 项/).waitFor();
+      await page.locator('.biz-detail').getByText(/1251226PK1002/).waitFor();
+      await page.locator('.biz-detail').screenshot({path:resolve(evidence,'cidb-detail.png')});
+      console.log('CIDB native: cross-source add 1 fill 1, repeat existing 2 requests 0, expired pile visible after reload, sector and country filters passed');
+    }else if(process.env.MY_SCALE_TEST==='1'){
+      await page.getByRole('link',{name:'采集任务',exact:true}).click();
+      await page.getByRole('button',{name:'新建任务',exact:true}).click();
+      await my.getByRole('button',{name:'增量刷新'}).click();
+      await my.getByText(/新增 1 家 · 补全 1 家/).waitFor({timeout:90000});
+      await my.screenshot({path:resolve(evidence,'refresh.png')});
+      await start.click();
+      await my.getByText(/已有 2 家/).waitFor();
+      await my.getByText('查看马来西亚正式线索').click();
+      await my.getByRole('button',{name:'Fixture Pile Sdn Bhd',exact:true}).click();
+      await page.locator('.biz-detail').getByText('管桩',{exact:true}).waitFor();
+      console.log('Refresh added one manufacturer, filled missing email, repeat no writes, pile detail verified');
+    }
+    console.log('SG 51 + MY 1, unique 52, pages 50+2, multi-select, reset, saved, status and priority passed');
+    assert.equal(outbound.length,0);
+    console.log('MY Tauri one click, repeat and company phone verified');
+  }else if(phase){
+    const {daily}=await import('./verify-daily-isolated.mjs');
+    await daily(page,phase,out);
+    assert.equal(outbound.length,0);
+  }else if(process.env.BCA_TEST_SAFE==='1'){
+    await page.getByText('自主采集控制',{exact:true}).waitFor();
+    await page.getByText(/本机安全启动/).first().waitFor();
+    assert.equal(await page.locator('[data-bca-task]').count(),0);
+    assert.ok(await page.getByRole('button',{name:'一键采集',exact:true}).isDisabled());
+  } else {
+  const panel=page.locator('[data-bca-task]');
+  await panel.getByText(/隔离验证/).waitFor();
+  if(finalTest){
+    const click=name=>panel.getByRole('button',{name,exact:true}).click();
+    await panel.getByText('全局派发未停止',{exact:true}).waitFor();
+    await click('一键采集');
+    await page.locator('[data-bca-task=reading]').waitFor();
+    await click('全局紧急停止');
+    await panel.getByText('全局急停已生效',{exact:true}).waitFor();
+    await page.locator('[data-bca-task=stopped]').waitFor();
+    assert.ok(await panel.getByRole('button',{name:'一键采集',exact:true}).isDisabled());
+    await panel.screenshot({path:resolve(out,'emergency-inflight.png')});
+    await click('恢复全局派发');
+    await click('确认恢复派发');
+    await panel.getByText('全局派发未停止',{exact:true}).waitFor();
+    console.log('Global emergency stopped a running task before admission');
+    await click('一键采集');
+    await click('暂停采集');
+    await page.locator('[data-bca-task=paused]').waitFor();
+    await panel.screenshot({path:resolve(out,'paused.png')});
+    await click('停止本次采集');
+    await page.locator('[data-bca-task=stopped]').waitFor();
+    await panel.screenshot({path:resolve(out,'stopped.png')});
+    console.log('Window acknowledged paused then stopped');
+  }
+  for(let i=0;i<2;i++){
+    await panel.getByRole('button',{name:'一键采集',exact:true}).click();
+    await page.locator('[data-bca-task=reading]').waitFor({timeout:5000});
+    if(i===0)await panel.screenshot({path:resolve(out,'progress.png')});
+    if(finalTest&&i===0){
+      await panel.getByRole('button',{name:'暂停采集'}).click();
+      await page.locator('[data-bca-task=paused]').waitFor();
+      await panel.getByRole('button',{name:'继续采集'}).click();
+      console.log('Resumed original task from paused state');
+    }
+    await panel.getByText(i===0?/新增企业 1 · 补全候选 1 · 已有正式线索 0/:/新增企业 0 · 补全候选 0 · 已有正式线索 2/).waitFor();
+    console.log(await panel.innerText());
+    await panel.screenshot({path:resolve(out,'click-'+(i+1)+'.png')});
+  }
+  await panel.getByText('查看正式线索',{exact:true}).click();
+  const formal=page.locator('[aria-label="正式线索"]');
+  await formal.getByText('Fixture New Precast',{exact:true}).waitFor();
+  const original=formal.locator('li').filter({hasText:'Fixture Existing Precast'}).first();
+  await original.getByText('企业资料与证据').click();
+  await original.getByText(/6591234567/).waitFor();
+  assert.equal(await formal.locator('li strong').filter({hasText:'Fixture'}).count(),2);
+  await original.screenshot({path:resolve(out,'enriched.png')});
+  if(finalTest){
+    const search=formal.getByLabel('正式线索企业名称');
+    await search.fill('Fixture Existing');
+    await search.press('Enter');
+    await formal.getByText('Fixture New Precast',{exact:true}).waitFor({state:'hidden'});
+    await formal.getByText('Fixture Existing Precast',{exact:true}).waitFor();
+    await original.getByText('跟进与历史',{exact:true}).click();
+    const follow=original.getByRole('region',{name:'正式线索跟进'});
+    const saveFollow=follow.getByRole('button',{name:'保存跟进记录'});
+    await follow.getByText('暂无跟进记录。').waitFor();
+    assert.ok(await saveFollow.isDisabled());
+    await follow.getByLabel('跟进状态').selectOption('qualifying');
+    await follow.getByLabel('优先级').selectOption('high');
+    await follow.getByLabel('跟进结果').selectOption('internal_review');
+    await saveFollow.click();
+    await formal.getByText(/已保存跟进记录/).waitFor();
+    await page.reload();
+    await original.getByText('跟进与历史',{exact:true}).click();
+    await follow.getByText(/内部复核 · 跟进核实 · 优先级高/).waitFor();
+    await original.screenshot({path:resolve(out,'followup.png')});
+    await formal.getByLabel('跟进状态筛选').selectOption('qualifying');
+    await formal.getByText('Fixture New Precast',{exact:true}).waitFor({state:'hidden'});
+    await formal.getByLabel('优先级筛选').selectOption('low');
+    await formal.getByText('当前没有符合条件的正式线索。').waitFor();
+    await formal.getByLabel('优先级筛选').selectOption('high');
+    await formal.getByLabel('正式线索排序').selectOption('priority');
+    await formal.getByRole('button',{name:'刷新',exact:true}).click();
+    await formal.getByText('Fixture Existing Precast',{exact:true}).waitFor();
+    await formal.getByText(/本页 1 家/).waitFor();
+    await formal.screenshot({path:resolve(out,'formal-filter.png')});
+    await formal.getByRole('button',{name:'清空筛选'}).click();
+    await formal.getByText(/本页 2 家/).waitFor();
+    assert.equal(await formal.getByLabel('跟进状态筛选').inputValue(),'');
+    assert.equal(await formal.getByLabel('优先级筛选').inputValue(),'');
+    assert.equal(await formal.getByLabel('正式线索排序').inputValue(),'newest');
+    console.log('Isolated follow-up saved, reloaded and filtered by stage and priority');
+    await page.goto('http://tauri.localhost/#/leads/config');
+    const params=page.locator('[data-lead-ops=parameters]');
+    await params.getByRole('checkbox',{name:/仅分析本机留存/}).check();
+    await params.getByRole('checkbox',{name:/SY01C/}).uncheck();
+    await params.getByRole('checkbox',{name:/SY01B/}).uncheck();
+    await params.getByRole('button',{name:'保存采集参数'}).click();
+    await params.getByText(/已保存，下次/).waitFor();
+    await page.reload();
+    await params.getByRole('checkbox',{name:/仅分析本机留存/}).waitFor();
+    assert.ok(await params.getByRole('checkbox',{name:/仅分析本机留存/}).isChecked());
+    assert.ok(!await params.getByRole('checkbox',{name:/SY01C/}).isChecked());
+    await params.getByRole('checkbox',{name:/SY01C/}).check();
+    await params.getByRole('button',{name:'还原已保存值'}).click();
+    assert.ok(!await params.getByRole('checkbox',{name:/SY01C/}).isChecked());
+    await params.screenshot({path:resolve(out,'parameters.png')});
+    console.log('Verified formal search, parameter write, reload and reset');
+    await params.getByText('定向补查 · 预览与执行',{exact:true}).click();
+    const preview=params.getByRole('button',{name:'预览查询'});
+    await params.getByLabel('检索方式').selectOption('workhead');
+    assert.equal(await params.getByLabel('查询词').inputValue(),'CR10B');
+    await params.getByLabel('起始偏移').fill('990');
+    await params.getByLabel('每页条数').fill('11');
+    assert.ok(await preview.isDisabled());
+    await params.getByLabel('每页条数').fill('10');
+    assert.ok(await preview.isEnabled());
+    await params.getByLabel('查询词').fill('invalid!');
+    assert.ok(await preview.isDisabled());
+    await params.getByLabel('检索方式').selectOption('keyword');
+    await params.getByLabel('起始偏移').fill('0');
+    await params.getByLabel('查询词').fill('precast');
+    assert.ok(await preview.isEnabled());
+    await params.getByRole('link',{name:'前往采集任务'}).click();
+    await panel.getByRole('button',{name:'刷新状态'}).click();
+    await panel.getByText(/已有正式线索 2/).waitFor();
+    await panel.getByRole('button',{name:'一键采集',exact:true}).click();
+    await panel.getByText(/本次仅核对资料/).waitFor();
+    await panel.getByText(/已有正式线索 1 .*外部请求 0/).waitFor();
+    await panel.getByText(/商品混凝土 0 .*自动化预制 1/).waitFor();
+    await panel.screenshot({path:resolve(out,'preview.png')});
+    await panel.getByRole('link',{name:'采集参数'}).click();
+    await params.getByRole('button',{name:'刷新资料'}).click();
+    await params.getByRole('checkbox',{name:/仅分析本机留存/}).waitFor();
+    assert.ok(await params.getByRole('checkbox',{name:/仅分析本机留存/}).isChecked());
+    await params.getByRole('link',{name:'前往采集任务'}).click();
+    await panel.getByRole('link',{name:'执行记录与预算'}).click();
+    await page.locator('[data-budget-state]').getByText(/可见账本记录 1 条/).waitFor();
+    console.log('Verified BCA query bounds, input validation, status, settings and history links');
+    await page.goto('http://tauri.localhost/#/settings/module/leads');
+    const daily=page.getByRole('group',{name:'每日计划'});
+    await daily.getByText(/调度宿主未启动，无法启用/).waitFor();
+    const enable=daily.getByRole('button',{name:'保存并启用自动采集'});
+    assert.ok(await enable.isDisabled());
+    await daily.getByRole('button',{name:'添加时段'}).click();
+    await daily.getByText('请补全每个采集时段。').waitFor();
+    await daily.getByLabel('时段 2').fill('08:00');
+    await daily.getByText('采集时段不能重复。').waitFor();
+    await daily.getByLabel('时段 2').fill('17:30');
+    await daily.getByLabel('时区').fill('Invalid/Zone');
+    await daily.getByText(/无法识别时区/).waitFor();
+    await daily.getByLabel('时区').fill('Asia/Shanghai');
+    await daily.getByLabel('错过计划').selectOption('coalesce');
+    await daily.getByLabel('关闭主窗口后继续后台运行').check();
+    await daily.getByRole('button',{name:'移除最后时段'}).click();
+    await daily.getByText(/计划修改尚未保存/).waitFor();
+    await daily.screenshot({path:resolve(out,'schedule-draft.png')});
+    await daily.getByRole('button',{name:'还原每日计划'}).click();
+    assert.equal(await daily.getByLabel('时区').inputValue(),'Asia/Singapore');
+    assert.equal(await daily.getByLabel('错过计划').inputValue(),'skip');
+    assert.ok(!await daily.getByLabel('关闭主窗口后继续后台运行').isChecked());
+    assert.ok(await enable.isDisabled());
+    console.log('Daily draft, invalid times, timezone, missed slots, restore and disabled dispatch verified');
+    await page.getByRole('link',{name:'采集参数',exact:true}).click();
+    await params.getByRole('button',{name:'刷新资料'}).waitFor();
+    await page.goBack();
+    await daily.getByText(/调度宿主未启动，无法启用/).waitFor();
+    await page.getByRole('link',{name:'运行日志与预算',exact:true}).click();
+    const budget=page.locator('[data-budget-state]');
+    await budget.getByText(/可见账本记录 1 条/).waitFor();
+    await budget.getByLabel('预算维度').selectOption('provider');
+    await budget.getByText(/新筛选尚未应用/).waitFor();
+    const query=budget.getByRole('button',{name:'查询原账本'});
+    assert.ok(await query.isDisabled());
+    await budget.getByLabel('范围键').fill('sg_bca');
+    await query.click();
+    await budget.getByText(/当前查询 · Provider sg_bca/).waitFor();
+    await budget.getByText(/sg_bca · ok/).waitFor();
+    await budget.getByLabel('预算维度').selectOption('country');
+    await budget.getByLabel('范围键').fill('SG');
+    await query.click();
+    await budget.getByText(/当前查询 · 国家 SG/).waitFor();
+    await budget.getByRole('button',{name:'刷新预算与证据'}).click();
+    await budget.getByText(/可见账本记录 1 条/).waitFor();
+    await budget.screenshot({path:resolve(out,'budget.png')});
+    console.log('Checked Worker ledger, provider filter, country filter, refresh');
+  }
+  assert.equal(outbound.length,0);
+  console.log('Verified two profiles, original business phone and zero outbound requests');
+  }
+} catch(error) {
+  if(page) console.log((await page.locator('body').innerText()).slice(-1050));
+  throw error;
+} finally {
+  await browser?.close().catch(()=>{});
+  if(child.exitCode===null)child.kill();
+  await new Promise(r=>setTimeout(r,1200));
+}

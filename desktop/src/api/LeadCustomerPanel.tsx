@@ -22,12 +22,12 @@ export function LeadCustomerPanel({leadId,compact=false}:{leadId:string;compact?
  async function inspect(){if(!c.session||c.error)return;const identity=identityKey;const ticket=++previewTicket.current;setOpen(true);setPreview(null);setError(null);setLoading(true);setCustomer('');setOwner(c.session?.employee_id||'');setReason('');setConfirmed(false);try{const r=await crmApi.execute<Preview>({operation:'lead_preview',body:{lead_id:leadId}});if(ticket===previewTicket.current&&identity===latestIdentity.current)setPreview(r.data);}catch(e){if(ticket===previewTicket.current&&identity===latestIdentity.current)setError(normalizeFault(e));}finally{if(ticket===previewTicket.current&&identity===latestIdentity.current)setLoading(false);}}
  const duplicates=preview?[...preview.duplicate_candidates.reliable_identifier,...preview.duplicate_candidates.name_only]:[];
  return <span data-lead-crm={leadId} onClick={e=>e.stopPropagation()}>
-  {active?<><span className="tag">已关联客户 · {active.value.customer_status||'查看后台状态'}</span><Link className="link" to={'/customers/database?customer='+active.value.customer_id}>查看关联客户</Link></>:<button className="btn btn--text" onClick={()=>void inspect()}>添加为客户</button>}
+  {active?<><span className="tag">已关联客户 · {active.value.customer_status||'查看后台状态'}</span><Link className="btn btn--text" to={'/customers/database?customer='+active.value.customer_id}>查看关联客户</Link></>:<button className="btn btn--text" onClick={()=>void inspect()}>添加为客户</button>}
   {!compact&&<><ErrorNotice error={links.error}/><p>客户录入、线索关联、Sales资格和外部同步独立。解除关联不删除来源证据，资料更新不双向覆盖。</p></>}
   <Modal open={open&&!!c.session&&!c.error} title="添加为客户 · 服务端许可与重复审查" width={620} onClose={()=>{if(!state.busy){previewTicket.current++;setOpen(false);setPreview(null);}}}>
    <FlowNotice/><ErrorNotice error={error||employees.error||customers.error}/>{loading&&<p>正在重新检查来源许可、Sales资格及现有关联…</p>}
-   {preview&&!preview.eligible&&<div className="notice notice--warning" data-crm-admission-blocked>不能导入或关联受限线索：{preview.blocked_reasons.join('、')||'来源许可或销售资格不足'}。不复制受限字段。<Link className="link" to="/customers/database">独立手动建立客户</Link></div>}
-   {preview?.current_link&&<p>已有客户关联，禁止重复创建。<Link className="link" to={'/customers/database?customer='+preview.current_link.value.customer_id}>查看现有客户</Link></p>}
+   {preview&&!preview.eligible&&<div className="notice notice--warning" data-crm-admission-blocked>不能导入或关联受限线索：{preview.blocked_reasons.join('、')||'来源许可或销售资格不足'}。不复制受限字段。<Link className="btn btn--text" to="/customers/database">独立手动建立客户</Link></div>}
+   {preview?.current_link&&<p>已有客户关联，禁止重复创建。<Link className="btn btn--text" to={'/customers/database?customer='+preview.current_link.value.customer_id}>查看现有客户</Link></p>}
    {preview?.eligible&&!preview.current_link&&<>
     <p>仅许可字段预填（不会扩大使用权）：{JSON.stringify(preview.permitted_prefills)}</p>
     {duplicates.length>0&&<p>后端发现待人工核实的重复候选：{duplicates.map(r=>r.name+' / '+r.id).join('；')}。名称相同不证明法律主体相同；可靠标识冲突由后台阻止重复建档。</p>}

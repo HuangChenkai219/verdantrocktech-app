@@ -1,3 +1,4 @@
+import {PageActions} from "../../layouts/PageActions";
 import { useState } from "react";
 import { Switch } from "../../components/ui/Switch";
 import { Tag } from "../../components/ui/Tag";
@@ -42,7 +43,16 @@ export default function AppearancePage() {
   };
 
   return (
-    <div className="settings-page">
+    <div className="settings-page"><PageActions><button
+          className="btn"
+          onClick={() => {
+            setPrefs({ ...DEFAULT_PREFS });
+            savePrefs({ ...DEFAULT_PREFS });
+            toast.success("已恢复默认外观设置");
+          }}
+        >
+          恢复默认设置
+        </button></PageActions>
       <div>
         <div className="settings-page__title">外观设置</div>
         <div className="settings-page__desc">即时预览，保存于本机演示空间；未接入员工账户隔离</div>
@@ -207,16 +217,6 @@ export default function AppearancePage() {
       </div>
 
       <div className="setting-actions">
-        <button
-          className="btn"
-          onClick={() => {
-            setPrefs({ ...DEFAULT_PREFS });
-            savePrefs({ ...DEFAULT_PREFS });
-            toast.success("已恢复默认外观设置");
-          }}
-        >
-          恢复默认设置
-        </button>
         <span className="setting-actions__hint">外观偏好自动保存并即时生效</span>
       </div>
     </div>

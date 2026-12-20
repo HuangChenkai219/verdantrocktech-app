@@ -43,6 +43,15 @@ def _retention_ready(connection):
         return False
 
 
+def _candidate_name(connection, enterprise_id):
+    path = '/v1/formal-leads/' + enterprise_id + '/admission?website_identity=true'
+    try:
+        row = get_local_api(connection['port'], path, token=connection['token'])['data']
+        return row.get('name') if row.get('enterprise_id') == enterprise_id else None
+    except (LaunchError, KeyError, OSError, ValueError, AttributeError):
+        return None
+
+
 def load_website_admission(path: Path):
     """Read only a bounded local proposal, without attempting any target URL."""
     with path.open('rb') as file:
@@ -71,7 +80,8 @@ def native_website_admission(directory, connection, action, proposals, dialog, *
         return current if owner._reusable(con, current, connection, datetime.now(timezone.utc)) else None
 
     access = WebsiteEvidenceAccess(owner.service, directory / 'leads.sqlite3', verify_owner=verify,
-                                   formal_subject=lambda identity: _formal_name(connection, identity))
+                                   formal_subject=lambda identity: _formal_name(connection, identity),
+                                   candidate_subject=lambda identity: _candidate_name(connection, identity))
     listener = _listener(connection)
     subjects = []
     outcomes = []
@@ -171,6 +181,7 @@ def native_website(directory, connection, action, enterprise_id, dialog, *, oper
 
     access = WebsiteEvidenceAccess(owner.service, directory / 'leads.sqlite3', verify_owner=verify,
                                    formal_subject=lambda identity: _formal_name(connection, identity),
+                                   candidate_subject=lambda identity: _candidate_name(connection, identity),
                                    retention_ready=lambda: _retention_ready(connection))
     if action == 'status':
         scope, _ = access.collection_preview(principal, enterprise_id, worker=worker)
@@ -224,6 +235,7 @@ def native_website_batch(directory, connection, action, dialog, *, operation=Non
 
     access = WebsiteEvidenceAccess(owner.service, directory / 'leads.sqlite3', verify_owner=verify,
                                    formal_subject=lambda identity: _formal_name(connection, identity),
+                                   candidate_subject=lambda identity: _candidate_name(connection, identity),
                                    retention_ready=lambda: _retention_ready(connection))
     listener = _listener(connection)
     eligible = access.collection_cohort(principal, worker=worker)

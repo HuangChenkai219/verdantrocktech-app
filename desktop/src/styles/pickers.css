@@ -1,0 +1,128 @@
+/* Keep native form semantics, keyboard handling and top-layer positioning.
+   Older WebViews retain the platform menu. Multi-select list boxes stay lists. */
+select:not([multiple]):is(:not([size]),[size="1"]) {
+  cursor: pointer;
+  min-width: 0;
+  max-width: 100%;
+  font-family: var(--font-family);
+  color: var(--ink);
+  background-color: var(--panel);
+}
+select:disabled { cursor: not-allowed; opacity: .58; }
+select:not(:disabled):hover { border-color: color-mix(in srgb,var(--muted) 42%,var(--line)); }
+
+@supports (appearance: base-select) and selector(select::picker(select)) {
+  select:not([multiple]):is(:not([size]),[size="1"]),
+  select:not([multiple]):is(:not([size]),[size="1"])::picker(select) {
+    appearance: base-select;
+  }
+  select:not([multiple]):is(:not([size]),[size="1"]) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    vertical-align: middle;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    line-height: 1.45;
+    background-image: none;
+  }
+  select:enabled:is(:open,:focus-visible) {
+    border-color: var(--brand);
+    outline: none;
+    box-shadow: 0 0 0 3px color-mix(in srgb,var(--brand) 13%,transparent);
+  }
+  select::picker-icon {
+    flex: none;
+    content: "";
+    width: 12px;
+    height: 8px;
+    background: var(--secondary);
+    clip-path: polygon(0 18%,10% 4%,50% 67%,90% 4%,100% 18%,50% 97%);
+    margin-inline-start: auto;
+  }
+  select:open::picker-icon { transform: rotate(180deg); background: var(--brand); }
+  select::picker(select) {
+    margin-block: 6px;
+    padding: 5px;
+    border: 1px solid var(--line);
+    border-radius: 15px;
+    box-shadow: var(--flyout-shadow);
+    background: var(--panel);
+    color: var(--ink);
+    font: 450 var(--font-size-sm)/1.5 var(--font-family);
+    text-align: left;
+    inline-size: max-content;
+    min-inline-size: max(162px,anchor-size(self-inline));
+    max-inline-size: max(anchor-size(self-inline),min(420px,calc(100vw - 24px)));
+    max-block-size: min(330px,52dvh);
+    overflow: auto;
+    scrollbar-width: none;
+    overscroll-behavior: contain;
+    scroll-padding-block: 5px;
+  }
+  select:open::picker(select) {
+    animation: picker-in .15s cubic-bezier(.18,.77,.26,1);
+  }
+  @keyframes picker-in { from { opacity:.3; scale:.99 } }
+  select:not([multiple]):is(:not([size]),[size="1"]) option {
+    display: flex;
+    align-items: center;
+    min-height: var(--control-height);
+    border: 0;
+    border-radius: 10px;
+    padding: 7px 32px 7px 12px;
+    margin: 1px 0;
+    position: relative;
+    color: var(--ink);
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  select:not([multiple]):is(:not([size]),[size="1"]) option:checked {
+    color: var(--brand);
+    background: var(--soft);
+    font-weight: 600;
+  }
+  select:not([multiple]):is(:not([size]),[size="1"]) option:enabled:hover {
+    background: var(--hover);
+    color: var(--ink);
+  }
+  select:not([multiple]):is(:not([size]),[size="1"]) option:checked:enabled:hover {
+    color: var(--brand);
+    background: color-mix(in srgb,var(--brand) 13%,var(--panel));
+  }
+  select:not([multiple]):is(:not([size]),[size="1"]) option:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+  }
+  select:not([multiple]) option::checkmark {
+    content: "";
+    position: absolute;
+    inset-inline-end: 14px;
+    width: 6px;
+    height: 11px;
+    border: solid currentColor;
+    border-width: 0 1.8px 1.8px 0;
+    transform: translateY(-1px) rotate(45deg);
+  }
+  select:not([multiple]) option:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+  }
+  @media (prefers-reduced-motion:reduce) { select:open::picker(select) { animation:none } }
+  html[data-motion=reduce] select:open::picker(select) { animation:none }
+  @media (forced-colors:active) {
+    select::picker-icon { background: ButtonText; forced-color-adjust:none }
+    select::picker(select) { border-color:CanvasText }
+  }
+}
+
+select[multiple] option {
+  padding: 6px 9px;
+  border-radius: 7px;
+}
+select[multiple] option:checked { background:var(--soft); color:var(--brand) }

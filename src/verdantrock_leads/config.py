@@ -23,6 +23,8 @@ class Industry(BaseModel):
     priority: str = Field(pattern=r"^P[123]$")
     group: str
     keywords: dict[str, list[str]]
+    # Only for interpreting received records. Never send these as search queries.
+    description_keywords: dict[str, list[str]] = Field(default_factory=dict)
     weak_keywords: dict[str, list[str]] = Field(default_factory=dict)
     exclude: dict[str, list[str]] = Field(default_factory=dict)
     taxonomy: list[str] = Field(default_factory=list)

@@ -134,8 +134,15 @@ def test_fusion_targeted_read_keeps_old_review_and_rechecks_rights(received, mon
     assert case not in {row.case_id for row in candidate_observations(store, config)[0]}
     rows, partial = candidate_observations(store, config, enterprise_ids={original.enterprise_id})
     assert not partial and rows == [original] and rows[0].review_revision == review['revision']
+    same_name, partial = candidate_observations(store, config, legal_name=fields['entity_name'].upper())
+    assert not partial and len({row.enterprise_id for row in same_name}) == 7
+    monkeypatch.setattr(fusion_routes, 'LEGAL_NAME_MATCH_CAP', 3)
+    bounded, partial = candidate_observations(store, config, legal_name=fields['entity_name'])
+    assert partial and len(bounded) == 3
+    assert not candidate_observations(store, config, legal_name='Separate legal name')[0]
     revisions.clear()
     assert not candidate_observations(store, config, enterprise_ids={original.enterprise_id})[0]
+    assert not candidate_observations(store, config, legal_name=fields['entity_name'])[0]
 
 
 def test_fusion_search_pages_the_current_registration_batch_without_admitting_candidates(received):

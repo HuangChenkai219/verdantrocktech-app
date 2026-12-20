@@ -1,0 +1,115 @@
+/* Navigation motion stays scoped to the two chrome regions.
+   Reversible transitions keep their current value if the pointer exits early. */
+:root {
+  --settle: cubic-bezier(0.22, 0.78, 0.26, 1);
+  --lift: cubic-bezier(0.2, 0.95, 0.31, 1.14);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduce']) .rail {
+    transition:
+      width 0.32s var(--settle),
+      transform 0.26s var(--settle);
+  }
+  html:not([data-motion='reduce']) :is(.rail, .shell-toolbar) :is(button,a) {
+    transition:
+      background-color 0.18s ease,
+      color 0.18s ease,
+      box-shadow 0.22s ease,
+      scale 0.21s var(--settle);
+  }
+  html:not([data-motion='reduce']) :is(.rail, .shell-toolbar) :is(button,a):not(:disabled):active {
+    scale: 0.967;
+    transition-duration: 90ms;
+  }
+  :is(.rail, .shell-toolbar) :is(button,a) svg,
+  :is(.rail, .shell-toolbar) :is(button,a) svg:not([data-glyph]) > * {
+    transform-origin: center;
+    transform-box: fill-box;
+    transition:
+      transform 0.38s var(--settle),
+      stroke 0.24s,
+      fill 0.24s,
+      opacity 0.24s;
+  }
+  :is(.rail, .shell-toolbar) :is(button,a) svg {
+    overflow: visible;
+  }
+  :is(.rail, .shell-toolbar) :is(button,a):hover svg:not([data-glyph]) > * {
+    transition-timing-function: var(--lift);
+  }
+  .rail :is(button,a):hover .rail-icon path {
+    transform: translateX(-1.8px);
+  }
+  .shell-toolbar :is(button,a):hover .rail-icon path {
+    transform: translateX(2.5px);
+  }
+  .rail :is(button,a):hover .rail-icon rect:nth-child(2) {
+    transform: scaleX(0.68);
+    transform-origin: left;
+  }
+  .shell-toolbar :is(button,a):hover .rail-icon rect:nth-child(2) {
+    transform: scaleX(1.4);
+    transform-origin: left;
+  }
+  .shell-toolbar .refresh svg {
+    transition: transform 0.55s var(--settle);
+  }
+  .shell-toolbar .refresh:hover svg {
+    transform: rotate(62deg);
+  }
+  .shell-toolbar .refresh[aria-busy='true'] svg {
+    animation: refresh-turn 0.54s var(--settle);
+  }
+  .shell-toolbar .top-action svg {
+    transition: transform 0.48s cubic-bezier(0.19, 0.76, 0.27, 1.13);
+  }
+  .shell-toolbar .top-action:hover svg {
+    transform: rotate(90deg) scale(1.05);
+  }
+  .shell-toolbar .help:hover svg {
+    transform: rotate(-11deg);
+  }
+  .shell-toolbar .bell svg {
+    transform-origin: center 14%;
+    transition: transform 0.45s cubic-bezier(0.2, 1.8, 0.4, 1);
+  }
+  .shell-toolbar .bell:hover svg {
+    transform: rotate(-15deg);
+  }
+  .shell-toolbar .bell:hover svg path:first-child {
+    transform: translateX(-1.6px);
+    transition-delay: 90ms;
+  }
+  .shell-toolbar .mobile-nav:hover svg path:first-child {
+    transform: translateX(-2px);
+  }
+  .shell-toolbar .mobile-nav:hover svg path:last-child {
+    transform: translateX(2px);
+  }
+}
+@keyframes refresh-turn {
+  from {
+    transform: rotate(62deg);
+  }
+  to {
+    transform: rotate(422deg);
+  }
+}
+html[data-motion='reduce'] *,
+html[data-motion='reduce'] *::before,
+html[data-motion='reduce'] *::after {
+  transition: none !important;
+  animation: none !important;
+}
+html[data-motion='reduce'] :is(.rail, .shell-toolbar) :is(button,a) svg,
+html[data-motion='reduce'] :is(.rail, .shell-toolbar) :is(button,a) svg:not([data-glyph]) > * {
+  transform: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

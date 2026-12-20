@@ -17,9 +17,9 @@ export interface NavItem {
   /** 导航文字标签 */
   label: string;
   /** 图标组件 */
-  icon: IconComponent;
+  icon: import("lucide-react").LucideIcon;
   /** 对应页面组件（懒加载或直引均可） */
   page: ComponentType;
   /** 该模块是否包含嵌套子路由（路由会注册为 path/*） */
-  nested?: boolean;
+  items?: ReadonlyArray<{path: string; label: string; icon: IconComponent; page: ComponentType}>;
 }

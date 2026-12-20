@@ -21,6 +21,7 @@ from .models import CompanyFact, FieldEvidence, Proposal, WebsitePermission
 WEBSITE_COLLECTION_FIELDS = frozenset({
     'website', 'company_name', 'industry_category', 'products', 'business_role', 'factory_evidence', 'phone', 'email',
 })
+WEBSITE_PROJECTION_FIELDS = WEBSITE_COLLECTION_FIELDS | {'address'}
 
 
 def _check_review_pages(pages):
@@ -41,6 +42,7 @@ class WebsiteAdmissionProposal(SafeModel):
     pages: tuple[str, ...] = Field(min_length=1, max_length=6, repr=False)
     identity_evidence_url: str = Field(max_length=920, repr=False)
     public_company_name: str | None = Field(default=None, min_length=2, max_length=300, repr=False)
+    registry_candidate: Literal[True] | None = None
     terms_url: str = Field(max_length=1000, repr=False)
     rights_summary: str = Field(min_length=8, max_length=440, repr=False)
     fields: tuple[str, ...] = Field(min_length=1, max_length=len(WEBSITE_COLLECTION_FIELDS))
@@ -51,7 +53,12 @@ class WebsiteAdmissionProposal(SafeModel):
     def _bounded(self):
         _check_review_pages(self.pages)
         evidence = urlsplit(validate_url(self.identity_evidence_url))
-        if (evidence.geturl() != self.identity_evidence_url
+        if self.registry_candidate:
+            from ..lead_collection.contracts import RelationshipEvidence
+
+            RelationshipEvidence.independent_origin(self.identity_evidence_url)
+        if (self.registry_candidate and not self.public_company_name
+                or evidence.geturl() != self.identity_evidence_url
                 or evidence.hostname.removeprefix('www.') == urlsplit(self.pages[0]).hostname.removeprefix('www.')
                 or validate_url(self.terms_url) != self.terms_url
                 or not self.rights_summary.isprintable() or self.rights_summary != self.rights_summary.strip()
@@ -65,7 +72,10 @@ class WebsiteAdmissionProposal(SafeModel):
     @property
     def review_basis(self):
         from ..lead_collection.contracts import fingerprint
-        prefix = 'third_party_formal_website:' if self.public_company_name else 'third_party_official_website:'
+        if self.registry_candidate:
+            prefix = 'third_party_registry_candidate_website:'
+        else:
+            prefix = 'third_party_formal_website:' if self.public_company_name else 'third_party_official_website:'
         return prefix + fingerprint(self.model_dump(mode='json', exclude_none=True))
 
 
@@ -88,12 +98,18 @@ class WebsiteCollectionScope(SafeModel):
     @model_validator(mode='after')
     def _bounded(self):
         _check_review_pages(self.pages)
-        if set(self.permission.grant.fields) - WEBSITE_COLLECTION_FIELDS:
+        if set(self.permission.grant.fields) - WEBSITE_PROJECTION_FIELDS:
             raise ValueError('website_scope_unsupported_field')
         return self
 
     @property
+    def collection_allowed(self):
+        return set(self.permission.grant.fields) <= WEBSITE_COLLECTION_FIELDS
+
+    @property
     def request_urls(self):
+        if not self.collection_allowed:
+            raise ValueError('website_collection_rights_required')
         return (f'https://{urlsplit(self.pages[0]).hostname}/robots.txt', *self.pages)
 
     def check(self, company, site, now):
@@ -194,7 +210,8 @@ def project_website_evidence(
         try:
             proposal = Proposal(**{key: getattr(evidence, key) for key in Proposal.model_fields})
             manager._validate(proposal)
-            if not _business_value(evidence, company, site):
+            if (not _business_value(evidence, company, site)
+                    or evidence.field_name == 'address' and manager._value(evidence) != evidence.field_value):
                 continue
         except ValueError:
             continue

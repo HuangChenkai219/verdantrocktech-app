@@ -11,7 +11,8 @@ from ..multi_source.usage import UsageLedger
 from ..multi_source.config import Limits
 from .contracts import (TaskSpec, StandingAuthorization, DevWebsiteAuthorization, WorkerError, task_hash,
                         AcraCDownloadAuthorization, CODES, WEBSITE_FIXTURE_PROVIDER, DEV_WEBSITE_PROVIDER,
-                        SG_WEBSITE_PROVIDER, SgWebsiteAuthorization, SG_BCA_PROVIDER, BcaLookupAuthorization)
+                        SG_WEBSITE_PROVIDER, SgWebsiteAuthorization, SG_BCA_PROVIDER, BcaLookupAuthorization,
+                        CONTACT_FOOTER_OPERATION, OsmEmailAuthorization, SgPbfAuthorization, DevPbfDelegation)
 from .schedule import next_occurrence,dispatch_due,DEV_LOCAL_CATCH_UP_SECONDS
 from .store import Store
 
@@ -42,6 +43,18 @@ class WorkerService:
         from .acra_wide_projection import WideProjectionRegistry
         if spec.acra_wide_scope_sha256 is not None:
             if type(self.provider_registry) is not WideProjectionRegistry:
+                raise WorkerError('real_network_disabled')
+            self.provider_registry.validate(spec,self.path)
+            return
+        if spec.osm_pbf_scope_sha256:
+            from .sg_pbf_contacts import PbfRegistry
+            if self.collection_only or type(self.provider_registry) is not PbfRegistry:
+                raise WorkerError('real_network_disabled')
+            self.provider_registry.validate(spec,self.path)
+            return
+        if spec.osm_email_scope_sha256:
+            from .sg_contact_email import MailRegistry
+            if self.collection_only or type(self.provider_registry) is not MailRegistry:
                 raise WorkerError('real_network_disabled')
             self.provider_registry.validate(spec,self.path)
             return
@@ -458,7 +471,10 @@ class WorkerService:
         observed=collection or spec.provider=='sg_acra' and str(row['authorization_id']).startswith(PREFIX)
         overture = spec.overture_scope_sha256 is not None
         wide = spec.acra_wide_scope_sha256 is not None
-        grant_type = (AcraWideProjectionAuthorization if wide else OvertureRangeAuthorization if overture
+        grant_type = (DevPbfDelegation if spec.osm_pbf_scope_sha256 and row['authorization_id'].startswith('dev_bb_') else
+                      SgPbfAuthorization if spec.osm_pbf_scope_sha256 else
+                      OsmEmailAuthorization if spec.osm_email_scope_sha256 else
+                      AcraWideProjectionAuthorization if wide else OvertureRangeAuthorization if overture
                       else BcaLookupAuthorization if spec.provider == SG_BCA_PROVIDER
                       else AcraIdentityAuthorization if identity else AcraCollectionAuthorization if collection else AcraCObservedAuthorization if observed
                       else AcraCDownloadAuthorization if pinned
@@ -499,7 +515,7 @@ class WorkerService:
             if type(self.provider_registry) is not WideProjectionRegistry or p['enabled'] or p['authorization_id'] is not None:
                 raise WorkerError('authorization_scope')
             self.provider_registry.adapter.verify_run(self, row, grant)
-        elif spec.provider in {SG_WEBSITE_PROVIDER, SG_BCA_PROVIDER}:
+        elif spec.osm_pbf_scope_sha256 or spec.osm_email_scope_sha256 or spec.provider in {SG_WEBSITE_PROVIDER, SG_BCA_PROVIDER}:
             if p['enabled'] or p['authorization_id'] is not None:
                 raise WorkerError('authorization_scope')
             self.provider_registry.adapter.verify_run(self, row, grant)
@@ -602,7 +618,12 @@ class WorkerService:
             raise WorkerError('real_network_disabled')
         if (observed and execution_id!=observed.execution_id) or (resume_observed and not observed):
             raise WorkerError('authorization_scope')
-        predicate=" AND json_extract(r.spec_json,'$.provider') NOT IN (?,?)";params=('queued', SG_WEBSITE_PROVIDER, SG_BCA_PROVIDER)
+        predicate=(" AND json_extract(r.spec_json,'$.provider') NOT IN (?,?)"
+                   " AND json_extract(r.spec_json,'$.osm_email_scope_sha256') IS NULL"
+                   " AND json_extract(r.spec_json,'$.osm_pbf_scope_sha256') IS NULL"
+                   " AND coalesce(r.authorization_id,'') != ?")
+        params=('queued', SG_WEBSITE_PROVIDER, SG_BCA_PROVIDER,
+                'sg_overture_range_'+CONTACT_FOOTER_OPERATION)
         if execution_id is not None:
             try:
                 if str(UUID(execution_id)) != execution_id:raise ValueError()
@@ -626,6 +647,11 @@ class WorkerService:
                 +self._collection_filter('r.plan_id')+predicate+' ORDER BY r.created_at, r.rowid LIMIT 1000',params).fetchall()
             for r in rows:
                 if con.execute("SELECT 1 FROM worker_runs WHERE plan_id=? AND status='running'",(r['plan_id'],)).fetchone():continue
+                if not governed and (str(r['authorization_id']).startswith(('dev_bb_', 'sg_bca_once_')) or
+                        con.execute("""SELECT 1 FROM worker_runs WHERE status='running'
+                            AND (authorization_id GLOB 'dev_bb_*' OR authorization_id GLOB 'sg_bca_once_*')""").fetchone()):
+                    from .dev_standing import can_claim
+                    if not can_claim(con, r):continue
                 try:self._authorization(con,r,starting=True)
                 except WorkerError as e:
                     if e.code=='emergency_stopped' or governed and e.code in {'authorization_paused','plan_paused'}:continue
@@ -696,13 +722,22 @@ class WorkerService:
             con.row_factory=sqlite3.Row
             r=self._checked(con,identity,token);g=self._authorization(con,r);spec=TaskSpec.model_validate_json(r['spec_json'])
             if provider!=spec.provider or run_id!=identity:raise WorkerError('real_network_disabled')
+            if provider == SG_BCA_PROVIDER and operation == 'bca_cr10b_leads':
+                from .sg_bca_leads import check_budget
+                check_budget(con, self.clock())
+            if provider == SG_BCA_PROVIDER and operation == 'bca_scale_page':
+                from .sg_bca_leads import check_scale_page
+                check_scale_page(con, self.clock(), self.provider_registry.adapter)
+            if type(g) is DevPbfDelegation:
+                from .dev_standing import budget
+                budget(con,self.clock(),1,issued=self.provider_registry.adapter.value['issued_at'])
             if spec.handler=='provider':
                 self._provider_gate(spec)
                 from .contracts import AcraIdentityAuthorization
                 if spec.overture_scope_sha256 is not None:
                     if cost != 0 or operation not in {'overture_places_head','overture_places_range'}:
                         raise WorkerError('invalid_input')
-                elif provider in {WEBSITE_FIXTURE_PROVIDER, DEV_WEBSITE_PROVIDER, SG_WEBSITE_PROVIDER, SG_BCA_PROVIDER} or type(g) is AcraIdentityAuthorization:
+                elif spec.osm_pbf_scope_sha256 or spec.osm_email_scope_sha256 or provider in {WEBSITE_FIXTURE_PROVIDER, DEV_WEBSITE_PROVIDER, SG_WEBSITE_PROVIDER, SG_BCA_PROVIDER} or type(g) is AcraIdentityAuthorization:
                     if cost != 0 or operation not in self.provider_registry.adapter.operations:
                         raise WorkerError('invalid_input')
                 elif operation not in {'acra_metadata','acra_initiate_download','acra_poll_download','acra_download_file'}:
@@ -746,7 +781,10 @@ class WorkerService:
             acra_known_failure = str(run['authorization_id']).startswith((IDENTITY_PREFIX,WIDE_PREFIX)) and settled_status in {'http_error','format_error','response_limit'}
             bca_known_failure = (call and call['provider']==SG_BCA_PROVIDER
                                  and settled_status in {'http_error','format_error','response_limit'})
-            if (not call or call['status']!=settled_status or settled_status!='ok' and not acra_known_failure and not bca_known_failure and
+            mail_failure = (call and call['provider']=='osm' and (str(run['authorization_id']).startswith('dev_bb_')
+                            or run['authorization_id'] in {'sg_osm_mail_01','sg_osm_contact_only_01','sg_geofabrik_contact_01','sg_bbbike_contact_01'})
+                            and settled_status in {'http_error','format_error','response_limit'})
+            if (not call or call['status']!=settled_status or settled_status!='ok' and not acra_known_failure and not bca_known_failure and not mail_failure and
                     (call['provider'] not in {WEBSITE_FIXTURE_PROVIDER, DEV_WEBSITE_PROVIDER, SG_WEBSITE_PROVIDER}
                      or settled_status not in {'http_error','network_error','response_limit'})):
                 raise WorkerError('unsafe_resume')
@@ -769,6 +807,12 @@ class WorkerService:
         from .owner_csv_provider import OwnerCsvRegistry
         spec=TaskSpec.model_validate_json(r['spec_json'])
         osm_real=False
+        if spec.osm_pbf_scope_sha256:
+            from .sg_pbf_contacts import PbfRegistry
+            osm_real = type(self.provider_registry) is PbfRegistry and spec == self.provider_registry.adapter.spec
+        if spec.osm_email_scope_sha256:
+            from .sg_contact_email import MailRegistry
+            osm_real = type(self.provider_registry) is MailRegistry and spec == self.provider_registry.adapter.spec
         if spec.handler=='provider' and spec.provider=='osm' and type(self.provider_registry) is OsmPackageRegistry:
             from ..lead_collection.osm_ingress import OsmIngress
             receipt=OsmIngress.read_receipt(self.provider_registry.adapter.database,r['id'])

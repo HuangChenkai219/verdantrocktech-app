@@ -493,7 +493,7 @@ class CandidateStore:
         self._recheck_visible_revisions(rights,legacy)
         return dict(items=items,next_offset=offset+limit if len(rows)>limit else None)
 
-    def fusion_observations(self, *, limit, enterprise_ids=(), case_ids=()):
+    def fusion_observations(self, *, limit, enterprise_ids=(), case_ids=(), legal_name=None):
         """Read registration evidence with one rights snapshot and a final recheck."""
         where, args, rights, legacy = self._visible_cases()
         selections = []
@@ -503,11 +503,21 @@ class CandidateStore:
         if case_ids:
             selections.append("c.id IN (SELECT value FROM json_each(?))")
             args.append(json_text(sorted(case_ids)))
+        if legal_name is not None:
+            from ...cleaning import normalize_match_text
+
+            normalized_name = normalize_match_text(legal_name)
+            if not normalized_name:
+                return [], False
+            selections.append("acra_legal_name(json_extract(o.dto_json,'$.entity_name'))=?")
+            args.append(normalized_name)
         if selections:
             where.append('('+' OR '.join(selections)+')')
         elif limit is None:
             return [], False
         with self.connect() as con:
+            if legal_name is not None:
+                con.create_function('acra_legal_name', 1, normalize_match_text, deterministic=True)
             if enterprise_ids:
                 con.create_function('acra_enterprise_id', 1,
                     lambda uen:stable_id('registered_entity','SG-ACRA',uen), deterministic=True)

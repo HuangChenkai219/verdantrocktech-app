@@ -22,11 +22,17 @@ def classifier_config(catalog: Catalog,base: Config,task: dict) -> Config:
     if not any(x.name==area.name and x.country_code==country.code for x in config.regions):
         config.regions.append(Region(country_code=country.code,name=area.name,admin_level=area.admin_level or 'ADM1',boundary_names=[area.name]))
     old_ids={catalog.industry(x).legacy_industry_id for x in task['industry_scope']}
-    config.industries=[x for x in config.industries if x.id in old_ids]
-    if len(config.industries)!=len(old_ids):raise ValueError('Legacy industry adapter missing; configure classifier before execution')
+    # Limit dispatch to the requested terms, but classify actual business
+    # descriptions with all configured industries, including other sectors.
+    if not old_ids.issubset({x.id for x in config.industries}):raise ValueError('Legacy industry adapter missing; configure classifier before execution')
+    enabled={x.legacy_industry_id for x in catalog.industries if x.enabled and
+             (not x.countries or country.code in x.countries)}
+    config.industries=[x for x in config.industries if x.id in enabled | old_ids]
     for old in config.industries:
+        old.description_keywords={lang:list(words) for lang,words in old.keywords.items()}
         scoped=[x for x in task['industry_scope'] if catalog.industry(x).legacy_industry_id==old.id]
-        positives={};excludes={}
+        positives={}
+        excludes={k:list(v) for k,v in old.exclude.items()}
         for identity in scoped:
             for k in task['keywords'][identity]:positives.setdefault(k['language'],[]).append(k['text'])
             for k in catalog.words(identity,country.code,area.id,'exclude'):excludes.setdefault(k.language,[]).append(k.text)

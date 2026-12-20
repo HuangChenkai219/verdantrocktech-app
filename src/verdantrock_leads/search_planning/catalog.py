@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+from functools import lru_cache
+from threading import RLock
 import os
 from pathlib import Path
 import unicodedata
@@ -211,8 +213,32 @@ class Catalog(Validated):
         return result
 
 
+_catalog_lock = RLock()
+
+
+@lru_cache(maxsize=1)
+def _parse_catalog(text: str) -> Catalog:
+    # Same safe YAML constructors, using the accelerated parser when installed.
+    return Catalog.model_validate(yaml.load(text, Loader=getattr(yaml, 'CSafeLoader', yaml.SafeLoader)))
+
+
+def _parsed_catalog(text: str) -> Catalog:
+    # The first summary and evidence maintenance can start at the same time.
+    with _catalog_lock:
+        return _parse_catalog(text)
+
+
+def load_area(directory: str | Path, identity: str) -> Area:
+    """Use the same validated catalog but isolate just the single requested area."""
+    text = (Path(directory)/'global_catalog.yaml').read_text(encoding='utf-8')
+    return _parsed_catalog(text).area(identity).model_copy(deep=True)
+
+
 def load_catalog(directory: str | Path) -> Catalog:
-    return Catalog.model_validate(yaml.safe_load((Path(directory)/'global_catalog.yaml').read_text(encoding='utf-8')))
+    # Re-read the file for each check. Only identical input may reuse parsing;
+    # callers edit private copies and still verify boundary files and grants.
+    text = (Path(directory)/'global_catalog.yaml').read_text(encoding='utf-8')
+    return _parsed_catalog(text).model_copy(deep=True)
 
 
 class CatalogStore:

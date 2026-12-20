@@ -11,9 +11,11 @@ from verdantrock_leads.enrichment.evidence import EvidenceManager
 from verdantrock_leads.enrichment.fusion import WebsiteCollectionScope, WebsiteProjectionPermission, project_website_evidence
 from verdantrock_leads.enrichment.fusion_authority import REVIEW, RIGHTS, WebsiteEvidenceAccess
 from verdantrock_leads.enrichment.models import CompanyFact, FieldEvidence, Proposal, WebsitePermission
+from verdantrock_leads.lead_collection.contracts import stable_id
+from verdantrock_leads.lead_collection.formal_leads import DestinationReview, FormalLeadService, ProfileDestinationReview
 from verdantrock_leads.management.contracts import EmployeeWrite
 from verdantrock_leads.management.service import ManagementService
-from verdantrock_leads.models import Base, Company
+from verdantrock_leads.models import Base, BusinessLocation, Company
 
 
 @pytest.fixture
@@ -23,7 +25,8 @@ def reviewed_site(tmp_path, monkeypatch):
     engine = create_engine(f'sqlite:///{tmp_path / "synthetic.sqlite3"}')
     Base.metadata.create_all(engine)
     with Session(engine) as session:
-        company = Company(company_name='Synthetic Company Pte Ltd', normalized_name='synthetic company',
+        company = Company(internal_id=stable_id('registered_entity','SG-ACRA','202600001A'),
+                          company_name='Synthetic Company Pte Ltd', normalized_name='synthetic company',
                           country_code='SG', phone='+6581241234', website='https://directory.test/')
         session.add(company)
         session.flush()
@@ -38,9 +41,10 @@ def reviewed_site(tmp_path, monkeypatch):
             b2b_prospecting='permitted', retention='permitted', reviewer='owner',
             reviewed_at=now-timedelta(days=1), expires_at=now+timedelta(days=20))
 
-        def propose(field_name, field_value, *, approve=True, age=5):
+        def propose(field_name, field_value, *, approve=True, age=5, location_id=None):
             manager = EvidenceManager(session)
-            evidence = manager.propose(Proposal(company_id=company.internal_id, field_name=field_name, field_value=field_value,
+            evidence = manager.propose(Proposal(company_id=company.internal_id, business_location_id=location_id,
+                field_name=field_name, field_value=field_value,
                 source_provider='official_website', source_url='https://synthetic.test/contact', permission_id=site.id,
                 observed_at=now-timedelta(days=age), license_status='permitted', rights_basis=site.rights_basis, confidence=0.95))
             if approve:
@@ -223,6 +227,98 @@ def test_fusion_website_authority_projects_only_current_audited_scope(projection
     assert access.project(scope.enterprise_id) == []
 
 
+def test_admission_fields_require_matching_subject_and_current_website_review(projection_review, reviewed_site):
+    _, access, principal, scope, _ = projection_review
+    session, company, _, _, propose, _ = reviewed_site
+    email = propose('email', 'sales@synthetic.test')
+    session.commit()
+    expanded = scope.model_copy(update={'permission': scope.permission.model_copy(update={
+        'grant': scope.permission.grant.model_copy(update={'fields': ['business_role', 'email']})})})
+    review = access.review_projection(principal, str(uuid4()), expanded)
+
+    business, contact = access.admission_fields(scope.enterprise_id, company.company_name)
+    assert business.field == 'company_type' and business.fact.source_field == 'business_role'
+    assert contact.field == 'business_contact' and contact.fact.public_business_contact
+    assert contact.evidence_id == email.evidence_id and contact.permission_id == review['id']
+    assert not contact.crm_source_permitted and not business.crm_source_permitted
+    assert access.admission_fields(scope.enterprise_id, 'Other Company Pte Ltd') == []
+
+    access.review_projection(principal, str(uuid4()), expanded, revoke=True)
+    assert access.admission_fields(scope.enterprise_id, company.company_name) == []
+
+
+def test_reviewed_office_address_closes_profile_without_acquisition_or_crm_copy(projection_review, reviewed_site):
+    from verdantrock_leads.enrichment.service import EnrichmentService
+    from verdantrock_leads.worker.service import WorkerService
+
+    management, access, principal, scope, clock = projection_review
+    session, company, site, _, propose, _ = reviewed_site
+    location = BusinessLocation(company_id=company.internal_id, latitude=1.35, longitude=103.8)
+    session.add(location)
+    session.flush()
+    address = propose('address', '1 Fictional Way, Singapore 000001', location_id=location.id)
+    propose('email', 'sales@synthetic.test')
+    session.commit()
+    entity, name = company.internal_id, company.company_name
+    access.review_projection(principal, str(uuid4()), scope)
+    assert {field.field for field in access.admission_fields(entity, name)} == {'company_type'}
+
+    address_scope = scope.model_copy(update={'permission': scope.permission.model_copy(update={
+        'grant': scope.permission.grant.model_copy(update={'fields': ['business_role', 'email', 'address']})})})
+    access.review_projection(principal, str(uuid4()), address_scope)
+    worker = WorkerService.create(management.path.parent / 'worker.sqlite3')
+    with pytest.raises(ApiError, match='website_collection_rights_required'):
+        access.review_collection(principal, str(uuid4()), address_scope, worker=worker)
+    calls = []
+    with pytest.raises(ValueError, match='website_collection_rights_required'):
+        EnrichmentService(session, owner_website_source=site.rights_basis).run(entity, website_id=site.id, execution_id=str(uuid4()),
+            wire=calls.append, collection_scope=address_scope)
+    assert not calls
+    assert all(item.field_name != 'address' for item in access.project(entity))
+
+    dataset = 'd_c0650f23e94c42e7a20921f4c5b75c24'
+
+    def source(enterprise_id):
+        assert enterprise_id == entity
+        return dict(enterprise_id=entity, country_code='SG', uen='202600001A', name=name, dataset_ids=[dataset],
+                    source_revision='fixture-registry', identity_confirmed=True, identity_conflict=False,
+                    commercial_relevance=False, synthetic=True, qualification_fields=access.admission_fields(entity, name))
+
+    formal = FormalLeadService(management, source, verify_owner=access.verify_owner, clock=lambda: clock[0],
+                               synthetic=True, require_complete_profile=True)
+    formal.review_destination(principal, str(uuid4()), DestinationReview(dataset_id=dataset,
+        review_reference='Fixture registry rights', expires_at=clock[0]+timedelta(days=2), lead_fields=['name'],
+        crm_fields=['name']))
+    for field in access.admission_fields(entity, name):
+        review = ProfileDestinationReview(enterprise_id=entity, evidence_id=field.evidence_id,
+            evidence_revision=field.revision, review_reference='Fixture destination and published address label',
+            expires_at=clock[0]+timedelta(days=1))
+        if field.field == 'address':
+            assert field.business_location_id == location.id and field.address_type is None
+            with pytest.raises(ApiError, match='profile_evidence_unavailable'):
+                formal.review_profile_destination(principal, str(uuid4()), review)
+            with pytest.raises(ApiError, match='profile_evidence_unavailable'):
+                formal.review_profile_destination(principal, str(uuid4()),
+                    review.model_copy(update={'address_type': 'registered_address'}))
+            review = review.model_copy(update={'address_type': 'office_address'})
+            with pytest.raises(ApiError, match='destination_field_scope'):
+                formal.review_profile_destination(principal, str(uuid4()), review.model_copy(update={'crm': True}))
+        formal.review_profile_destination(principal, str(uuid4()), review)
+    preview = formal.preview(principal, entity)
+    assert preview['eligible']
+    admitted = formal.admit(principal, entity, str(uuid4()), preview['revision'], confirmed=True)
+    profile = formal.get(principal, admitted['id'])['profile_fields']
+    [address_view] = [field for field in profile if field['field'] == 'address']
+    assert address_view['address_type'] == 'office_address'
+    assert address_view['evidence_id'] == address.evidence_id
+    assert formal.projection(admitted['id'], principal)['prefills'] == {'name': name}
+
+    location.address = '25 Different Street'
+    session.commit()
+    assert formal.preview(principal, entity)['missing_required_fields'] == ['address']
+    assert formal.get(principal, admitted['id'])['profile_fields'] == []
+
+
 def test_reviewed_admission_is_audited_and_does_not_create_execution_authority(projection_review):
     from verdantrock_leads.enrichment.fusion import WebsiteAdmissionProposal
     from verdantrock_leads.lead_collection.bridges import session_at
@@ -260,9 +356,11 @@ def test_reviewed_admission_is_audited_and_does_not_create_execution_authority(p
         assert con.execute('SELECT count(*) FROM objects WHERE kind=?', (RIGHTS,)).fetchone()[0] == 1
 
 
-@pytest.mark.parametrize('retention_end', ['expired', 'revoked', 'scope_replaced'])
+@pytest.mark.parametrize('retention_end,registry_candidate', [
+    ('expired',False), ('revoked',False), ('scope_replaced',False), ('revoked',True),
+])
 def test_formal_website_admission_writes_only_isolated_evidence_and_rechecks_identity(
-        projection_review, monkeypatch, retention_end):
+        projection_review, monkeypatch, retention_end, registry_candidate):
     import sqlite3
     from pathlib import Path
     from types import SimpleNamespace
@@ -270,21 +368,72 @@ def test_formal_website_admission_writes_only_isolated_evidence_and_rechecks_ide
     from verdantrock_leads.enrichment.fusion import WebsiteAdmissionProposal
     from verdantrock_leads.enrichment.http import SafeWebsiteClient
     from verdantrock_leads.lead_collection.bridges import session_at
+    from verdantrock_leads.lead_collection.fusion import FusionService, RegistryObservation
+    from verdantrock_leads.lead_collection.fusion_scoring import ScoringRules
     from verdantrock_leads.worker.contracts import WorkerError
     from verdantrock_leads.worker.runtime import Worker
     from verdantrock_leads.worker.service import WorkerService
     from verdantrock_leads.worker.sg_website import stage_website
 
     management, access, principal, _, clock = projection_review
-    enterprise_id = str(uuid4())
     public_name = 'Independent Synthetic Company Pte Ltd'
-    formal_names = {enterprise_id: public_name}
+    uen, dataset = '202600071A', 'd_c0650f23e94c42e7a20921f4c5b75c24'
+    enterprise_id = stable_id('registered_entity','SG-ACRA',uen) if registry_candidate else str(uuid4())
+    formal_names = {} if registry_candidate else {enterprise_id: public_name}
     access.formal_subject = formal_names.get
+
+    records = []
+    if registry_candidate:
+        reg = RegistryObservation(case_id=str(uuid4()), uen=uen, name=public_name, industries=('23951',),
+            observed_at=clock[0], expires_at=clock[0]+timedelta(days=25), revision='fixture-registry', status='evidence_usable',
+            dataset_id=dataset)
+        records.append(reg)
+        fusion = FusionService(registry=lambda:(tuple(records),False), maps=lambda:((),False),
+                               rules=ScoringRules(), clock=access.clock)
+        formal = FormalLeadService(management, fusion.source, verify_owner=access.verify_owner,
+                                   clock=access.clock, require_complete_profile=True)
+        access.candidate_subject = lambda key:formal.website_candidate_name(principal,key,fusion.identity_source)
+
     proposal = WebsiteAdmissionProposal(enterprise_id=enterprise_id, pages=('https://permitted.test/',),
         identity_evidence_url='https://directory.test/registrant', public_company_name=public_name,
         terms_url='https://permitted.test/terms', rights_summary='Explicit permission for a bounded local website review.',
+        registry_candidate=True if registry_candidate else None,
         fields=('website','email'), retain_days=15, expires_at=clock[0] + timedelta(days=20))
     worker = WorkerService.create(management.path.parent / 'worker.sqlite3', clock=access.clock)
+    if registry_candidate:
+        unverified = proposal.model_dump() | {'identity_evidence_url':'https://www.openstreetmap.org/way/1'}
+        with pytest.raises(ValueError, match='independent_evidence_required'):
+            WebsiteAdmissionProposal.model_validate(unverified)
+        with pytest.raises(ApiError, match='website_projection_scope'):
+            access.admission_subject(principal, proposal)
+        formal.review_destination(principal, str(uuid4()), DestinationReview(dataset_id=dataset,
+            review_reference='fixture registry name only',expires_at=clock[0]+timedelta(days=24),lead_fields=['name']))
+        from fastapi import FastAPI
+        from fastapi.responses import JSONResponse
+        from fastapi.testclient import TestClient
+        from verdantrock_leads.api.formal_lead_routes import install
+
+        app = FastAPI()
+        app.state.settings = SimpleNamespace()
+        @app.exception_handler(ApiError)
+        async def handled(_,error):
+            return JSONResponse({'error':error.code},status_code=error.status)
+
+        install(app, require=lambda _:lambda:principal, ok=lambda _,data:dict(
+            api_version='lead-http.v1',request_id=str(uuid4()),data=data), service=formal,
+            website_identity_source=fusion.identity_source)
+        with TestClient(app) as client:
+            path = f'/v1/formal-leads/{enterprise_id}/admission'
+            result = client.get(path, params={'website_identity':True})
+            assert result.json()['data'] == {'enterprise_id':enterprise_id,'name':public_name}
+            assert client.get(path, params={'website_identity':True,'region':'sg_west_tile8'}).status_code == 422
+        with pytest.raises(ApiError, match='website_projection_scope'):
+            access.admission_subject(principal, proposal.model_copy(update={'registry_candidate':None}))
+        records.append(RegistryObservation(case_id=str(uuid4()), uen='202600072A', name=public_name, industries=(),
+            observed_at=reg.observed_at, expires_at=reg.expires_at, revision='separate-fixture', status='pending', dataset_id=dataset))
+        with pytest.raises(ApiError, match='website_projection_scope'):
+            access.admission_subject(principal, proposal)
+        records.pop()
     assert access.admission_subject(principal, proposal) == public_name
     assert not access.formal_database.exists()
     with pytest.raises(ApiError, match='website_projection_scope'):
@@ -353,6 +502,11 @@ def test_formal_website_admission_writes_only_isolated_evidence_and_rechecks_ide
             EvidenceManager(session).decide(field.evidence_id, 'accept', 'isolated-reviewer', 'Corroborated scoped website')
     assert {fact.field_value for fact in access.project(enterprise_id)} == {'https://permitted.test/','sales@permitted.test'}
     assert b'sales@permitted.test' in access.formal_database.read_bytes()
+    if registry_candidate:
+        [field] = access.admission_fields(enterprise_id, public_name)
+        assert field.fact.value == 'sales@permitted.test' and not field.crm_source_permitted
+        assert formal.list(principal)['total'] == 0
+        records.clear()
     formal_names.clear()
     assert access.project(enterprise_id) == []
     with pytest.raises(ApiError, match='website_collection_rights_required'):
@@ -360,7 +514,10 @@ def test_formal_website_admission_writes_only_isolated_evidence_and_rechecks_ide
     with pytest.raises(WorkerError, match='source_rights'):
         access.verify_collection(decision, worker=worker)
 
-    formal_names[enterprise_id] = public_name
+    if registry_candidate:
+        records.append(reg)
+    else:
+        formal_names[enterprise_id] = public_name
     if retention_end == 'expired':
         clock[0] += timedelta(days=15)
     elif retention_end == 'revoked':

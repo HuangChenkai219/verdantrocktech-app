@@ -14,7 +14,7 @@ from alembic.config import Config
 import d4_workspaces as workspaces
 from dev_local_owner import DevLocalOwner
 from dev_acra_c_pilot import confirm, preview, show_review, _authority
-from windows_dev import LaunchError, check_artifact, get_local_api, local_workspace, validate_local
+from windows_dev import LaunchError, check_artifact, get_local_api, local_workspace, safe_listener, validate_local
 from verdantrock_leads.api.auth import ApiError
 from verdantrock_leads.b2b_sources.acra.batch import BatchStore, load_batch_config
 from verdantrock_leads.b2b_sources.acra.config import load_acra
@@ -135,24 +135,6 @@ def prepared_scope(owner, connection):
     intent=read_intent(owner)
     return preview(owner,connection,intent['operation_id'],issued_at=datetime.fromisoformat(intent['issued_at']),
                    plan_id=intent['plan_id'])
-
-
-def safe_listener(port):
-    import psutil
-
-    pids={item.pid for item in psutil.net_connections(kind='tcp')
-          if item.status==psutil.CONN_LISTEN and item.laddr==( '127.0.0.1',port)}
-    if len(pids)!=1 or None in pids:raise ValueError('acra_readiness_listener_unverified')
-    process=psutil.Process(pids.pop())
-    args=process.cmdline()
-    launcher=ROOT/'scripts'/'windows_dev.py'
-    script_at=next((index for index,arg in enumerate(args) if arg.endswith('windows_dev.py')
-                    and Path(arg).resolve()==launcher),None)
-    modes={(): 'SAFE_START', ('--safe-start',): 'SAFE_START', ('--normal',): 'DEV_LOCAL_NORMAL'}
-    profile=modes.get(tuple(args[script_at+1:])) if script_at is not None else None
-    if profile is None:
-        raise ValueError('acra_readiness_listener_unverified')
-    return process.pid,process.create_time(),profile
 
 
 @contextmanager

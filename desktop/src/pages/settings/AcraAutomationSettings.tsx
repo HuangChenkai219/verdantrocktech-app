@@ -6,6 +6,20 @@ import type {ApiFault} from "../../api/contracts";
 
 type Command=Parameters<typeof automationCommand>[0];
 
+function scheduleProblem(current:AcraStandingStatus, settings:AcraSchedule, times:string[], queries:IndustryQuery[]) {
+  if(!times.length||times.some(value=>!/^([01]\d|2[0-3]):[0-5]\d$/.test(value)))return '请补全每个采集时段。';
+  if(new Set(times).size!==times.length)return '采集时段不能重复。';
+  if(!settings.timezone.trim()||settings.timezone!==settings.timezone.trim())return '请输入有效的时区名称。';
+  try{new Intl.DateTimeFormat('zh-CN',{timeZone:settings.timezone});}
+  catch{return '无法识别时区，请使用 Asia/Singapore 等时区名称。';}
+  if(!current.scheduler.host)return '调度宿主未启动，无法启用每日计划。';
+  if(!current.standing?.automatic)return '暂无有效的自动采集授权。';
+  if(times.length>(current.standing.max_daily_slots??1))return '采集时段超过每日上限。';
+  if(!settings.shards.length||!queries.length)return '请选择至少一个授权分片和行业。';
+  if(settings.shards.some(shard=>queries.some(q=>!standingAllows(current.standing,shard,q))))return '当前分片未覆盖所选行业与登记字段。';
+  return '';
+}
+
 export function AcraAutomationSettings() {
   const {session,health}=useConnection();
   const owner=session?.role==="admin"&&session.countries.includes("SG");
@@ -22,12 +36,19 @@ export function AcraAutomationSettings() {
   const [error,setError]=useState<ApiFault|null>(null);
   if(!owner)return null;
   const current=status.data;
-  const settings=draft??current?.scheduler.settings;
+  const saved=current?.scheduler.settings;
+  const editable=draft??saved;
+  // The default "Others" shard may not be in the current grant. Never carry
+  // an invisible selection into a new schedule, or silently add a shard.
+  const settings=editable&&current?.standing
+    ? {...editable,shards:editable.shards.filter(shard=>current.standing!.shards.includes(shard))}
+    : editable;
   const schedulerState=current?.scheduler.state;
   const login=current?.scheduler.windows_login;
   const times=settings?.local_times??(settings?[settings.local_time]:[]);
   const scheduleQueries=settings?.queries??[settings?.query??standardAcraQuery];
   const maxSlots=current?.standing?.max_daily_slots??1;
+  const problem=current&&settings?scheduleProblem(current,settings,times,scheduleQueries):'正在读取调度设置。';
   const industries=catalog.data?.industries??[{code:"23951",category:"预拌混凝土"}];
   const industryFields=(values:IndustryQuery[],onChange:(values:IndustryQuery[])=>void)=><details>
     <summary>行业与登记字段 · 已选 {values.length} 项</summary>
@@ -95,6 +116,12 @@ export function AcraAutomationSettings() {
       {health?.startup_profile==="DEV_LOCAL_NORMAL"&&<AcraWideCandidateIntake onComplete={status.refresh}/>}
       {settings&&<fieldset disabled={busy}>
         <legend>每日计划</legend>
+        <label><input type="checkbox" checked={!!settings.joint_overture}
+          onChange={event=>setDraft({...settings,joint_overture:event.target.checked})}/>联合定时采集 ACRA 与 Overture</label>
+        <p>联合模式下，每个时段按原授权采集登记及最多一组地图数据。地图队列仅在主窗口打开时运行。关闭联合计划会一并暂停地图派发，取消勾选并保存单源计划可恢复原独立队列。</p>
+        {current.scheduler.settings.joint_overture&&<p role="status">已保存联合计划 · ACRA + Overture · 地图执行记录请在运行日志核对</p>}
+        {editable&&editable.shards.length!==settings.shards.length&&
+          <p role="status">已排除未授权的分片，请核对本次计划范围。</p>}
         <p>{current.scheduler.settings.enabled?"自动采集已配置启用":"自动采集关闭"} · {current.scheduler.host?"调度宿主运行中":"调度宿主未启动"}</p>
         {schedulerState==="authorization_required"&&<p role="status">当前计划的常设授权已变更或失效。</p>}
         {current.scoped_worker&&<p>ACRA 定向 Worker · {current.scoped_worker==="running"?"任务执行中":current.scoped_worker==="idle"?"空闲，按需启动":"任务租约已过期，等待检查点核验"}</p>}
@@ -120,12 +147,13 @@ export function AcraAutomationSettings() {
           <input type="checkbox" checked={settings.shards.includes(shard)} onChange={()=>setDraft({...settings,
             shards:settings.shards.includes(shard)?settings.shards.filter(value=>value!==shard):[...settings.shards,shard]})}/>{shard}
         </label>)}</div>
-        <button className="btn btn--primary" disabled={!current.scheduler.host||!current.standing?.automatic||!settings.shards.length||!settings.timezone
-          ||times.length>maxSlots||times.some(value=>!value)||new Set(times).size!==times.length
-          ||!scheduleQueries.length||settings.shards.some(shard=>scheduleQueries.some(query=>!standingAllows(current.standing,shard,query)))}
-          onClick={()=>void run({operation:"acra_standing_schedule",enabled:true,shards:settings.shards,times,timezone:settings.timezone,missed:settings.missed_policy,background:settings.background,queries:scheduleQueries})}>保存并启用自动采集</button>
+        {problem&&<p role="status">{problem}</p>}
+        {draft&&<p role="status">计划修改尚未保存，当前仍按已保存的设置运行。</p>}
+        <button className="btn" type="button" disabled={!draft} onClick={()=>setDraft(null)}>还原每日计划</button>
+        <button className="btn btn--primary" disabled={!!problem}
+          onClick={()=>void run({operation:"acra_standing_schedule",enabled:true,joint_overture:!!settings.joint_overture,shards:settings.shards,times,timezone:settings.timezone,missed:settings.missed_policy,background:settings.background,queries:scheduleQueries})}>保存并启用自动采集</button>
         <button className="btn" disabled={!current.scheduler.settings.enabled}
-          onClick={()=>void run({operation:"acra_standing_schedule",enabled:false,shards:current.scheduler.settings.shards,
+          onClick={()=>void run({operation:"acra_standing_schedule",enabled:false,joint_overture:!!current.scheduler.settings.joint_overture,shards:current.scheduler.settings.shards,
             times:current.scheduler.settings.local_times??[current.scheduler.settings.local_time],timezone:current.scheduler.settings.timezone,
             missed:current.scheduler.settings.missed_policy,queries:current.scheduler.settings.queries??[current.scheduler.settings.query??standardAcraQuery]})}>关闭自动采集</button>
       </fieldset>}

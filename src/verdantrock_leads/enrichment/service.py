@@ -208,11 +208,11 @@ class EnrichmentService:
                 or not technical_fields <= {'website', 'company_name', 'products', 'description', 'business_role'}):
             raise ValueError('worker_website_scope_required')
         if collection_scope is not None:
+            collection_scope = WebsiteCollectionScope.model_validate_json(collection_scope.model_dump_json())
             if (not execution_id or not website_id or wire is None or probe_only or approved_pages is not None
                     or len(collection_scope.pages) > self.config.max_pages
                     or len(collection_scope.request_urls) > self.config.max_requests):
                 raise ValueError('worker_website_scope_required')
-            collection_scope = WebsiteCollectionScope.model_validate_json(collection_scope.model_dump_json())
             scoped_site = self.session.get(WebsitePermission, website_id)
             collection_scope.check(c, scoped_site, utcnow())
             dispatch = wire

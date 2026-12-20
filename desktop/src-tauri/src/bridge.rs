@@ -27,9 +27,11 @@ pub enum ReadRequest {
     LeadFusionDetail{id:String},
     FusionRelationship{candidate_id:String,place_id:String},
     FusionRelationshipOperation{candidate_id:String,place_id:String,id:String},
-    FormalLeads{country_code:String,text:Option<String>,offset:Option<u32>,limit:Option<u8>,
+    FormalLeads{country_code:String,text:Option<String>,offset:Option<u32>,limit:Option<u8>,business_profiles:Option<bool>,
+        converted_only:Option<bool>,map_search:Option<bool>,industry:Option<String>,ids:Option<Vec<String>>,
         stage:Option<FollowUpStage>,priority:Option<FollowUpPriority>,sort:Option<FollowUpSort>},
     FormalLead{id:String}, FormalLeadAdmission{id:String}, FormalLeadOperation{id:String},
+    FormalLeadCompletionPlan{id:String,region:String,industry:String},
     FormalBatchAdmission{}, FormalBatchAdmissionOperation{id:String},
     FormalFollowups{id:String,offset:Option<u32>,limit:Option<u8>}, FormalFollowupOperation{id:String},
     FusionScoring{}, FusionScoringOperation{id:String}, FusionScoringRecomputeOperation{id:String},
@@ -225,9 +227,32 @@ pub fn endpoint(request:&ReadRequest)->Result<(String,Vec<(String,String)>),Faul
         ReadRequest::FusionRelationship{candidate_id,place_id}=>fusion_relationship_path(candidate_id,place_id)?,
         ReadRequest::FusionRelationshipOperation{candidate_id,place_id,id}=>
             format!("{}/operations/{}",fusion_relationship_path(candidate_id,place_id)?,identifier(id)?),
-        ReadRequest::FormalLeads{country_code,text,offset,limit,stage,priority,sort}=>{
+        ReadRequest::FormalLeads{country_code,text,offset,limit,stage,priority,sort,business_profiles,
+            converted_only,map_search,industry,ids}=>{
             if country_code!="SG" {return Err(fault("invalid_country",422));}
-            page_offset(&mut query,*offset)?;fusion_limit(&mut query,*limit)?;
+            if *business_profiles == Some(true) {
+                let start=offset.unwrap_or(0);
+                if start>i32::MAX as u32 {return Err(fault("invalid_offset",422));}
+                query.push(("offset".into(),start.to_string()));
+                query.push(("business_profiles".into(), "true".into()));
+                if *converted_only==Some(true) {query.push(("converted_only".into(),"true".into()));}
+                if *map_search==Some(true) {query.push(("map_search".into(),"true".into()));}
+                if let Some(value)=industry {
+                    if value.chars().count()>500 {return Err(fault("invalid_input",422));}
+                    query.push(("industry".into(),value.clone()));
+                }
+                if let Some(list)=ids {
+                    if list.is_empty() || list.len()>100 {return Err(fault("invalid_input",422));}
+                    for id in list { identifier(id)?; }
+                    query.push(("ids".into(),list.join(",")));
+                }
+            } else {
+                if converted_only.is_some() || map_search.is_some() || industry.is_some() || ids.is_some() {
+                    return Err(fault("invalid_input",422));
+                }
+                page_offset(&mut query,*offset)?;
+            }
+            fusion_limit(&mut query,*limit)?;
             if let Some(text)=text {
                 if text.chars().count()>300 {return Err(fault("invalid_input",422));}
                 query.push(("text".into(),text.clone()));
@@ -240,6 +265,15 @@ pub fn endpoint(request:&ReadRequest)->Result<(String,Vec<(String,String)>),Faul
         },
         ReadRequest::FormalLead{id}=>format!("/v1/formal-leads/{}",identifier(id)?),
         ReadRequest::FormalLeadAdmission{id}=>format!("/v1/formal-leads/{}/admission",identifier(id)?),
+        ReadRequest::FormalLeadCompletionPlan{id,region,industry}=>{
+            for (name,value) in [("region",region),("industry",industry)] {
+                if value.is_empty() || value.chars().count()>100 || value.chars().any(char::is_control) {
+                    return Err(fault("invalid_input",422));
+                }
+                query.push((name.into(),value.clone()));
+            }
+            return Ok((format!("/v1/formal-leads/{}/admission",identifier(id)?),query));
+        },
         ReadRequest::FormalLeadOperation{id}=>format!("/v1/formal-leads/operations/{}",identifier(id)?),
         ReadRequest::FormalBatchAdmission{}=>"/v1/formal-leads/batch-admission".into(),
         ReadRequest::FormalBatchAdmissionOperation{id}=>format!("/v1/formal-leads/batch-admission/operations/{}",identifier(id)?),
@@ -357,7 +391,7 @@ pub fn endpoint(request:&ReadRequest)->Result<(String,Vec<(String,String)>),Faul
         ReadRequest::ExportAudit{id}=>format!("/v1/exports/{}/history",identifier(id)?),
         ReadRequest::ExportOperation{operation_id}=>format!("/v1/exports/operations/{}",identifier(operation_id)?),
     };
-    if !matches!(request,ReadRequest::Leads{..}|ReadRequest::Health{}|ReadRequest::Session{}|ReadRequest::Lead{..}|ReadRequest::Evidence{..}|ReadRequest::Plan{..}|ReadRequest::Run{..}|ReadRequest::WorkerAuthorization{..}|ReadRequest::Budget{}|ReadRequest::Suggestions{..}|ReadRequest::ReviewCapabilities{..}|ReadRequest::ReviewOperation{..}|ReadRequest::ExportCapabilities{}|ReadRequest::ExportDetail{..}|ReadRequest::ExportOperation{..}) {query.push(("limit".into(),"100".into()));}
+    if !query.iter().any(|(key,_)|key=="limit") && !matches!(request,ReadRequest::Leads{..}|ReadRequest::Health{}|ReadRequest::Session{}|ReadRequest::Lead{..}|ReadRequest::Evidence{..}|ReadRequest::Plan{..}|ReadRequest::Run{..}|ReadRequest::WorkerAuthorization{..}|ReadRequest::Budget{}|ReadRequest::Suggestions{..}|ReadRequest::ReviewCapabilities{..}|ReadRequest::ReviewOperation{..}|ReadRequest::ExportCapabilities{}|ReadRequest::ExportDetail{..}|ReadRequest::ExportOperation{..}) {query.push(("limit".into(),"100".into()));}
     Ok((path,query))
 }
 
@@ -399,6 +433,7 @@ impl Bridge {
         .redirect(reqwest::redirect::Policy::none()).connect_timeout(Duration::from_secs(1))
         .timeout(Duration::from_secs(3)).build().expect("local HTTP client")}}
     pub(crate) async fn send(&self,path:&str,query:&[(String,String)],authenticated:bool,write:Option<(String,String,Value)>)->Result<Value,Fault> {
+        let read_only = write.is_none();
         let config=self.connection.as_ref().map_err(|code|fault(code,503))?;
         let expires=chrono::DateTime::parse_from_rfc3339(&config.expires_at).map_err(|_|fault("connection_config_invalid",503))?;
         if expires<=chrono::Utc::now(){return Err(fault("development_session_expired",401));}
@@ -426,7 +461,9 @@ impl Bridge {
                 let mut request=if revision.is_empty(){self.client.post(url)}else{self.client.put(url).header("If-Match",format!("\"{revision}\""))};
                 request=request.header("Idempotency-Key",key).json(&body);request
             }else if path.starts_with("/v1/collection-control/") || path.starts_with("/v1/experience/") || path.starts_with("/v1/reviews/relationships/") || path.starts_with("/v1/worker/") || path=="/v1/publications" || path.starts_with("/v1/publications/") || path=="/v1/authorization-requests" || path.starts_with("/v1/authorization-requests/") {
-                if !(config.control_writes || (config.synthetic_collection_writes && path.starts_with("/v1/collection-control/"))){return Err(fault("control_writes_disabled",403));}
+                let owner_gate = config.review_writes && path=="/v1/collection-control/emergency"
+                    && body.get("provider").and_then(Value::as_str)==Some("*");
+                if !(config.control_writes || owner_gate || (config.synthetic_collection_writes && path.starts_with("/v1/collection-control/"))){return Err(fault("control_writes_disabled",403));}
                 let update=path.strip_prefix("/v1/worker/plans/").is_some_and(|id|identifier(id).is_ok());
                 let mut request=if update{self.client.put(url)}else{self.client.post(url)};
                 if !revision.is_empty(){request=request.header("If-Match",format!("\"{revision}\""));}
@@ -447,17 +484,23 @@ impl Bridge {
         } else {self.client.get(url).query(query)};
         if authenticated {let token=self.auth_token()?;if !token.is_empty(){request=request.bearer_auth(token);}}
         // These local operations resolve current evidence across the registry and map stores.
-        if matches!(path, "/v1/lead-fusion" | "/v1/formal-leads"
-            | "/v1/crm/customers" | "/v1/crm/lead-links" | "/v1/crm/lead-links/preview")
+        if matches!(path, "/v1/bca-collection/summary" | "/v1/bca-collection" | "/v1/worker/history" | "/v1/myhijau"
+            | "/v1/collection-control/emergency" | "/v1/cidb" | "/v1/malaysia-leads" | "/v1/cream" | "/v1/vietnam" | "/v1/china"
+            | "/v1/worker/plans" | "/v1/experience/summary" | "/v1/lead-fusion" | "/v1/formal-leads"
+            | "/v1/crm/stats" | "/v1/crm/customers" | "/v1/crm/lead-links" | "/v1/crm/lead-links/preview")
+            || path.starts_with("/v1/worker/") || path.starts_with("/v1/experience/") || path.starts_with("/v1/acra-")
             || path.starts_with("/v1/lead-fusion/") || path.starts_with("/v1/formal-leads/")
             || path.strip_prefix("/v1/crm/customers/").is_some_and(|id| identifier(id).is_ok()) {
-            request = request.timeout(Duration::from_secs(20));
+            let evidence_read = path.starts_with("/v1/lead-fusion") ||
+                (read_only && path.starts_with("/v1/formal-leads"));
+            request = request.timeout(Duration::from_secs(if evidence_read {45}else{20}));
         }
         let mut response=request.send().await.map_err(|e|fault(if e.is_connect(){"api_disconnected"}else if e.is_timeout(){"api_timeout"}else{"api_disconnected"},0))?;
         let status=response.status().as_u16();
         let mut bytes=Vec::new();
         while let Some(chunk)=response.chunk().await.map_err(|e|fault(if e.is_timeout(){"api_timeout"}else{"api_disconnected"},0))? {
-            if bytes.len()+chunk.len()>524288{return Err(fault("response_too_large",502));}bytes.extend_from_slice(&chunk);
+            let limit = if matches!(path,"/v1/malaysia-leads"|"/v1/vietnam"|"/v1/china") && read_only {8*1024*1024}else{524288};
+            if bytes.len()+chunk.len()>limit{return Err(fault("response_too_large",502));}bytes.extend_from_slice(&chunk);
         }
         let value:Value=serde_json::from_slice(&bytes).map_err(|_|fault("invalid_api_response",502))?;
         if value["api_version"]!="lead-http.v1"{return Err(fault("contract_mismatch",502));}
@@ -476,7 +519,12 @@ impl Bridge {
         let (path,query)=endpoint(&request)?;
         let health=self.isolated_health().await?;
         if matches!(request,ReadRequest::Health{}){return Ok(health);}
-        self.send(&path,&query,true,None).await
+        let mut reply=self.send(&path,&query,true,None).await?;
+        // The checked health response belongs to this same connection and read.
+        if matches!(request,ReadRequest::Session{}) {
+            reply["desktop_health"]=health["data"].clone();
+        }
+        Ok(reply)
     }
     pub(crate) async fn isolated_health(&self)->Result<Value,Fault>{
         let health=self.send("/v1/health",&[],false,None).await?;
@@ -621,6 +669,26 @@ mod tests {
     use super::*;
     use serde_json::json;
     #[test]
+    fn daily_business_request_is_explicit_and_bounded() {
+        let request = serde_json::from_value(json!({
+            "operation":"formal_leads", "country_code":"SG","business_profiles":true, "limit":100
+        })).unwrap();
+        let (path,query)=endpoint(&request).unwrap();
+        assert_eq!(path, "/v1/formal-leads");
+        assert!(query.iter().any(|(key,value)| key=="business_profiles" && value=="true"));
+    }
+    #[test]
+    fn lead_pages_do_not_override_the_requested_page_size() {
+        for op in ["formal_leads","lead_fusion"] {
+            let mut input=json!({"operation":op,"country_code":"SG","offset":30,"limit":30});
+            if op=="lead_fusion"{input["mode"]=json!("map_first");}
+            let req:ReadRequest=serde_json::from_value(input).unwrap();
+            let (_,q)=endpoint(&req).unwrap();
+            let limits:Vec<_>=q.iter().filter(|item|item.0=="limit").map(|item|item.1.as_str()).collect();
+            assert_eq!(limits,vec!["30"]);
+        }
+    }
+    #[test]
     fn formal_followups_use_fixed_routes_and_a_bounded_command() {
         let id="12345678-1234-4234-8234-123456789abc";
         let revision="d".repeat(64);
@@ -641,6 +709,22 @@ mod tests {
         assert_eq!(endpoint(&history).unwrap().0,format!("/v1/formal-leads/{id}/followups"));
         let receipt=serde_json::from_value::<ReadRequest>(json!({"operation":"formal_followup_operation","id":id})).unwrap();
         assert_eq!(endpoint(&receipt).unwrap().0,format!("/v1/formal-leads/followup-operations/{id}"));
+    }
+
+    #[test]
+    fn formal_completion_uses_a_fixed_read_route_and_bounded_scope() {
+        let id="12345678-1234-4234-8234-123456789abc";
+        let body=json!({"operation":"formal_lead_completion_plan","id":id,
+            "region":"sg_west_tile8","industry":"ready_mix_concrete_manufacturer"});
+        let request=serde_json::from_value::<ReadRequest>(body.clone()).unwrap();
+        let (path,query)=endpoint(&request).unwrap();
+        assert_eq!(path,format!("/v1/formal-leads/{id}/admission"));
+        assert_eq!(query,vec![("region".into(),"sg_west_tile8".into()),
+                              ("industry".into(),"ready_mix_concrete_manufacturer".into())]);
+        let mut invalid=body.clone();invalid["region"]=json!("a".repeat(101));
+        assert!(endpoint(&serde_json::from_value::<ReadRequest>(invalid).unwrap()).is_err());
+        let mut extra=body;extra["max_requests"]=json!(1);
+        assert!(serde_json::from_value::<ReadRequest>(extra).is_err());
     }
 
     #[test]

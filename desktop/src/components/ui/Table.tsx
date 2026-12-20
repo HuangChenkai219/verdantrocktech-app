@@ -1,4 +1,5 @@
 import {
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -75,6 +76,11 @@ export function Table<T>({
   const paged = pageSize
     ? sorted.slice((currentPage - 1) * pageSize, currentPage * pageSize)
     : sorted;
+  const viewport = useRef<HTMLDivElement>(null);
+  const firstKey = paged.length ? rowKey(paged[0]) : null;
+  useLayoutEffect(() => {
+    viewport.current?.scrollTo({ top: 0 });
+  }, [currentPage, firstKey, sortKey, sortOrder]);
 
   const toggleSort = (key: string) => {
     if (sortKey !== key) {
@@ -127,8 +133,8 @@ export function Table<T>({
   const colWidth = (c: Column<T>) => widths[c.key] ?? c.width;
 
   return (
-    <div className="table-wrap">
-      <table className="table">
+    <div className="table-wrap" ref={viewport} tabIndex={0}>
+      <table className="table" style={{minWidth:columns.reduce((sum,c)=>sum+(colWidth(c)??112),selectable?36:0)}}>
         <colgroup>
           {selectable && <col style={{ width: 36 }} />}
           {columns.map((c) => (
@@ -182,6 +188,8 @@ export function Table<T>({
             return (
               <tr
                 key={key}
+                tabIndex={onRowClick?0:undefined}
+                onKeyDown={event=>{if(onRowClick&&event.target===event.currentTarget&&event.key==='Enter')onRowClick(row)}}
                 className={onRowClick ? "table__tr--clickable" : ""}
                 onClick={onRowClick ? () => onRowClick(row) : undefined}
               >
@@ -196,7 +204,7 @@ export function Table<T>({
                   </td>
                 )}
                 {columns.map((c) => (
-                  <td key={c.key} style={{ textAlign: c.align }}>
+                  <td key={c.key} title={c.render?undefined:String((row as Record<string,unknown>)[c.key]??"—")} style={{ textAlign: c.align }}>
                     {c.render ? c.render(row, i) : String((row as Record<string, unknown>)[c.key] ?? "—")}
                   </td>
                 ))}

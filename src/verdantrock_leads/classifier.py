@@ -1,5 +1,6 @@
 """Explainable v2 taxonomy, multilingual name, and business-role matching."""
-from .cleaning import contains_phrase
+import re
+from .cleaning import affirmed_claim_clauses, contains_phrase
 from .config import Industry, RoleRules, Scoring, TaxonomyMapping
 from .models import MatchResult, PlaceRecord
 from .scoring import score_evidence
@@ -8,6 +9,13 @@ from .scoring import score_evidence
 def _hits(text: str, terms: dict[str, list[str]]) -> list[str]:
     return [f"{language}:{term}" for language, values in terms.items()
             for term in values if contains_phrase(text, term)]
+
+
+def is_review_candidate(match: MatchResult, minimum: int) -> bool:
+    if match.status not in ('matched','review'):
+        return False
+    return match.match_score >= minimum or (
+        match.status=='review' and any(term.startswith('description:') for term in match.evidence))
 
 
 def classify(record: PlaceRecord, industries: list[Industry], rules: Scoring,
@@ -23,10 +31,13 @@ def classify(record: PlaceRecord, industries: list[Industry], rules: Scoring,
     category_roles = {item.role for item in mappings}
     best = MatchResult(match_score=0, status="unmatched", decision_reason="no target evidence")
     excluded_evidence: list[str] = []
+    claims = [c for c in affirmed_claim_clauses(record.description or "")
+              if not re.search(r'\b(?:tiada|tidak|bukan|không)\b',c,re.I)]
     for industry in industries:
         strong_hits = _hits(record.company_name, industry.keywords)
         weak_hits = _hits(record.company_name, industry.weak_keywords)
-        description_hits = _hits(record.description or "", industry.keywords)
+        description_hits = list(dict.fromkeys(hit for clause in claims
+            for terms in (industry.keywords,industry.description_keywords) for hit in _hits(clause,terms)))
         specific_categories = [item.category for item in mappings
                                if item.industry_id == industry.id and item.strength == "specific"]
         if use_legacy_category_list:
@@ -81,7 +92,7 @@ def classify(record: PlaceRecord, industries: list[Industry], rules: Scoring,
         if score >= rules.high_threshold and (specific_categories or strong_hits) and (
                 use_legacy_category_list or role == desired):
             status = "matched"
-        elif score >= 25 or strong_hits or specific_categories:
+        elif score >= 25 or strong_hits or specific_categories or (description_hits and industry.priority in ('P1','P2')):
             status = "review"
         else:
             status = "unmatched"
@@ -90,7 +101,7 @@ def classify(record: PlaceRecord, industries: list[Industry], rules: Scoring,
                                 match_score=score, status=status, evidence=evidence, role=role,
                                 decision_reason=("strong industry evidence" if status == "matched" else
                                                  "plausible but incomplete or conflicting evidence"))
-        if candidate.match_score > best.match_score:
+        if (candidate.status != 'unmatched',candidate.match_score) > (best.status != 'unmatched',best.match_score):
             best = candidate
     if best.status == "unmatched" and excluded_evidence:
         return MatchResult(status="excluded", match_score=0, evidence=excluded_evidence,

@@ -15,6 +15,7 @@ WEBSITE_FIXTURE_PROVIDER = 'website_enrichment_fixture'
 DEV_WEBSITE_PROVIDER = 'website_enrichment_dev'
 SG_WEBSITE_PROVIDER = 'sg_official_website'
 SG_BCA_PROVIDER = 'sg_bca'
+CONTACT_FOOTER_OPERATION = 'b25b0e34-3dd4-416d-aaa7-ddfc8eb24ea0'
 
 CODES = {'legacy_workspace_retired','queue_guard_upgrade_required','queue_write_scope_required','queue_guard_definition_conflict','not_found','invalid_input','protected_database','authority_path_mismatch','already_initialized',
     'database_unavailable','plan_paused','real_network_disabled','scope_changed','revision_conflict',
@@ -105,12 +106,27 @@ class AcraWideProjectionLimits(PlanLimits):
     max_cost_usd: Literal[0] = 0
 
 
+class SgPbfLimits(PlanLimits):
+    profile: Literal['sg_geofabrik_contact_v1','sg_bbbike_contact_v1'] = 'sg_geofabrik_contact_v1'
+    max_requests: Literal[2] = 2  # One checksum, one PBF. Neither may be retried.
+    max_bytes: Literal[260000000,67108864] = 260000000
+    max_records: Literal[5000,50] = 5000
+    max_cost_usd: Literal[0] = 0
+
+    @model_validator(mode='after')
+    def fixed_file_bounds(self):
+        bounds = (67108864,50) if self.profile=='sg_bbbike_contact_v1' else (260000000,5000)
+        if (self.max_bytes,self.max_records)!=bounds:
+            raise ValueError('osm_pbf_scope_required')
+        return self
+
+
 class TaskSpec(SafeModel):
     scope: CollectionScope
     provider: str = Field(pattern=r'^[a-z0-9_-]{1,60}$')
     handler: Literal['offline_fixture','local_query','provider','offline_compiled']
     schedule: DailySchedule
-    limits: PlanLimits | OvertureRangeLimits | AcraWideProjectionLimits = Field(default_factory=lambda:PlanLimits(max_requests=0))
+    limits: PlanLimits | OvertureRangeLimits | AcraWideProjectionLimits | SgPbfLimits = Field(default_factory=lambda:PlanLimits(max_requests=0))
     timeout_seconds: int = Field(default=60, ge=1, le=3600)
     fixture_steps: int = Field(default=3, ge=1, le=100)
     step_delay_seconds: float = Field(default=0, ge=0, le=20)
@@ -123,16 +139,22 @@ class TaskSpec(SafeModel):
     overture_scope_sha256: str | None = Field(default=None, pattern=r'^[a-f0-9]{64}$', exclude_if=lambda value: value is None)
     acra_wide_scope_sha256: str | None = Field(default=None, pattern=r'^[a-f0-9]{64}$', exclude_if=lambda value: value is None)
     bca_scope_sha256: str | None = Field(default=None, pattern=r'^[a-f0-9]{64}$', exclude_if=lambda value: value is None)
+    osm_email_scope_sha256: str | None = Field(default=None, pattern=r'^[a-f0-9]{64}$', exclude_if=lambda value: value is None)
+    osm_pbf_scope_sha256: str | None = Field(default=None, pattern=r'^[a-f0-9]{64}$', exclude_if=lambda value: value is None)
 
     @model_validator(mode='after')
     def exact_provider(self):
         if self.scope.providers != [self.provider]:raise ValueError('explicit_single_provider_required')
         if self.bca_scope_sha256 is not None or self.provider == SG_BCA_PROVIDER:
+            scale = (self.scope.industries == ['bca_materials_supply']
+                     and self.scope.purposes == ['registry_identity', 'contact_evidence'])
             if (not self.bca_scope_sha256 or self.provider != SG_BCA_PROVIDER or self.handler != 'provider'
                     or self.scope.country_code != 'SG' or self.scope.region != 'Singapore'
-                    or self.scope.purposes != ['registry_identity'] or self.scope.industries != ['contractor_directory']
+                    or self.scope.purposes not in (['registry_identity'], ['registry_identity', 'contact_evidence'])
+                    or not scale and self.scope.industries != ['contractor_directory']
                     or self.source_database or self.osm_database or self.acra_selection
-                    or self.limits.max_requests != 1 or self.limits.max_records != 10
+                    or self.limits.max_requests != 1 or
+                    (not 1 <= self.limits.max_records <= 100 if scale else self.limits.max_records != 10)
                     or self.limits.max_bytes != 262144 or self.limits.max_cost_usd != 0):
                 raise ValueError('bca_directed_scope_required')
         if self.acra_wide_scope_sha256 is not None or isinstance(self.limits, AcraWideProjectionLimits):
@@ -160,7 +182,23 @@ class TaskSpec(SafeModel):
         if self.handler=='offline_fixture' and self.provider not in {'fixture','fixture_b'}:raise ValueError('fixture_provider_required')
         if self.handler=='local_query' and (self.provider!='sg_acra' or not self.source_database or not self.osm_database):
             raise ValueError('registry_read_paths_required')
-        if self.handler=='offline_compiled' or self.handler=='provider' and self.provider=='osm':
+        if self.osm_pbf_scope_sha256 or isinstance(self.limits, SgPbfLimits):
+            if (not self.osm_pbf_scope_sha256 or type(self.limits) is not SgPbfLimits
+                    or self.provider!='osm' or self.handler!='provider' or self.scope.country_code!='SG'
+                    or self.scope.region!='sg_osm_pbf_review' or self.scope.purposes!=['contact_evidence']
+                    or self.scope.industries!=['ready_mix_concrete','precast_concrete','cement','mineral_materials']
+                    or self.osm_email_scope_sha256 or self.source_database or self.osm_database
+                    or self.compiled_query or self.compile_hash or self.acra_selection):
+                raise ValueError('osm_pbf_scope_required')
+        elif self.osm_email_scope_sha256:
+            if (self.provider != 'osm' or self.handler != 'provider' or self.scope.country_code != 'SG'
+                    or self.scope.region != 'sg_west_tile8' or self.scope.purposes != ['contact_evidence']
+                    or self.scope.industries != ['ready_mix_concrete','precast_concrete','cement']
+                    or self.compiled_query or self.compile_hash or self.source_database or self.osm_database
+                    or self.acra_selection or self.limits not in (PlanLimits(max_requests=2,max_records=20,max_bytes=131072),
+                                                                 PlanLimits(max_requests=1,max_records=10,max_bytes=65536))):
+                raise ValueError('osm_email_scope_required')
+        elif self.handler=='offline_compiled' or self.handler=='provider' and self.provider=='osm':
             query=self.compiled_query
             if (query is None or self.compile_hash is None or self.provider not in {'osm','overture'} or
                 query.provider!=self.provider or query.country_code!=self.scope.country_code or query.region!=self.scope.region or
@@ -208,6 +246,44 @@ class DevWebsiteAuthorization(StandingAuthorization):
 
 class SgWebsiteAuthorization(DevWebsiteAuthorization):
     authorization_id: str = Field(pattern=r'^sg_website_once_[a-f0-9-]{36}$')
+
+
+class DevPbfDelegation(StandingAuthorization):
+    """Per-run ticket derived from the audited DEV_LOCAL revision, never a fixture."""
+    authorization_id: str = Field(pattern=r'^dev_bb_[a-f0-9-]{36}$')
+    synthetic: Literal[False] = False
+    maximum_runs: Literal[1] = 1
+    maximum_requests: Literal[2] = 2
+    maximum_requests_per_run: Literal[2] = 2
+    maximum_requests_per_day: Literal[2] = 2
+    maximum_cost_microusd: Literal[0] = 0
+
+
+class SgPbfAuthorization(StandingAuthorization):
+    authorization_id: Literal['sg_geofabrik_contact_01','sg_bbbike_contact_01'] = 'sg_geofabrik_contact_01'
+    synthetic: Literal[False] = False
+    maximum_runs: Literal[1] = 1
+    maximum_requests: Literal[2] = 2
+    maximum_requests_per_run: Literal[2] = 2
+    maximum_requests_per_day: Literal[2] = 2
+    maximum_cost_microusd: Literal[0] = 0
+
+
+class OsmEmailAuthorization(StandingAuthorization):
+    authorization_id: Literal['sg_osm_mail_01','sg_osm_contact_only_01']
+    synthetic: Literal[False] = False
+    maximum_runs: Literal[1] = 1
+    maximum_requests: Literal[1,2] = 2
+    maximum_requests_per_run: Literal[1,2] = 2
+    maximum_requests_per_day: Literal[2] = 2
+    maximum_cost_microusd: Literal[0] = 0
+
+    @model_validator(mode='after')
+    def exact_mail_budget(self):
+        count = 1 if self.authorization_id == 'sg_osm_contact_only_01' else 2
+        if self.maximum_requests != count or self.maximum_requests_per_run != count:
+            raise ValueError('osm_email_scope_required')
+        return self
 
 
 class BcaLookupAuthorization(StandingAuthorization):

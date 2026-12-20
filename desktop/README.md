@@ -1,3 +1,11 @@
+## Windows 日常入口与构建保留
+
+使用 `desktop/scripts/launch-windows-dev.cmd` 启动。当前版本由 `config/windows_dev.json` 指定，回退清单在当前版本目录的 `previous-windows-dev.json`。更新必须先验证新包，并把上一个稳定版清单写入新包目录再切换。回退前检查目标 EXE 与 SHA256 一致。
+
+`desktop/scripts/windows.ps1 build` 只在构建成功后清理受管目录中比当前版更旧的未固定版本，保留已验证的当前版、回退版及待验的候选版。清单缺失、摘要不符、目录内容未知时保留。可在仓库根目录用 `.venv/Scripts/python.exe -I -B desktop/scripts/retain_windows_builds.py` 预览，加 `--apply` 执行。清理不触碰业务工作区。
+
+下方各阶段命令和版本号用于追溯历史。已归档的旧程序不再作为日常入口。D13 隔离测试复用校验过的当前程序，仍单独准备隔离数据。
+
 D10（2026-10-23）当前结论：**READY_PENDING_EXTERNAL_APPROVAL**。已完成有界 OSM 包接收/既有审批与 Worker/独立 ODbL 事务的本地技术准备，以及 Windows 待批准界面与历史查询验证；没有执行新的外部采集，没有真实新加坡 OSM 入库或生产授权。详见 [D10统一报告](../docs/acceptance/d-series/D10_ACCEPTANCE.md) 和 `docs/d10/SOURCE_LICENSE_REVIEW.md`。开发版使用 `desktop/scripts/launch-d10.ps1`，选择工作区 `9bb9baac-ea99-49d5-bf5a-73ed8f400d63`；保持旧工作区不变。
 
 ## D9 当前 Windows 开发入口

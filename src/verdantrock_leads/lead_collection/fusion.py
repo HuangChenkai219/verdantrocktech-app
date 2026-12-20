@@ -10,6 +10,7 @@ from pydantic import Field, field_validator
 from ..b2b_sources.acra.adapter import valid_uen
 from ..b2b_sources.acra.collection_plan import INDUSTRIES
 from ..b2b_sources.models import SafeModel
+from ..cleaning import normalize_match_text
 from .contracts import LeadQuery, LeadView, RelationshipPermission, fingerprint, stable_id
 from .cross_source import _name_parts, _text, pair
 from .errors import LeadError
@@ -183,13 +184,16 @@ def _place_ref(place):
 
 class FusionService:
     def __init__(self, *, registry, maps, rules, relationships=lambda:(), website=lambda _:(),
-                 admission_available=lambda _:False, clock=lambda:datetime.now(timezone.utc), registry_lookup=None):
+                 admission_available=lambda _:False, clock=lambda:datetime.now(timezone.utc), registry_lookup=None,
+                 admission_website=lambda *_:()):
         self.registry, self.maps, self.relationships = registry, maps, relationships
         self.rules, self.website, self.clock = rules, website, clock
         self.admission_available = admission_available
         self.registry_lookup = registry_lookup
+        self.admission_website = admission_website
 
-    def _read(self, *, detail_id=None, source_ids=None, scoring_history=False, relationship_snapshot=None):
+    def _read(self, *, detail_id=None, source_ids=None, scoring_history=False, relationship_snapshot=None,
+              include_admission_website=True, map_enterprises=None):
         now = self.clock()
         map_unavailable = False
         try:
@@ -203,8 +207,23 @@ class FusionService:
         render_registry = source_ids is None
         if detail_id is not None and map_detail is None and self.registry_lookup is not None:
             source_ids = {detail_id}
-        if source_ids is not None and self.registry_lookup is not None:
-            registrations, registry_partial = self.registry_lookup(enterprise_ids=source_ids,
+        # Include every confirmed relationship when checking conflicts, but render only
+        # the requested enterprises. An empty selection must never expand to the registry.
+        if callable(map_enterprises):
+            # Only a confirmed relationship can produce a map pin. Resolve these few
+            # cases first; the ordinary pass below still checks all competing claims.
+            linked = {link['candidate_id'] for link in links if link['status']=='confirmed'}
+            if linked:
+                observed, incomplete = self.registry_lookup(case_ids=linked)
+                map_partial = map_partial or incomplete
+                map_enterprises = map_enterprises({r.enterprise_id for r in observed})
+            else:
+                map_enterprises = frozenset()
+        lookup_ids = map_enterprises if map_enterprises is not None else source_ids
+        if map_enterprises is not None and not map_enterprises:
+            registrations, registry_partial = (), False
+        elif lookup_ids is not None and self.registry_lookup is not None:
+            registrations, registry_partial = self.registry_lookup(enterprise_ids=lookup_ids,
                 case_ids={link['candidate_id'] for link in links if link['status']=='confirmed'})
         else:
             page, registry_partial = self.registry()
@@ -236,7 +255,7 @@ class FusionService:
         coincident = _coincident_places(maps.values()) if not map_incomplete and render_registry else {}
         display_aliases = set()
         for identity, observations in by_enterprise.items():
-            if source_ids is not None and identity not in source_ids:
+            if lookup_ids is not None and identity not in lookup_ids:
                 continue
             observations.sort(key=lambda row:(row.observed_at,row.case_id), reverse=True)
             reg = observations[0]
@@ -284,6 +303,13 @@ class FusionService:
                 rows.append(row)
             business_places = [place.id for place in own_places if place.provider=='overture' or (
                 modern_relations[place.id] and 'map_api:business_evidence' in place.permitted_destinations)]
+            address_observed = any(modern_relations[place.id] and place.fields.get('address', '').strip()
+                                   for place in own_places)
+            address_attribution_pending = not address_observed and status != 'conflict' and any(
+                item['level'] != 'conflict'
+                and maps[item['place_id']].fields.get('address', '').strip()
+                and not supporting_places.get(item['place_id'], set()) - {identity}
+                for item in suggestions)
             trusted[identity] = dict(enterprise_id=identity,country_code='SG',uen=reg.uen,name=reg.name,
                 dataset_ids=sorted({x.dataset_id for x in observations if x.dataset_id}),
                 source_revision=fingerprint(dict(registry=[(x.case_id,x.revision,x.rights_revision,x.review_revision,x.status,x.expires_at.isoformat())
@@ -291,14 +317,21 @@ class FusionService:
                         sorted(modern_relations[p.id])) for p in own_places),commercial=sorted(business_places),
                     rules=self.rules.revision)),
                 identity_confirmed=reg.status=='evidence_usable',identity_conflict=status=='conflict',
+                address_observed_for_review=address_observed,
+                address_attribution_pending=address_attribution_pending,
                 commercial_relevance=bool(business_places and any(code in INDUSTRIES for code in reg.industries)),
                 automatic_commercial_relevance=any(modern_relations[place_id] and
                     any(category in self.rules.map_category_priority for category in maps[place_id].industries)
                     for place_id in business_places),
                 synthetic=any(x.synthetic for x in observations) or any(p.synthetic for p in own_places))
+            if (include_admission_website and source_ids is not None and status != 'conflict'
+                    and reg.status == 'evidence_usable' and not reg.synthetic):
+                website_fields = self.admission_website(identity, reg.name)
+                if 0 < len(website_fields) <= 30:
+                    trusted[identity]['qualification_fields'] = list(website_fields)
         if source_ids is not None:
             return rows,trusted,registry_partial or map_incomplete,None
-        independent_ids = set(maps)-claimed-display_aliases
+        independent_ids = set(maps)-claimed-display_aliases if map_enterprises is None else set()
         if map_detail in display_aliases:
             independent_ids.add(map_detail)
         for place in maps.values():
@@ -409,8 +442,8 @@ class FusionService:
         return any(accepts(place) for place in row['locations']) or (
             not row['locations'] and query.location_precision=='unknown' and not query.region and not query.bbox)
 
-    def query(self, query: FusionQuery):
-        rows,_,partial,providers=self._read()
+    def query(self, query: FusionQuery, *, map_enterprises=None):
+        rows,_,partial,providers=self._read(map_enterprises=map_enterprises)
         rows = sorted((row for row in rows if self._matches(row,query)),
             key=lambda row:(bool(row['enterprise_id'])==(query.mode=='map_first'),-row['value']['score'],row['name'].casefold(),row['id']))
         end=query.offset+query.limit
@@ -438,6 +471,23 @@ class FusionService:
     def source(self, enterprise_id):
         """Trusted server projection for formal admission; never a public query."""
         return self.sources((enterprise_id,)).get(enterprise_id)
+
+    def identity_source(self, enterprise_id):
+        """Resolve the current identity without depending on website supplementation."""
+        _, trusted, _, _ = self._read(source_ids={enterprise_id}, include_admission_website=False)
+        evidence = trusted.get(enterprise_id)
+        if not evidence or evidence['identity_conflict'] or not evidence['identity_confirmed']:
+            return evidence
+        name = normalize_match_text(evidence['name'])
+        registrations, partial = (self.registry_lookup(legal_name=evidence['name'])
+                                   if self.registry_lookup is not None else self.registry())
+        now = self.clock()
+        identities = {row.enterprise_id for row in registrations if not row.synthetic and valid_uen(row.uen)
+                      and row.uen == row.uen.upper() and row.observed_at <= now < row.expires_at
+                      and normalize_match_text(row.name) == name}
+        if partial or identities != {enterprise_id}:
+            return dict(evidence, identity_conflict=True)
+        return evidence
 
     def sources(self, enterprise_ids):
         identities = frozenset(enterprise_ids)

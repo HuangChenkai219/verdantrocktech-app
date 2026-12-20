@@ -1,3 +1,5 @@
+import {Plus} from 'lucide-react';
+import {PageActions} from '../layouts/PageActions';
 import {PlanningPanel} from './ExperiencePanels';
 import {CollectionControlPanel} from './CollectionControlPanel';
 import {BudgetPanel,RunEvidencePanel} from './WorkerEvidencePanel';
@@ -19,10 +21,25 @@ import type {ControlWrite} from './control-flow';
 import type {Schema} from './config-form';
 import {offlinePlan,planningContextKey,type PlanningRegion} from './d5-planning';
 const statusLabel:Record<string,string>={queued:"已排队",running:"运行中",completed:"已完成",partial:"部分完成",blocked:"已阻断",waiting:"等待",needs_reconciliation:"需要人工对账",failed:"失败",cancelled:"已取消",skip_unchanged:"版本未变跳过"};
-export default function ConnectedWorkerPage(props:{historyOnly?:boolean}){const c=useConnection();return <WorkerPage key={planningContextKey(c.session,c.generation)+String(c.error?.code)} {...props}/>;}
+export default function ConnectedWorkerPage(props:{historyOnly?:boolean}){
+  const c=useConnection();
+  const [showPlanning,setShowPlanning]=useState(false);
+  if(!props.historyOnly && c.health?.startup_profile==='DEV_LOCAL_NORMAL' &&
+      c.session?.role==='admin' && c.session.countries.includes('SG')){
+    return <div className="page" data-live-page="plans">
+      <PageActions><button className="btn" onClick={()=>setShowPlanning(true)}>ACRA 批次规划</button></PageActions>
+      <ConnectionBar control/>
+      <CollectionControlPanel/>
+      <Drawer open={showPlanning} title="ACRA 批次规划" width={1000} onClose={()=>setShowPlanning(false)}>
+        {showPlanning&&<AcraBatchPanel/>}
+      </Drawer>
+    </div>;
+  }
+  return <WorkerPage key={planningContextKey(c.session,c.generation)+String(c.error?.code)} {...props}/>;
+}
 function WorkerPage({historyOnly=false}:{historyOnly?:boolean}){
   const [query]=useSearchParams();
-  const connection=useConnection();const country=connection.session?.countries[0]||'';
+  const connection=useConnection();const normal=connection.health?.startup_profile==='DEV_LOCAL_NORMAL';const country=connection.session?.countries[0]||'';
   const [planning,setPlanning]=useState(false);
   const [retainedOpen,setRetainedOpen]=useState(false);
   const retained=useControlRead<Record<string,unknown>>(retainedOpen?{operation:'retained_source'}:null);
@@ -75,23 +92,32 @@ function WorkerPage({historyOnly=false}:{historyOnly?:boolean}){
     {key:"checkpoint",title:"检查点",width:160,render:r=>JSON.stringify(r.checkpoint)}];
   const open=(r:PlanDto|RunDto)=>{resetDetail();setSelected(r);setTab("config");};
   return <div className="page" data-live-page={historyOnly?"history":"plans"}>
-    <CollectionControlPanel compact={historyOnly}/>
-    <header className="page__header"><div><h1 className="page__title">{historyOnly?"运行日志":"采集任务"}</h1><div className="page__subtitle">隔离后台真实状态 · Worker样本为合成演练，不代表真实来源运行</div></div><button className="btn btn--primary" disabled={historyOnly||locked||!schemas.data||schemas.data.capabilities?.task_write===false||!seed||sources.loading||!!sources.error} onClick={create}>{historyOnly?"导出日志 · 未接入":"新建采集任务"}</button></header>
+    {!historyOnly&&<CollectionControlPanel/>}
+    <PageActions>
+      <button className="btn" onClick={()=>{plans.refresh();history.refresh();detail.refresh();logs.refresh();}}>刷新后台状态</button>
+      {!normal&&<>
+        <button className="btn" onClick={()=>setRetainedOpen(v=>!v)} aria-expanded={retainedOpen} aria-label="历史真实来源适配">历史来源</button>
+        <button className="btn" onClick={()=>setPlanning(true)} aria-label="采集规划与配置预览">采集规划</button>
+      </>}
+      {!historyOnly&&<button className="btn btn--primary top-action" disabled={locked||!schemas.data||schemas.data.capabilities?.task_write===false||!seed||sources.loading||!!sources.error||connection.health?.startup_profile==='SAFE_START'} onClick={create}><Plus size={17}/>新建任务</button>}
+    </PageActions>
     {!historyOnly&&<><ErrorNotice error={sources.error}/><p>新计划仅使用当前首个授权国家 {country||'未知'} 的可信已配置地区及行业，固定离线演练；缺少可信范围时保持新建关闭。</p></>}
-    <button className="btn" onClick={()=>setPlanning(true)}>采集规划与配置预览</button><Drawer open={planning} title="采集规划与依赖检查" width={1000} onClose={()=>setPlanning(false)}><AcraBatchPanel/><PlanningPanel/></Drawer><ConnectionBar control/><button className="btn" onClick={()=>setRetainedOpen(v=>!v)}>历史真实来源适配</button>{retainedOpen&&<section className="card" data-retained-source><h3>本工作区的历史资料与准入</h3><ErrorNotice error={retained.error}/><p>本地保留资料重放；不访问外部来源，不扩大原许可。</p><pre style={{whiteSpace:'pre-wrap'}}>{JSON.stringify(retained.data,null,2)}</pre></section>}<section className="card" data-worker-process><h3>所属开发进程状态</h3><ErrorNotice error={processStatus.error}/><button className="btn" onClick={processStatus.refresh}>刷新所属进程</button><pre style={{whiteSpace:'pre-wrap'}}>{JSON.stringify(processStatus.data,null,2)}</pre><p>进程存活与运行级心跳独立；不代表来源在线、业务正常或获得生产采集许可。</p></section><ErrorNotice error={state.error}/><ErrorNotice error={schemas.error}/>{state.pending&&<div className="notice notice--warning">操作 {state.pending.operation_id} 结果未确认，写入已锁定。<button className="btn" disabled={state.busy} onClick={()=>void flow.reconcile()}>仅查询原操作回执</button></div>}{state.receipt&&<div className="notice" data-control-receipt>后台已返回真实回执；列表与详情正在重新读取。<pre style={{maxHeight:160,overflow:'auto'}}>{JSON.stringify(state.receipt,null,2)}</pre></div>}<div className="toolbar"><input className="input input--search" placeholder="筛选当前已返回记录" value={keyword} onChange={e=>setKeyword(e.target.value)}/><span className="toolbar__meta">仅当前返回批次本地筛选，不代表完整服务端搜索</span><span className="toolbar__spacer"/><button className="btn" onClick={()=>{plans.refresh();history.refresh();detail.refresh();logs.refresh();}}>刷新后台状态</button><button className="btn" disabled>批量启用 · 只读</button><button className="btn" disabled>批量暂停 · 只读</button></div>
+    {!normal&&<><Drawer open={planning} title="采集规划与依赖检查" width={1000} onClose={()=>setPlanning(false)}><AcraBatchPanel/><PlanningPanel/></Drawer></>}<ConnectionBar control/>{!normal&&<>{retainedOpen&&<section className="card" data-retained-source><h3>本工作区的历史资料与准入</h3><ErrorNotice error={retained.error}/><p>本地保留资料重放；不访问外部来源，不扩大原许可。</p><pre style={{whiteSpace:'pre-wrap'}}>{JSON.stringify(retained.data,null,2)}</pre></section>}</>}<details className="worker-diagnostics"><summary>进程诊断</summary><section className="card" data-worker-process><h3>所属开发进程状态</h3><ErrorNotice error={processStatus.error}/><button className="btn" onClick={processStatus.refresh}>刷新所属进程</button><pre style={{whiteSpace:'pre-wrap'}}>{JSON.stringify(processStatus.data,null,2)}</pre><p>进程存活与运行级心跳独立；不代表来源在线、业务正常或获得生产采集许可。</p></section></details><ErrorNotice error={state.error}/><ErrorNotice error={schemas.error}/>{state.pending&&<div className="notice notice--warning">操作 {state.pending.operation_id} 结果未确认，写入已锁定。<button className="btn" disabled={state.busy} onClick={()=>void flow.reconcile()}>仅查询原操作回执</button></div>}{state.receipt&&<div className="notice" data-control-receipt>后台已返回真实回执；列表与详情正在重新读取。<pre style={{maxHeight:160,overflow:'auto'}}>{JSON.stringify(state.receipt,null,2)}</pre></div>}<div className="toolbar"><input className="input input--search" placeholder="筛选当前已返回记录" value={keyword} onChange={e=>setKeyword(e.target.value)}/><span className="toolbar__meta">仅当前返回批次本地筛选，不代表完整服务端搜索</span><span className="toolbar__spacer"/>{!normal&&<><button className="btn" disabled>批量启用 · 只读</button><button className="btn" disabled>批量暂停 · 只读</button></>}</div>
+    {historyOnly&&<details><summary>高级诊断</summary><BudgetPanel/></details>}
     <ErrorNotice error={historyOnly?history.error:plans.error}/>
-    {historyOnly?<Table columns={runColumns} data={(history.data?.items||[]).filter(r=>JSON.stringify(r).includes(keyword))} rowKey={r=>r.execution_id} onRowClick={open} resizable emptyTitle={history.loading?"正在读取执行历史":"没有可显示的后台执行"}/>:<Table columns={planColumns} data={(plans.data?.items||[]).filter(r=>JSON.stringify(r).includes(keyword))} rowKey={r=>r.plan_id} onRowClick={open} resizable emptyTitle={plans.loading?"正在读取计划":"没有可显示的后台计划"}/>}
+    <ErrorNotice error={linkedRun.error}/>
+    {historyOnly?<Table columns={runColumns.filter(col=>['plan_id','created_at','status'].includes(col.key))} data={(history.data?.items||[]).filter(r=>JSON.stringify(r).includes(keyword))} rowKey={r=>r.execution_id} onRowClick={open} resizable emptyTitle={history.loading?"正在读取执行历史":"没有可显示的后台执行"}/>:<Table columns={planColumns} data={(plans.data?.items||[]).filter(r=>JSON.stringify(r).includes(keyword))} rowKey={r=>r.plan_id} onRowClick={open} resizable emptyTitle={plans.loading?"正在读取计划":"没有可显示的后台计划"}/>}
     {!historyOnly&&batchButtons(plans.data,planOffset,setPlanOffset,'计划')}
-    <p style={{padding:12}}>{historyOnly?history.data&&pageSummary(history.data):plans.data&&pageSummary(plans.data)}；所属进程以独立验证结果为准；API健康不等同Worker业务健康。</p>
+    <p style={{padding:12}}>{historyOnly?history.data&&pageSummary(history.data):plans.data&&pageSummary(plans.data)}</p>
     <label>按计划查看执行<select className="select" aria-label="执行历史计划筛选" value={planFilter} onChange={e=>{setPlanFilter(e.target.value);setRunOffset(0);}}><option value="">全部可读计划</option>{planFilter&&!plans.data?.items.some(p=>p.plan_id===planFilter)&&<option value={planFilter}>{planFilter}（当前筛选，非本批计划）</option>}{plans.data?.items.map(p=><option key={p.plan_id}>{p.plan_id}</option>)}</select></label>
-    {!historyOnly&&<><div className="drawer-section__title">执行历史与阻断状态（后台返回）</div><ErrorNotice error={history.error}/><Table columns={runColumns} data={history.data?.items||[]} rowKey={r=>r.execution_id} onRowClick={open} resizable/></>}
+    {!historyOnly&&<><div className="drawer-section__title">执行历史</div><ErrorNotice error={history.error}/><Table columns={runColumns.filter(col=>['plan_id','created_at','status'].includes(col.key))} data={history.data?.items||[]} rowKey={r=>r.execution_id} onRowClick={open} resizable/></>}
     {batchButtons(history.data,runOffset,setRunOffset,'执行')}
-    <BudgetPanel/>
-    <Drawer open={!!selected} title={selected?isRun?`执行 ${(selected as RunDto).execution_id}`:`计划 ${selected.plan_id}`:""} width={560} onClose={()=>setSelected(null)} footer={<>{detail.data&&<>
+    {!historyOnly&&<BudgetPanel/>}
+    <Drawer open={!!selected} title={selected?isRun?`执行 ${(selected as RunDto).execution_id}`:`计划 ${selected.plan_id}`:""} width={560} onClose={()=>setSelected(null)} footer={<>{detail.data&&!normal&&<>
        {!isRun&&<button className="btn" disabled={locked||!schemas.data||schemas.data.capabilities?.task_write===false} onClick={()=>{const p=detail.data as PlanDto;setEditId({id:p.plan_id,revision:p.revision});setEditor(structuredClone(p.spec) as unknown as Record<string,unknown>);}}>编辑计划</button>}
        {(isRun?['cancel','resume']:['enable','pause','trigger']).map(action=><button key={action} className="btn" disabled={locked||!schemas.data||schemas.data.capabilities?.task_write===false} onClick={()=>{const d=detail.data!;setConfirm({operation:isRun?'run_action':'plan_action',operation_id:crypto.randomUUID(),id:isRun?(d as RunDto).execution_id:d.plan_id,expected_revision:d.revision,action} as ControlWrite);}}>{{enable:'启用计划',pause:'暂停计划',trigger:'手动触发',cancel:'取消执行',resume:'安全恢复'}[action]}</button>)}
       </>}</>}>
-      <button className="btn btn--sm" onClick={()=>{detail.refresh();logs.refresh();history.refresh();planHistory.refresh();authority.refresh();}}>刷新当前详情</button><ErrorNotice error={detail.error}/><Tabs items={[{key:"config",label:isRun?"执行状态":"配置详情"},{key:"history",label:"运行历史"},...(isRun?[{key:"compiled",label:"编译执行结果"}]:[]),{key:"progress",label:"进度与检查点"},{key:"error",label:"异常信息"},...(!isRun?[{key:'authority',label:'执行授权'}]:[])]} activeKey={tab} onChange={setTab}/>
+      <button className="btn btn--sm" onClick={()=>{detail.refresh();logs.refresh();history.refresh();planHistory.refresh();authority.refresh();}}>刷新当前详情</button><ErrorNotice error={detail.error}/><Tabs items={[{key:"config",label:isRun?"执行状态":"配置详情"},{key:"history",label:"运行历史"},...(isRun&&!normal?[{key:"compiled",label:"编译执行结果"}]:[]),{key:"progress",label:"进度与检查点"},{key:"error",label:"异常信息"},...(!isRun?[{key:'authority',label:'执行授权'}]:[])]} activeKey={tab} onChange={setTab}/>
       {isRun&&(tab==='config'||tab==='history')&&<RunEvidencePanel key={(selected as RunDto).execution_id} id={(selected as RunDto).execution_id}/>}
       {tab==="history"&&<><p>{isRun?(logs.data?`${pageSummary(logs.data)} · 后续游标 ${logs.data.next_after_id??"无"}`:"正在读取日志"):(planHistory.data?pageSummary(planHistory.data):"未取得历史")}</p>{isRun?<div><button className="btn btn--sm" disabled={!logPrevious.length} onClick={()=>{setLogAfter(logPrevious[logPrevious.length-1]);setLogPrevious(v=>v.slice(0,-1));}}>上一批日志</button><button className="btn btn--sm" disabled={logs.data?.next_after_id==null} onClick={()=>{setLogPrevious(v=>[...v,logAfter]);setLogAfter(logs.data!.next_after_id!);}}>下一批日志</button></div>:batchButtons(planHistory.data,detailHistoryOffset,setDetailHistoryOffset,'计划执行')}</>}
       {tab==='authority'&&<div className="drawer-section"><ErrorNotice error={authority.error}/><p>仅查看已安装的隔离执行授权；只读结果不授予生产权限。</p>{authorizationId?<pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{JSON.stringify(authority.data,null,2)}</pre>:<p>计划未返回执行授权引用。</p>}</div>}

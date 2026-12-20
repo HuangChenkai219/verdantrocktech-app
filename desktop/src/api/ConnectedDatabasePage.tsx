@@ -28,9 +28,20 @@ const widths=[240,90,100,110,240,140,180,160,96,96,106];
 export default function ConnectedDatabasePage(){
   const c=useConnection();const [params]=useSearchParams();
   const key=planningContextKey(c.session,c.generation)+String(c.error?.code);
+  if((c.health?.startup_profile==='DEV_LOCAL_NORMAL'||params.get('scope')==='registry')&&params.get('scope')!=='formal'&&!params.has('lead')&&params.get('scope')!=='places'){
+    return <div className="page" data-live-page="leads">
+      <header className="page__header"><h1 className="page__title">线索数据库</h1>
+        <div className="toolbar"><Link className="btn btn--text" to="/leads/database?scope=formal">正式线索</Link>
+        <Link className="btn btn--text" to="/leads/map">企业地图与去重</Link>
+        <Link className="btn btn--text" to="/leads/database?scope=places">来源地点</Link></div></header>
+      <ConnectionBar/><h2>ACRA 登记候选</h2>
+      <p>按获准范围显示在期登记观察。点击企业名称核对来源、产品关联和复核历史。</p>
+      <AcraCandidatePanel key={key} routeFilters/>
+    </div>;
+  }
   return params.get('scope')==='formal'?<div className="page" data-live-page="formal-leads">
-    <div className="toolbar"><Link className="btn" to="/leads/database">来源候选</Link><Link className="btn" to="/leads/map">企业地图</Link></div>
-    <ConnectionBar/><FormalLeadPanel key={key}/></div>:<DatabaseSession key={key}/>;
+    <div className="toolbar"><Link className="btn btn--text" to="/leads/database">来源候选</Link><Link className="btn btn--text" to="/leads/database?scope=registry">登记候选</Link><Link className="btn btn--text" to="/leads/map">企业地图</Link></div>
+    <ConnectionBar/><FormalLeadPanel key={key} routeFilters/></div>:<DatabaseSession key={key}/>;
 }
 function DatabaseSession(){
   const [keyword,setKeyword]=useState("");const [search,setSearch]=useState("");const [offset,setOffset]=useState(0);
@@ -38,7 +49,8 @@ function DatabaseSession(){
   const [tab,setTab]=useState("basic");const [visible,setVisible]=useState(Object.keys(labels));const [menu,setMenu]=useState(false);
   const connection=useConnection();const [query,setQuery]=useSearchParams();const [reviewQueue,setReviewQueue]=useState(false);
   const [acraCandidates,setAcraCandidates]=useState(false);
-  const [filter,setFilter]=useState({provider:'sg_acra' as 'sg_acra'|'osm'|'overture'|'all',country_code:useConnection().session?.countries[0]||'',region:'',industry:'',review_status:'',sort_by:'id' as 'id'|'company_name',sort_order:'asc' as 'asc'|'desc'});const [applied,setApplied]=useState(filter);
+  const normal=connection.health?.startup_profile==='DEV_LOCAL_NORMAL';
+  const [filter,setFilter]=useState({provider:(normal?'all':'sg_acra') as 'sg_acra'|'osm'|'overture'|'all',country_code:useConnection().session?.countries[0]||'',region:'',industry:'',review_status:'',sort_by:'id' as 'id'|'company_name',sort_order:'asc' as 'asc'|'desc'});const [applied,setApplied]=useState(filter);
   const list=useRead<ApiPage<LeadDto>>({operation:"leads",...applied,region:applied.region||undefined,industry:applied.industry||undefined,review_status:applied.review_status||undefined,text:search,offset});
   useEffect(()=>{if(query.get('lead'))setReviewQueue(false);},[query]);
   const linked=useRead<LeadDto>(query.get('lead')?{operation:'lead',id:query.get('lead')!}:null);useEffect(()=>{if(linked.data)setCurrent(linked.data);},[linked.data]);
@@ -58,7 +70,7 @@ function DatabaseSession(){
   const d=detail.data?leadView(detail.data):null;
   return <div className="page" data-live-page="leads">
     <header className="page__header"><div><h1 className="page__title">线索数据库</h1><div className="page__subtitle">{list.data?pageSummary(list.data):list.loading?"正在读取隔离后台…":"未取得后台数据"} · 数据库候选与测试存储分别标识，不代表销售资格</div></div>
-      <div className="toolbar"><Link className="btn" to="/leads/database?scope=formal">正式线索</Link><ExportPanel search={search}/></div></header>
+      <div className="toolbar"><Link className="btn btn--text" to="/leads/database?scope=formal">正式线索</Link>{normal?<span>仅限本机核对，导出未获授权</span>:<ExportPanel search={search}/>}</div></header>
     <ConnectionBar review/><ErrorNotice error={list.error}/>
     <div className="toolbar" style={{flexWrap:"wrap"}}><div style={{position:"relative"}}><input className="input input--search" style={{paddingLeft:30}} placeholder="搜索企业名称" value={keyword} onChange={e=>setKeyword(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"){setSearch(keyword);setApplied(filter);setOffset(0);}}}/><span style={{position:"absolute",left:9,top:7}}><SearchIcon size={14}/></span></div>
       <button className="btn" onClick={()=>{setSearch(keyword);setApplied(filter);setOffset(0);list.refresh();}}>查询</button>
@@ -67,7 +79,7 @@ function DatabaseSession(){
       <input className="input" aria-label="筛选地区" placeholder="后台精确地区" value={filter.region} onChange={e=>setFilter(f=>({...f,region:e.target.value}))}/><input className="input" aria-label="筛选行业" placeholder="行业键" value={filter.industry} onChange={e=>setFilter(f=>({...f,industry:e.target.value}))}/>
       <input className="input" aria-label="筛选复核状态" placeholder="后台复核状态" value={filter.review_status} onChange={e=>setFilter(f=>({...f,review_status:e.target.value}))}/>
       <select className="select" aria-label="服务端排序字段" value={filter.sort_by} onChange={e=>setFilter(f=>({...f,sort_by:e.target.value as 'id'|'company_name'}))}><option value="id">编号排序</option><option value="company_name">名称排序</option></select><select className="select" aria-label="服务端排序方向" value={filter.sort_order} onChange={e=>setFilter(f=>({...f,sort_order:e.target.value as 'asc'|'desc'}))}><option value="asc">升序</option><option value="desc">降序</option></select>
-      <button className="btn" onClick={()=>setReviewQueue(true)}>复核汇总</button>
+      {normal?<Link className="btn btn--text" to="/leads/database">登记候选与复核</Link>:<button className="btn" onClick={()=>setReviewQueue(true)}>复核汇总</button>}
       <button className="btn" onClick={()=>setAcraCandidates(true)}>ACRA C 隔离候选</button>
       <div style={{position:"relative"}}><button className="btn" onClick={()=>setMenu(!menu)}>显示列</button>{menu&&<div style={{position:"absolute",zIndex:20,background:"var(--color-bg-white)",padding:8,minWidth:140}}>{Object.keys(labels).map(k=><label key={k} style={{display:"block"}}><input type="checkbox" checked={visible.includes(k)} onChange={()=>setVisible(v=>v.includes(k)?v.filter(x=>x!==k):[...v,k])}/>{labels[k]}</label>)}</div>}</div>
       <span className="toolbar__spacer"/><button className="btn" disabled>批量确认有效 · 只读</button><span className="toolbar__meta">已选 {selected.length} 项</span></div>
