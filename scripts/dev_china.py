@@ -116,11 +116,21 @@ class China(Certification):
                 'SELECT natural_key,value FROM objects WHERE kind=? AND owner=? ORDER BY rowid DESC',
                 (KIND,actor.employee_id))}
 
-    def read(self):
+    def source_ok(self,url,urls):
+        return url in urls
+
+    def region(self,row):
+        return with_regions(row)
+
+    def scoped_rows(self,actor):
+        return self.stored(actor)
+
+    def read(self,*,only_ids=None):
         scope,actor=self.authorize()
         visible=[]
         extension=None
-        for key,ref in self.stored(actor).items():
+        for key,ref in self.scoped_rows(actor).items():
+            if only_ids is not None and key not in only_ids:continue
             if (ref.get('held') or ref['grant']!=scope['revision'] or
                     datetime.fromisoformat(ref['until'])<=self.worker.clock()):
                 continue
@@ -141,11 +151,11 @@ class China(Certification):
                     continue
                 urls.update(extension['products'].values())
             if (row['enterprise_id']!=key or ref['enterprise_id']!=key or not complete(row) or
-                    any(url not in urls for url in row['sources'])):
+                    any(not self.source_ok(url,urls) for url in row['sources'])):
                 raise WorkerError('authorization_scope')
             # Use the issuing jurisdiction, never a head-office address substring.
             # The region is a coverage filter, not a claim of current production.
-            visible.append(with_regions(row))
+            visible.append(self.region(row))
         return visible
 
     def run(self,update,*,preview=False):
@@ -205,7 +215,7 @@ class China(Certification):
                         unavailable=unavailable,targets=len(rows))
             return self.admit(scope,actor,rows,observations,result,update,preview=preview)
 
-    def admit(self,scope,actor,rows,observations,result,update,*,preview=False):
+    def admit(self,scope,actor,rows,observations,result,update,*,preview=False,supplement=None):
         self.check(scope)
         run=result['id']
         stored=self.stored(actor)
@@ -238,15 +248,29 @@ class China(Certification):
                         or not set(old['channels'])<=set(row['channels'])):
                 existing+=1
                 continue
+            outcome='existing'
             if key not in stored:
+                outcome='added'
                 added+=1
-            elif old and (any(not old.get(k) and row.get(k) for k in ('uscc','email','phone'))
+            elif old and (any(not old.get(k) and row.get(k) for k in ('uscc','email','phone','website'))
+                          or (supplement and set(row['segments'])-set(old.get('segments',[])))
                           or set(row['sites'])-set(old['sites']) or set(row['phones'])-set(old['phones'])):
+                outcome='enriched'
                 enriched+=1
             else:
                 existing+=1
+            for city in row.get('cities',[]):
+                if city in result.get('cities',{}):
+                    result['cities'][city][outcome]+=1
+            if supplement and old and row==old and datetime.fromisoformat(stored[key]['until'])>self.worker.clock():
+                continue
+            if supplement and old and not set(old['channels'])<=observations.keys():
+                raise WorkerError('source_version_changed')
             observed=min(observations[k] for k in row['channels'])
             until=min(observed+timedelta(days=scope['retention_days']),datetime.fromisoformat(scope['valid_until']))
+            depends=bool(supplement and set(supplement[1]).intersection(row['channels']))
+            if depends:
+                until=min(until,datetime.fromisoformat(supplement[0]['valid_until']))
             if not observed<=self.worker.clock()<until:
                 raise WorkerError('source_rights')
             raw=json.dumps(row,sort_keys=True).encode()
@@ -260,6 +284,12 @@ class China(Certification):
             os.utime(file,(observed.timestamp(),observed.timestamp()))
             refs[key]=dict(enterprise_id=key,country_code='CN',until=until.isoformat(),file=file.stem,
                            sha256=digest,provider=self.source,grant=scope['revision'],run=run)
+            if depends:
+                refs[key]['supplement']=supplement[0]['revision']
+                if old:
+                    prior=stored[key]
+                    fallback=prior.get('original') if prior.get('supplement') else prior
+                    if fallback:refs[key]['original']=fallback
             if set(row['sources']).intersection(review.EXTRA.values()):
                 refs[key]['additional_grant']=review.additional(self.owner,self.worker)['revision']
 
@@ -268,8 +298,10 @@ class China(Certification):
         if preview or not refs:
             return result
         self.check(scope)
+        if supplement:self.supplement.check(supplement[0])
 
         def commit(db):
+            if supplement:self.supplement.check_commit(db,scope,supplement[0],actor)
             with self.worker.store.connect() as con:
                 self.worker._emergency_gate(con,self.source)
             for key,ref in refs.items():
@@ -293,7 +325,8 @@ def install(app,directory,task,authorize,respond):
     def state(request:Request):
         authorize(request)
         active=directory.active()
-        return respond(dict(authorized=active,items=directory.read() if active else [],
+        return respond(dict(authorized=active,can_collect=directory.can_collect() if active else False,
+                            items=directory.read() if active else [],
                             task=task.status() if active else dict(state='idle',rows=0)))
 
     @app.post('/v1/china')

@@ -20,7 +20,7 @@ function scheduleProblem(current:AcraStandingStatus, settings:AcraSchedule, time
   return '';
 }
 
-export function AcraAutomationSettings() {
+export function AcraAutomationSettings({section='all'}:{section?:'all'|'schedule'|'wide'|'identity'}={}) {
   const {session,health}=useConnection();
   const owner=session?.role==="admin"&&session.countries.includes("SG");
   const status=useRead<AcraStandingStatus>(owner?{operation:"acra_batch_status"}:null,5000);
@@ -81,13 +81,15 @@ export function AcraAutomationSettings() {
     }catch(fault){setError(normalizeFault(fault));}
     finally{setBusy(false);status.refresh();}
   };
+  if(section==='wide')return <AcraWideCandidateIntake onComplete={status.refresh}/>
+  if(section==='identity')return <AcraIdentityLookup industries={industries}/>
   return <section className="setting-group" aria-label="ACRA 自动采集设置">
-    <h2 className="setting-group__title">ACRA 常设授权与自动采集</h2>
+    <h2 className="setting-group__title">{section==='schedule'?'新加坡 · 每日采集计划':'ACRA 常设授权与自动采集'}</h2>
     <ErrorNotice error={error??status.error}/>
     {result&&<p role="status">{result}</p>}
     {current&&<>
       <p>{current.standing?`已授权 ${chips(current.standing.shards)} · 有效至 ${new Date(current.standing.valid_until).toLocaleString("zh-CN")}`:"当前无有效常设执行授权"}</p>
-      <fieldset disabled={busy}>
+      {section==='all'&&<><fieldset disabled={busy}>
         <legend>授权分片</legend>
         {industryFields(queries,setQueries)}
         <div className="toolbar">{Object.entries(current.rights).map(([shard,right])=><label key={shard}>
@@ -114,6 +116,7 @@ export function AcraAutomationSettings() {
       </fieldset>
       {health?.startup_profile==="DEV_LOCAL_NORMAL"&&<AcraIdentityLookup industries={industries}/>}
       {health?.startup_profile==="DEV_LOCAL_NORMAL"&&<AcraWideCandidateIntake onComplete={status.refresh}/>}
+      </>}
       {settings&&<fieldset disabled={busy}>
         <legend>每日计划</legend>
         <label><input type="checkbox" checked={!!settings.joint_overture}
@@ -157,7 +160,7 @@ export function AcraAutomationSettings() {
             times:current.scheduler.settings.local_times??[current.scheduler.settings.local_time],timezone:current.scheduler.settings.timezone,
             missed:current.scheduler.settings.missed_policy,queries:current.scheduler.settings.queries??[current.scheduler.settings.query??standardAcraQuery]})}>关闭自动采集</button>
       </fieldset>}
-      {login&&<fieldset disabled={busy}>
+      {section==='all'&&login&&<fieldset disabled={busy}>
         <legend>Windows 登录启动</legend>
         <p>{login==="on"?"已登记":login==="off"?"未登记":login==="conflict"?"检测到现有值与当前安装不一致":"当前安装无法管理此设置"}。Windows 允许登录启动时，用有效的本机 Owner 会话打开同一主窗口。自动采集仍由上方计划和授权控制。</p>
         <button type="button" className="btn" disabled={(login!=="on"&&login!=="off")||

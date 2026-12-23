@@ -10,3 +10,6 @@ evidence/runtime/
 artifacts/
 evidence/d1_3/screenshots/
 evidence/d1_4a/screenshots/
+
+# Local formal-check scratch; accepted evidence stays under docs/acceptance.
+/.tmp-formal-check/

@@ -11,9 +11,12 @@ import {PlaceMap,type DisplayPlace} from '../../api/PlaceMap'
 import {singaporeBounds,type MapBounds} from '../../api/place-map'
 import {Drawer} from '../../components/ui/Drawer'
 import './fusion-map.css'
+import {GlobalEnterpriseMap} from '../../api/GlobalEnterpriseMap'
 
 export default function FusionMapPage(){
  const c=useConnection()
+ if(c.health?.startup_profile==='DEV_LOCAL_NORMAL'&&c.session?.role==='admin'&&!c.error)
+   return <GlobalEnterpriseMap key={connectionIdentity(c)}/>
  return <EnterpriseMap key={connectionIdentity(c)}/>
 }
 function EnterpriseMap(){

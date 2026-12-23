@@ -169,7 +169,7 @@ class Certification(Directory):
         self.audit(scope, actor, str(uuid4()), self.source+'_reject', dict(run=run, usage=ticket,
             rejection=ResponseRejection(stage='projection', code='response_format').model_dump(mode='json')))
 
-    def read(self):
+    def read(self,*,only_ids=None):
         scope, actor = self.authorize()
         now = self.worker.clock()
         day = now.astimezone(timezone(timedelta(hours=8))).date()
@@ -179,6 +179,7 @@ class Certification(Directory):
                 (KIND, actor.employee_id))]
         rows = []
         for value in stored:
+            if only_ids is not None and value['enterprise_id'] not in only_ids:continue
             ref = value.get('cidb_ref')
             if not ref or ref['grant'] != scope['revision'] or datetime.fromisoformat(ref['until']) <= now:
                 continue
@@ -332,24 +333,41 @@ class Certification(Directory):
             return self.admit(scope,actor,rows,stats,observed,prior,attempts,update,book_hash=digest,run=run)
 
 
-def read_available(directory):
+def read_available(directory,*,only_ids=None):
     try:
-        return directory.read()
+        return directory.read() if only_ids is None else directory.read(only_ids=only_ids)
     except WorkerError as exc:
         if exc.code not in ('authorization_missing','authorization_expired','authorization_revoked'):
             raise
         return None
 
 
-def malaysia_directory(my, cidb, cream):
+def malaysia_directory(my, cidb, cream, *, map_context=False, only_ids=None):
     """Share the authorized, merged projection between the list and workbench."""
     items = read_available(my)
-    certificates = read_available(cidb)
+    certificates = read_available(cidb,only_ids=only_ids)
     merged, _ = combine(items or [], certificates or [])
     extra = read_available(cream) if cream else None
     if extra:
         from dev_cream import supplement
         merged, _ = supplement(merged,extra)
+    if only_ids is not None:
+        merged=[r for r in merged if r['enterprise_id'] in only_ids]
+    if map_context and certificates:
+        # Only an independently readable CIDB address for the same identity.
+        # Keep the registered address and ordinary directory response unchanged.
+        secondary={r['enterprise_id']:r['address'] for r in certificates}
+        merged=[dict(r,_address_context=secondary[r['enterprise_id']])
+                if r['enterprise_id'] in secondary and secondary[r['enterprise_id']]!=r.get('address') else r
+                for r in merged]
+    if map_context and extra:
+        for item in merged:
+            key=item['enterprise_id']
+            site=extra.get(key,{}).get('website')
+            if (site and site.get('enterprise_id')==key and site.get('country_code')=='MY'
+                    and site.get('address') and site['address']!=item['address']
+                    and site.get('address_type') in ('企业联系地址','办公地址','工厂地址','生产地址')):
+                item['_official_site']=(site['name'],site['address'],site['address_type'])
     return dict(items=merged, cream_authorized=extra is not None,
                 authorized=items is not None or certificates is not None or extra is not None,
                 myhijau_authorized=items is not None, cidb_authorized=certificates is not None)

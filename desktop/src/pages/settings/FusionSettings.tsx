@@ -170,7 +170,7 @@ function DestinationEditor() {
   </section>;
 }
 
-function OsmReview() {
+export function OsmReview() {
   const [proof,setProof]=useState<{state:string;records?:number}|null>(null);
   const [error,setError]=useState<ApiFault|null>(null);
   const [busy,setBusy]=useState(false);
@@ -202,7 +202,7 @@ type OvertureOutcome={state:string;records?:number|null;requests?:number|null;en
 type OvertureReviewResult=OvertureOutcome&{release?:string;published_bytes?:number;last?:OvertureOutcome|null};
 type OvertureBatchResult=OvertureOutcome&{committed_groups?:number[];remaining_groups?:number[];max_requests?:number;expires_at?:string};
 
-function OvertureReview() {
+export function OvertureReview() {
   const [proof,setProof]=useState<OvertureReviewResult|null>(null);
   const [batch,setBatch]=useState<OvertureBatchResult|null>(null);
   const [error,setError]=useState<ApiFault|null>(null);

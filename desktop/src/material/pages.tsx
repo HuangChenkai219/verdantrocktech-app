@@ -1,3 +1,4 @@
+import {MetricStrip} from '../components/ui/MetricStrip'
 import {CalendarDays,FlaskConical,FolderOpen} from 'lucide-react';
 import {PageActions} from '../layouts/PageActions';
 import {useEffect,useRef,useState,type ReactNode} from 'react';
@@ -171,17 +172,7 @@ export function OverviewPage() {
     {!locked && <Link className="btn btn--primary" to={materialRoute('trial')+'?create=trial'}>新建试验</Link>}
   </>}>
     <ErrorNotice error={stats.error}/>
-    <div className="rd-stats" aria-label="研发统计">
-      {overviewMetrics.map(kind=>{
-        const count = stats.data?.counts[kind];
-        return <div key={kind} className="rd-stat">
-          <span className="rd-stat__label"><span className="rd-stat__accent"/>{label(kind)}</span>
-          <span className="rd-stat__value">
-            {count == null ? '—' : <>{count.toLocaleString('zh-CN')}<small>条</small></>}
-          </span>
-        </div>;
-      })}
-    </div>
+    <MetricStrip label="研发统计" items={overviewMetrics.map(kind=>({name:label(kind),value:stats.data?.counts[kind]}))}/>
     <div className="rd-overview">
       <div className="rd-activity">
         <section className="card">

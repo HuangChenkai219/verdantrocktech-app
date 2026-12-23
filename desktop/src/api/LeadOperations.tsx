@@ -1,6 +1,6 @@
 import {PageActions} from '../layouts/PageActions';
 import {useEffect,useState} from 'react';
-import {Link,useNavigate} from 'react-router-dom';
+import {Link,useNavigate,useSearchParams} from 'react-router-dom';
 import {collectionApi} from './collection-control';
 import {normalizeFault} from './client';
 import type {ApiFault} from './contracts';
@@ -8,7 +8,6 @@ import {ErrorNotice,useConnection} from './connection';
 import './lead-operations.css';
 
 const heads = {SY01B:'商品混凝土',CR10A:'自动化预制','SB(PC)':'预制结构构件',SY01C:'基础建材供应'};
-const products: Record<string,string> = {CR10B:'预制混凝土登记',scale:'四类定向采集',query:'行业关键词补查'};
 type Settings={cache_only:boolean;workheads:string[]};
 type Summary={settings:Settings;revision:string;day:string;grants:Record<string,{state:string;until?:string;daily?:number}>;
   snapshots:{pages:number;n:number;earliest:string|null};pending:{id:string;provider:string;status:string}[];
@@ -50,7 +49,9 @@ function CandidateCleanup({employee}:{employee:string}){
   </section>;
 }
 
-export function LeadOperations({mode,pageActions=false}:{mode:'parameters'|'sources'|'maintenance';pageActions?:boolean}){
+export function LeadOperations({mode,pageActions=false,embedded=false,onSaved}:{
+  mode:'parameters'|'maintenance';pageActions?:boolean;embedded?:boolean;onSaved?:()=>void
+}){
   const {session,generation}=useConnection();
   const [data,setData]=useState<Summary|null>(null);
   const [draft,setDraft]=useState<Settings|null>(null);
@@ -64,6 +65,7 @@ export function LeadOperations({mode,pageActions=false}:{mode:'parameters'|'sour
   const [limit,setLimit]=useState(50);
   const [preview,setPreview]=useState<Preview|null>(null);
   const navigate=useNavigate();
+  const [params]=useSearchParams();
   useEffect(()=>{
     let closed=false;
     setData(null);setDraft(null);setPreview(null);setError(null);
@@ -83,7 +85,10 @@ export function LeadOperations({mode,pageActions=false}:{mode:'parameters'|'sour
       const result=await collectionApi.execute<{settings:Settings;revision:string}>({
         operation:'bca_collection_options',operation_id:crypto.randomUUID(),revision:data.revision,...draft});
       if(!result.data?.revision)throw {code:'invalid_api_response'};
-      setRevision(v=>v+1);setNotice('已保存，下次一键采集生效。');
+      const latest=(await collectionApi.execute<Summary>({operation:'bca_collection_summary'})).data
+      if(latest.revision!==result.data.revision||latest.settings.cache_only!==draft.cache_only||
+        [...latest.settings.workheads].sort().join()!==[...draft.workheads].sort().join())throw {code:'revision_conflict'}
+      setData(latest);setDraft(latest.settings);onSaved?.();setNotice('已保存，下次一键采集生效。');
     }catch(e){setError(normalizeFault(e));}finally{setBusy(false);}
   }
   async function query(execute:boolean){
@@ -99,47 +104,43 @@ export function LeadOperations({mode,pageActions=false}:{mode:'parameters'|'sour
   const invalid=!Number.isInteger(offset)||!Number.isInteger(limit)||offset<0||limit<1||limit>100||offset+limit>1000||
     !(field==='keyword'?/^[a-z]{2,32}(?:[ -][a-z]{2,32}){0,3}$/:/^(?:[A-Z]{2}[0-9]{2}[A-Z]?|SB\(PC\))$/).test(value);
   const refreshButton=<button className="btn" disabled={busy} onClick={()=>{setNotice('');setRevision(v=>v+1);}}>刷新资料</button>;
-  return <section className="card lead-ops" data-lead-ops={mode}>
-    <div className="toolbar"><h2>{mode==='parameters'?'行业与范围':mode==='sources'?'可用来源':'资料维护'}</h2>
-      <span className="toolbar__spacer"/>{pageActions?<PageActions>{refreshButton}</PageActions>:refreshButton}</div>
+  const changed=!!draft&&!!data&&(draft.cache_only!==data.settings.cache_only||
+      [...draft.workheads].sort().join()!==[...data.settings.workheads].sort().join())
+  return <section className={embedded?'lead-ops ops-editor':'card lead-ops'} data-lead-ops={mode}>
+    {!embedded&&<div className="toolbar"><h2>{mode==='parameters'?'行业与范围':'资料维护'}</h2>
+      <span className="toolbar__spacer"/>{pageActions?<PageActions>{refreshButton}</PageActions>:refreshButton}</div>}
     <ErrorNotice error={error}/>
     {!data&&!error&&<p role="status">正在读取资料…</p>}
     {notice&&<p role="status">{notice}</p>}
     {data&&draft&&mode==='parameters'&&<>
-      <fieldset disabled={busy}><legend>新加坡 · 一键采集</legend>
-        <div className="toolbar">{Object.entries(heads).map(([code,label])=><label key={code}>
+      <fieldset disabled={busy}><legend>{embedded?'一键采集范围':'新加坡 · 一键采集'}</legend>
+        <div className="toolbar ops-heads">{Object.entries(heads).map(([code,label])=><label key={code}>
           <input type="checkbox" checked={draft.workheads.includes(code)}
             onChange={e=>{setNotice('');setDraft({...draft,workheads:e.target.checked?[...draft.workheads,code]:draft.workheads.filter(c=>c!==code)});}}/>
-          {code} {label}</label>)}</div>
+          <span>{label} <small>{code}</small></span></label>)}</div>
         <label><input type="checkbox" checked={draft.cache_only} onChange={e=>{setNotice('');setDraft({...draft,cache_only:e.target.checked});}}/>
           仅分析本机留存，不联网、不入库</label>
         <p>仅查询所选类别，按 UEN 去重。同名冲突待核实，缺失字段只从获准证据补齐。</p>
-        <div className="toolbar"><button className="btn btn--primary" disabled={!draft.workheads.length} onClick={()=>void save()}>保存采集参数</button>
-          <button className="btn" onClick={()=>{setDraft(data.settings);setNotice('');}}>还原已保存值</button>
+        {!draft.workheads.length&&<small role="alert">至少选择一个登记类别。</small>}
+        <div className="toolbar"><button className="btn btn--primary" disabled={!draft.workheads.length||!changed} onClick={()=>void save()}>保存采集参数</button>
+          <button className="btn" disabled={!changed} onClick={()=>{setDraft(data.settings);setNotice('');}}>还原已保存值</button>
           <Link className="btn btn--text" to="/leads/tasks">前往采集任务</Link></div>
       </fieldset>
-      <details><summary>定向补查 · 预览与执行</summary>
+      <details className="ops-lookup" open={params.get('section')==='query'}><summary>定向补查 · 预览与执行</summary>
         <p>仅限公开行业词或登记类别。每页最多 100 条，最多 1,000 条。只保存获准字段，不自动入库。</p>
-        <div className="toolbar" onChange={()=>setPreview(null)}>
+        <fieldset disabled={busy} className="toolbar ops-lookup-form" onChange={()=>setPreview(null)}>
           <label>检索方式 <select className="select" value={field} onChange={e=>{setField(e.target.value as typeof field);setValue(e.target.value==='keyword'?'precast':'CR10B');}}><option value="keyword">行业词</option><option value="workhead">登记类别</option></select></label>
           <label>查询词 <input className="input" value={value} maxLength={80} onChange={e=>setValue(e.target.value)}/></label>
           <label>起始偏移 <input className="input" type="number" value={offset} min={0} onChange={e=>setOffset(e.target.valueAsNumber)}/></label>
           <label>每页条数 <input className="input" type="number" value={limit} min={1} max={100} onChange={e=>setLimit(e.target.valueAsNumber)}/></label>
           <button className="btn" onClick={()=>void query(false)} disabled={busy||invalid}>预览查询</button>
-        </div>
+        </fieldset>
         {invalid&&<p role="alert">请检查行业词、类别和分页范围。</p>}
         {preview&&<><p>偏移 {preview.offset}，最多 {preview.limit} 条 · {preview.fields}</p>
           {preview.blocked?<p>同来源有未决请求，禁止再次发送。请核对运行日志。</p>:
           preview.previous&&!['completed','partial'].includes(preview.previous)?<p>该页已有执行记录：{preview.previous}，请核对原回执。</p>:
           <button className="btn btn--primary" disabled={busy||invalid} onClick={()=>void query(true)}>{preview.previous?'复用此页留存':'确认联网补查这一页'}</button>}</>}
       </details>
-    </>}
-    {data&&mode==='sources'&&<>
-      <p>UTC {data.day} · 下列授权独立生效。BCA 正式线索写入另行审阅。</p>
-      {Object.entries(data.grants).map(([key,g])=><p key={key}>{products[key]} · {g.state==='active'?
-        '有效至 '+new Date(g.until!).toLocaleString()+' · 每日上限 '+g.daily+' 次':g.state}</p>)}
-      <details><summary>查看用量明细</summary><table><thead><tr><th>来源</th><th>状态</th><th>今日</th><th>累计</th><th>估算费用（美元）</th></tr></thead>
-        <tbody>{data.usage.map(r=><tr key={r.provider+r.status}><td>{r.provider}</td><td>{r.status}</td><td>{r.today}</td><td>{r.n}</td><td>{r.cost/1000000}</td></tr>)}</tbody></table></details>
     </>}
     {data&&mode==='maintenance'&&<>
       <p>在期 BCA 加密投影回执 {data.snapshots.pages} 页，{data.snapshots.n} 条来源记录。{data.snapshots.earliest&&'最早到期：'+new Date(data.snapshots.earliest).toLocaleString()}</p>

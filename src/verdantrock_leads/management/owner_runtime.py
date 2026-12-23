@@ -44,14 +44,18 @@ class HostBinding:
             raise ValueError('owner_host_binding_invalid')
 
 
+class _DPAPIBlob(ctypes.Structure):
+    # crypt32's ctypes functions are shared by every thread. The pointer type
+    # must stay identical across concurrent directory, map and maintenance reads.
+    _fields_ = [('size', ctypes.c_uint32), ('data', ctypes.POINTER(ctypes.c_ubyte))]
+
+
 def _unprotect(data: bytes, entropy: bytes) -> bytes:
     if os.name != 'nt':
         raise ValueError('owner_windows_required')
     from ctypes import wintypes
 
-    class Blob(ctypes.Structure):
-        _fields_ = [('size', wintypes.DWORD), ('data', ctypes.POINTER(ctypes.c_ubyte))]
-
+    Blob = _DPAPIBlob
     source = ctypes.create_string_buffer(data)
     salt = ctypes.create_string_buffer(entropy)
     incoming = Blob(len(data), ctypes.cast(source, ctypes.POINTER(ctypes.c_ubyte)))

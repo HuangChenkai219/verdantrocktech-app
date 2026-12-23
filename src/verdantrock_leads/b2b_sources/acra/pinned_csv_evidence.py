@@ -8,7 +8,7 @@ from pathlib import Path
 from uuid import UUID
 
 from ...lead_collection.acra_capture_host import checked_path
-from ...management.owner_runtime import _unprotect
+from ...management.owner_runtime import _DPAPIBlob, _unprotect
 from .filtered_transport import DATASET_ID, FilteredDownloadError, MAX_BYTES
 
 
@@ -22,9 +22,7 @@ def _protect(data, entropy):
         raise ValueError('windows_required')
     from ctypes import wintypes
 
-    class Blob(ctypes.Structure):
-        _fields_ = [('size', wintypes.DWORD), ('data', ctypes.POINTER(ctypes.c_ubyte))]
-
+    Blob = _DPAPIBlob
     source = ctypes.create_string_buffer(data)
     salt = ctypes.create_string_buffer(entropy)
     incoming = Blob(len(data), ctypes.cast(source, ctypes.POINTER(ctypes.c_ubyte)))

@@ -137,7 +137,9 @@ def create_safe_api(directory, connection, *, candidate_stores=None, operational
             if operational and request.method=='POST':
                 allowed=allowed or request.url.path in {'/v1/lead-fusion/scoring','/v1/lead-fusion/scoring/recompute',
                     '/v1/formal-leads/batch-admission','/v1/crm/lead-links/preview','/v1/crm/lead-links','/v1/bca-collection','/v1/myhijau',
-                    '/v1/crm/followups','/v1/collection-control/emergency','/v1/cidb','/v1/cream','/v1/vietnam','/v1/china'} or bool(
+                    '/v1/crm/followups','/v1/collection-control/emergency','/v1/cidb','/v1/cream','/v1/vietnam','/v1/china',
+                    '/v1/enterprise-map','/v1/enterprise-map/route','/v1/enterprise-map/navigation',
+                    '/v1/enterprise-map/navigation/review'} or bool(
                     re.fullmatch(r'/v1/formal-leads/[a-f0-9-]{36}/(?:admit|followups)'
                                  r'|/v1/lead-fusion/relationships/[a-f0-9-]{36}/[a-f0-9-]{36}'
                                  r'|/v1/crm/lead-links/[a-f0-9-]{36}/unlink',
@@ -272,36 +274,64 @@ def create_safe_api(directory, connection, *, candidate_stores=None, operational
         vn_task=Task(app.state.vietnam.collect)
         vn_task.worker=operations.worker
         install_vietnam(app,app.state.vietnam,vn_task,require_owner('read'),response)
-        from dev_china import China, install as install_china
-        app.state.china=China(owner,connection,verify_owner)
+        from dev_china import install as install_china
+        from dev_guangdong import Mainland
+        app.state.china=Mainland(owner,connection,verify_owner)
         cn_task=Task(app.state.china.run)
         cn_task.worker=operations.worker
         install_china(app,app.state.china,cn_task,require_owner('read'),response)
         install_cidb(app,my,my_task,cidb,cidb_task,require_owner('read'),response,
                      cream=cream,cream_task=cream_task)
+        # One set of live task instances for the dashboard and the existing commands.
+        vn=app.state.vietnam
+        cn=app.state.china
+        operations.directories=dict(myhijau=my,cidb=cidb,cream=cream,
+            vn_materials=vn,vn_provincial=vn.provincial,vn_yellowpages=vn.yellow,
+            cn_gd_six=cn.six,cn_gd_readymix=cn.legacy)
+        operations.manual_tasks=dict(myhijau=my_task,cidb=cidb_task,cream=cream_task,
+                                     vn=vn_task,cn=cn_task)
 
-        @app.get('/v1/experience/lead-total')
-        def visible_lead_total(request: Request):
-            # Only SG uses the session's country list. The other directories have
-            # independent Owner grants. Use their live projections, never raw admissions.
+        from dev_collection_records import install as install_collection_records
+        install_collection_records(app,operations,require_owner,response,bca_task=task)
+
+        def regional_listings(only=None,*,map_context=False,only_ids=None):
+            # Read exactly the same currently authorized rows as the lead database.
+            result={}
+            if only in (None,'my'):
+                malaysia=malaysia_directory(my,cidb,cream,map_context=True,only_ids=only_ids) if map_context else malaysia_directory(my,cidb,cream)
+                if malaysia['authorized']:
+                    result['my']=malaysia['items']
+            if only in (None,'vn'):
+                vn=app.state.vietnam
+                enabled=(vn.active(),vn.yellow.active(),vn.provincial.active())
+                if any(enabled):
+                    result['vn']=vn.combined(*enabled) if only_ids is None else vn.combined(*enabled,only_ids=only_ids)
+            if only in (None,'cn') and app.state.china.active():
+                result['cn']=app.state.china.read() if only_ids is None else app.state.china.read(only_ids=only_ids)
+            return result
+
+        def lead_metrics(request,*,trend):
+            from dev_lead_overview import visible_counts
             from verdantrock_leads.worker.contracts import WorkerError
             principal=require_owner('read')(request)
             try:
-                total=0
-                if 'SG' in principal.countries:
-                    sg=formal.workbench_counts(principal,complete_only=True)
-                    if (sg.get('formal_counts_partial') or sg.get('directory_building')
-                            or sg.get('formal_leads') is None):
-                        return response(dict(total=None,partial=True))
-                    total=sg['formal_leads']
-                total+=len(malaysia_directory(my,cidb,cream)['items'])
-                vn=app.state.vietnam
-                total+=len(vn.combined(vn.active(),vn.yellow.active(),vn.provincial.active()))
-                if app.state.china.active():
-                    total+=len(app.state.china.read())
-                return response(dict(total=total,partial=False))
+                return response(visible_counts(formal,principal,regional_listings,trend=trend))
             except (WorkerError,LeadError,workspaces.WorkspaceError,sqlite3.Error,OSError,ValueError):
                 raise ApiError('directory_unavailable',503) from None
+
+        @app.get('/v1/experience/lead-total')
+        def visible_lead_total(request: Request):
+            return lead_metrics(request,trend=False)
+
+        @app.get('/v1/experience/lead-overview')
+        def visible_lead_overview(request: Request):
+            return lead_metrics(request,trend=True)
+
+        from dev_enterprise_map import EnterpriseMap,install as install_map
+        app.state.enterprise_map=EnterpriseMap(owner,connection,verify_owner,formal,
+            lambda only=None:regional_listings(only,map_context=True),
+            selected=lambda cc,keys:regional_listings(cc,map_context=True,only_ids=keys))
+        install_map(app,app.state.enterprise_map,require_owner,response)
 
         try:
             control=CollectionControlService(operations.worker, owner.service, bind=False)
@@ -491,7 +521,15 @@ def serve_safe_start(directory, connection, launch_window=None, *, candidate_sto
                         app.state.formal_score_refresh = 'ready'
                 else:
                     app.state.formal_score_refresh = 'waiting_for_retention'
-                cleanup_stop.wait(30 if result['state']=='ready' else 5)
+                if cleanup_stop.wait(30 if result['state']=='ready' else 5):
+                    return
+                if hasattr(app.state,'enterprise_map'):
+                    try:
+                        app.state.enterprise_map.sync_if_changed()
+                    except (WorkerError,ApiError,LeadError,workspaces.WorkspaceError,sqlite3.Error,OSError,ValueError,KeyError):
+                        # The next local pass rechecks the original scope. Map availability
+                        # never determines admission or the formal directory.
+                        app.state.map_sync='unavailable'
 
         cleanup = threading.Thread(target=maintain_evidence, name='local-evidence-maintenance', daemon=True)
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:

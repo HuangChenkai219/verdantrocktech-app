@@ -22,6 +22,7 @@ dependencies = [
 test = ["pytest>=8,<10", "httpx>=0.28,<0.29"]
 desktop-dev = ["psutil>=7,<8", "pypdfium2==5.15.2", "xlrd==2.0.2"]
 osm-local = ["osmium>=4.3,<5", "psutil>=7,<8"]
+local-driving = ["pyvalhalla==3.9.3", "osmium>=4.3,<5", "psutil>=7,<8"]
 
 [project.scripts]
 verdantrock-leads = "verdantrock_leads.cli:main"

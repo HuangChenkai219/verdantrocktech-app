@@ -19,7 +19,7 @@ def public_plan(row):
     spec=row['spec']
     visible={k:spec[k] for k in ('provider','handler','schedule','scope','limits','timeout_seconds') if k in spec}
     return dict(plan_id=row['plan_id'],enabled=bool(row['enabled']),spec=visible,
-                revision=str(row.get('revision',0)),next_run_at=row.get('next_run_at'),
+                revision=str(row.get('revision',0)),next_run_at=row.get('next_run_at'),last_attempt_at=row.get('last_attempt_at'),
                 last_success_at=row.get('last_success_at'))
 
 
@@ -36,6 +36,8 @@ class LeadOperations:
     def __init__(self,owner,connection,verify):
         self.owner,self.connection,self.verify=owner,connection,verify
         self.worker=WorkerService(owner.directory/'worker.sqlite3')
+        self.directories={}
+        self.manual_tasks={}
 
     def _options(self,db):
         row=db.execute('SELECT * FROM objects WHERE kind=? ORDER BY rowid DESC LIMIT 1',(OPTIONS,)).fetchone()
@@ -72,7 +74,17 @@ class LeadOperations:
                 grants[name]=dict(state='active',until=scope['valid_until'],daily=scope['product_daily_requests'])
             except WorkerError as ex:
                 grants[name]=dict(state=ex.code)
-        return dict(**self.settings(),day=day,grants=grants,usage=[dict(x) for x in entries],
+        from dev_collection_home import dashboard,last_admissions,map_permissions
+        with self.worker.store.connect() as db:
+            workspace=dashboard(db,day,self.directories,self.manual_tasks,include_sg=True)
+        if self.directories:
+            with self.owner.service.connect() as db:
+                actor=self.verify(db)
+                if not actor:
+                    raise ApiError('owner_session_required',401)
+                workspace['previous']=last_admissions(db,actor['id'],workspace['grants'])
+            workspace['grants'].update(map_permissions(self.owner,self.connection,self.worker))
+        return dict(**self.settings(),day=day,grants=grants,workspace=workspace,usage=[dict(x) for x in entries],
                     pending=[dict(x) for x in pending],snapshots=dict(snapshots))
 
     def command(self,task,key,body):
@@ -125,7 +137,7 @@ class LeadOperations:
                     update('matching',len(rows))
                     return dict(added=0,enriched=0,existing=0,pending=len(rows),requests=report['requests'],
                                 preview=True,cached=0 if report['requests'] else len(rows))
-            return task.start(key,runner=run)
+            return task.start(key,runner=run,source='query')
         raise ApiError('invalid_input',422)
 
 
@@ -134,7 +146,7 @@ def install_plan_reads(app,worker,require,ok):
     def plans(request:Request,limit:int=Query(100,ge=1,le=100),offset:int=Query(0,ge=0,le=10000),
               actor=Depends(require('read'))):
         with worker.store.connect() as db:
-            rows=db.execute("""SELECT id AS plan_id,enabled,revision,next_run_at,last_success_at,spec_json
+            rows=db.execute("""SELECT id AS plan_id,enabled,revision,next_run_at,last_attempt_at,last_success_at,spec_json
                 FROM worker_plans WHERE json_extract(spec_json,'$.scope.country_code') IN (SELECT value FROM json_each(?))
                 ORDER BY rowid DESC LIMIT ? OFFSET ?""",(json.dumps(actor.countries),limit+1,offset)).fetchall()
         return ok(request,dict(items=[public_plan(dict(r,spec=json.loads(r['spec_json']))) for r in rows[:limit]],

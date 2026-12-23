@@ -486,12 +486,14 @@ impl Bridge {
         // These local operations resolve current evidence across the registry and map stores.
         if matches!(path, "/v1/bca-collection/summary" | "/v1/bca-collection" | "/v1/worker/history" | "/v1/myhijau"
             | "/v1/collection-control/emergency" | "/v1/cidb" | "/v1/malaysia-leads" | "/v1/cream" | "/v1/vietnam" | "/v1/china"
-            | "/v1/worker/plans" | "/v1/experience/summary" | "/v1/lead-fusion" | "/v1/formal-leads"
+            | "/v1/worker/plans" | "/v1/experience/summary" | "/v1/experience/collection-records" | "/v1/lead-fusion" | "/v1/formal-leads"
+            | "/v1/enterprise-map" | "/v1/enterprise-map/layer" | "/v1/enterprise-map/navigation"
+            | "/v1/enterprise-map/navigation/review" | "/v1/enterprise-map/route" | "/v1/enterprise-map/places"
             | "/v1/crm/stats" | "/v1/crm/customers" | "/v1/crm/lead-links" | "/v1/crm/lead-links/preview")
             || path.starts_with("/v1/worker/") || path.starts_with("/v1/experience/") || path.starts_with("/v1/acra-")
             || path.starts_with("/v1/lead-fusion/") || path.starts_with("/v1/formal-leads/")
             || path.strip_prefix("/v1/crm/customers/").is_some_and(|id| identifier(id).is_ok()) {
-            let evidence_read = path.starts_with("/v1/lead-fusion") ||
+            let evidence_read = path.starts_with("/v1/lead-fusion") || path.starts_with("/v1/enterprise-map") ||
                 (read_only && path.starts_with("/v1/formal-leads"));
             request = request.timeout(Duration::from_secs(if evidence_read {45}else{20}));
         }
@@ -499,7 +501,9 @@ impl Bridge {
         let status=response.status().as_u16();
         let mut bytes=Vec::new();
         while let Some(chunk)=response.chunk().await.map_err(|e|fault(if e.is_timeout(){"api_timeout"}else{"api_disconnected"},0))? {
-            let limit = if matches!(path,"/v1/malaysia-leads"|"/v1/vietnam"|"/v1/china") && read_only {8*1024*1024}else{524288};
+            let limit = if path=="/v1/enterprise-map/route" ||
+                (read_only && matches!(path,"/v1/malaysia-leads"|"/v1/vietnam"|"/v1/china"|"/v1/enterprise-map"|"/v1/enterprise-map/layer"))
+                {8*1024*1024}else{524288};
             if bytes.len()+chunk.len()>limit{return Err(fault("response_too_large",502));}bytes.extend_from_slice(&chunk);
         }
         let value:Value=serde_json::from_slice(&bytes).map_err(|_|fault("invalid_api_response",502))?;

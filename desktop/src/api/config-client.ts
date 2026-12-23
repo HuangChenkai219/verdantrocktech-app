@@ -25,13 +25,17 @@ export const configurationApi={
   }catch(e){const error=normalizeFault(e);if(error.status===401)window.dispatchEvent(new CustomEvent('d13:identity-invalid',{detail:error}));throw error;}
  },
  async directory(kind:ConfigKind){
-  const rows:Configuration[]=[];let offset=0;
-  for(let batch=0;batch<10;batch++){
-   const p=(await configurationApi.execute<ApiPage<Configuration>>({operation:'list',kind,offset})).data;rows.push(...p.items);
+  const rows:Configuration[]=[];const seen=new Set<string>();let offset=0;
+  for(;;){
+   const p=(await configurationApi.execute<ApiPage<Configuration>>({operation:'list',kind,offset})).data;
+   if(p.offset!==offset)throw fault('configuration_directory_incomplete')
+   for(const row of p.items){
+    if(seen.has(row.id))throw fault('configuration_directory_incomplete')
+    seen.add(row.id);rows.push(row)
+   }
    if(p.next_offset===null&&!p.partial)return rows;
-   if(p.next_offset===null)throw fault('configuration_directory_incomplete');offset=p.next_offset;
+   if(p.next_offset===null||p.next_offset!==rows.length||p.next_offset<=offset)throw fault('configuration_directory_incomplete');offset=p.next_offset;
   }
-  throw fault('configuration_directory_incomplete');
  }
 };
 export function useConfigRead<T>(request:ConfigRead|null){

@@ -18,13 +18,18 @@ import type {ApiFault,ApiPage} from './contracts';
 import {configurationTarget,planningContextKey} from './d5-planning';
 
 import PublicationPanel from './PublicationPanel';
-import {LeadOperations} from './LeadOperations';
+import {CollectionSettings} from './CollectionSettings';
 const TABS=[{key:'country',label:'国家配置'},{key:'region',label:'地区配置'},{key:'industry',label:'行业优先级'},
  {key:'keyword',label:'关键词配置'},{key:'search_rule',label:'搜索规则'},{key:'provider',label:'Provider配置'},
  {key:'dedup',label:'去重规则'},{key:'execution_policy',label:'运行计划'}];
 interface Activation {id:string;saved_revision:string;effective:boolean;published_snapshots:unknown[];blocked_reasons:string[];real_network_enabled:boolean}
 /** Workbuddy header/card/Tabs/Table/Modal are preserved; data and delivery use M3.1. */
-export default function ConnectedConfigPage(){const c=useConnection();return <ConfigurationPage key={planningContextKey(c.session,c.generation)+String(c.error?.code)}/>;}
+export default function ConnectedConfigPage(){
+ const c=useConnection(),key=planningContextKey(c.session,c.generation)+String(c.error?.code)
+ if(c.health?.startup_profile==='DEV_LOCAL_NORMAL'&&c.session?.role==='admin')
+   return <CollectionSettings key={key}/>
+ return <ConfigurationPage key={key}/>
+}
 function ConfigurationPage(){
  const normal=useConnection().health?.startup_profile==='DEV_LOCAL_NORMAL';
  const [publicationOpen,setPublicationOpen]=useState(false);
@@ -94,7 +99,6 @@ function ConfigurationPage(){
    <button className="btn btn--text btn--sm" disabled title="后端未提供删除配置API"><TrashIcon size={13}/>删除</button>
   </div>},
  ];
-   if(normal)return <div className="page" data-live-page="configs"><LeadOperations mode="parameters" pageActions/></div>;
 return <div className="page">
   <PageActions>
     <button className="btn" onClick={refresh}>刷新真实配置</button>

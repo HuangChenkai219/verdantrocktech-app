@@ -1,8 +1,10 @@
 import {PageActions} from '../layouts/PageActions'
 import {useEffect,useRef,useState} from 'react'
-import {useSearchParams} from 'react-router-dom'
+import {Link,useSearchParams} from 'react-router-dom'
 import {countries,countryLabels,selectedCountries,type Country} from './lead-routes'
-import {Search,Star,ChevronLeft,ChevronRight} from 'lucide-react'
+import {Search,Star,ChevronLeft,ChevronRight,MapPin} from 'lucide-react'
+import {mapLink} from './enterprise-map'
+import {MapNavigation} from './MapNavigation'
 import {ErrorNotice,useConnection} from './connection'
 import {connectionIdentity} from '../system/client'
 import {Drawer} from '../components/ui/Drawer'
@@ -15,8 +17,9 @@ import {useVietnam} from './Vietnam'
 import {useChina} from './China'
 import {guangdongCities,listedCities,matchesRegion,matchesRegional,regionalRow,type RegionalLead} from './regional-leads'
 import {LeadCountryFilter} from './LeadCountryFilter'
+import {provinceLabels,provinceOf,provinceScope,unconfirmed} from './provinces'
 
-const industryLabels:Record<string,string>={mix:'商品与工程混凝土',spun:'管桩与离心制品',precast:'预制构件与混凝土制品',cement:'水泥与胶凝材料',mortar:'砂浆与水泥基建材',project:'专项工程应用'}
+export const industryLabels:Record<string,string>={mix:'商品与工程混凝土',spun:'管桩与离心制品',precast:'预制构件与混凝土制品',cement:'水泥与胶凝材料',mortar:'砂浆与水泥基建材',project:'专项工程应用'}
 const registrationStatus:Record<string,string>={expired:'历史登记，证书已过期',in_date:'名录所载期限内',unknown:'期限未知'}
 
 export function BusinessLeads(){
@@ -42,20 +45,24 @@ function BusinessTable(){
   const selection=selectedCountries(params)
   const includes=(code:Country)=>available.includes(code)&&(!selection.length||selection.includes(code))
   const cnEnabled=includes('cn')
+  const market=canReadRegional?provinceScope(selection):undefined
   const requestedCity=params.get('city')||''
-  const city=cnEnabled&&guangdongCities.includes(requestedCity)?requestedCity:''
-  const province=cnEnabled&&(params.get('province')==='广东省'||city)?'广东省':''
-  const sgEnabled=!province&&includes('sg')
-  const myEnabled=!province&&includes('my')
+  const city=market==='cn'&&guangdongCities.includes(requestedCity)?requestedCity:''
+  const requestedProvince=params.get('province')||''
+  const province=city?'广东省':market&&[...provinceLabels[market],unconfirmed].includes(requestedProvince)?requestedProvince:''
+  const sgEnabled=includes('sg')
+  const myEnabled=includes('my')
   const my=useMyHijauStatus(myEnabled,true)
-  const vnEnabled=!province&&includes('vn')
+  const vnEnabled=includes('vn')
   const vn=useVietnam(vnEnabled,true)
   const cn=useChina(cnEnabled,true)
-  const regionalItems:RegionalLead[]=[
+  const regionalRows:RegionalLead[]=[
     ...(my.data?.authorized?my.data.items:[]),
     ...(vn.data?.authorized?vn.data.items:[]),
-    ...(cn.data?.authorized?cn.data.items.filter(row=>matchesRegion(row,province,city)):[]),
+    ...(cn.data?.authorized?cn.data.items:[]),
   ]
+  const regionalItems=market&&province?regionalRows.filter(row=>
+    provinceOf(market,row)===province&&(!city||matchesRegion(row,province,city))):regionalRows
   const needle=word.trim().toLowerCase()
   // Regional rows have no SG follow-ups or CRM conversions. Never infer those fields.
   const matches=stage||priority||view==='converted'?[]:regionalItems.filter(row=>
@@ -96,9 +103,23 @@ function BusinessTable(){
     select('')
     list.current?.scrollTo({top:0})
   }
-  const current=rows.find(r=>r.id===selected)
+  // A map deep link can point past the current page. Re-read only an authorized
+  // SG ID, or look up the exact country-qualified identity in the regional result.
+  const focus=canReadRegional?params.get('focus')||'':''
+  const focusSG=useBusinessLeads({ids:focus?[focus]:[]},sgEnabled&&/^[0-9a-f-]{36}$/.test(focus))
+  const target=focus?(regionalRows.map(regionalRow).find(row=>row.id===focus)??focusSG.rows.find(row=>row.id===focus)):undefined
+  const current=target??rows.find(r=>r.id===selected)
+  function closeDetail(){
+    select('')
+    if(focus){
+      const query=new URLSearchParams(params)
+      query.delete('focus')
+      setParams(query,{replace:true})
+    }
+  }
   function changeFilters(changes:Record<string,string>){
     const query=new URLSearchParams(params)
+    query.delete('focus')
     if('scope' in changes){query.delete('province');query.delete('city')}
     for(const [key,value] of Object.entries(changes)){
       if(value)query.set(key,value)
@@ -124,16 +145,15 @@ function BusinessTable(){
         <label className="biz-search"><Search size={16}/><input aria-label="搜索企业" maxLength={300} placeholder="搜索企业信息" title="搜索企业、地址、联系方式或信用代码" value={word} onChange={e=>{search(e.target.value);goTo(0)}}/></label>
         <span className="toolbar__spacer"/>
         <LeadCountryFilter value={selection} available={available} onChange={codes=>changeFilters({scope:codes.join(',')})}/>
-        {cnEnabled&&<>
-          <select aria-label="省份筛选" title="按中国大陆名录所属省份筛选" value={province} onChange={e=>changeFilters({province:e.target.value,city:''})}>
+        {market&&<select aria-label="省份筛选" title={market==='vn'?'按现行省市归组，保留资料中的原地址':market==='my'?'按州与联邦直辖区筛选':'按名录覆盖省份筛选'} value={province} onChange={e=>changeFilters({province:e.target.value,city:''})}>
             <option value="">全部省份</option>
-            <option value="广东省">广东省</option>
-          </select>
-          <select aria-label="城市筛选" title="按名录经营覆盖城市筛选" value={city} onChange={e=>changeFilters({province:e.target.value?'广东省':province,city:e.target.value})}>
+            {provinceLabels[market].map(name=><option key={name} value={name}>{name}</option>)}
+            {(province===unconfirmed||regionalRows.some(row=>provinceOf(market,row)===unconfirmed))&&<option value={unconfirmed}>{unconfirmed}</option>}
+          </select>}
+        {market==='cn'&&<select aria-label="城市筛选" title="按名录经营覆盖城市筛选" value={city} onChange={e=>changeFilters({province:e.target.value?'广东省':province,city:e.target.value})}>
             <option value="">全部城市</option>
             {guangdongCities.map(name=><option key={name} value={name}>{name}</option>)}
-          </select>
-        </>}
+          </select>}
         <select aria-label="行业分类筛选" value={industry} onChange={e=>changeFilters({industry:e.target.value})}>
           <option value="">全部行业</option>
           {Object.entries(industryLabels).map(([id,label])=><option key={id} value={id}>{label}</option>)}
@@ -142,7 +162,8 @@ function BusinessTable(){
         <select aria-label="优先级筛选" value={priority} onChange={e=>{choose(e.target.value);goTo(0)}}><option value="">优先级</option>{Object.entries(priorities).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select>
         {(word||stage||industry||priority||province||selection.length>0)&&<button className="btn" onClick={reset}>重置</button>}
       </div>
-      <ErrorNotice error={sg.error||null}/>
+      <ErrorNotice error={sg.error||focusSG.error||null}/>
+      {focus&&!target&&!loading&&!focusSG.loading&&!regionalError&&<p role="status">当前无法查看这家企业。<button className="btn btn--text" onClick={closeDetail}>返回列表</button></p>}
       {my.readError&&<div role="alert" className="notice notice--warning">马来西亚资料暂时无法读取。<button className="btn" onClick={my.refresh}>重试</button></div>}
       {vn.readError&&<div role="alert" className="notice notice--warning">越南资料暂时无法读取。<button className="btn" onClick={vn.refresh}>重试</button></div>}
       {cn.readError&&<div role="alert" className="notice notice--warning">中国大陆资料暂时无法读取。<button className="btn" onClick={cn.refresh}>重试</button></div>}
@@ -153,7 +174,8 @@ function BusinessTable(){
           const isRegional='regional' in r
           return <tr key={r.id} onClick={()=>select(r.id)}>
             <td><button className="biz-name" onClick={()=>select(r.id)}>{r.name}</button>{!isRegional&&r.state==='converted'&&<small>已转客户</small>}</td>
-            <td><small>{countryLabels[isRegional?r.country:'sg']} · {r.addressLabel}</small>{r.address}</td>
+            <td><small>{countryLabels[isRegional?r.country:'sg']} · {r.addressLabel}
+              {canReadRegional&&<Link className="lead-map-link" aria-label={'在地图查看'+r.name} title="在地图查看" to={mapLink(r.id)} onClick={e=>e.stopPropagation()}><MapPin size={14}/>地图</Link>}</small>{r.address}</td>
             <td>{r.industry}</td><td>{r.contact}</td>
             <td>{isRegional?<small>未设置</small>:<span className={'tag tag--'+(r.follow_up_stage==='new'?'warning':'neutral')}>{stages[r.follow_up_stage||'new']}</span>}</td>
             <td><button className="icon-btn" aria-label={'收藏'+r.name} aria-pressed={stars.includes(r.id)} onClick={e=>{e.stopPropagation();star(xs=>xs.includes(r.id)?xs.filter(x=>x!==r.id):[...xs,r.id])}}><Star size={16} fill={stars.includes(r.id)?'currentColor':'none'}/></button></td>
@@ -170,19 +192,25 @@ function BusinessTable(){
         <button className="icon-btn" disabled={loading||!next} aria-label="下一页" onClick={()=>goTo(page+1)}><ChevronRight size={16}/></button>
       </footer>
     </section>
-    {current&&<Drawer open title="企业详情" width={538} onClose={()=>select('')}><div className="biz-detail">
+    {current&&<Drawer open title="企业详情" width={538} onClose={closeDetail}><div className="biz-detail">
       <h2>{current.name}</h2>
+      {canReadRegional&&<div className="toolbar"><Link className="btn btn--text" to={mapLink(current.id)}><MapPin size={16}/>查看地图位置</Link>
+        <Link className="btn btn--text" to={mapLink(current.id)+'&visit=1'}>去这里</Link>
+        <MapNavigation id={current.id}/></div>}
       {'regional' in current?<><dl>{[
         [current.addressLabel,current.address],
+        ...(current.country==='my'||current.country==='vn'?[['省份',provinceOf(current.country,current.regional)]]:[]),
         ...(current.regional.province?[['名录覆盖地区',[current.regional.province,...listedCities(current.regional)].join(' · ')]]:[]),
         ...(current.regional.tax_id?[['企业税号',current.regional.tax_id]]:[]),
         ...(current.regional.uscc?[['统一社会信用代码',current.regional.uscc]]:[]),
+        ...(current.regional.website?[['企业官网',current.regional.website]]:[]),
         ['业务类型',current.industry],['产品',current.regional.product],['联系方式',current.contact],
         ['行业分类',current.regional.segments?.map(s=>industryLabels[s]).join('、')||current.industry],
         ...(current.regional.evidence_type?[['业务依据',current.regional.evidence_type]]:[]),
         ['登记情况',current.regional.attribution|| (current.regional.certificate_status?(registrationStatus[current.regional.certificate_status]||'期限未知')+(current.regional.expiry?' · '+current.regional.expiry:''):'企业官网')]
       ].map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
-      {!!current.regional.sites?.length&&<div><dt>名录站点</dt><dd>{[...new Set(current.regional.sites)].map(site=><p key={site}>{site}</p>)}</dd></div>}</dl>
+      {!!current.regional.sites?.length&&<div><dt>名录站点</dt><dd>{[...new Set(current.regional.sites)].map(site=>
+        <p key={site}>{'regional' in current&&current.regional.site_types?.[site]&&current.regional.site_types[site]+' · '}{site}</p>)}</dd></div>}</dl>
         {current.regional.cidb&&<div><h3>CIDB 建材认证</h3><dl>
           <div><dt>认证产品</dt><dd>{current.regional.cidb.product}</dd></div>
           <div><dt>登记地址</dt><dd>{current.regional.cidb.address}</dd></div>
@@ -192,7 +220,7 @@ function BusinessTable(){
         {current.regional.cream&&<p>CREAM 登记 · {current.regional.cream.product} · {current.regional.cream.status}</p>}
         <details><summary>资料来源</summary>{(current.regional.sources||[current.regional.source]).map(s=><p key={s}>{s}</p>)}
           {current.regional.cream&&<p>{current.regional.cream.source}</p>}
-          {Object.entries(current.regional.field_sources||{}).map(([key,link])=><p key={key}>{key==='email'?'邮箱':'电话'} · {link}</p>)}
+          {Object.entries(current.regional.field_sources||{}).map(([key,link])=><p key={key}>{({phone:'电话',email:'邮箱',uscc:'信用代码',website:'官网',address:'地址'} as Record<string,string>)[key]||'企业资料'} · {link}</p>)}
           {current.regional.cidb&&current.regional.source!==current.regional.cidb.source&&<p>{current.regional.cidb.source}</p>}
         </details></>:<>
         <dl>{[['地址',current.address],['业务类型',current.industry],['联系方式',current.contact],['跟进状态',stages[current.follow_up_stage||'new']],['优先级',priorities[current.follow_up_priority||'normal']]].map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>

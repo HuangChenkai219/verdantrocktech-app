@@ -62,6 +62,119 @@ def dev_owner(monkeypatch, sid='a' * 64):
     return module.DevLocalOwner
 
 
+@pytest.mark.skipif(sys.platform!='win32',reason='Windows local encrypted map cache')
+def test_map_incremental_encrypted_restart_and_manual_correction(workspace,monkeypatch):
+    from dev_enterprise_map import EnterpriseMap
+    from dev_map_index import Index, REV
+    from dev_map_review import policy
+    from verdantrock_leads.worker.service import WorkerService
+    from verdantrock_leads.api.auth import ApiError
+    from types import SimpleNamespace
+    directory,management,_,_=workspace
+    owner=dev_owner(monkeypatch)(directory)
+    config=ws.read_json(directory/'desktop-connection.json')
+    config.update(owner.session(config))
+    WorkerService.create(directory/'worker.sqlite3')
+    with management.connect() as db:
+        principal=owner._current(db)['id']
+    grant=policy(dict(owner=principal),str(uuid4()),datetime.now(timezone.utc))
+    folder=directory/'geography'/grant['revision']
+    folder.mkdir(parents=True)
+    idx=Index(folder/('guangdong-'+REV+'.sqlite3'))
+    idx.record('CN','s1',[(113.47,22.2),(113.48,22.2)],{'name':'测试路','highway':'secondary'})
+    idx.record('CN','s2',[(113.42,22.23),(113.43,22.23)],{'name':'复核路','highway':'residential'})
+    idx.finish('isolated')
+    data=[]
+    def host():
+        formal=SimpleNamespace(business_page=lambda *a,**k:dict(items=[],total=0,next_offset=None,partial=False))
+        service=EnterpriseMap(owner,config,owner._current,formal,lambda only=None:dict(cn=data))
+        service.policy_reader=lambda *_:grant
+        return service
+    admitted={}
+    def admit(n):
+        data.append(dict(enterprise_id=n,name='合成企业'+n,address_type='注册地址',city='珠海市',
+                         address='珠海市测试路8号',phone='fixture',company_type='预制构件'))
+        with management.connect(True) as db:
+            admitted[n]=management._insert(db,'formal_lead_admission_cn',principal,dict(sample=n),n)
+    service=host()
+    sg_id=str(uuid4())
+    sg_enterprise=str(uuid4())
+    def select_sg(actor,*,map_search,ids,offset,limit):
+        assert ids==[sg_id] and not map_search and offset==0 and limit==1
+        fields=[dict(field=k,value=v,evidence_id='e',destination_review_id='r',address_type='registered_address')
+                for k,v in [('address','1 Example Road'),('company_type','预制构件'),('business_contact','fixture')]]
+        return dict(items=[dict(id=sg_id,enterprise_id=sg_enterprise,state='prospect',
+                                name='Fixture SG',profile_fields=fields)])
+    scoped=host()
+    scoped.formal.business_page=select_sg
+    assert scoped.destination_row(sg_id)['enterprise_id']==sg_enterprise
+    service.sync_if_changed()
+    admit('one')
+    service.sync_if_changed()
+    result=host().snapshot()
+    assert result['new_matches']==0 and result['total']==1
+    row=result['items'][0]
+    assert row['locations'][0]['precision']=='street'
+    assert row['locations'][0]['road_level']=='road'
+    assert len(row['locations'][0]['route_key'])==64
+    admit('two')
+    service.sync_if_changed()
+    assert host().snapshot()['new_matches']==0
+    original=data[1]['enterprise_id']
+    data[1]['enterprise_id']=str(uuid4())
+    selected='cn:'+data[1]['enterprise_id']
+    assert host().destination_row(selected)['id']==selected
+    data[1]['enterprise_id']=original
+    assert host().snapshot()['new_matches']==0
+    payload=dict(id=row['id'],address_key=row['address_key'],revision=0,confirmed=True,
+                 address=row['address'],purpose='registered',crs='WGS84',lon=113.479,lat=22.201)
+    operation=str(uuid4())
+    receipt=service.save(operation,payload)
+    assert receipt['revision']==1 and host().save(operation,payload)==receipt
+    with pytest.raises(ApiError) as error:
+        host().save(str(uuid4()),payload)
+    assert error.value.code=='revision_conflict'
+    other=dict(payload,revision=1,purpose='factory_verified',factory_evidence=True,address='珠海市测试路88号')
+    assert service.save(str(uuid4()),other)['revision']==2
+    first,second=host().snapshot()['items']
+    assert [s['purpose'] for s in first['locations']]==['registered','factory_verified']
+    assert first['locations'][0]['verified'] and first['locations'][0]['lon']==113.479
+    assert first['locations'][0]['road_level']=='verified'
+    assert first['locations'][0]['route_key']!=row['locations'][0]['route_key']
+    assert second['revision']==0 and not second['locations'][0]['verified']
+    assert all('测试路'.encode() not in f.read_bytes() for f in service.cache.iterdir())
+    # A committed address change triggers the maintenance pass before opening
+    # the map. Reopening must reuse the fresh match and invalidate the old key.
+    data[1]['address']='珠海市复核路12号'
+    with management.connect(True) as db:
+        management._update(db,admitted['two'],dict(sample='two',address=data[1]['address']))
+    service.sync_if_changed()
+    after=host().snapshot()
+    moved=after['items'][1]['locations'][0]
+    assert after['new_matches']==0 and moved['road_level']=='road' and moved['source_id']=='s2'
+    assert moved['route_key']!=second['locations'][0]['route_key']
+    assert after['items'][0]['locations']==first['locations']
+    # New secondary listings and corrected metadata must not erase an
+    # already confirmed address or duplicate it under a spacing variant.
+    data[0].update(sites=['珠海市复核路5号'],address_type='办公地址')
+    changed=host().snapshot()['items'][0]
+    assert changed['revision']==2
+    assert len([p for p in changed['locations'] if p['verified']])==2
+    assert changed['locations'][0]['lon']==113.479 and changed['locations'][0]['road_level']=='verified'
+    data[0]['address']='珠海市测试路８号 '
+    respelled=host().snapshot()['items'][0]
+    assert len([p for p in respelled['locations'] if p['verified']])==2
+    assert sum(p['address'].strip() in ('珠海市测试路８号','珠海市测试路8号') for p in respelled['locations'])==1
+    data[0]['sites']=[]
+    data[0]['address']='珠海市未知路99号'
+    result=host().snapshot()
+    assert result['new_matches']==1 and not result['items'][0]['locations']
+    with pytest.raises(ApiError):
+        service.save(str(uuid4()),other)
+    data.clear()
+    assert not host().snapshot()['items']
+
+
 def _bound_review_registry(directory, service, worker_authority):
     from verdantrock_leads.b2b_sources.acra.rights_revisions import RightsRegistry
 
@@ -145,6 +258,12 @@ def test_normal_workbench_summary_uses_owner_scope_and_reports_unavailable_metri
         assert client.get(total).status_code==401
         assert client.post(total,headers=headers,json={}).status_code==403
         assert client.get(total,headers=headers).json()['data']=={'total':0,'partial':False}
+        overview='/v1/experience/lead-overview'
+        assert client.get(overview).status_code==401
+        assert client.post(overview,headers=headers,json={}).status_code==403
+        empty=client.get(overview,headers=headers).json()['data']
+        assert empty['total']==0 and empty['partial'] is False
+        assert len(empty['days'])==30 and sum(r['count'] for r in empty['days'])==0
         def sg(principal,*,complete_only):
             assert complete_only and 'SG' in principal.countries
             return dict(formal_leads=70,converted_leads=2,formal_counts_partial=False)
@@ -171,6 +290,106 @@ def test_normal_workbench_summary_uses_owner_scope_and_reports_unavailable_metri
         assert client.get(total,headers=headers).json()['data']=={'total':None,'partial':True}
 
 
+@pytest.mark.skipif(sys.platform!='win32',reason='Windows encrypted local projections')
+def test_six_city_supplement_uses_same_ledger_and_preserves_prior_identity(workspace,monkeypatch):
+    from dev_guangdong import Guangdong
+    from dev_cidb_review import commit_review
+    import dev_gd_review,dev_gd_history_review
+    from verdantrock_leads.lead_collection import gd_history as h
+    from verdantrock_leads.lead_collection import gd_six as gd
+    from verdantrock_leads.worker.service import WorkerService
+
+    directory,management,_,_=workspace
+    owner=dev_owner(monkeypatch)(directory)
+    config=ws.read_json(directory/'desktop-connection.json')
+    config.update(owner.session(config))
+    worker=WorkerService.create(directory/'worker.sqlite3')
+    with management.connect() as db:
+        user=owner._current(db)
+    parent=commit_review(owner,user,worker,config,rules=dev_gd_review)
+    extra=commit_review(owner,user,worker,config,rules=dev_gd_history_review)
+    svc=Guangdong(owner,config,owner._current)
+    _,actor=svc.authorize()
+    now=worker.clock()
+
+    def batch(items,previous,*,supplement=False,preview=False):
+        rows,stats,_=h.reconcile(items,previous)
+        observed={r['channel']:now for r in items}
+        return svc.admit(parent,actor,rows,observed,dict(stats,id=str(uuid4())),lambda *_:None,preview=preview,
+                         supplement=(extra,{'zh_mix_check':now}) if supplement else None)
+    def listing(name,number):
+        return gd.directory_rows(gd.SEEDS['zhuhai_1'],[name+' 电话：'+number+' 地址：珠海市香洲区测试路18号'],indexed=True)[0]
+
+    original=listing('珠海样例预制构件有限公司','0756-8888888')
+    candidate=listing('珠海样例新材料有限公司','0756-8888777')
+    original_proof=h.approved_proof('zh_mix_check','zhuhai',original['name'],1)
+    new_proof=h.approved_proof('zh_mix_check','zhuhai',candidate['name'],2)
+    assert batch([original,candidate],[])['added']==1
+    previous=svc.read()
+    enriched=[original,candidate,original_proof,new_proof]
+    for preview in (True,False):
+        result=batch(enriched,previous,supplement=True,preview=preview)
+        assert (result['added'],result['enriched'],result['writes'])==(1,1,2)
+        if preview:assert svc.read()==previous
+    restored=Guangdong(owner,config,owner._current)
+    updated=restored.read()
+    assert len(updated)==2
+    record=next(r for r in updated if r['enterprise_id']==previous[0]['enterprise_id'])
+    assert set(record['segments'])=={'mix','precast'}
+    assert record['phone']==previous[0]['phone'] and record['address']==previous[0]['address']
+    again=batch(enriched,updated,supplement=True)
+    assert (again['added'],again['enriched'],again['writes'],again['existing'])==(0,0,0,2)
+    monkeypatch.setattr(restored,'extension',lambda:None)
+    assert restored.read()==previous
+    with worker.store.connect() as db:assert not db.execute('SELECT 1 FROM provider_usage').fetchone()
+
+
+def test_collection_settings_revision_and_history_survive_api_restart(workspace,monkeypatch):
+    from fastapi.testclient import TestClient
+    from dev_safe_start import create_safe_api
+    from verdantrock_crm.repository import CrmRepository
+    from verdantrock_leads.worker.service import WorkerService
+
+    directory,service,_,_=workspace
+    owner=dev_owner(monkeypatch)(directory)
+    config=ws.read_json(directory/'desktop-connection.json')
+    config.update(owner.session(config))
+    worker=WorkerService.create(directory/'worker.sqlite3')
+    CrmRepository.create(directory/'crm.sqlite3',isolated_root=directory)
+    for name in ('leads.sqlite3','osm_leads.sqlite3'):
+        (directory/name).touch(exist_ok=True)
+    rights=_bound_review_registry(directory,service,worker.authority_id)
+    headers={'Authorization':'Bearer '+config['token']}
+    endpoint='/v1/bca-collection'
+    history='/v1/experience/collection-records'
+
+    def open_client():
+        return TestClient(create_safe_api(directory,config,candidate_stores={'rights_registry':rights},
+                                          operational=True))
+
+    settings=dict(workheads=['SY01B','CR10A'],cache_only=True)
+    with open_client() as client:
+        assert client.get(history+'?section=changes').status_code==401
+        assert client.get(history+'?section=raw',headers=headers).status_code==422
+        assert client.get(history+'?section=runs&offset=-1',headers=headers).status_code==422
+        start=client.get(endpoint+'/summary',headers=headers).json()['data']
+        body=dict(action='save',revision=start['revision'],**settings)
+        saved=client.post(endpoint,json=body,headers=headers|{'Idempotency-Key':str(uuid4())})
+        assert saved.status_code==200,saved.text
+        revision=saved.json()['data']['revision']
+        assert revision!=start['revision']
+        assert client.post(endpoint,json=body,headers=headers|{'Idempotency-Key':str(uuid4())}).status_code==409
+    with open_client() as client:
+        current=client.get(endpoint+'/summary',headers=headers).json()['data']
+        assert current['revision']==revision and current['settings']==settings
+        page=client.get(history+'?section=changes',headers=headers).json()['data']
+        options=[item for item in page['items'] if item['action']=='options']
+        assert len(options)==1 and options[0]['id']==saved.json()['data']['id']
+        assert all(options[0][k]==v for k,v in settings.items())
+        for section in ('requests','runs'):
+            assert client.get(history+'?section='+section,headers=headers).json()['data']['total']==0
+
+
 def test_normal_owner_lead_reads_and_no_global_write_escalation(workspace,monkeypatch):
     from fastapi.testclient import TestClient
     from dev_safe_start import create_safe_api
@@ -195,6 +414,37 @@ def test_normal_owner_lead_reads_and_no_global_write_escalation(workspace,monkey
         for path in ('/v1/worker/plans','/v1/publications','/v1/exports','/v1/auth/login'):
             assert client.post(path,headers=headers,json={}).status_code==403
         assert client.get('/v1/employees',headers=headers).status_code==404
+        # Exercise the actual DEV_LOCAL_NORMAL allowlist, not only the FastAPI
+        # router. The map dialog is not usable if only its initial GET works.
+        from types import SimpleNamespace
+        import dev_navigation_review
+        actor=SimpleNamespace(employee_id='fixture')
+        row=dict(id='sg-fixture',country='sg',addressLabel='注册地址',address='1 Sample Road',
+                 revision=0,name='Example concrete',address_key='demo',sites=[],locations=[])
+        grant=dev_navigation_review.review_scope('manual').policy(
+            {'owner':actor.employee_id},str(uuid4()),datetime.now(timezone.utc))
+        monkeypatch.setattr(dev_navigation_review,'current',lambda *_:grant)
+        monkeypatch.setattr(app.state.enterprise_map,'authorize',lambda:({},actor))
+        monkeypatch.setattr(app.state.enterprise_map,'destination_row',lambda key:row if key==row['id'] else None)
+        endpoint='/v1/enterprise-map/navigation'
+        d=client.get(endpoint,headers=headers,params={'id':row['id']}).json()['data']
+        body=dict(id=row['id'],site=d['sites'][0]['site'],token=d['token'],confirmed=True,
+                  action='company',delivery='qr')
+        assert client.post(endpoint,json=body).status_code==401
+        for kind in ('qr','open'):
+            res=client.post(endpoint,headers=headers|{'Idempotency-Key':str(uuid4())},json=body|{'delivery':kind})
+            assert res.status_code==200,res.text
+            assert res.json()['data']['url'].startswith('https://www.google.com/maps/search/?')
+            assert res.headers['cache-control']=='no-store'
+        assert client.post(endpoint+'/review',headers=headers,json={}).status_code==422
+        assert client.post(endpoint+'/arbitrary',headers=headers,json={}).status_code==403
+        assert client.put(endpoint,headers=headers,json=body).status_code==403
+        route_path='/v1/enterprise-map/route'
+        assert client.post(route_path,json={}).status_code==401
+        assert client.post(route_path,json={},headers=headers).status_code==422
+        assert client.post(route_path+'/other',json={},headers=headers).status_code==403
+        assert client.post(route_path,headers=headers,json={'start':{'point':[113.41,22.22]},
+                           'end':{'point':[103.8,1.3]}}).json()['error']['code']=='separate_route_networks'
 
 
 def test_normal_host_unlinks_fixture_lead_with_version_and_receipt(workspace, monkeypatch):

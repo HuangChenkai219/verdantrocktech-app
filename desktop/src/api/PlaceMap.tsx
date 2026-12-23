@@ -36,9 +36,9 @@ export function PlaceMap({rows, locations, initialBounds, basemap, onOpen, onSea
   const drag = useRef<{x: number; y: number; bounds: MapBounds} | null>(null);
   const bounds = viewport ?? fittedBounds;
   const clusters = useMemo(() => locationClusters(points, bounds, size), [points, bounds]);
-  const boundary = useMemo(() => basemap === 'SG' && __SG_BASEMAP_POLYGONS__
+  const boundary = useMemo(() => basemap === 'SG' && typeof __SG_BASEMAP_POLYGONS__!=='undefined' && __SG_BASEMAP_POLYGONS__
     ? basemapPath(__SG_BASEMAP_POLYGONS__, bounds, size) : '', [basemap, bounds]);
-  const roadsAvailable = basemap === 'SG' && __SG_OSM_ROADS__ !== null;
+  const roadsAvailable = basemap === 'SG' && typeof __SG_OSM_ROADS__!=='undefined' && __SG_OSM_ROADS__ !== null;
   const roads = useMemo(() => roadsAvailable && __SG_OSM_ROADS__ ? roadPath(__SG_OSM_ROADS__,bounds,size) : '', [roadsAvailable,bounds]);
   const selectedItems = points.filter(item => selected?.includes(item.id));
   const attributions = [...new Set(clusters.flatMap(cluster => cluster.items.map(item => item.attribution)).filter(Boolean))];

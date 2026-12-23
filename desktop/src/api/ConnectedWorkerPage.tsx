@@ -3,6 +3,7 @@ import {PageActions} from '../layouts/PageActions';
 import {PlanningPanel} from './ExperiencePanels';
 import {CollectionControlPanel} from './CollectionControlPanel';
 import {BudgetPanel,RunEvidencePanel} from './WorkerEvidencePanel';
+import {CollectionJournal} from './CollectionJournal';
 import { useEffect, useState } from "react";
 import {useSearchParams} from 'react-router-dom';
 import { Table, type Column } from "../components/ui/Table";
@@ -23,16 +24,13 @@ import {offlinePlan,planningContextKey,type PlanningRegion} from './d5-planning'
 const statusLabel:Record<string,string>={queued:"已排队",running:"运行中",completed:"已完成",partial:"部分完成",blocked:"已阻断",waiting:"等待",needs_reconciliation:"需要人工对账",failed:"失败",cancelled:"已取消",skip_unchanged:"版本未变跳过"};
 export default function ConnectedWorkerPage(props:{historyOnly?:boolean}){
   const c=useConnection();
-  const [showPlanning,setShowPlanning]=useState(false);
+  if(props.historyOnly&&c.health?.startup_profile==='DEV_LOCAL_NORMAL'&&c.session?.role==='admin')
+    return <CollectionJournal key={planningContextKey(c.session,c.generation)+String(c.error?.code)}/>
   if(!props.historyOnly && c.health?.startup_profile==='DEV_LOCAL_NORMAL' &&
       c.session?.role==='admin' && c.session.countries.includes('SG')){
     return <div className="page" data-live-page="plans">
-      <PageActions><button className="btn" onClick={()=>setShowPlanning(true)}>ACRA 批次规划</button></PageActions>
       <ConnectionBar control/>
       <CollectionControlPanel/>
-      <Drawer open={showPlanning} title="ACRA 批次规划" width={1000} onClose={()=>setShowPlanning(false)}>
-        {showPlanning&&<AcraBatchPanel/>}
-      </Drawer>
     </div>;
   }
   return <WorkerPage key={planningContextKey(c.session,c.generation)+String(c.error?.code)} {...props}/>;

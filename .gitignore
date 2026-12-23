@@ -4,7 +4,10 @@ __pycache__/
 .pytest_cache/
 .pytest-tmp/
 /.pytest-*/
+/pytest-of-*/
 /d7-review-*/
+# pyvalhalla may leave transient routing configurations in the working directory.
+/valhalla_config_*.json
 # Historical debug log contains a development Authorization header; keep local.
 /desktop/evidence/d1_4c1/backend-red-native.log
 *.egg-info/
@@ -30,3 +33,6 @@ config/catalog_backups/
 *.exe
 *.msi
 /docs/oss/evidence/oss_01_2_r3/r3_01/github-file-attestations.body
+
+# Local pre-migration recovery copies and verification checks.
+/.git-recovery/

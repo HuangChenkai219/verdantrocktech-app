@@ -73,6 +73,7 @@ class Task:
         self.controls = {}
         self.thread = None
         self.worker = None
+        self.on_finish = None
         self.history = {}
         self.value = dict(operation_id=None, state='idle', rows=0, result=None, error=None, synthetic=synthetic)
 
@@ -80,7 +81,7 @@ class Task:
         with self.lock:
             return self.value.copy()
 
-    def start(self, key, *, runner=None):
+    def start(self, key, *, runner=None, source=None):
         with self.lock:
             if key in self.history:
                 return self.history[key].copy()
@@ -89,7 +90,7 @@ class Task:
             if self.thread and self.thread.is_alive():
                 return self.value.copy()
             self.value.update(operation_id=key, state='reading', rows=0, error=None, result=None)
-            self.thread = Thread(target=self._execute,args=(runner or self.run,),name='bca-oneclick',daemon=True)
+            self.thread = Thread(target=self._execute,args=(runner or self.run,source),name='bca-oneclick',daemon=True)
             self.thread.start()
             return self.value.copy()
 
@@ -132,7 +133,7 @@ class Task:
                 raise _Stopped
             self.value.update(state=state, rows=rows)
 
-    def _execute(self, runner):
+    def _execute(self, runner, source=None):
         try:
             result = runner(self._progress)
             outcome = dict(state='completed', result=result)
@@ -145,6 +146,14 @@ class Task:
         with self.lock:
             self.value.update(outcome)
             self.history[self.value['operation_id']] = self.value.copy()
+        if self.on_finish is not None:
+            try:
+                self.on_finish(self.status(),source)
+            except Exception:
+                # A failed history append must never change the business result or retry a collection.
+                with self.lock:
+                    self.value['history_unavailable']=True
+                    self.history[self.value['operation_id']]=self.value.copy()
 
 
 def install_emergency(app, task, control, require, respond, *, verify_owner=None):

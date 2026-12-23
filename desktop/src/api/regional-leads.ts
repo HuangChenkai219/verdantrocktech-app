@@ -3,6 +3,7 @@ import type {ChinaLead} from './China'
 
 export type RegionalLead=MalaysianLead & Pick<ChinaLead,'uscc'|'sites'|'phones'|'evidence_type'|'province'|'city'|'cities'> & {
   country_code?:'MY'|'VN'|'CN',sources?:string[],attribution?:string,tax_id?:string
+  website?:string;site_types?:Record<string,string>
 }
 
 export const guangdongCities=['珠海市','深圳市','广州市','佛山市','中山市','阳江市','云浮市','湛江市']
@@ -32,7 +33,7 @@ export function regionalRow(row:RegionalLead){
 
 export function matchesRegional(row:RegionalLead,needle:string){
   const phones=[row.phone,...(row.phones??[])]
-  const fields=[row.name,row.address,row.company_type,row.product,row.email,row.tax_id,row.uscc,...phones,...(row.sites??[])]
+  const fields=[row.name,row.address,row.company_type,row.product,row.email,row.website,row.tax_id,row.uscc,...phones,...(row.sites??[])]
   if(fields.some(value=>value?.toLowerCase().includes(needle)))return true
   if(row.country_code!=='CN'||!/^\+?[\d ()（）-]+$/.test(needle))return false
   const digits=needle.replace(/\D/g,'')

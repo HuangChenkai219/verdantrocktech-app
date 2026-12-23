@@ -1,3 +1,4 @@
+import {MetricStrip} from '../components/ui/MetricStrip'
 import {useWorkbench} from '../system/workbench-client';
 import {ConnectionBar,ErrorNotice} from '../api/connection';
 import { Link, useNavigate } from "react-router-dom";
@@ -81,19 +82,7 @@ export default function WorkbenchPage() {
         <details className="wb-diagnostics"><summary>工作区服务状态</summary><ConnectionBar control/><ErrorNotice error={summary.error}/><button className="btn" onClick={summary.refresh}>刷新</button>{data&&(['leads','crm','material','followups','opportunities','plans','projects','notifications'] as const).map(key=><div key={key} data-workbench-module={key}>{data[key]?.error&&<span>{({leads:'线索采集',crm:'客户统计',material:'研发统计',followups:'客户跟进',opportunities:'客户商机',plans:'研发计划',projects:'研发项目',notifications:'个人通知'})[key]}：状态未知</span>}<ErrorNotice error={data[key]?.error??null}/></div>)}
         </details>
         {/* 第三区域：企业运营概览 */}
-        <section className="wb-stats" aria-label="业务概览">
-          {STATS.map((s) => (
-            <div key={s.name} className="wb-stat" data-workbench-stat={s.module}>
-              <div className="wb-stat__name">
-                {s.name}
-                {s.value==null && <Tag tone="neutral">{s.countLoading?'统计中':'未知'}</Tag>}
-              </div>
-              <div className={`wb-stat__value${s.value==null ? " wb-stat__value--pending" : ""}`}>
-                {s.value??'—'}
-              </div>
-            </div>
-          ))}
-        </section>
+        <MetricStrip label="业务概览" items={STATS}/>
 
         {/* 第四区域：待办事项与最近动态 */}
         <section className="wb-panels">

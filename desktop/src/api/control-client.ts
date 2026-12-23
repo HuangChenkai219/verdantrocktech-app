@@ -2,8 +2,9 @@ import {useEffect,useState,useSyncExternalStore} from 'react';
 import {fault,normalizeFault} from './client';
 import {useConnection} from './connection';
 import {controlFlow,type ControlRead,type ControlWrite} from './control-flow';
+import type {MapRequest} from './enterprise-map';
 import type {Envelope,ApiFault} from './contracts';
-export const controlApi={async execute<T=unknown>(request:ControlRead|ControlWrite):Promise<Envelope<T>>{
+export const controlApi={async execute<T=unknown>(request:ControlRead|ControlWrite|MapRequest):Promise<Envelope<T>>{
  try{if(!window.__TAURI_INTERNALS__)throw fault('native_control_required');const r=await window.__TAURI_INTERNALS__.invoke('api_control',{request}) as Envelope<T>;
  if(!r||r.api_version!=='lead-http.v1'||typeof r.request_id!=='string'||!('data'in r))throw fault('invalid_api_response');return r;
  }catch(e){const error=normalizeFault(e);if(error.status===401)window.dispatchEvent(new CustomEvent('d13:identity-invalid',{detail:error}));throw error;}

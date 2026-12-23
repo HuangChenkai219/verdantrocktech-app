@@ -12,6 +12,23 @@ pub enum CollectionAction {Start,AutoEnable,AutoDisable,Pause,Continue,Stop}
 #[serde(rename_all="snake_case")]
 pub enum VietnamSource {All,Yellow,Materials,Provincial}
 #[derive(Debug,Deserialize)]
+#[serde(rename_all="snake_case")]
+pub enum CollectionSection { Runs, Requests, Events, Changes }
+#[derive(Debug,Deserialize,serde::Serialize)]
+#[serde(untagged,deny_unknown_fields)]
+pub enum Waypoint {
+ Company {id:String,site:String},
+ Map {point:[f64;2]},
+}
+impl Waypoint {
+ fn valid(&self)->bool {
+  match self {
+   Self::Company{id,site}=>crate::map_handoff::valid_id(id)&&site.len()==64&&site.bytes().all(|b|b.is_ascii_hexdigit()),
+   Self::Map{point:[lon,lat]}=>(97.0..=121.0).contains(lon)&&(-1.0..=28.0).contains(lat),
+  }
+ }
+}
+#[derive(Debug,Deserialize)]
 #[serde(tag="operation",rename_all="snake_case",deny_unknown_fields)]
 pub enum ControlRequest {
  CollectionCatalog{},CollectionTasks{},CollectionTask{id:String},CollectionReceipt{operation_id:String},
@@ -22,6 +39,16 @@ pub enum ControlRequest {
  VietnamLeads{},VietnamCollect{operation_id:String,source:Option<VietnamSource>},
  ChinaLeads{},ChinaCollect{operation_id:String},
  WorkbenchLeadTotal{},
+ LeadOverview{},
+ CollectionRecords{section:CollectionSection,offset:u32},
+ EnterpriseMap{},
+ MapPlaces{country:String,query:String},
+ MapRoute{operation_id:String,start:Waypoint,end:Waypoint},
+ MapDestinations{id:String},
+ MapLinkReview{operation_id:String,profile:String},
+ MapHandoff{operation_id:String,id:String,token:String,site:String,action:String,delivery:String,confirmed:bool},
+ MapLayer{bbox:[f64;4],zoom:u8},
+ MapEdit{operation_id:String,body:serde_json::Map<String,Value>},
  CollectionEmergencyStatus{},
  AcraRetentionCleanup{operation_id:String},
  BcaCollectionControl{operation_id:String,target:String,action:String},
@@ -76,6 +103,61 @@ pub(crate) fn route(r:&ControlRequest)->Result<(String,Vec<(String,String)>,Deli
   ControlRequest::VietnamLeads{}=>"/v1/vietnam".into(),
   ControlRequest::ChinaLeads{}=>"/v1/china".into(),
   ControlRequest::WorkbenchLeadTotal{}=>"/v1/experience/lead-total".into(),
+  ControlRequest::LeadOverview{}=>"/v1/experience/lead-overview".into(),
+  ControlRequest::CollectionRecords{section,offset}=>{
+   let name=match section {
+    CollectionSection::Runs=>"runs",CollectionSection::Requests=>"requests",
+    CollectionSection::Events=>"events",CollectionSection::Changes=>"changes"
+   };
+   q.push(("section".into(),name.into()));
+   q.push(("offset".into(),offset.to_string()));
+   "/v1/experience/collection-records".into()
+  },
+  ControlRequest::EnterpriseMap{}=>"/v1/enterprise-map".into(),
+  ControlRequest::MapPlaces{country,query}=>{
+   if !matches!(country.as_str(),"cn"|"my"|"sg"|"vn") || !(2..=140).contains(&query.trim().chars().count())
+       || query.chars().any(char::is_control){return Err(fault("invalid_input",422));}
+   q.push(("country".into(),country.clone()));
+   q.push(("q".into(),query.trim().to_string()));
+   "/v1/enterprise-map/places".into()
+  },
+  ControlRequest::MapRoute{operation_id,start,end}=>{
+   if !start.valid()||!end.valid(){return Err(fault("invalid_input",422));}
+   write(operation_id,None,None,json!({"start":start,"end":end}),false)?;
+   "/v1/enterprise-map/route".into()
+  },
+  ControlRequest::MapDestinations{id}=>{
+   if !crate::map_handoff::valid_id(id){return Err(fault("invalid_input",422));}
+   q.push(("id".into(),id.clone()));
+   "/v1/enterprise-map/navigation".into()
+  },
+  ControlRequest::MapLinkReview{operation_id,profile}=>{
+   if !matches!(profile.as_str(),"manual"|"trial"|"google"|"baidu"){return Err(fault("invalid_input",422));}
+   write(operation_id,None,None,json!({"profile":profile}),false)?;
+   "/v1/enterprise-map/navigation/review".into()
+  },
+  ControlRequest::MapHandoff{operation_id,id,token,site,action,delivery,confirmed}=>{
+   if !crate::map_handoff::valid_id(id)||!*confirmed
+      || !matches!(action.as_str(),"company"|"address"|"point"|"route")
+      || !matches!(delivery.as_str(),"open"|"qr")
+      || ![site,token].iter().all(|s|s.len()==64&&s.bytes().all(|c|c.is_ascii_hexdigit())) {
+        return Err(fault("invalid_input",422));
+   }
+   write(operation_id,None,None,json!({"id":id,"token":token,"site":site,"action":action,"delivery":delivery,"confirmed":true}),false)?;
+   "/v1/enterprise-map/navigation".into()
+  },
+  ControlRequest::MapLayer{bbox,zoom}=>{
+   let [left,bottom,right,top]=*bbox;
+   if !(2..=20).contains(zoom)||!bbox.iter().all(|v|v.is_finite())||left< -180.0||right>180.0||bottom< -90.0||top>90.0||left>=right||bottom>=top{return Err(fault("invalid_input",422));}
+   q.push(("bbox".into(),format!("{left:.7},{bottom:.7},{right:.7},{top:.7}")));
+   q.push(("zoom".into(),zoom.to_string()));
+   "/v1/enterprise-map/layer".into()
+  },
+  ControlRequest::MapEdit{operation_id,body}=>{
+   if !matches!(body.get("action").and_then(Value::as_str),Some("save"|"retry")){return Err(fault("invalid_input",422));}
+   write(operation_id,None,None,Value::Object(body.clone()),false)?;
+   "/v1/enterprise-map".into()
+  },
   ControlRequest::ChinaCollect{operation_id}=>{
    write(operation_id,None,None,json!({}),false)?;
    "/v1/china".into()
@@ -187,13 +269,74 @@ pub(crate) fn route(r:&ControlRequest)->Result<(String,Vec<(String,String)>,Deli
 #[tauri::command]
 pub async fn api_control(request:ControlRequest,state:tauri::State<'_,Bridge>)->Result<Value,Fault>{
  let (path,q,w)=route(&request)?;if let Some((key,_,_))=&w{if !matches!(request,ControlRequest::Preview{..}|ControlRequest::Compile{..}|ControlRequest::EteamsPreview{..}){state.reserve_control(key)?;}}
- state.isolated_health().await?;state.send(&path,&q,true,w).await
+ state.isolated_health().await?;
+ let mut reply=state.send(&path,&q,true,w).await?;
+ if let ControlRequest::MapHandoff{operation_id,id,action,delivery,..}=&request {
+   crate::map_handoff::deliver(&mut reply,operation_id,id,action,delivery)?;
+ }
+ Ok(reply)
 }
 
 #[cfg(test)]
 mod tests {
  use super::*;
+ #[test] fn collection_records_are_scoped_reads(){
+  for section in ["runs","requests","events","changes"] {
+   let req=serde_json::from_value(json!({"operation":"collection_records","section":section,"offset":500})).unwrap();
+   let (path,params,write)=route(&req).unwrap();
+   assert_eq!(path,"/v1/experience/collection-records");
+   assert!(write.is_none());
+   assert_eq!(params[0].1,section);
+   assert_eq!(params[1].1,"500");
+  }
+  for invalid in [json!({"operation":"collection_records","section":"runs","offset":0,"actor":"x"}),
+                  json!({"operation":"collection_records","section":"all","offset":0}),
+                  json!({"operation":"collection_records","section":"runs","offset":-1})]{
+   assert!(serde_json::from_value::<ControlRequest>(invalid).is_err());
+  }
+ }
+ #[test] fn place_search_is_read_only_and_typed(){
+  let search=|country:&str,word:&str|route(&ControlRequest::MapPlaces{country:country.into(),query:word.into()});
+  let (path,query,cmd)=search("cn"," 示例酒店 ").unwrap();
+  assert_eq!(path,"/v1/enterprise-map/places");
+  assert_eq!(query[1].1,"示例酒店");assert!(cmd.is_none());
+  assert!(search("us","test").is_err());assert!(search("sg","a").is_err());
+  assert!(search("cn","t\nx").is_err());
+ }
+ #[test] fn enterprise_map_route_rejects_arbitrary_dispatch(){
+  let key="8ce5734e-a91e-4aea-b7ac-656fd4609cc0";
+  let validated=|source:Value,destination:Value|{
+   let value=json!({"operation":"map_route","operation_id":key,"start":source,"end":destination});
+   serde_json::from_value::<ControlRequest>(value).ok().and_then(|r|route(&r).ok())
+  };
+  let chosen=json!({"id":format!("cn:{key}"),"site":"b".repeat(64)});
+  let pin=json!({"point":[113.48,22.2]});
+  let Some((path,query,Some((_,_,body))))=validated(chosen.clone(),pin.clone()) else {panic!("missing local route")};
+  assert_eq!(path,"/v1/enterprise-map/route");assert!(query.is_empty());
+  assert_eq!(body["start"],chosen);assert_eq!(body["end"],pin);
+  for invalid in [json!({"point":[22.3,113.2]}),json!({"point":[113.4,22.2],"url":"https://other.invalid"}),
+                  json!({"id":key,"site":"unverified"}),json!({"point":[113,23],"costing":"other"})]{
+   assert!(validated(invalid,pin.clone()).is_none());
+  }
+ }
+ #[test] fn enterprise_map_is_local_and_closed(){
+  let (path,query,cmd)=route(&serde_json::from_value(json!({"operation":"enterprise_map"})).unwrap()).unwrap();
+  assert_eq!(path,"/v1/enterprise-map");assert!(query.is_empty()&&cmd.is_none());
+  for field in ["url","path","method","actor","scope"]{
+   let mut r=json!({"operation":"enterprise_map"});r[field]=json!("illegal");
+   assert!(serde_json::from_value::<ControlRequest>(r).is_err());
+  }
+  let request=|bbox:Value|serde_json::from_value(json!({"operation":"map_layer","bbox":bbox,"zoom":13})).unwrap();
+  let (p,q,w)=route(&request(json!([113,22,114,23]))).unwrap();
+  assert_eq!(p,"/v1/enterprise-map/layer");assert!(w.is_none()&&q.len()==2);
+  assert!(route(&request(json!([113,22,223,23]))).is_err());
+  assert!(route(&serde_json::from_value(json!({"operation":"map_edit","operation_id":"bad","body":{"action":"retry"}})).unwrap()).is_err());
+ }
  #[test] fn workbench_lead_total_is_read_only_and_unfiltered(){
+  let (view,filters,command)=route(&serde_json::from_value(json!({"operation":"lead_overview"})).unwrap()).unwrap();
+  assert_eq!(view,"/v1/experience/lead-overview");
+  assert!(filters.is_empty()&&command.is_none());
+  assert!(serde_json::from_value::<ControlRequest>(json!({"operation":"lead_overview","country_code":"SG"})).is_err());
   let (path,query,write)=route(&serde_json::from_value(json!({"operation":"workbench_lead_total"})).unwrap()).unwrap();
   assert_eq!(path,"/v1/experience/lead-total");
   assert!(query.is_empty()&&write.is_none());

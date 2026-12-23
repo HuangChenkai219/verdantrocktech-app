@@ -158,12 +158,14 @@ class Vietnam(Certification):
                 return False
             raise
 
-    def combined(self,materials,yellow,provincial=False,*,include_held=False):
+    def combined(self,materials,yellow,provincial=False,*,include_held=False,only_ids=None):
         from verdantrock_leads.lead_collection.vn_yellow import overlay
-        items={r['enterprise_id']:r for r in self.read(include_held=include_held)} if materials else {}
+        kwargs={} if only_ids is None else {'only_ids':only_ids}
+        items={r['enterprise_id']:r for r in self.read(include_held=include_held,**kwargs)} if materials else {}
         for enabled,provider in ((yellow,self.yellow),(provincial,self.provincial)):
             if enabled:
                 for key,row in provider.read().items():
+                    if only_ids is not None and key not in only_ids:continue
                     items[key]=overlay(items.get(key),row)
         return list(items.values())
 
@@ -189,13 +191,14 @@ class Vietnam(Certification):
     def response_cap(self, channel):
         return (96 if self.endpoint(channel).lower().endswith('.pdf') else 8)*1024*1024
 
-    def read(self,*,include_held=False):
+    def read(self,*,include_held=False,only_ids=None):
         scope,actor=self.authorize()
         now=self.worker.clock()
         with self.management.connect() as db:
             refs=[json.loads(r[0]) for r in db.execute('SELECT value FROM objects WHERE kind=? AND owner=? ORDER BY rowid DESC',(KIND,actor.employee_id))]
         items=[]
         for ref in refs:
+            if only_ids is not None and ref['enterprise_id'] not in only_ids:continue
             if (ref.get('held') and not include_held) or ref.get('grant')!=scope['revision'] or datetime.fromisoformat(ref['until'])<=now:
                 continue
             raw=self.load_blob(scope,ref['enterprise_id'],ref['file'])
@@ -436,4 +439,4 @@ def install(app,directory,task,authorize,respond):
             raise ApiError(exc.code,403) from None
         except ValueError:
             raise ApiError('invalid_input',422) from None
-        return respond(task.start(key,runner=lambda update:directory.collect(update,source)))
+        return respond(task.start(key,runner=lambda update:directory.collect(update,source),source='vn' if source=='all' else source))

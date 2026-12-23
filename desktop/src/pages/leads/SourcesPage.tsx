@@ -2,7 +2,7 @@ import {MultiSourceReadiness} from '../../api/MultiSourcePanel';
 import {SourceDiagnostics} from '../../api/ExperiencePanels';
 import SourceWorkspace from '../../api/SourceWorkspace';
 import {useConnection} from '../../api/connection';
-import {LeadOperations} from '../../api/LeadOperations';
+import {SourceDirectory} from '../../api/SourceDirectory';
 import {Tabs} from '../../components/ui/Tabs';
 import {useState} from 'react';
 import {Drawer} from '../../components/ui/Drawer';
@@ -139,7 +139,7 @@ export function DemoSourcesPage() {
 export default function SourcesPage(){
   const [tab,setTab]=useState('live');
   const normal=useConnection().health?.startup_profile==='DEV_LOCAL_NORMAL';
-  if(normal)return <div className="page"><LeadOperations mode="sources" pageActions/></div>;
+  if(normal)return <div className="page" data-live-page="sources"><SourceDirectory/></div>;
   return <><Tabs items={[{key:'live',label:'真实来源管理'},{key:'readiness',label:'真实多来源准备'},
     {key:'demo',label:'原模板 · Mock 演示'}]} activeKey={tab} onChange={setTab}/>
     {tab==='live'?<SourceWorkspace/>:tab==='readiness'?<MultiSourceReadiness/>:<DemoSourcesPage/>}

@@ -1,6 +1,20 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {regionalRow,matchesRegional,matchesRegion,listedCities,guangdongCities} from '../src/api/regional-leads.ts'
+import {sources,settingGroups,requestFor} from '../src/api/collection-catalog.ts'
+
+test('the Guangdong supplementary publishers stay in the same six-city collection task and search',()=>{
+  const list=sources.filter(s=>s.country==='cn'&&s.tasks.includes('cn'))
+  const settings=settingGroups.find(s=>s.id==='cn').sources
+  assert.deepEqual(settings.map(s=>s.id).sort(),list.map(s=>s.id).sort())
+  for(const id of ['cn_zh','cn_gz']){
+    assert.ok(list.some(s=>s.id===id&&s.provider==='cn_gd_six'&&s.grant==='cn_gd_history'))
+  }
+  assert.equal(requestFor('cn','key').operation,'china_collect')
+  const updated={...company,website:'https://business.example.cn/about'}
+  assert.equal(matchesRegional(updated,'business.example.cn'),true)
+  assert.equal(regionalRow(updated).id,regionalRow(company).id)
+})
 
 const company={
   country_code:'CN',enterprise_id:'1',name:'测试混凝土有限公司',address:'测试园区 A 站',

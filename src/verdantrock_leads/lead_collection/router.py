@@ -69,12 +69,15 @@ class CountrySourceRouter:
 
     @staticmethod
     def plan_china(config_dir, *, country_code, provider):
-        """Mainland housing bureau lists, with the newer qualification edition first."""
-        if country_code != 'CN' or provider != 'cn_gd_readymix':
+        """Independent municipal and six-city products with distinct signed routes."""
+        from .gd_six import PROVIDER, SEEDS
+        if country_code != 'CN' or provider not in ('cn_gd_readymix', PROVIDER):
             raise LeadError('scope_not_configured')
         country = load_catalog(config_dir).country(country_code)
         if not country.enabled or country.status == 'paused':
             raise LeadError('scope_not_configured')
+        if provider == PROVIDER:
+            return tuple(SEEDS)
         return ('yf_active','zj_notice','zj_xls','zj_history')
 
     @staticmethod

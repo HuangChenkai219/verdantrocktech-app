@@ -235,7 +235,7 @@ def install(app, *, require, ok, candidate_store, leads, formal=None, website_ev
     @app.middleware('http')
     async def fusion_no_cache(request, call_next):
         response = await call_next(request)
-        if request.url.path.startswith(('/v1/lead-fusion','/v1/formal-leads')):
+        if request.url.path.startswith(('/v1/lead-fusion','/v1/formal-leads','/v1/enterprise-map')):
             response.headers['Cache-Control']='no-store'
         return response
 
