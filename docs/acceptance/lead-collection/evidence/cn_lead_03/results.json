@@ -1,0 +1,937 @@
+{
+  "task": "CN-LEAD-03",
+  "date": "2026-12-23",
+  "scope": "珠海、深圳、广州、佛山、中山、阳江。Windows 正常工作区手动采集，按企业身份与上轮待核集合比对。仅保存汇总与不可逆摘要。",
+  "build": "r74",
+  "sha256": "70f6f334e7a2a1c771eb5e9999bdcbfbda1c5ed4a1fc4e35ebf07f26a9d2db28",
+  "previous": "r73",
+  "profile": "DEV_LOCAL_NORMAL",
+  "original": {
+    "global": 893,
+    "cn": 333,
+    "gd_six": 255,
+    "coverage": 364,
+    "cn_coverage": 91,
+    "city_profile": {
+      "珠海市": {
+        "count": 25,
+        "phone": 25,
+        "email": 0,
+        "detailed": 20,
+        "uscc": 0,
+        "website": 0,
+        "mix": 25,
+        "precast": 0,
+        "mortar": 0,
+        "spun": 0,
+        "cement": 0,
+        "project": 0
+      },
+      "深圳市": {
+        "count": 54,
+        "phone": 54,
+        "email": 1,
+        "detailed": 45,
+        "uscc": 0,
+        "website": 1,
+        "mix": 53,
+        "precast": 0,
+        "mortar": 1,
+        "spun": 0,
+        "cement": 0,
+        "project": 0
+      },
+      "广州市": {
+        "count": 96,
+        "phone": 96,
+        "email": 0,
+        "detailed": 80,
+        "uscc": 0,
+        "website": 0,
+        "mix": 87,
+        "precast": 5,
+        "mortar": 2,
+        "spun": 1,
+        "cement": 1,
+        "project": 0
+      },
+      "佛山市": {
+        "count": 29,
+        "phone": 29,
+        "email": 0,
+        "detailed": 19,
+        "uscc": 0,
+        "website": 0,
+        "mix": 27,
+        "precast": 2,
+        "mortar": 0,
+        "spun": 0,
+        "cement": 0,
+        "project": 0
+      },
+      "中山市": {
+        "count": 39,
+        "phone": 39,
+        "email": 1,
+        "detailed": 24,
+        "uscc": 0,
+        "website": 1,
+        "mix": 33,
+        "precast": 2,
+        "mortar": 0,
+        "spun": 4,
+        "cement": 0,
+        "project": 0
+      },
+      "阳江市": {
+        "count": 12,
+        "phone": 12,
+        "email": 0,
+        "detailed": 8,
+        "uscc": 0,
+        "website": 1,
+        "mix": 10,
+        "precast": 2,
+        "mortar": 0,
+        "spun": 0,
+        "cement": 0,
+        "project": 0
+      }
+    },
+    "review": 174,
+    "excluded": 121,
+    "reasons": {
+      "业务证据不足": 102,
+      "排除非目标业务": 121,
+      "缺可核实联系方式": 31,
+      "主体名称待核": 5,
+      "多主体共用电话": 15,
+      "地址或经营地待核": 1,
+      "平台或非企业电话": 19,
+      "缺企业地址及电话": 1
+    },
+    "material_digest": "4f403799a334a9ba5edeebee19579b6213cc1603e8bf7fd72cb9f6ebcbdcd8d9",
+    "subject_digest": "7d19f58af0395093ac4fdf58847e087315538076bc44255a24232f1fab916769"
+  },
+  "windows_runs": [
+    {
+      "execution_id": "1cf8c520-0ca7-497e-a7da-d882d58721d3",
+      "receipt": "3cca6645-b12e-482f-96c8-e474a3aa0796",
+      "status": "completed",
+      "ui_status": "部分完成",
+      "requests": 0,
+      "added": 55,
+      "enriched": 30,
+      "writes": 85,
+      "existing": 225,
+      "records": 1232,
+      "cn": 388,
+      "global": 948,
+      "cn_coverage": 113,
+      "coverage": 386,
+      "formal_digest": "b656289373212cd387abeb3334064065802fc6802097876ce59b1b24382bdc64",
+      "physical_digest": "1074899b266fb7cda84555be874accd806f63be8561ff7572fd87fbac86099d8",
+      "predicted_digest_matches": true
+    },
+    {
+      "execution_id": "d5c0a4c2-15c7-4949-ac51-b1e2dfa04bd3",
+      "receipt": null,
+      "status": "completed",
+      "ui_status": "部分完成",
+      "requests": 0,
+      "added": 0,
+      "enriched": 0,
+      "writes": 0,
+      "existing": 310,
+      "records": 1232,
+      "cn": 388,
+      "global": 948,
+      "cn_coverage": 113,
+      "coverage": 386,
+      "formal_digest": "b656289373212cd387abeb3334064065802fc6802097876ce59b1b24382bdc64",
+      "physical_digest": "1074899b266fb7cda84555be874accd806f63be8561ff7572fd87fbac86099d8",
+      "predicted_digest_matches": true
+    },
+    {
+      "execution_id": "e61e3ef2-593b-462d-821b-d357ce55985e",
+      "receipt": "0e22a8d3-8859-426d-bfbe-7b858a4ed7f1",
+      "status": "completed",
+      "ui_status": "部分完成",
+      "requests": 0,
+      "added": 7,
+      "enriched": 27,
+      "writes": 34,
+      "existing": 283,
+      "records": 1246,
+      "cn": 395,
+      "global": 955,
+      "cn_coverage": 115,
+      "coverage": 388,
+      "formal_digest": "cd3c06a734ef3683c4d2bcad03ba86db6c92a511599b4afaa9c16b63b6e752e0",
+      "physical_digest": "e235ff10ab6e3f8f8f5a78df0c6aefe0ed8e8fe6d82f34763b9fe6e7e1990959",
+      "predicted_digest_matches": true
+    },
+    {
+      "execution_id": "3ed97d79-9584-4526-9838-0a9ed669055d",
+      "receipt": null,
+      "status": "completed",
+      "ui_status": "部分完成",
+      "requests": 0,
+      "added": 0,
+      "enriched": 0,
+      "writes": 0,
+      "existing": 317,
+      "records": 1246,
+      "cn": 395,
+      "global": 955,
+      "cn_coverage": 115,
+      "coverage": 388,
+      "formal_digest": "cd3c06a734ef3683c4d2bcad03ba86db6c92a511599b4afaa9c16b63b6e752e0",
+      "physical_digest": "e235ff10ab6e3f8f8f5a78df0c6aefe0ed8e8fe6d82f34763b9fe6e7e1990959",
+      "predicted_digest_matches": true
+    }
+  ],
+  "totals": {
+    "original": 255,
+    "priorReview": 174,
+    "reviewToFormal": 17,
+    "newDiscovery": 42,
+    "reassessed": 3,
+    "added": 62,
+    "enriched": 53,
+    "visible": 317,
+    "phone": 313,
+    "email": 15,
+    "website": 13,
+    "detailed": 250,
+    "uscc": 71,
+    "oldRoad": 84,
+    "road": 108,
+    "newRoad": 23,
+    "promotedRoad": 1,
+    "lostRoad": 0,
+    "oldReviewRemains": 157,
+    "newReview": 125,
+    "remaining": 282,
+    "excluded": 143,
+    "unchanged_old": 202,
+    "fields": {
+      "email": 0,
+      "website": 0,
+      "code": 47,
+      "biz": 33,
+      "sites": 13,
+      "phone": 0,
+      "phones": 0
+    }
+  },
+  "by_city": {
+    "珠海市": {
+      "original": 25,
+      "priorReview": 11,
+      "reviewToFormal": 0,
+      "newDiscovery": 0,
+      "reassessed": 0,
+      "added": 0,
+      "enriched": 9,
+      "visible": 25,
+      "phone": 25,
+      "email": 0,
+      "website": 0,
+      "detailed": 20,
+      "uscc": 7,
+      "oldRoad": 8,
+      "road": 8,
+      "newRoad": 0,
+      "promotedRoad": 0,
+      "lostRoad": 0,
+      "oldReviewRemains": 11,
+      "newReview": 11,
+      "remaining": 22,
+      "excluded": 4,
+      "unchanged_old": 16,
+      "fields": {
+        "email": 0,
+        "website": 0,
+        "code": 7,
+        "biz": 6,
+        "sites": 1,
+        "phone": 0,
+        "phones": 0
+      }
+    },
+    "深圳市": {
+      "original": 54,
+      "priorReview": 41,
+      "reviewToFormal": 1,
+      "newDiscovery": 12,
+      "reassessed": 1,
+      "added": 14,
+      "enriched": 10,
+      "visible": 68,
+      "phone": 66,
+      "email": 3,
+      "website": 1,
+      "detailed": 61,
+      "uscc": 14,
+      "oldRoad": 23,
+      "road": 35,
+      "newRoad": 12,
+      "promotedRoad": 0,
+      "lostRoad": 0,
+      "oldReviewRemains": 40,
+      "newReview": 51,
+      "remaining": 91,
+      "excluded": 20,
+      "unchanged_old": 44,
+      "fields": {
+        "email": 0,
+        "website": 0,
+        "code": 10,
+        "biz": 4,
+        "sites": 3,
+        "phone": 0,
+        "phones": 0
+      }
+    },
+    "广州市": {
+      "original": 96,
+      "priorReview": 41,
+      "reviewToFormal": 11,
+      "newDiscovery": 10,
+      "reassessed": 0,
+      "added": 21,
+      "enriched": 16,
+      "visible": 117,
+      "phone": 115,
+      "email": 6,
+      "website": 6,
+      "detailed": 97,
+      "uscc": 24,
+      "oldRoad": 33,
+      "road": 38,
+      "newRoad": 5,
+      "promotedRoad": 0,
+      "lostRoad": 0,
+      "oldReviewRemains": 30,
+      "newReview": 27,
+      "remaining": 57,
+      "excluded": 54,
+      "unchanged_old": 80,
+      "fields": {
+        "email": 0,
+        "website": 0,
+        "code": 16,
+        "biz": 13,
+        "sites": 3,
+        "phone": 0,
+        "phones": 0
+      }
+    },
+    "佛山市": {
+      "original": 29,
+      "priorReview": 3,
+      "reviewToFormal": 0,
+      "newDiscovery": 13,
+      "reassessed": 1,
+      "added": 14,
+      "enriched": 11,
+      "visible": 43,
+      "phone": 43,
+      "email": 4,
+      "website": 4,
+      "detailed": 32,
+      "uscc": 16,
+      "oldRoad": 9,
+      "road": 15,
+      "newRoad": 5,
+      "promotedRoad": 1,
+      "lostRoad": 0,
+      "oldReviewRemains": 3,
+      "newReview": 19,
+      "remaining": 22,
+      "excluded": 2,
+      "unchanged_old": 18,
+      "fields": {
+        "email": 0,
+        "website": 0,
+        "code": 9,
+        "biz": 7,
+        "sites": 5,
+        "phone": 0,
+        "phones": 0
+      }
+    },
+    "中山市": {
+      "original": 39,
+      "priorReview": 55,
+      "reviewToFormal": 2,
+      "newDiscovery": 7,
+      "reassessed": 1,
+      "added": 10,
+      "enriched": 3,
+      "visible": 49,
+      "phone": 49,
+      "email": 1,
+      "website": 1,
+      "detailed": 29,
+      "uscc": 4,
+      "oldRoad": 11,
+      "road": 12,
+      "newRoad": 1,
+      "promotedRoad": 0,
+      "lostRoad": 0,
+      "oldReviewRemains": 53,
+      "newReview": 15,
+      "remaining": 68,
+      "excluded": 56,
+      "unchanged_old": 36,
+      "fields": {
+        "email": 0,
+        "website": 0,
+        "code": 2,
+        "biz": 2,
+        "sites": 0,
+        "phone": 0,
+        "phones": 0
+      }
+    },
+    "阳江市": {
+      "original": 12,
+      "priorReview": 23,
+      "reviewToFormal": 3,
+      "newDiscovery": 0,
+      "reassessed": 0,
+      "added": 3,
+      "enriched": 4,
+      "visible": 15,
+      "phone": 15,
+      "email": 1,
+      "website": 1,
+      "detailed": 11,
+      "uscc": 6,
+      "oldRoad": 0,
+      "road": 0,
+      "newRoad": 0,
+      "promotedRoad": 0,
+      "lostRoad": 0,
+      "oldReviewRemains": 20,
+      "newReview": 2,
+      "remaining": 22,
+      "excluded": 7,
+      "unchanged_old": 8,
+      "fields": {
+        "email": 0,
+        "website": 0,
+        "code": 3,
+        "biz": 1,
+        "sites": 1,
+        "phone": 0,
+        "phones": 0
+      }
+    }
+  },
+  "global": 955,
+  "cn": 395,
+  "coverage": 388,
+  "cn_coverage": 115,
+  "by_industry": {
+    "珠海市": {
+      "count": 25,
+      "phone": 25,
+      "email": 0,
+      "detailed": 20,
+      "uscc": 7,
+      "website": 0,
+      "mix": 25,
+      "precast": 2,
+      "mortar": 5,
+      "spun": 0,
+      "cement": 0,
+      "project": 0
+    },
+    "深圳市": {
+      "count": 68,
+      "phone": 66,
+      "email": 3,
+      "detailed": 61,
+      "uscc": 14,
+      "website": 1,
+      "mix": 58,
+      "precast": 12,
+      "mortar": 6,
+      "spun": 0,
+      "cement": 0,
+      "project": 0
+    },
+    "广州市": {
+      "count": 117,
+      "phone": 115,
+      "email": 6,
+      "detailed": 97,
+      "uscc": 24,
+      "website": 6,
+      "mix": 98,
+      "precast": 28,
+      "mortar": 13,
+      "spun": 2,
+      "cement": 3,
+      "project": 0
+    },
+    "佛山市": {
+      "count": 43,
+      "phone": 43,
+      "email": 4,
+      "detailed": 32,
+      "uscc": 16,
+      "website": 4,
+      "mix": 39,
+      "precast": 14,
+      "mortar": 4,
+      "spun": 1,
+      "cement": 0,
+      "project": 0
+    },
+    "中山市": {
+      "count": 49,
+      "phone": 49,
+      "email": 1,
+      "detailed": 29,
+      "uscc": 4,
+      "website": 1,
+      "mix": 41,
+      "precast": 6,
+      "mortar": 1,
+      "spun": 5,
+      "cement": 0,
+      "project": 0
+    },
+    "阳江市": {
+      "count": 15,
+      "phone": 15,
+      "email": 1,
+      "detailed": 11,
+      "uscc": 6,
+      "website": 1,
+      "mix": 12,
+      "precast": 6,
+      "mortar": 0,
+      "spun": 0,
+      "cement": 0,
+      "project": 0
+    }
+  },
+  "source_quality": {
+    "roles": {
+      "gd_green": {
+        "rows": 142,
+        "exact": 79,
+        "independently": 1,
+        "marginal": 1
+      },
+      "gz_green": {
+        "rows": 92,
+        "exact": 70,
+        "independently": 6,
+        "marginal": 5
+      },
+      "gd_awards": {
+        "rows": 45,
+        "exact": 23,
+        "independently": 3,
+        "marginal": 2
+      },
+      "paired": {
+        "rows": 234,
+        "exact": 149,
+        "independently": 7,
+        "marginal": 6
+      },
+      "local": {
+        "rows": 82,
+        "exact": 40,
+        "independently": 3,
+        "marginal": 3
+      },
+      "index": {
+        "rows": 466,
+        "exact": 192,
+        "independently": 59,
+        "marginal": 59
+      },
+      "public_detail": {
+        "rows": 116,
+        "exact": 78,
+        "independently": 24,
+        "marginal": 21
+      },
+      "contact_pages": {
+        "rows": 10,
+        "exact": 0,
+        "independently": 10,
+        "marginal": 10
+      },
+      "automatic_only": 2,
+      "new_assisted_only": 51,
+      "all_new": 53,
+      "methods": {
+        "assisted_only": 51,
+        "prior_plus_index": 8,
+        "online_only": 2,
+        "prior_plus_online": 1
+      },
+      "standalone_overlap": 0,
+      "prior_alone": 0,
+      "release_matches": {
+        "gd_green": {
+          "rows": 142,
+          "by_city": {
+            "foshan": 45,
+            "shenzhen": 65,
+            "yangjiang": 5,
+            "zhongshan": 1,
+            "zhuhai": 26
+          },
+          "matched_prior": 68,
+          "incomplete_prior": 11
+        },
+        "gz_green": {
+          "rows": 92,
+          "by_city": {
+            "guangzhou": 92
+          },
+          "matched_prior": 59,
+          "incomplete_prior": 11
+        },
+        "gd_awards": {
+          "rows": 45,
+          "by_city": {
+            "guangzhou": 25,
+            "shenzhen": 17,
+            "zhuhai": 1,
+            "foshan": 1,
+            "yangjiang": 1
+          },
+          "matched_prior": 18,
+          "incomplete_prior": 5
+        }
+      }
+    },
+    "assisted_fields": {
+      "proof": 279,
+      "directory": 179,
+      "official": 8
+    },
+    "direct_fields": {
+      "zh_mortar_list": 15,
+      "zh_mix_check": 24,
+      "zh_mortar_check": 15,
+      "zs_mix_list": 26,
+      "fs_juyi": 1,
+      "fs_meitong": 1
+    },
+    "distinct": 742,
+    "unique_pending": 282,
+    "unique_rejected": 143,
+    "official": 10,
+    "reports_compatible": true,
+    "shared": 0,
+    "programme_requests": 22,
+    "charge": 0,
+    "minimum_scheduled_gap_seconds": 3,
+    "requests": [
+      [
+        967,
+        "gd_green",
+        "network_error",
+        0
+      ],
+      [
+        968,
+        "gz_green",
+        "http_error",
+        0
+      ],
+      [
+        969,
+        "sz_public_entry",
+        "network_error",
+        0
+      ],
+      [
+        970,
+        "sz_table_202502",
+        "http_error",
+        0
+      ],
+      [
+        971,
+        "zh_mortar_2025",
+        "ok",
+        0
+      ],
+      [
+        972,
+        "zh_assessment_2024",
+        "ok",
+        0
+      ],
+      [
+        973,
+        "zs_qual_2021",
+        "ok",
+        0
+      ],
+      [
+        974,
+        "zs_prec_2024",
+        "ok",
+        0
+      ],
+      [
+        975,
+        "gz_factory_2022",
+        "http_error",
+        0
+      ],
+      [
+        976,
+        "zh_mortar_list",
+        "ok",
+        0
+      ],
+      [
+        977,
+        "zh_mix_check",
+        "ok",
+        0
+      ],
+      [
+        978,
+        "zh_mortar_check",
+        "ok",
+        0
+      ],
+      [
+        979,
+        "zs_mix_list",
+        "ok",
+        0
+      ],
+      [
+        980,
+        "zs_mix_2023",
+        "ok",
+        0
+      ],
+      [
+        981,
+        "zs_plan",
+        "ok",
+        0
+      ],
+      [
+        982,
+        "gd_yuegou",
+        "network_error",
+        0
+      ],
+      [
+        983,
+        "gz_dalong",
+        "http_error",
+        0
+      ],
+      [
+        984,
+        "fs_juyi",
+        "ok",
+        0
+      ],
+      [
+        985,
+        "fs_meitong",
+        "ok",
+        0
+      ],
+      [
+        986,
+        "gz_nanzhu",
+        "network_error",
+        0
+      ],
+      [
+        987,
+        "zh_current_2026",
+        "ok",
+        0
+      ],
+      [
+        988,
+        "zs_check_table_2023",
+        "ok",
+        0
+      ]
+    ],
+    "http": {
+      "968": 403,
+      "970": 403,
+      "971": 200,
+      "972": 200,
+      "973": 200,
+      "974": 200,
+      "975": 403,
+      "976": 200,
+      "977": 200,
+      "978": 200,
+      "979": 200,
+      "980": 200,
+      "981": 200,
+      "983": 403,
+      "984": 200,
+      "985": 200,
+      "987": 200,
+      "988": 200
+    },
+    "rejected": [
+      981
+    ],
+    "online_publications": 8,
+    "indexed_publications": 196,
+    "initial_indexed_publications": 49,
+    "observations": 1246,
+    "duplicates": 504,
+    "reasons": {
+      "缺企业地址及电话": 93,
+      "排除非目标业务": 143,
+      "主体名称待核": 5,
+      "缺可核实联系方式": 36,
+      "平台或非企业电话": 20,
+      "业务证据不足": 101,
+      "多主体共用电话": 25,
+      "归属待核": 1,
+      "地址或经营地待核": 1
+    },
+    "held_previous": 8,
+    "urls_unavailable_to_oneclick": {
+      "association": "network_error",
+      "zhuhai_1": "http_error",
+      "shenzhen_3": "http_error",
+      "guangzhou_5": "http_error",
+      "foshan_1": "http_error",
+      "zhongshan_11": "http_error",
+      "yangjiang_3": "http_error",
+      "guangzhou_6": "http_error",
+      "sz_notice": "http_error",
+      "sz_directory": "http_error",
+      "hengjia": "network_error",
+      "anji": "network_error",
+      "dongkai": "network_error",
+      "sanhe_profile": "http_error"
+    }
+  },
+  "verified": {
+    "prior_phones_names_ids_addresses_and_urls_kept": true,
+    "legacy_78_unchanged": true,
+    "other_countries_unchanged": true,
+    "usage_unchanged_on_clicks": true,
+    "pending": [
+      [
+        915,
+        "reserved"
+      ],
+      [
+        919,
+        "reserved"
+      ]
+    ],
+    "unknowns_unchanged": true,
+    "no_duplicate_changes": [
+      true,
+      true
+    ],
+    "repeat_physical": [
+      true,
+      true
+    ],
+    "running_history_preserved": true,
+    "map_edits_unchanged": true,
+    "preflight_current": true,
+    "no_duplicated_uscc_among_touched": true,
+    "no_missing_field_source": true,
+    "no_new_shared_phones": true,
+    "phone_email_validated": "格式及来源，未呼叫或发送邮件",
+    "counts": {
+      "phone_only": 49,
+      "code_new": 24,
+      "bound": 115,
+      "email_only": 4,
+      "both": 9,
+      "recoverable": 53,
+      "code_fill": 47
+    },
+    "until_histogram": {
+      "2027-01-20": 267,
+      "2027-01-22": 50
+    },
+    "iteration": 317,
+    "post_by_domain": {
+      "www.hunningtu.com": 38,
+      "m.hunningtu.com": 14,
+      "www.gzywjc.com": 1,
+      "www.gz-guangjian.com": 1,
+      "www.gzdalong.com": 1,
+      "www.gz-anji.com": 1,
+      "www.gddkxc.com": 1,
+      "www.gdnanzhu.com": 1,
+      "www.gdyuegou.com": 1,
+      "gdlanghui.com": 1,
+      "juyizp.com": 1,
+      "www.meitongjc.com": 1
+    },
+    "controls": {
+      "has_matching_primary": true
+    }
+  },
+  "ui": {
+    "country_total": 395,
+    "cities": {
+      "珠海市": 25,
+      "深圳市": 68,
+      "广州市": 117,
+      "佛山市": 43,
+      "中山市": 49,
+      "阳江市": 15
+    },
+    "filters": [
+      {
+        "city": "佛山市",
+        "stage": 1,
+        "industry": "precast",
+        "count": 13
+      },
+      {
+        "city": "深圳市",
+        "stage": 2,
+        "industry": "mortar",
+        "count": 6
+      }
+    ],
+    "detail_office": true,
+    "detail_email_only_and_code": true,
+    "source_and_history": true,
+    "marker_roundtrip": true,
+    "unlocated_visible": true,
+    "navigation": "工作台",
+    "task_source_config_logs": true,
+    "workbench": 955
+  },
+  "tests": {
+    "python": 50,
+    "desktop": 20,
+    "build": true
+  },
+  "approval_scope_unchanged_outside_cn": true,
+  "purchase": 0,
+  "crm_changes": 0
+}

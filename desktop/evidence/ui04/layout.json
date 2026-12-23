@@ -1,0 +1,1739 @@
+{
+  "task": "UI-04",
+  "artifact": "R33",
+  "sha256": "7e7589fa98c71d60eac7c042aa65081379183df98bf8e9f9982b9886665f34be",
+  "environment": "Windows WebView2 · isolated local API, synthetic records",
+  "scope": "Visual and interaction checks only. No live admission, collection, release or default switch.",
+  "native": {
+    "fresh_business": true,
+    "fresh_osm": true,
+    "started_worker": false,
+    "api_stopped": true,
+    "formal_hashes_unchanged": true,
+    "transport_writes": 0
+  },
+  "routes": [
+    "/workbench",
+    "/leads/overview",
+    "/leads/tasks",
+    "/leads/database",
+    "/leads/map",
+    "/leads/config",
+    "/leads/sources",
+    "/leads/logs",
+    "/customers/overview",
+    "/customers/database",
+    "/customers/follow",
+    "/customers/opps",
+    "/customers/analysis",
+    "/material/overview",
+    "/material/products",
+    "/material/experiments",
+    "/material/files",
+    "/material/plan",
+    "/material/results",
+    "/settings/notifications",
+    "/settings/appearance",
+    "/settings/module/leads",
+    "/settings/account"
+  ],
+  "horizontalOverflow": 0,
+  "newTaskOnlyAt": "/leads/tasks",
+  "checks": {
+    "menu": {
+      "all": [
+        "/leads/overview",
+        "/leads/tasks",
+        "/leads/database",
+        "/leads/map",
+        "/leads/config",
+        "/leads/sources",
+        "/leads/logs",
+        "/customers/overview",
+        "/customers/database",
+        "/customers/follow",
+        "/customers/opps",
+        "/customers/analysis",
+        "/material/overview",
+        "/material/products",
+        "/material/experiments",
+        "/material/files",
+        "/material/plan",
+        "/material/results",
+        "/settings/notifications",
+        "/settings/module/leads",
+        "/settings/appearance"
+      ],
+      "settingsInFooter": true,
+      "accountViaProfile": true,
+      "quickCount": 0,
+      "preferenceEntryCount": 0
+    },
+    "picker-light-1440": {
+      "target": {
+        "value": "new",
+        "label": "待跟进",
+        "index": 1,
+        "initial": ""
+      },
+      "supports": true,
+      "appearance": "base-select",
+      "opened": true,
+      "picker": {
+        "radius": "15px",
+        "background": "rgb(255, 255, 255)"
+      },
+      "theme": "light",
+      "position": {
+        "x": 665.546875,
+        "y": 186.5,
+        "width": 150,
+        "height": 35
+      },
+      "after": "new",
+      "closed": true
+    },
+    "zeroCustomers-1440": {
+      "value": "0",
+      "trackWidth": 462.3046875,
+      "fillWidth": 0,
+      "cssWidth": "0px"
+    },
+    "openCancel-1440/customers/database": true,
+    "rd-1440": {
+      "sameRow": true,
+      "align": true,
+      "cards": [
+        {
+          "label": "产品",
+          "top": 74,
+          "left": 258,
+          "right": 480,
+          "overflow": 0
+        },
+        {
+          "label": "试验记录",
+          "top": 74,
+          "left": 488,
+          "right": 710,
+          "overflow": 0
+        },
+        {
+          "label": "研发文件",
+          "top": 74,
+          "left": 718,
+          "right": 939,
+          "overflow": 0
+        },
+        {
+          "label": "研发计划",
+          "top": 74,
+          "left": 947,
+          "right": 1169,
+          "overflow": 0
+        },
+        {
+          "label": "研发成果",
+          "top": 74,
+          "left": 1177,
+          "right": 1399,
+          "overflow": 0
+        }
+      ],
+      "layout": {
+        "overflow": 0,
+        "row": "221.812px 221.82px 221.82px 221.82px 221.82px"
+      },
+      "spacing": {
+        "mainBottom": 890,
+        "overviewBottom": 867,
+        "bottomGap": 23,
+        "calendarBottomGap": 23,
+        "recentBottomGap": 23,
+        "cardsBottom": 164.6484375,
+        "statsBottom": 164.6484375,
+        "gridTop": 180.6484375,
+        "firstPanelTop": 180.6484375,
+        "gridGap": 16,
+        "visibleGap": 16,
+        "cssGap": "16px",
+        "nextPanelCount": 3,
+        "firstPanelName": "研发进展",
+        "calendarCheck": {
+          "expectedDays": 31,
+          "days": 31,
+          "weekLabels": 7,
+          "monthLabel": "2026 年 12 月",
+          "current": "15",
+          "today": 15,
+          "due": 0,
+          "firstWeekdayColumn": "2",
+          "expectedColumn": 2,
+          "top": 180.6484375,
+          "left": 911.609375,
+          "panelTopDelta": 0,
+          "sideGap": 20,
+          "progressToRecent": 16,
+          "overflow": 0
+        },
+        "check": true
+      }
+    },
+    "rdNavigation-1440": true,
+    "rdNewTrial-1440": true,
+    "reduced-customers": {
+      "glyph": "customers",
+      "reduced": true,
+      "check": true,
+      "rest": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "timeline": {},
+      "count": 67,
+      "magnitude": [
+        0,
+        0
+      ],
+      "distinct": false,
+      "opposite": false,
+      "restored": true,
+      "afterLeave": false,
+      "samples": [
+        {
+          "t": 0,
+          "v": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "t": 53,
+          "v": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "t": 119,
+          "v": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "t": 186,
+          "v": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "t": 253,
+          "v": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "t": 319,
+          "v": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "t": 386,
+          "v": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "t": 453,
+          "v": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "t": 519,
+          "v": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "t": 586,
+          "v": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "t": 653,
+          "v": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "t": 720,
+          "v": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "t": 786,
+          "v": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "t": 853,
+          "v": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "t": 919,
+          "v": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "t": 986,
+          "v": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "t": 1053,
+          "v": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "t": 1086,
+          "v": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        }
+      ]
+    },
+    "reduced-material": {
+      "glyph": "material",
+      "reduced": true,
+      "check": true,
+      "rest": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "timeline": {},
+      "count": 67,
+      "magnitude": [
+        0,
+        0
+      ],
+      "distinct": false,
+      "opposite": false,
+      "restored": true,
+      "afterLeave": false,
+      "samples": [
+        {
+          "t": 0,
+          "v": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "t": 54,
+          "v": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "t": 121,
+          "v": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "t": 188,
+          "v": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "t": 254,
+          "v": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "t": 321,
+          "v": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "t": 387,
+          "v": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "t": 454,
+          "v": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "t": 521,
+          "v": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "t": 587,
+          "v": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "t": 654,
+          "v": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "t": 721,
+          "v": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "t": 787,
+          "v": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "t": 854,
+          "v": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "t": 921,
+          "v": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "t": 987,
+          "v": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "t": 1054,
+          "v": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "t": 1087,
+          "v": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        }
+      ]
+    },
+    "openCancel-1440/settings/account": true,
+    "picker-light-1024": {
+      "target": {
+        "value": "new",
+        "label": "待跟进",
+        "index": 1,
+        "initial": ""
+      },
+      "supports": true,
+      "appearance": "base-select",
+      "opened": true,
+      "picker": {
+        "radius": "15px",
+        "background": "rgb(255, 255, 255)"
+      },
+      "theme": "light",
+      "position": {
+        "x": 566.359375,
+        "y": 178.5,
+        "width": 150,
+        "height": 35
+      },
+      "after": "new",
+      "closed": true
+    },
+    "zeroCustomers-1024": {
+      "value": "0",
+      "trackWidth": 596,
+      "fillWidth": 0,
+      "cssWidth": "0px"
+    },
+    "openCancel-1024/customers/database": true,
+    "rd-1024": {
+      "sameRow": true,
+      "align": true,
+      "cards": [
+        {
+          "label": "产品",
+          "top": 66,
+          "left": 217,
+          "right": 367,
+          "overflow": 0
+        },
+        {
+          "label": "试验记录",
+          "top": 66,
+          "left": 375,
+          "right": 525,
+          "overflow": 0
+        },
+        {
+          "label": "研发文件",
+          "top": 66,
+          "left": 533,
+          "right": 683,
+          "overflow": 0
+        },
+        {
+          "label": "研发计划",
+          "top": 66,
+          "left": 691,
+          "right": 841,
+          "overflow": 0
+        },
+        {
+          "label": "研发成果",
+          "top": 66,
+          "left": 849,
+          "right": 999,
+          "overflow": 0
+        }
+      ],
+      "layout": {
+        "overflow": 0,
+        "row": "150px 150px 150px 150px 150px"
+      },
+      "spacing": {
+        "mainBottom": 693,
+        "overviewBottom": 670,
+        "bottomGap": 23,
+        "calendarBottomGap": 23,
+        "recentBottomGap": 23,
+        "cardsBottom": 145.3984375,
+        "statsBottom": 145.3984375,
+        "gridTop": 161.3984375,
+        "firstPanelTop": 161.3984375,
+        "gridGap": 16,
+        "visibleGap": 16,
+        "cssGap": "16px",
+        "nextPanelCount": 3,
+        "firstPanelName": "研发进展",
+        "calendarCheck": {
+          "expectedDays": 31,
+          "days": 31,
+          "weekLabels": 7,
+          "monthLabel": "2026 年 12 月",
+          "current": "15",
+          "today": 15,
+          "due": 0,
+          "firstWeekdayColumn": "2",
+          "expectedColumn": 2,
+          "top": 161.3984375,
+          "left": 665.2265625,
+          "panelTopDelta": 0,
+          "sideGap": 14.3359375,
+          "progressToRecent": 16,
+          "overflow": 0
+        },
+        "check": true
+      }
+    },
+    "rdNavigation-1024": true,
+    "rdNewTrial-1024": true,
+    "openCancel-1024/settings/account": true,
+    "picker-dark-1024": {
+      "target": {
+        "value": "new",
+        "label": "待跟进",
+        "index": 1,
+        "initial": ""
+      },
+      "supports": true,
+      "appearance": "base-select",
+      "opened": true,
+      "picker": {
+        "radius": "15px",
+        "background": "rgb(34, 37, 41)"
+      },
+      "theme": "dark",
+      "position": {
+        "x": 566.359375,
+        "y": 178.5,
+        "width": 150,
+        "height": 35
+      },
+      "after": "new",
+      "closed": true
+    },
+    "notificationLink": true,
+    "help": true,
+    "refreshRetainsRoute": true,
+    "covered": {
+      "1024": 23,
+      "1440": 23
+    },
+    "actions": {
+      "visible": 132,
+      "disabled": 0,
+      "hit": 132
+    },
+    "maxGap": 10
+  },
+  "motion": {
+    "motion-customers": {
+      "neutral": {
+        "glyph": "customers",
+        "selected": false,
+        "check": true,
+        "mode": false,
+        "badge": {
+          "fill": "rgb(0, 0, 0)",
+          "stroke": "none",
+          "color": "rgb(66, 74, 84)",
+          "fillOpacity": "1",
+          "background": "rgba(0, 0, 0, 0)"
+        },
+        "fg": {
+          "fill": "none",
+          "stroke": "rgb(66, 74, 84)",
+          "color": "rgb(66, 74, 84)",
+          "fillOpacity": "1",
+          "background": "rgba(0, 0, 0, 0)"
+        },
+        "front": {
+          "fill": "none",
+          "stroke": "rgb(66, 74, 84)",
+          "color": "rgb(66, 74, 84)",
+          "fillOpacity": "1",
+          "background": "rgba(0, 0, 0, 0)"
+        },
+        "back": {
+          "fill": "none",
+          "stroke": "rgb(66, 74, 84)",
+          "color": "rgb(66, 74, 84)",
+          "fillOpacity": "1",
+          "background": "rgba(0, 0, 0, 0)"
+        },
+        "vessel": null,
+        "liquid": null
+      },
+      "selected": {
+        "glyph": "customers",
+        "selected": true,
+        "check": true,
+        "mode": true,
+        "badge": {
+          "fill": "rgb(0, 0, 0)",
+          "stroke": "none",
+          "color": "rgb(255, 255, 255)",
+          "fillOpacity": "1",
+          "background": "rgb(10, 95, 54)"
+        },
+        "fg": {
+          "fill": "none",
+          "stroke": "rgb(255, 255, 255)",
+          "color": "rgb(255, 255, 255)",
+          "fillOpacity": "1",
+          "background": "rgba(0, 0, 0, 0)"
+        },
+        "front": {
+          "fill": "rgb(255, 255, 255)",
+          "stroke": "rgb(255, 255, 255)",
+          "color": "rgb(255, 255, 255)",
+          "fillOpacity": "1",
+          "background": "rgba(0, 0, 0, 0)"
+        },
+        "back": {
+          "fill": "rgb(255, 255, 255)",
+          "stroke": "rgb(255, 255, 255)",
+          "color": "rgb(255, 255, 255)",
+          "fillOpacity": "1",
+          "background": "rgba(0, 0, 0, 0)"
+        },
+        "vessel": null,
+        "liquid": null
+      },
+      "details": {
+        "glyph": "customers",
+        "reduced": false,
+        "check": true,
+        "rest": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "timeline": {
+          ".person-back": {
+            "duration": 500,
+            "delay": 0,
+            "keyframes": 4
+          },
+          ".person-front": {
+            "duration": 530,
+            "delay": 64,
+            "keyframes": 4
+          }
+        },
+        "count": 67,
+        "magnitude": [
+          1.548,
+          2
+        ],
+        "distinct": true,
+        "opposite": false,
+        "restored": true,
+        "afterLeave": true,
+        "samples": [
+          {
+            "t": 0,
+            "v": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "t": 54,
+            "v": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                -0.673,
+                -0.336
+              ]
+            ]
+          },
+          {
+            "t": 121,
+            "v": [
+              [
+                0,
+                0.432,
+                -0.516
+              ],
+              [
+                0,
+                -1.835,
+                -0.918
+              ]
+            ]
+          },
+          {
+            "t": 188,
+            "v": [
+              [
+                0,
+                1.171,
+                -1.397
+              ],
+              [
+                0,
+                -1.926,
+                -0.969
+              ]
+            ]
+          },
+          {
+            "t": 254,
+            "v": [
+              [
+                0,
+                1.289,
+                -1.535
+              ],
+              [
+                0,
+                -0.312,
+                -0.282
+              ]
+            ]
+          },
+          {
+            "t": 321,
+            "v": [
+              [
+                0,
+                0.513,
+                -0.46
+              ],
+              [
+                0,
+                0.332,
+                -0.008
+              ]
+            ]
+          },
+          {
+            "t": 388,
+            "v": [
+              [
+                0,
+                0.04,
+                0.194
+              ],
+              [
+                0,
+                0.232,
+                0
+              ]
+            ]
+          },
+          {
+            "t": 454,
+            "v": [
+              [
+                0,
+                0,
+                0.22
+              ],
+              [
+                0,
+                0.029,
+                0
+              ]
+            ]
+          },
+          {
+            "t": 521,
+            "v": [
+              [
+                0,
+                0,
+                0.05
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "t": 588,
+            "v": [
+              [
+                0,
+                0,
+                0.001
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "t": 654,
+            "v": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "t": 721,
+            "v": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "t": 788,
+            "v": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "t": 854,
+            "v": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "t": 921,
+            "v": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "t": 988,
+            "v": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "t": 1054,
+            "v": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "t": 1088,
+            "v": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    "motion-material": {
+      "neutral": {
+        "glyph": "material",
+        "selected": false,
+        "check": true,
+        "mode": false,
+        "badge": {
+          "fill": "rgb(0, 0, 0)",
+          "stroke": "none",
+          "color": "rgb(66, 74, 84)",
+          "fillOpacity": "1",
+          "background": "rgba(0, 0, 0, 0)"
+        },
+        "fg": {
+          "fill": "none",
+          "stroke": "rgb(66, 74, 84)",
+          "color": "rgb(66, 74, 84)",
+          "fillOpacity": "1",
+          "background": "rgba(0, 0, 0, 0)"
+        },
+        "front": null,
+        "back": null,
+        "vessel": {
+          "fill": "none",
+          "stroke": "rgb(66, 74, 84)",
+          "color": "rgb(66, 74, 84)",
+          "fillOpacity": "1",
+          "background": "rgba(0, 0, 0, 0)"
+        },
+        "liquid": {
+          "fill": "rgb(66, 74, 84)",
+          "stroke": "rgb(66, 74, 84)",
+          "color": "rgb(66, 74, 84)",
+          "fillOpacity": "0.28",
+          "background": "rgba(0, 0, 0, 0)"
+        }
+      },
+      "selected": {
+        "glyph": "material",
+        "selected": true,
+        "check": true,
+        "mode": true,
+        "badge": {
+          "fill": "rgb(0, 0, 0)",
+          "stroke": "none",
+          "color": "rgb(255, 255, 255)",
+          "fillOpacity": "1",
+          "background": "rgb(10, 95, 54)"
+        },
+        "fg": {
+          "fill": "none",
+          "stroke": "rgb(255, 255, 255)",
+          "color": "rgb(255, 255, 255)",
+          "fillOpacity": "1",
+          "background": "rgba(0, 0, 0, 0)"
+        },
+        "front": null,
+        "back": null,
+        "vessel": {
+          "fill": "rgb(255, 255, 255)",
+          "stroke": "rgb(255, 255, 255)",
+          "color": "rgb(255, 255, 255)",
+          "fillOpacity": "1",
+          "background": "rgba(0, 0, 0, 0)"
+        },
+        "liquid": {
+          "fill": "rgb(10, 95, 54)",
+          "stroke": "rgb(10, 95, 54)",
+          "color": "rgb(255, 255, 255)",
+          "fillOpacity": "1",
+          "background": "rgba(0, 0, 0, 0)"
+        }
+      },
+      "details": {
+        "glyph": "material",
+        "reduced": false,
+        "check": true,
+        "rest": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "timeline": {
+          ".vessel": {
+            "duration": 680,
+            "delay": 0,
+            "keyframes": 5
+          },
+          ".liquid": {
+            "duration": 825,
+            "delay": 28,
+            "keyframes": 6
+          }
+        },
+        "count": 67,
+        "magnitude": [
+          12.996,
+          15.959
+        ],
+        "distinct": true,
+        "opposite": true,
+        "restored": true,
+        "afterLeave": true,
+        "samples": [
+          {
+            "t": 0,
+            "v": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "t": 58,
+            "v": [
+              [
+                -6.918,
+                0,
+                0
+              ],
+              [
+                3.229,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "t": 125,
+            "v": [
+              [
+                -12.486,
+                0,
+                0
+              ],
+              [
+                13.963,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "t": 191,
+            "v": [
+              [
+                -10.603,
+                0,
+                0
+              ],
+              [
+                15.852,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "t": 258,
+            "v": [
+              [
+                4.726,
+                0,
+                0
+              ],
+              [
+                -1.763,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "t": 325,
+            "v": [
+              [
+                8.975,
+                0,
+                0
+              ],
+              [
+                -11.497,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "t": 391,
+            "v": [
+              [
+                3.127,
+                0,
+                0
+              ],
+              [
+                -7.411,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "t": 458,
+            "v": [
+              [
+                -3.259,
+                0,
+                0
+              ],
+              [
+                4.892,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "t": 525,
+            "v": [
+              [
+                -3.747,
+                0,
+                0
+              ],
+              [
+                6.88,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "t": 591,
+            "v": [
+              [
+                -0.969,
+                0,
+                0
+              ],
+              [
+                0.333,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "t": 658,
+            "v": [
+              [
+                -0.019,
+                0,
+                0
+              ],
+              [
+                -2.867,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "t": 725,
+            "v": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                -2.153,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "t": 791,
+            "v": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                -0.289,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "t": 858,
+            "v": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "t": 925,
+            "v": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "t": 991,
+            "v": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "t": 1058,
+            "v": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "t": 1092,
+            "v": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "desktopTestsPassed": 141,
+  "researchFixtures": "same-day deadlines, month and completion filtering, unknown and empty values, file units, record links",
+  "separateSyntheticBca": {
+    "steps": [
+      "PASS open, cancel and Escape do not create a task",
+      "Global emergency stopped a running task before admission",
+      "Window acknowledged paused then stopped",
+      "Resumed original task from paused state",
+      "PASS picker Escape retains drawer and draft",
+      "UI04 formal 4-field details and history reloaded"
+    ],
+    "result": {
+      "clicks": [
+        {
+          "added": 1,
+          "enriched": 1,
+          "existing": 0,
+          "pending": 0,
+          "requests": 0
+        },
+        {
+          "added": 0,
+          "enriched": 0,
+          "existing": 2,
+          "pending": 0,
+          "requests": 0
+        }
+      ],
+      "unique_enterprises": 2,
+      "formal": 2,
+      "original_identity": true,
+      "external_requests": 0,
+      "synthetic": true
+    }
+  }
+}

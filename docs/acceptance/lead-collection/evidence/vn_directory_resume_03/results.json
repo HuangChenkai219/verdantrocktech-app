@@ -1,0 +1,1157 @@
+{
+  "baseline": {
+    "visible": 66,
+    "identity_digest": "261ac9ee3530733df641fafa683e1106ce28d1939a4749082751e811e87cd99d",
+    "missing": [
+      "asem_12_10",
+      "asem_12_11",
+      "asem_12_12",
+      "asem_41_2",
+      "asem_41_3",
+      "asem_41_4",
+      "asem_41_5",
+      "asem_41_6",
+      "asem_41_7",
+      "asem_41_8",
+      "asem_41_9",
+      "asem_41_10",
+      "asem_41_11",
+      "asem_41_12",
+      "asem_42_2",
+      "asem_42_3",
+      "asem_42_4",
+      "asem_42_5",
+      "asem_42_6",
+      "asem_42_7",
+      "asem_42_8",
+      "asem_42_9",
+      "asem_42_10",
+      "asem_42_11",
+      "asem_42_12",
+      "asem_13_2",
+      "asem_13_3",
+      "asem_13_4",
+      "asem_13_5",
+      "asem_101_2"
+    ]
+  },
+  "first": {
+    "version": "cb83124ab0d77fc66d9b8c4a175474b692871480ab1b09cf315992cf4d74dc3b",
+    "op": "2322e87a-d3d3-4f93-9565-7889170e5a44",
+    "receipt": {
+      "id": "f45f9491-9bc2-47b8-b2a7-cb535ff50e7d",
+      "added": 25,
+      "existing": 66,
+      "enriched": 0,
+      "requests": 30,
+      "failures": 1,
+      "directory_pages": 59,
+      "cached_pages": 29,
+      "pending_pages": 0,
+      "resumed": 30,
+      "notices": 10,
+      "unavailable": {
+        "pdf_ed3576cbfa987f59afa48218": "image_only"
+      },
+      "targets": 91,
+      "writes": 27
+    }
+  },
+  "corrected": {
+    "state": "completed",
+    "error": null,
+    "op": "74499823-fe32-4687-836a-7520c8d867e5",
+    "progress": 21,
+    "all_count": 97,
+    "unique": 97,
+    "stats": {
+      "complete": 97,
+      "phone": 96,
+      "email": 62,
+      "industry": {
+        "预制混凝土": 48,
+        "水泥": 26,
+        "砂浆与水泥基建材": 6,
+        "管桩与离心制品": 4,
+        "商品混凝土": 13
+      }
+    },
+    "new_stats": {
+      "complete": 32,
+      "phone": 32,
+      "email": 24,
+      "industry": {
+        "预制混凝土": 21,
+        "水泥": 5,
+        "砂浆与水泥基建材": 4,
+        "管桩与离心制品": 2
+      }
+    },
+    "digest": "95bf3cbd04941230c0557ac099366ec5ecb697b4d96ed8d18f05632f78f7de52",
+    "baseline": "261ac9ee3530733df641fafa683e1106ce28d1939a4749082751e811e87cd99d",
+    "preserved": 65,
+    "database": 100,
+    "commits": 5,
+    "readback": true,
+    "build": "7c2a4e43ee17d73ce814017f331723deb77454d9946c00b12cd7acaf306390c0",
+    "allowed": "2027-03-16T04:12:31.898599+00:00",
+    "ledger": [
+      [
+        816,
+        "asem_12_10",
+        "ok",
+        0
+      ],
+      [
+        817,
+        "asem_12_11",
+        "ok",
+        0
+      ],
+      [
+        818,
+        "asem_12_12",
+        "ok",
+        0
+      ],
+      [
+        819,
+        "asem_41_2",
+        "ok",
+        0
+      ],
+      [
+        820,
+        "asem_41_3",
+        "ok",
+        0
+      ],
+      [
+        821,
+        "asem_41_4",
+        "ok",
+        0
+      ],
+      [
+        822,
+        "asem_41_5",
+        "ok",
+        0
+      ],
+      [
+        823,
+        "asem_41_6",
+        "ok",
+        0
+      ],
+      [
+        824,
+        "asem_41_7",
+        "ok",
+        0
+      ],
+      [
+        825,
+        "asem_41_8",
+        "ok",
+        0
+      ],
+      [
+        826,
+        "asem_41_9",
+        "ok",
+        0
+      ],
+      [
+        827,
+        "asem_41_10",
+        "ok",
+        0
+      ],
+      [
+        828,
+        "asem_41_11",
+        "ok",
+        0
+      ],
+      [
+        829,
+        "asem_41_12",
+        "ok",
+        0
+      ],
+      [
+        830,
+        "asem_42_2",
+        "ok",
+        0
+      ],
+      [
+        831,
+        "asem_42_3",
+        "ok",
+        0
+      ],
+      [
+        832,
+        "asem_42_4",
+        "ok",
+        0
+      ],
+      [
+        833,
+        "asem_42_5",
+        "ok",
+        0
+      ],
+      [
+        834,
+        "asem_42_6",
+        "ok",
+        0
+      ],
+      [
+        835,
+        "asem_42_7",
+        "ok",
+        0
+      ],
+      [
+        836,
+        "asem_42_8",
+        "ok",
+        0
+      ],
+      [
+        837,
+        "asem_42_9",
+        "ok",
+        0
+      ],
+      [
+        838,
+        "asem_42_10",
+        "ok",
+        0
+      ],
+      [
+        839,
+        "asem_42_11",
+        "ok",
+        0
+      ],
+      [
+        840,
+        "asem_42_12",
+        "ok",
+        0
+      ],
+      [
+        841,
+        "asem_13_2",
+        "ok",
+        0
+      ],
+      [
+        842,
+        "asem_13_3",
+        "ok",
+        0
+      ],
+      [
+        843,
+        "asem_13_4",
+        "ok",
+        0
+      ],
+      [
+        844,
+        "asem_13_5",
+        "ok",
+        0
+      ],
+      [
+        845,
+        "asem_101_2",
+        "ok",
+        0
+      ]
+    ],
+    "pending": [
+      [
+        792,
+        "reserved"
+      ]
+    ],
+    "receipts": [
+      [
+        "asem_12_10",
+        816,
+        200,
+        "b2dfc37c98fb9ae5a437be3e91492d711e85221acb8aae8535d8c02a4c36e815"
+      ],
+      [
+        "asem_12_11",
+        817,
+        200,
+        "8e0ba60ef09eb0d8ac31d0aa433277298316af91f92284777c64d7255534a7f6"
+      ],
+      [
+        "asem_12_12",
+        818,
+        200,
+        "684d2c43b5979562cb0b987a8a070386f7ba1426690ec572a341cde889c45504"
+      ],
+      [
+        "asem_41_2",
+        819,
+        200,
+        "d2301d09c365d8f8fb1825f80853f184ab4d575f1481611d035cad22a15e54ec"
+      ],
+      [
+        "asem_41_3",
+        820,
+        200,
+        "c94d1336e4519463127469bb2ace89c1a9cde2aa58265694a9cb46a20728f662"
+      ],
+      [
+        "asem_41_4",
+        821,
+        200,
+        "cd3e6b4855d5e2325bc15657c818b45d45e083a1175c7f0d14181b8584ca23e0"
+      ],
+      [
+        "asem_41_5",
+        822,
+        200,
+        "b8836f8469ad8c0026694dc209f248c775c09bfc8cdbe59b7c61cc04af5c7410"
+      ],
+      [
+        "asem_41_6",
+        823,
+        200,
+        "06baa8b85ebd415ef15c8e27bfb7526e4009f3c12829558353a95a8d5043cd3b"
+      ],
+      [
+        "asem_41_7",
+        824,
+        200,
+        "1078016610862bfaef2ae893aa46f1eb18966ca1d49e029cd0a67192830065a3"
+      ],
+      [
+        "asem_41_8",
+        825,
+        200,
+        "2705f68d9c47f24d5d042270b934e752381b6132c3fb4b5c340850aea174559a"
+      ],
+      [
+        "asem_41_9",
+        826,
+        200,
+        "c03fa20f4ad3665250f54e2a9ed4b7a9fac68b2a8d4d1bbb28f1b60a1965a899"
+      ],
+      [
+        "asem_41_10",
+        827,
+        200,
+        "6f19d8b95b763de823d4ffb3eebc6792c13274b2ed0d735a1b642e8d249eaa55"
+      ],
+      [
+        "asem_41_11",
+        828,
+        200,
+        "81e0a47076ef2c722268cb3aa17b01f721a060847f64af6c92afe3d0c7fa05b9"
+      ],
+      [
+        "asem_41_12",
+        829,
+        200,
+        "7f77c2f2339d1bdd01fe1ce6c522f081efc1683eb30d05b98f973af152b8f164"
+      ],
+      [
+        "asem_42_2",
+        830,
+        200,
+        "cfdf1e385293e6556dec29de6f22fa0d119e2c66f6e6ff5aa23c4f437c751828"
+      ],
+      [
+        "asem_42_3",
+        831,
+        200,
+        "0c252491845bbd7469003480b1312196d5681fbd990522e6007cd3b122fab9fd"
+      ],
+      [
+        "asem_42_4",
+        832,
+        200,
+        "cdadf42d48780171ba1a7e8d3d6b6fc317e0b2275aa8977ad414f46c37ca409e"
+      ],
+      [
+        "asem_42_5",
+        833,
+        200,
+        "5a2a70c889b4f27947e92a3a65912aaa92ae71d37ef4b465cd5d5f211f5af7b5"
+      ],
+      [
+        "asem_42_6",
+        834,
+        200,
+        "16cd71530408af273b1fb0c5f0ea5f36314034c6ab3385e1c111b1fe23941548"
+      ],
+      [
+        "asem_42_7",
+        835,
+        200,
+        "4bce0929620c5f034bd3f4fcff52d8d9e39bac4c24424f27dfd246526a6e336a"
+      ],
+      [
+        "asem_42_8",
+        836,
+        200,
+        "a7bd0371d9b19e092e9c5840571ee1a84124fe6c7bd52cfbc70d46fa4cf59620"
+      ],
+      [
+        "asem_42_9",
+        837,
+        200,
+        "3411d2190b2ec677f7b37bb4951bc17cee3a7ae8f12fa9c2e5149e976e131a07"
+      ],
+      [
+        "asem_42_10",
+        838,
+        200,
+        "eb11bb9848f4e12043037e5523b72a76b018de187e5effd4990669f57ae16912"
+      ],
+      [
+        "asem_42_11",
+        839,
+        200,
+        "9f1873daa8881c121e3b7c4a5d15191b492d4dfb8861bf480839be3e6a0cee0e"
+      ],
+      [
+        "asem_42_12",
+        840,
+        200,
+        "36cb66c61299128cc32460a47558f6774fe3002672c17131bff395870b430c83"
+      ],
+      [
+        "asem_13_2",
+        841,
+        200,
+        "b2b5fa651e6683d071cc3f6ebee4c844f9fa2e2da2459357bb10b48849a908da"
+      ],
+      [
+        "asem_13_3",
+        842,
+        200,
+        "a04d8ac6d6fd6981db2f3b51f26b1ce1ca5c2bda3c3d530dddb608a3f863f774"
+      ],
+      [
+        "asem_13_4",
+        843,
+        200,
+        "cfbc4b11abacb1ecfba50411633de64913b99e93672c6fbfa63ec38b0f256c7d"
+      ],
+      [
+        "asem_13_5",
+        844,
+        200,
+        "046c90802935ee187cfba2453e558b58ca156d39be732f4c2b7be21e5eb21035"
+      ],
+      [
+        "asem_101_2",
+        845,
+        200,
+        "e6f2520f4db3f55ff48510ce6be95251c3db52f32c348bdec5dbefcee99596c9"
+      ]
+    ],
+    "unknown": [],
+    "extra_calls": [],
+    "directory": {
+      "asem": {
+        "records": 10,
+        "unrelated_or_trade": 5,
+        "usage": 764,
+        "eligible": 5,
+        "url": "https://asemconnectvietnam.gov.vn/Business.aspx?ID1=1&ZID1=0&nhomnganh_id=104",
+        "unique": 5,
+        "first_seen": 0,
+        "repeated": 0
+      },
+      "asem_216_1": {
+        "records": 10,
+        "unrelated_or_trade": 5,
+        "usage": 793,
+        "eligible": 5,
+        "url": "https://asemconnectvietnam.gov.vn/Business.aspx?nhomnganh_id=216&ID1=1&ZID1=0",
+        "unique": 5,
+        "first_seen": 0,
+        "repeated": 0
+      },
+      "asem_256_1": {
+        "records": 10,
+        "unrelated_or_trade": 6,
+        "usage": 794,
+        "eligible": 4,
+        "url": "https://asemconnectvietnam.gov.vn/Business.aspx?nhomnganh_id=256&ID1=1&ZID1=0",
+        "unique": 4,
+        "first_seen": 1,
+        "repeated": 2
+      },
+      "asem_71_1": {
+        "records": 10,
+        "unrelated_or_trade": 9,
+        "usage": 795,
+        "eligible": 1,
+        "url": "https://asemconnectvietnam.gov.vn/Business.aspx?nhomnganh_id=71&ID1=1&ZID1=0",
+        "unique": 1,
+        "first_seen": 0,
+        "repeated": 0
+      },
+      "asem_102_1": {
+        "records": 10,
+        "unrelated_or_trade": 9,
+        "usage": 796,
+        "eligible": 1,
+        "url": "https://asemconnectvietnam.gov.vn/Business.aspx?nhomnganh_id=102&ID1=1&ZID1=0",
+        "unique": 1,
+        "first_seen": 0,
+        "repeated": 0
+      },
+      "asem_266_1": {
+        "records": 10,
+        "unrelated_or_trade": 10,
+        "usage": 800,
+        "eligible": 0,
+        "url": "https://asemconnectvietnam.gov.vn/Business.aspx?nhomnganh_id=266&ID1=1&ZID1=0",
+        "unique": 0,
+        "first_seen": 0,
+        "repeated": 0
+      },
+      "asem_12_1": {
+        "records": 10,
+        "unrelated_or_trade": 10,
+        "usage": 801,
+        "eligible": 0,
+        "url": "https://asemconnectvietnam.gov.vn/Business.aspx?nhomnganh_id=12&ID1=1&ZID1=0",
+        "unique": 0,
+        "first_seen": 0,
+        "repeated": 0
+      },
+      "asem_257_1": {
+        "records": 10,
+        "unrelated_or_trade": 10,
+        "usage": 802,
+        "eligible": 0,
+        "url": "https://asemconnectvietnam.gov.vn/Business.aspx?nhomnganh_id=257&ID1=1&ZID1=0",
+        "unique": 0,
+        "first_seen": 0,
+        "repeated": 0
+      },
+      "asem_129_1": {
+        "records": 10,
+        "unrelated_or_trade": 9,
+        "usage": 803,
+        "eligible": 1,
+        "url": "https://asemconnectvietnam.gov.vn/Business.aspx?nhomnganh_id=129&ID1=1&ZID1=0",
+        "unique": 1,
+        "first_seen": 0,
+        "repeated": 1
+      },
+      "asem_41_1": {
+        "records": 10,
+        "unrelated_or_trade": 9,
+        "usage": 804,
+        "eligible": 1,
+        "url": "https://asemconnectvietnam.gov.vn/Business.aspx?nhomnganh_id=41&ID1=1&ZID1=0",
+        "unique": 1,
+        "first_seen": 0,
+        "repeated": 1
+      },
+      "asem_42_1": {
+        "records": 10,
+        "unrelated_or_trade": 9,
+        "usage": 805,
+        "eligible": 1,
+        "url": "https://asemconnectvietnam.gov.vn/Business.aspx?nhomnganh_id=42&ID1=1&ZID1=0",
+        "unique": 1,
+        "first_seen": 0,
+        "repeated": 0
+      },
+      "asem_13_1": {
+        "records": 10,
+        "unrelated_or_trade": 10,
+        "usage": 806,
+        "eligible": 0,
+        "url": "https://asemconnectvietnam.gov.vn/Business.aspx?nhomnganh_id=13&ID1=1&ZID1=0",
+        "unique": 0,
+        "first_seen": 0,
+        "repeated": 0
+      },
+      "asem_101_1": {
+        "records": 10,
+        "unrelated_or_trade": 10,
+        "usage": 807,
+        "eligible": 0,
+        "url": "https://asemconnectvietnam.gov.vn/Business.aspx?nhomnganh_id=101&ID1=1&ZID1=0",
+        "unique": 0,
+        "first_seen": 0,
+        "repeated": 0
+      },
+      "asem_105_1": {
+        "records": 10,
+        "incomplete": 1,
+        "unrelated_or_trade": 1,
+        "usage": 769,
+        "eligible": 8,
+        "url": "https://asemconnectvietnam.gov.vn/Business.aspx?nhomnganh_id=105&ID1=1&ZID1=0",
+        "unique": 8,
+        "first_seen": 0,
+        "repeated": 3
+      },
+      "asem_104_2": {
+        "records": 10,
+        "unrelated_or_trade": 6,
+        "usage": 770,
+        "eligible": 4,
+        "url": "https://asemconnectvietnam.gov.vn/Business.aspx?ZID1=0&ID1=1&pagenum=2&Nhomnganh_id=104&DropDownLstBo_ID=0&DropDown_TCT_ID=0&DropDownLHDN_ID=0&DropDownHHoi_ID=0&tinhtp=0&key=",
+        "unique": 4,
+        "first_seen": 1,
+        "repeated": 0
+      },
+      "asem_104_3": {
+        "records": 10,
+        "unrelated_or_trade": 2,
+        "usage": 771,
+        "eligible": 8,
+        "url": "https://asemconnectvietnam.gov.vn/Business.aspx?ZID1=0&ID1=1&pagenum=3&Nhomnganh_id=104&DropDownLstBo_ID=0&DropDown_TCT_ID=0&DropDownLHDN_ID=0&DropDownHHoi_ID=0&tinhtp=0&key=",
+        "unique": 8,
+        "first_seen": 0,
+        "repeated": 0
+      },
+      "asem_104_4": {
+        "records": 1,
+        "incomplete": 1,
+        "usage": 772,
+        "eligible": 0,
+        "url": "https://asemconnectvietnam.gov.vn/Business.aspx?ZID1=0&ID1=1&pagenum=4&Nhomnganh_id=104&DropDownLstBo_ID=0&DropDown_TCT_ID=0&DropDownLHDN_ID=0&DropDownHHoi_ID=0&tinhtp=0&key=",
+        "unique": 0,
+        "first_seen": 0,
+        "repeated": 0
+      },
+      "asem_71_2": {
+        "records": 10,
+        "unrelated_or_trade": 10,
+        "usage": 797,
+        "eligible": 0,
+        "url": "https://asemconnectvietnam.gov.vn/Business.aspx?ZID1=0&ID1=1&pagenum=2&Nhomnganh_id=71&DropDownLstBo_ID=0&DropDown_TCT_ID=0&DropDownLHDN_ID=0&DropDownHHoi_ID=0&tinhtp=0&key=",
+        "unique": 0,
+        "first_seen": 0,
+        "repeated": 0
+      },
+      "asem_71_3": {
+        "records": 10,
+        "unrelated_or_trade": 7,
+        "usage": 798,
+        "eligible": 3,
+        "url": "https://asemconnectvietnam.gov.vn/Business.aspx?ZID1=0&ID1=1&pagenum=3&Nhomnganh_id=71&DropDownLstBo_ID=0&DropDown_TCT_ID=0&DropDownLHDN_ID=0&DropDownHHoi_ID=0&tinhtp=0&key=",
+        "unique": 3,
+        "first_seen": 0,
+        "repeated": 1
+      },
+      "asem_71_4": {
+        "records": 10,
+        "unrelated_or_trade": 10,
+        "usage": 799,
+        "eligible": 0,
+        "url": "https://asemconnectvietnam.gov.vn/Business.aspx?ZID1=0&ID1=1&pagenum=4&Nhomnganh_id=71&DropDownLstBo_ID=0&DropDown_TCT_ID=0&DropDownLHDN_ID=0&DropDownHHoi_ID=0&tinhtp=0&key=",
+        "unique": 0,
+        "first_seen": 0,
+        "repeated": 0
+      },
+      "asem_12_2": {
+        "records": 10,
+        "unrelated_or_trade": 9,
+        "usage": 808,
+        "eligible": 1,
+        "url": "https://asemconnectvietnam.gov.vn/Business.aspx?ZID1=0&ID1=1&pagenum=2&Nhomnganh_id=12&DropDownLstBo_ID=0&DropDown_TCT_ID=0&DropDownLHDN_ID=0&DropDownHHoi_ID=0&tinhtp=0&key=",
+        "unique": 1,
+        "first_seen": 0,
+        "repeated": 0
+      },
+      "asem_12_3": {
+        "records": 10,
+        "unrelated_or_trade": 10,
+        "usage": 809,
+        "eligible": 0,
+        "url": "https://asemconnectvietnam.gov.vn/Business.aspx?ZID1=0&ID1=1&pagenum=3&Nhomnganh_id=12&DropDownLstBo_ID=0&DropDown_TCT_ID=0&DropDownLHDN_ID=0&DropDownHHoi_ID=0&tinhtp=0&key=",
+        "unique": 0,
+        "first_seen": 0,
+        "repeated": 0
+      },
+      "asem_12_4": {
+        "records": 10,
+        "unrelated_or_trade": 9,
+        "usage": 810,
+        "eligible": 1,
+        "url": "https://asemconnectvietnam.gov.vn/Business.aspx?ZID1=0&ID1=1&pagenum=4&Nhomnganh_id=12&DropDownLstBo_ID=0&DropDown_TCT_ID=0&DropDownLHDN_ID=0&DropDownHHoi_ID=0&tinhtp=0&key=",
+        "unique": 1,
+        "first_seen": 0,
+        "repeated": 0
+      },
+      "asem_12_5": {
+        "records": 10,
+        "unrelated_or_trade": 10,
+        "usage": 811,
+        "eligible": 0,
+        "url": "https://asemconnectvietnam.gov.vn/Business.aspx?ZID1=0&ID1=1&pagenum=5&Nhomnganh_id=12&DropDownLstBo_ID=0&DropDown_TCT_ID=0&DropDownLHDN_ID=0&DropDownHHoi_ID=0&tinhtp=0&key=",
+        "unique": 0,
+        "first_seen": 0,
+        "repeated": 0
+      },
+      "asem_12_6": {
+        "records": 10,
+        "unrelated_or_trade": 10,
+        "usage": 812,
+        "eligible": 0,
+        "url": "https://asemconnectvietnam.gov.vn/Business.aspx?ZID1=0&ID1=1&pagenum=6&Nhomnganh_id=12&DropDownLstBo_ID=0&DropDown_TCT_ID=0&DropDownLHDN_ID=0&DropDownHHoi_ID=0&tinhtp=0&key=",
+        "unique": 0,
+        "first_seen": 0,
+        "repeated": 0
+      },
+      "asem_12_7": {
+        "records": 10,
+        "unrelated_or_trade": 9,
+        "usage": 813,
+        "eligible": 1,
+        "url": "https://asemconnectvietnam.gov.vn/Business.aspx?ZID1=0&ID1=1&pagenum=7&Nhomnganh_id=12&DropDownLstBo_ID=0&DropDown_TCT_ID=0&DropDownLHDN_ID=0&DropDownHHoi_ID=0&tinhtp=0&key=",
+        "unique": 1,
+        "first_seen": 0,
+        "repeated": 0
+      },
+      "asem_12_8": {
+        "records": 10,
+        "unrelated_or_trade": 10,
+        "usage": 814,
+        "eligible": 0,
+        "url": "https://asemconnectvietnam.gov.vn/Business.aspx?ZID1=0&ID1=1&pagenum=8&Nhomnganh_id=12&DropDownLstBo_ID=0&DropDown_TCT_ID=0&DropDownLHDN_ID=0&DropDownHHoi_ID=0&tinhtp=0&key=",
+        "unique": 0,
+        "first_seen": 0,
+        "repeated": 0
+      },
+      "asem_12_9": {
+        "records": 10,
+        "unrelated_or_trade": 9,
+        "usage": 815,
+        "eligible": 1,
+        "url": "https://asemconnectvietnam.gov.vn/Business.aspx?ZID1=0&ID1=1&pagenum=9&Nhomnganh_id=12&DropDownLstBo_ID=0&DropDown_TCT_ID=0&DropDownLHDN_ID=0&DropDownHHoi_ID=0&tinhtp=0&key=",
+        "unique": 1,
+        "first_seen": 1,
+        "repeated": 0
+      },
+      "asem_12_10": {
+        "records": 10,
+        "unrelated_or_trade": 9,
+        "usage": 816,
+        "eligible": 1,
+        "url": "https://asemconnectvietnam.gov.vn/Business.aspx?ZID1=0&ID1=1&pagenum=10&Nhomnganh_id=12&DropDownLstBo_ID=0&DropDown_TCT_ID=0&DropDownLHDN_ID=0&DropDownHHoi_ID=0&tinhtp=0&key=",
+        "unique": 1,
+        "first_seen": 0,
+        "repeated": 0
+      },
+      "asem_12_11": {
+        "records": 10,
+        "unrelated_or_trade": 10,
+        "usage": 817,
+        "eligible": 0,
+        "url": "https://asemconnectvietnam.gov.vn/Business.aspx?ZID1=0&ID1=1&pagenum=11&Nhomnganh_id=12&DropDownLstBo_ID=0&DropDown_TCT_ID=0&DropDownLHDN_ID=0&DropDownHHoi_ID=0&tinhtp=0&key=",
+        "unique": 0,
+        "first_seen": 0,
+        "repeated": 0
+      },
+      "asem_12_12": {
+        "records": 10,
+        "unrelated_or_trade": 7,
+        "usage": 818,
+        "eligible": 3,
+        "url": "https://asemconnectvietnam.gov.vn/Business.aspx?ZID1=0&ID1=1&pagenum=12&Nhomnganh_id=12&DropDownLstBo_ID=0&DropDown_TCT_ID=0&DropDownLHDN_ID=0&DropDownHHoi_ID=0&tinhtp=0&key=",
+        "unique": 3,
+        "first_seen": 0,
+        "repeated": 0
+      },
+      "asem_41_2": {
+        "records": 10,
+        "unrelated_or_trade": 8,
+        "usage": 819,
+        "eligible": 2,
+        "url": "https://asemconnectvietnam.gov.vn/Business.aspx?ZID1=0&ID1=1&pagenum=2&Nhomnganh_id=41&DropDownLstBo_ID=0&DropDown_TCT_ID=0&DropDownLHDN_ID=0&DropDownHHoi_ID=0&tinhtp=0&key=",
+        "unique": 2,
+        "first_seen": 0,
+        "repeated": 0
+      },
+      "asem_41_3": {
+        "records": 10,
+        "unrelated_or_trade": 9,
+        "usage": 820,
+        "eligible": 1,
+        "url": "https://asemconnectvietnam.gov.vn/Business.aspx?ZID1=0&ID1=1&pagenum=3&Nhomnganh_id=41&DropDownLstBo_ID=0&DropDown_TCT_ID=0&DropDownLHDN_ID=0&DropDownHHoi_ID=0&tinhtp=0&key=",
+        "unique": 1,
+        "first_seen": 1,
+        "repeated": 0
+      },
+      "asem_41_4": {
+        "records": 10,
+        "unrelated_or_trade": 9,
+        "usage": 821,
+        "eligible": 1,
+        "url": "https://asemconnectvietnam.gov.vn/Business.aspx?ZID1=0&ID1=1&pagenum=4&Nhomnganh_id=41&DropDownLstBo_ID=0&DropDown_TCT_ID=0&DropDownLHDN_ID=0&DropDownHHoi_ID=0&tinhtp=0&key=",
+        "unique": 1,
+        "first_seen": 1,
+        "repeated": 0
+      },
+      "asem_41_5": {
+        "records": 10,
+        "unrelated_or_trade": 8,
+        "usage": 822,
+        "eligible": 2,
+        "url": "https://asemconnectvietnam.gov.vn/Business.aspx?ZID1=0&ID1=1&pagenum=5&Nhomnganh_id=41&DropDownLstBo_ID=0&DropDown_TCT_ID=0&DropDownLHDN_ID=0&DropDownHHoi_ID=0&tinhtp=0&key=",
+        "unique": 2,
+        "first_seen": 0,
+        "repeated": 1
+      },
+      "asem_41_6": {
+        "records": 10,
+        "unrelated_or_trade": 10,
+        "usage": 823,
+        "eligible": 0,
+        "url": "https://asemconnectvietnam.gov.vn/Business.aspx?ZID1=0&ID1=1&pagenum=6&Nhomnganh_id=41&DropDownLstBo_ID=0&DropDown_TCT_ID=0&DropDownLHDN_ID=0&DropDownHHoi_ID=0&tinhtp=0&key=",
+        "unique": 0,
+        "first_seen": 0,
+        "repeated": 0
+      },
+      "asem_41_7": {
+        "records": 10,
+        "unrelated_or_trade": 9,
+        "usage": 824,
+        "eligible": 1,
+        "url": "https://asemconnectvietnam.gov.vn/Business.aspx?ZID1=0&ID1=1&pagenum=7&Nhomnganh_id=41&DropDownLstBo_ID=0&DropDown_TCT_ID=0&DropDownLHDN_ID=0&DropDownHHoi_ID=0&tinhtp=0&key=",
+        "unique": 1,
+        "first_seen": 0,
+        "repeated": 0
+      },
+      "asem_41_8": {
+        "records": 10,
+        "unrelated_or_trade": 8,
+        "usage": 825,
+        "eligible": 2,
+        "url": "https://asemconnectvietnam.gov.vn/Business.aspx?ZID1=0&ID1=1&pagenum=8&Nhomnganh_id=41&DropDownLstBo_ID=0&DropDown_TCT_ID=0&DropDownLHDN_ID=0&DropDownHHoi_ID=0&tinhtp=0&key=",
+        "unique": 2,
+        "first_seen": 1,
+        "repeated": 0
+      },
+      "asem_41_9": {
+        "records": 10,
+        "unrelated_or_trade": 9,
+        "usage": 826,
+        "eligible": 1,
+        "url": "https://asemconnectvietnam.gov.vn/Business.aspx?ZID1=0&ID1=1&pagenum=9&Nhomnganh_id=41&DropDownLstBo_ID=0&DropDown_TCT_ID=0&DropDownLHDN_ID=0&DropDownHHoi_ID=0&tinhtp=0&key=",
+        "unique": 1,
+        "first_seen": 0,
+        "repeated": 0
+      },
+      "asem_41_10": {
+        "records": 10,
+        "unrelated_or_trade": 9,
+        "usage": 827,
+        "eligible": 1,
+        "url": "https://asemconnectvietnam.gov.vn/Business.aspx?ZID1=0&ID1=1&pagenum=10&Nhomnganh_id=41&DropDownLstBo_ID=0&DropDown_TCT_ID=0&DropDownLHDN_ID=0&DropDownHHoi_ID=0&tinhtp=0&key=",
+        "unique": 1,
+        "first_seen": 0,
+        "repeated": 0
+      },
+      "asem_41_11": {
+        "records": 10,
+        "unrelated_or_trade": 7,
+        "usage": 828,
+        "eligible": 3,
+        "url": "https://asemconnectvietnam.gov.vn/Business.aspx?ZID1=0&ID1=1&pagenum=11&Nhomnganh_id=41&DropDownLstBo_ID=0&DropDown_TCT_ID=0&DropDownLHDN_ID=0&DropDownHHoi_ID=0&tinhtp=0&key=",
+        "unique": 3,
+        "first_seen": 0,
+        "repeated": 0
+      },
+      "asem_41_12": {
+        "records": 10,
+        "unrelated_or_trade": 10,
+        "usage": 829,
+        "eligible": 0,
+        "url": "https://asemconnectvietnam.gov.vn/Business.aspx?ZID1=0&ID1=1&pagenum=12&Nhomnganh_id=41&DropDownLstBo_ID=0&DropDown_TCT_ID=0&DropDownLHDN_ID=0&DropDownHHoi_ID=0&tinhtp=0&key=",
+        "unique": 0,
+        "first_seen": 0,
+        "repeated": 0
+      },
+      "asem_42_2": {
+        "records": 10,
+        "unrelated_or_trade": 9,
+        "usage": 830,
+        "eligible": 1,
+        "url": "https://asemconnectvietnam.gov.vn/Business.aspx?ZID1=0&ID1=1&pagenum=2&Nhomnganh_id=42&DropDownLstBo_ID=0&DropDown_TCT_ID=0&DropDownLHDN_ID=0&DropDownHHoi_ID=0&tinhtp=0&key=",
+        "unique": 1,
+        "first_seen": 0,
+        "repeated": 1
+      },
+      "asem_42_3": {
+        "records": 10,
+        "unrelated_or_trade": 10,
+        "usage": 831,
+        "eligible": 0,
+        "url": "https://asemconnectvietnam.gov.vn/Business.aspx?ZID1=0&ID1=1&pagenum=3&Nhomnganh_id=42&DropDownLstBo_ID=0&DropDown_TCT_ID=0&DropDownLHDN_ID=0&DropDownHHoi_ID=0&tinhtp=0&key=",
+        "unique": 0,
+        "first_seen": 0,
+        "repeated": 0
+      },
+      "asem_42_4": {
+        "records": 10,
+        "unrelated_or_trade": 10,
+        "usage": 832,
+        "eligible": 0,
+        "url": "https://asemconnectvietnam.gov.vn/Business.aspx?ZID1=0&ID1=1&pagenum=4&Nhomnganh_id=42&DropDownLstBo_ID=0&DropDown_TCT_ID=0&DropDownLHDN_ID=0&DropDownHHoi_ID=0&tinhtp=0&key=",
+        "unique": 0,
+        "first_seen": 0,
+        "repeated": 0
+      },
+      "asem_42_5": {
+        "records": 10,
+        "unrelated_or_trade": 8,
+        "usage": 833,
+        "eligible": 2,
+        "url": "https://asemconnectvietnam.gov.vn/Business.aspx?ZID1=0&ID1=1&pagenum=5&Nhomnganh_id=42&DropDownLstBo_ID=0&DropDown_TCT_ID=0&DropDownLHDN_ID=0&DropDownHHoi_ID=0&tinhtp=0&key=",
+        "unique": 2,
+        "first_seen": 1,
+        "repeated": 0
+      },
+      "asem_42_6": {
+        "records": 10,
+        "unrelated_or_trade": 8,
+        "usage": 834,
+        "eligible": 2,
+        "url": "https://asemconnectvietnam.gov.vn/Business.aspx?ZID1=0&ID1=1&pagenum=6&Nhomnganh_id=42&DropDownLstBo_ID=0&DropDown_TCT_ID=0&DropDownLHDN_ID=0&DropDownHHoi_ID=0&tinhtp=0&key=",
+        "unique": 2,
+        "first_seen": 0,
+        "repeated": 0
+      },
+      "asem_42_7": {
+        "records": 10,
+        "unrelated_or_trade": 7,
+        "usage": 835,
+        "eligible": 3,
+        "url": "https://asemconnectvietnam.gov.vn/Business.aspx?ZID1=0&ID1=1&pagenum=7&Nhomnganh_id=42&DropDownLstBo_ID=0&DropDown_TCT_ID=0&DropDownLHDN_ID=0&DropDownHHoi_ID=0&tinhtp=0&key=",
+        "unique": 3,
+        "first_seen": 2,
+        "repeated": 0
+      },
+      "asem_42_8": {
+        "records": 10,
+        "unrelated_or_trade": 10,
+        "usage": 836,
+        "eligible": 0,
+        "url": "https://asemconnectvietnam.gov.vn/Business.aspx?ZID1=0&ID1=1&pagenum=8&Nhomnganh_id=42&DropDownLstBo_ID=0&DropDown_TCT_ID=0&DropDownLHDN_ID=0&DropDownHHoi_ID=0&tinhtp=0&key=",
+        "unique": 0,
+        "first_seen": 0,
+        "repeated": 0
+      },
+      "asem_42_9": {
+        "records": 10,
+        "unrelated_or_trade": 9,
+        "usage": 837,
+        "eligible": 1,
+        "url": "https://asemconnectvietnam.gov.vn/Business.aspx?ZID1=0&ID1=1&pagenum=9&Nhomnganh_id=42&DropDownLstBo_ID=0&DropDown_TCT_ID=0&DropDownLHDN_ID=0&DropDownHHoi_ID=0&tinhtp=0&key=",
+        "unique": 1,
+        "first_seen": 0,
+        "repeated": 0
+      },
+      "asem_42_10": {
+        "records": 10,
+        "unrelated_or_trade": 10,
+        "usage": 838,
+        "eligible": 0,
+        "url": "https://asemconnectvietnam.gov.vn/Business.aspx?ZID1=0&ID1=1&pagenum=10&Nhomnganh_id=42&DropDownLstBo_ID=0&DropDown_TCT_ID=0&DropDownLHDN_ID=0&DropDownHHoi_ID=0&tinhtp=0&key=",
+        "unique": 0,
+        "first_seen": 0,
+        "repeated": 0
+      },
+      "asem_42_11": {
+        "records": 10,
+        "unrelated_or_trade": 9,
+        "usage": 839,
+        "eligible": 1,
+        "url": "https://asemconnectvietnam.gov.vn/Business.aspx?ZID1=0&ID1=1&pagenum=11&Nhomnganh_id=42&DropDownLstBo_ID=0&DropDown_TCT_ID=0&DropDownLHDN_ID=0&DropDownHHoi_ID=0&tinhtp=0&key=",
+        "unique": 1,
+        "first_seen": 0,
+        "repeated": 0
+      },
+      "asem_42_12": {
+        "records": 10,
+        "unrelated_or_trade": 9,
+        "usage": 840,
+        "eligible": 1,
+        "url": "https://asemconnectvietnam.gov.vn/Business.aspx?ZID1=0&ID1=1&pagenum=12&Nhomnganh_id=42&DropDownLstBo_ID=0&DropDown_TCT_ID=0&DropDownLHDN_ID=0&DropDownHHoi_ID=0&tinhtp=0&key=",
+        "unique": 1,
+        "first_seen": 0,
+        "repeated": 0
+      },
+      "asem_13_2": {
+        "records": 10,
+        "unrelated_or_trade": 9,
+        "usage": 841,
+        "eligible": 1,
+        "url": "https://asemconnectvietnam.gov.vn/Business.aspx?ZID1=0&ID1=1&pagenum=2&Nhomnganh_id=13&DropDownLstBo_ID=0&DropDown_TCT_ID=0&DropDownLHDN_ID=0&DropDownHHoi_ID=0&tinhtp=0&key=",
+        "unique": 1,
+        "first_seen": 0,
+        "repeated": 0
+      },
+      "asem_13_3": {
+        "records": 10,
+        "unrelated_or_trade": 10,
+        "usage": 842,
+        "eligible": 0,
+        "url": "https://asemconnectvietnam.gov.vn/Business.aspx?ZID1=0&ID1=1&pagenum=3&Nhomnganh_id=13&DropDownLstBo_ID=0&DropDown_TCT_ID=0&DropDownLHDN_ID=0&DropDownHHoi_ID=0&tinhtp=0&key=",
+        "unique": 0,
+        "first_seen": 0,
+        "repeated": 0
+      },
+      "asem_13_4": {
+        "records": 10,
+        "unrelated_or_trade": 9,
+        "usage": 843,
+        "eligible": 1,
+        "url": "https://asemconnectvietnam.gov.vn/Business.aspx?ZID1=0&ID1=1&pagenum=4&Nhomnganh_id=13&DropDownLstBo_ID=0&DropDown_TCT_ID=0&DropDownLHDN_ID=0&DropDownHHoi_ID=0&tinhtp=0&key=",
+        "unique": 1,
+        "first_seen": 0,
+        "repeated": 0
+      },
+      "asem_13_5": {
+        "records": 10,
+        "unrelated_or_trade": 10,
+        "usage": 844,
+        "eligible": 0,
+        "url": "https://asemconnectvietnam.gov.vn/Business.aspx?ZID1=0&ID1=1&pagenum=5&Nhomnganh_id=13&DropDownLstBo_ID=0&DropDown_TCT_ID=0&DropDownLHDN_ID=0&DropDownHHoi_ID=0&tinhtp=0&key=",
+        "unique": 0,
+        "first_seen": 0,
+        "repeated": 0
+      },
+      "asem_101_2": {
+        "records": 10,
+        "unrelated_or_trade": 10,
+        "usage": 845,
+        "eligible": 0,
+        "url": "https://asemconnectvietnam.gov.vn/Business.aspx?ZID1=0&ID1=1&pagenum=2&Nhomnganh_id=101&DropDownLstBo_ID=0&DropDown_TCT_ID=0&DropDownLHDN_ID=0&DropDownHHoi_ID=0&tinhtp=0&key=",
+        "unique": 0,
+        "first_seen": 0,
+        "repeated": 0
+      },
+      "asem_105_2": {
+        "records": 10,
+        "unrelated_or_trade": 1,
+        "usage": 773,
+        "eligible": 9,
+        "url": "https://asemconnectvietnam.gov.vn/Business.aspx?ZID1=0&ID1=1&pagenum=2&Nhomnganh_id=105&DropDownLstBo_ID=0&DropDown_TCT_ID=0&DropDownLHDN_ID=0&DropDownHHoi_ID=0&tinhtp=0&key=",
+        "unique": 9,
+        "first_seen": 0,
+        "repeated": 0
+      }
+    },
+    "receipt": {
+      "id": "81a35b8c-460d-4e40-98e7-8aeb6d15ada4",
+      "added": 9,
+      "existing": 88,
+      "enriched": 0,
+      "requests": 0,
+      "failures": 1,
+      "held": 3,
+      "directory_pages": 59,
+      "cached_pages": 59,
+      "pending_pages": 0,
+      "resumed": 0,
+      "notices": 10,
+      "unavailable": {
+        "pdf_ed3576cbfa987f59afa48218": "image_only"
+      },
+      "targets": 97,
+      "writes": 21
+    },
+    "held_baseline": 1,
+    "held_additions": 2,
+    "preserved_in_storage": 66,
+    "new_by_first_source": {
+      "12": 5,
+      "13": 2,
+      "41": 13,
+      "42": 10,
+      "104": 1,
+      "256": 1
+    },
+    "all_revisions": [
+      [
+        9,
+        0,
+        21,
+        3
+      ],
+      [
+        25,
+        0,
+        27,
+        null
+      ],
+      [
+        12,
+        0,
+        16,
+        null
+      ]
+    ]
+  },
+  "replay": {
+    "version": "7c2a4e43ee17d73ce814017f331723deb77454d9946c00b12cd7acaf306390c0",
+    "op": "58a4f0ed-76ee-45a7-ab1b-5c5f10d98767",
+    "receipt": {
+      "id": "73f76a74-9e5b-4a08-8fd8-974d8b650c82",
+      "added": 0,
+      "existing": 97,
+      "enriched": 0,
+      "requests": 0,
+      "failures": 1,
+      "held": 0,
+      "directory_pages": 59,
+      "cached_pages": 59,
+      "pending_pages": 0,
+      "resumed": 0,
+      "notices": 10,
+      "unavailable": {
+        "pdf_ed3576cbfa987f59afa48218": "image_only"
+      },
+      "targets": 97,
+      "writes": 0
+    },
+    "same_ids_revisions": true,
+    "commits": 5,
+    "ledger_end": 845
+  },
+  "new_by_page": {
+    "12": 4,
+    "13": 2,
+    "41": 13,
+    "42": 10,
+    "101": 0
+  },
+  "extra_from_cache": [
+    "asem_12_9",
+    "asem_104_2",
+    "asem_256_1"
+  ],
+  "windows": {
+    "total": 97,
+    "scope": "vn"
+  },
+  "offline_tests": 29
+}

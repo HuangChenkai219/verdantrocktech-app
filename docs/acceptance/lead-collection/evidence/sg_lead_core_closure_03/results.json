@@ -1,0 +1,25 @@
+{
+  "task": "SG-LEAD-CORE-CLOSURE-03",
+  "desktop": "r30",
+  "sha256": "af26242a65c24ac20c36426af0546b8390809c2083b0e4da17e966a54ae75ed0",
+  "isolated_windows": {
+    "schedule": "controlled UTC clock, test Owner boundary and synthetic upstream transports",
+    "receipts": {"sg_acra": 1, "overture": 1},
+    "duplicate_runs": 0,
+    "disabled_runs": 0,
+    "emergency_stop_inflight": true,
+    "gate_persisted_after_restart": true,
+    "authorized_reopen": true,
+    "pause_resume_stop": true,
+    "python_regression_passed": 83
+  },
+  "dev_local_read_only": {
+    "can_stop": true, "can_reopen": false, "gate_changed": false,
+    "formal": 68, "prospect": 67, "converted": 1, "complete_profile": 67,
+    "identity_sha256": "9d194d9549c7ee07ba9ce0db30372bd1066b72c5630e6535a362b94497b97c28",
+    "ledger": 565, "external_pending": 4
+  },
+  "live_schedule_enabled_by_test": false,
+  "live_external_fetch_tested": false,
+  "purchase_cost": 0
+}

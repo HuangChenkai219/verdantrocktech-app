@@ -1,0 +1,529 @@
+{
+  "version": "r68",
+  "profile": "DEV_LOCAL_NORMAL",
+  "desktop_sha256": "8c4077e2644abe928e996f068b489619fb5fc572ffaa4c48412d16b80a87a3a0",
+  "all": {
+    "total": 893,
+    "baseline": 272,
+    "qualified": 313,
+    "delta": 41,
+    "remaining": 580,
+    "coarse_only": 93,
+    "no_point": 487
+  },
+  "networks": [
+    "guangdong",
+    "malaysia",
+    "vietnam"
+  ],
+  "countries": {
+    "SG": {
+      "total": 70,
+      "baseline": 64,
+      "qualified": 66,
+      "delta": 2,
+      "remaining": 4,
+      "coarse_only": 1,
+      "no_point": 3
+    },
+    "MY": {
+      "total": 352,
+      "baseline": 117,
+      "qualified": 129,
+      "delta": 12,
+      "remaining": 223,
+      "coarse_only": 24,
+      "no_point": 199
+    },
+    "VN": {
+      "total": 138,
+      "baseline": 25,
+      "qualified": 41,
+      "delta": 16,
+      "remaining": 97,
+      "coarse_only": 5,
+      "no_point": 92
+    },
+    "CN": {
+      "total": 333,
+      "baseline": 66,
+      "qualified": 77,
+      "delta": 11,
+      "remaining": 256,
+      "coarse_only": 63,
+      "no_point": 193
+    }
+  },
+  "cities": {
+    "中山市": {
+      "total": 39,
+      "baseline": 8,
+      "qualified": 10,
+      "delta": 2,
+      "remaining": 29,
+      "coarse_only": 10,
+      "no_point": 19
+    },
+    "佛山市": {
+      "total": 29,
+      "baseline": 7,
+      "qualified": 7,
+      "delta": 0,
+      "remaining": 22,
+      "coarse_only": 6,
+      "no_point": 16
+    },
+    "广州市": {
+      "total": 96,
+      "baseline": 24,
+      "qualified": 27,
+      "delta": 3,
+      "remaining": 69,
+      "coarse_only": 18,
+      "no_point": 51
+    },
+    "深圳市": {
+      "total": 54,
+      "baseline": 19,
+      "qualified": 20,
+      "delta": 1,
+      "remaining": 34,
+      "coarse_only": 14,
+      "no_point": 20
+    },
+    "湛江市": {
+      "total": 78,
+      "baseline": 3,
+      "qualified": 6,
+      "delta": 3,
+      "remaining": 72,
+      "coarse_only": 13,
+      "no_point": 59
+    },
+    "珠海市": {
+      "total": 25,
+      "baseline": 5,
+      "qualified": 7,
+      "delta": 2,
+      "remaining": 18,
+      "coarse_only": 1,
+      "no_point": 17
+    },
+    "阳江市": {
+      "total": 12,
+      "baseline": 0,
+      "qualified": 0,
+      "delta": 0,
+      "remaining": 12,
+      "coarse_only": 1,
+      "no_point": 11
+    }
+  },
+  "formal_ids_and_address_keys_unchanged": true,
+  "old_qualified_points_unchanged": 272,
+  "preview_equals_live": true,
+  "grade": {
+    "address": 56,
+    "road": 238,
+    "building": 19
+  },
+  "new_by_cue": {
+    "site_road": 13,
+    "bounded_road": 25,
+    "junction": 1,
+    "neighbourhood_road": 2
+  },
+  "new_address_keys_on_readback": 0,
+  "formal_history": {
+    "formal_lead_admission": 72,
+    "formal_lead_admission_cn": 333,
+    "formal_lead_admission_my": 353,
+    "formal_lead_admission_vn": 141
+  },
+  "date": "2026-12-22",
+  "baseline": "r67-baseline.json",
+  "road_grade_version": "road-grade-v1",
+  "new_points": 28,
+  "upgraded_existing_points": 13,
+  "all_points": 406,
+  "road_checks": {
+    "gaps": {
+      "no_road_token": 275,
+      "no_local_alias_hit": 156,
+      "ambiguous_or_outside_constraints": 126,
+      "insufficient_area": 23
+    },
+    "by_country": {
+      "CN": {
+        "no_road_token": 137,
+        "no_local_alias_hit": 65,
+        "ambiguous_or_outside_constraints": 54
+      },
+      "MY": {
+        "no_local_alias_hit": 85,
+        "ambiguous_or_outside_constraints": 50,
+        "no_road_token": 65,
+        "insufficient_area": 23
+      },
+      "SG": {
+        "no_local_alias_hit": 4
+      },
+      "VN": {
+        "no_road_token": 73,
+        "ambiguous_or_outside_constraints": 22,
+        "no_local_alias_hit": 2
+      }
+    },
+    "checked": 313,
+    "verified_aliases": 41,
+    "source_attributes": {
+      "ref": 4,
+      "name": 35,
+      "name:vi": 2
+    },
+    "road_spans_m": {
+      "le_3000": 45,
+      "le_500": 116,
+      "le_1500": 56,
+      "gt_3000": 21
+    }
+  },
+  "native": {
+    "launch_health_s": 6.13,
+    "window_s": 7.96,
+    "api_rss_at_window_mib": 178,
+    "first_map_read_s": 23.763,
+    "second_map_read_s": 3.76,
+    "first_reconciliation_address_keys": 894,
+    "road_filter_count": 313,
+    "popup_for_new_road": true,
+    "display": [
+      {
+        "market": "CN",
+        "type": "company_to_company",
+        "km": 4.03,
+        "minutes": 5,
+        "steps": 10,
+        "step_focus": true,
+        "replan": true,
+        "nearby": true
+      },
+      {
+        "market": "CN",
+        "type": "picked_start_to_company",
+        "km": 3.83,
+        "minutes": 4,
+        "steps": 7
+      },
+      {
+        "market": "SG",
+        "type": "company_to_company",
+        "km": 24.2,
+        "minutes": 23,
+        "steps": 19,
+        "nearby": true
+      },
+      {
+        "market": "SG",
+        "type": "reverse",
+        "km": 23.2,
+        "minutes": 21,
+        "steps": 11
+      }
+    ],
+    "clear_verified": true,
+    "post_clear_filter_reset": true,
+    "qr_rendered": [
+      "amap",
+      "google"
+    ],
+    "mobile_scan": "not_tested",
+    "road_trip": "not_tested"
+  },
+  "qr_offline_encode_decode": [
+    {
+      "market": "CN",
+      "provider": "amap",
+      "nearby": true,
+      "qr_round_trip": true,
+      "target_matches": true,
+      "modules_including_margin": 49,
+      "path": "/marker"
+    },
+    {
+      "market": "SG",
+      "provider": "google",
+      "nearby": true,
+      "qr_round_trip": true,
+      "target_matches": true,
+      "modules_including_margin": 49,
+      "path": "/maps/dir/"
+    }
+  ],
+  "local_driver": {
+    "version": "3.9.3",
+    "pbf_pilot": {
+      "market": "CN",
+      "ways": 6617,
+      "restrictions": 230,
+      "pbf_bytes": 410997,
+      "tiles": 6,
+      "tiles_build_s": 11.4
+    },
+    "independent_actor_checks": {
+      "guangdong": {
+        "first_in_process_ms": 639,
+        "actor_ms": 88,
+        "route_ms": 469,
+        "repeated_route_ms": 11,
+        "by_market": {
+          "CN": {
+            "checked": 77,
+            "within_450m": 77,
+            "within_50m": 76,
+            "new_within_450m": 11
+          }
+        }
+      },
+      "malaysia": {
+        "first_in_process_ms": 552,
+        "actor_ms": 59,
+        "route_ms": 493,
+        "repeated_route_ms": 340,
+        "by_market": {
+          "MY": {
+            "checked": 129,
+            "within_450m": 129,
+            "within_50m": 127,
+            "new_within_450m": 12
+          },
+          "SG": {
+            "checked": 66,
+            "within_450m": 66,
+            "within_50m": 62,
+            "new_within_450m": 2
+          }
+        }
+      },
+      "vietnam": {
+        "first_in_process_ms": 389,
+        "actor_ms": 101,
+        "route_ms": 288,
+        "repeated_route_ms": 17,
+        "by_market": {
+          "VN": {
+            "checked": 41,
+            "within_450m": 41,
+            "within_50m": 41,
+            "new_within_450m": 16
+          }
+        }
+      }
+    },
+    "api_checks": {
+      "routes": [
+        {
+          "market": "CN",
+          "points": 54,
+          "steps": 10,
+          "request_ms": 3342,
+          "server_rss_mib": 373.9,
+          "metres": 4026,
+          "seconds": 304,
+          "offsets": [
+            0,
+            0
+          ],
+          "load_ms": 0,
+          "route_ms": 15
+        },
+        {
+          "market": "CN",
+          "points": 1322,
+          "steps": 13,
+          "request_ms": 2855,
+          "server_rss_mib": 405.8,
+          "metres": 132618,
+          "seconds": 4921,
+          "offsets": [
+            0,
+            0
+          ],
+          "load_ms": 0,
+          "route_ms": 124
+        },
+        {
+          "market": "SG",
+          "points": 607,
+          "steps": 19,
+          "request_ms": 1081,
+          "server_rss_mib": 407.8,
+          "metres": 24206,
+          "seconds": 1380,
+          "offsets": [
+            31,
+            0
+          ],
+          "load_ms": 0,
+          "route_ms": 253
+        },
+        {
+          "market": "SG",
+          "points": 463,
+          "steps": 11,
+          "request_ms": 1367,
+          "server_rss_mib": 406.5,
+          "metres": 23185,
+          "seconds": 1237,
+          "offsets": [
+            0,
+            31
+          ],
+          "load_ms": 0,
+          "route_ms": 331
+        },
+        {
+          "market": "MY",
+          "points": 782,
+          "steps": 20,
+          "request_ms": 4037,
+          "server_rss_mib": 506.2,
+          "metres": 53893,
+          "seconds": 2527,
+          "offsets": [
+            0,
+            0
+          ],
+          "load_ms": 0,
+          "route_ms": 431
+        },
+        {
+          "market": "MY",
+          "points": 782,
+          "steps": 20,
+          "request_ms": 8510,
+          "server_rss_mib": 508.9,
+          "metres": 53893,
+          "seconds": 2527,
+          "offsets": [
+            0,
+            0
+          ],
+          "load_ms": 0,
+          "route_ms": 129
+        },
+        {
+          "market": "VN",
+          "points": 42,
+          "steps": 7,
+          "request_ms": 3301,
+          "server_rss_mib": 565.5,
+          "metres": 1472,
+          "seconds": 113,
+          "offsets": [
+            36,
+            29
+          ],
+          "load_ms": 63,
+          "route_ms": 260
+        },
+        {
+          "market": "VN",
+          "points": 609,
+          "steps": 12,
+          "request_ms": 2306,
+          "server_rss_mib": 595.4,
+          "metres": 95801,
+          "seconds": 3639,
+          "offsets": [
+            0,
+            0
+          ],
+          "load_ms": 0,
+          "route_ms": 200
+        },
+        {
+          "market": "CN",
+          "points": 54,
+          "steps": 10,
+          "request_ms": 3427,
+          "server_rss_mib": 463.2,
+          "metres": 4026,
+          "seconds": 304,
+          "offsets": [
+            0,
+            0
+          ],
+          "load_ms": 67,
+          "route_ms": 156
+        }
+      ],
+      "errors": [
+        "separate_route_networks",
+        "route_endpoints_equal",
+        "outside_route_area",
+        "revision_conflict"
+      ],
+      "repeat_identical": true
+    }
+  },
+  "resources": {
+    "groups": {
+      "guangdong": {
+        "tiles": 382,
+        "graph_bytes": 309028319,
+        "road_index_bytes": 36638720,
+        "builder": {
+          "seconds": 215.12,
+          "peak_rss_bytes": 1038565376
+        },
+        "admin": {
+          "seconds": 6.64,
+          "peak_rss_bytes": 611004416
+        }
+      },
+      "malaysia": {
+        "tiles": 744,
+        "graph_bytes": 695885044,
+        "road_index_bytes": 37036032,
+        "builder": {
+          "seconds": 388.89,
+          "peak_rss_bytes": 2016419840
+        },
+        "admin": {
+          "seconds": 10.85,
+          "peak_rss_bytes": 595914752
+        }
+      },
+      "vietnam": {
+        "tiles": 734,
+        "graph_bytes": 1183722486,
+        "road_index_bytes": 22884352,
+        "builder": {
+          "seconds": 587.93,
+          "peak_rss_bytes": 2844463104
+        },
+        "admin": {
+          "seconds": 16.06,
+          "peak_rss_bytes": 583966720
+        }
+      }
+    },
+    "temporary_builds": 0,
+    "api_rss_mib": 466.3,
+    "api_rss_peak_mib": 610,
+    "desktop_rss_mib": 48.3,
+    "desktop_children_rss_mib": 469.3,
+    "desktop_exe_bytes": 21245440,
+    "graph_and_road_index_bytes": 2285194953
+  },
+  "tests": {
+    "python": 41,
+    "node": 19,
+    "rust": 4,
+    "windows_native_build": true
+  },
+  "external_lead_submissions": 0,
+  "incremental_ledger_requests": 0,
+  "purchases_cny": 0
+}

@@ -1,0 +1,280 @@
+{
+  "as_of": "2026-12-16T00:26:00+08:00",
+  "build": "r38",
+  "before": {
+    "formal_MY": 21,
+    "stored_SG": 68,
+    "displayed_SG": 67,
+    "excluded": {
+      "state": "converted",
+      "complete_profile_admission": false,
+      "admitted_at": "2026-12-04T09:10:08.338921+00:00"
+    }
+  },
+  "first": {
+    "operation_id": "2d1a8529-da48-48df-9131-0f468094e831",
+    "state": "completed",
+    "rows": 23,
+    "result": {
+      "id": "554d7b41-5a01-41e6-9755-196739c65add",
+      "added": 21,
+      "enriched": 0,
+      "existing": 2,
+      "entries": 894,
+      "expired": 858,
+      "products": 1023,
+      "ambiguous_manufacturer": 1,
+      "other_product": 2,
+      "eligible_records": 33,
+      "targets": 23,
+      "requests": 0,
+      "visited": 894,
+      "partial": false,
+      "remaining": 0,
+      "cached": 1,
+      "evidence_writes": 23,
+      "matched": 2
+    },
+    "error": null,
+    "synthetic": false
+  },
+  "repeat": {
+    "operation_id": "23ed2e8b-7c74-4071-851d-6e4f6d88f989",
+    "state": "completed",
+    "rows": 23,
+    "result": {
+      "id": "e7abcccd-0f8c-4667-abed-c5a1fc99f39a",
+      "added": 0,
+      "enriched": 0,
+      "existing": 23,
+      "entries": 894,
+      "expired": 858,
+      "products": 1023,
+      "ambiguous_manufacturer": 1,
+      "other_product": 2,
+      "eligible_records": 33,
+      "targets": 23,
+      "requests": 0,
+      "visited": 894,
+      "partial": false,
+      "remaining": 0,
+      "cached": 1,
+      "evidence_writes": 0,
+      "matched": 2
+    },
+    "error": null,
+    "synthetic": false
+  },
+  "after": {
+    "desktop": "fe223f111f1c4023c776a42f37625a0734817ad6f3c4239dcdb29b959a91d2b2",
+    "country": "MY",
+    "myhijau": {
+      "count": 21,
+      "unique": 21,
+      "complete": 21,
+      "phone": 21,
+      "email": 21,
+      "industries": {
+        "管桩": 2,
+        "预制混凝土": 10,
+        "低碳混凝土": 3,
+        "商品混凝土": 3,
+        "水泥": 2,
+        "胶凝材料": 1
+      }
+    },
+    "cidb": {
+      "count": 23,
+      "unique": 23,
+      "complete": 23,
+      "phone": 23,
+      "email": 23,
+      "industries": {
+        "商品混凝土": 19,
+        "管桩": 1,
+        "预制混凝土": 2,
+        "水泥": 1
+      }
+    },
+    "new": {
+      "count": 21,
+      "unique": 21,
+      "complete": 21,
+      "phone": 21,
+      "email": 21,
+      "industries": {
+        "商品混凝土": 17,
+        "管桩": 1,
+        "预制混凝土": 2,
+        "水泥": 1
+      }
+    },
+    "combined": {
+      "count": 42,
+      "unique": 42,
+      "complete": 42,
+      "phone": 42,
+      "email": 42,
+      "industries": {
+        "管桩": 3,
+        "预制混凝土": 12,
+        "低碳混凝土": 3,
+        "商品混凝土": 20,
+        "水泥": 3,
+        "胶凝材料": 1
+      }
+    },
+    "readback": true,
+    "pps": 31,
+    "myhijau_daily": 180,
+    "cidb_daily": 180,
+    "expires": {
+      "2026-12-30": 3,
+      "2026-12-21": 3,
+      "2026-12-22": 1,
+      "2026-12-25": 2,
+      "2026-12-17": 2,
+      "2026-12-29": 7,
+      "2026-12-23": 1,
+      "2026-12-26": 1,
+      "2026-12-19": 1
+    },
+    "ledger": [
+      [
+        "cidb",
+        "book",
+        "ok",
+        1,
+        0,
+        706,
+        706
+      ],
+      [
+        "cidb",
+        "check",
+        "network_error",
+        1,
+        0,
+        709,
+        709
+      ],
+      [
+        "cidb",
+        "local",
+        "network_error",
+        2,
+        0,
+        707,
+        710
+      ],
+      [
+        "cidb",
+        "online",
+        "network_error",
+        2,
+        0,
+        708,
+        711
+      ],
+      [
+        "myhijau",
+        "directory",
+        "http_error",
+        1,
+        0,
+        599,
+        599
+      ],
+      [
+        "myhijau",
+        "directory",
+        "ok",
+        86,
+        0,
+        597,
+        705
+      ],
+      [
+        "myhijau",
+        "product_detail",
+        "ok",
+        22,
+        0,
+        600,
+        677
+      ]
+    ],
+    "myhijau_used": 140,
+    "historical_pending": 4,
+    "formal_my": 42,
+    "unique_formal_my": 42,
+    "cidb_proofs": 23,
+    "cidb_commits": [
+      {
+        "id": "554d7b41-5a01-41e6-9755-196739c65add",
+        "added": 21,
+        "enriched": 0,
+        "existing": 2,
+        "entries": 894,
+        "expired": 858,
+        "products": 1023,
+        "ambiguous_manufacturer": 1,
+        "other_product": 2,
+        "eligible_records": 33,
+        "targets": 23,
+        "requests": 0,
+        "visited": 894,
+        "partial": false,
+        "remaining": 0,
+        "cached": 1,
+        "evidence_writes": 23,
+        "matched": 2
+      }
+    ],
+    "book": [
+      [
+        706,
+        200,
+        44870369,
+        "74ba0b1016dda650e5808987639a37245e49d6c558e96553ff18c987e3b6ecb1"
+      ]
+    ],
+    "sg_identity": "9d194d9549c7ee07ba9ce0db30372bd1066b72c5630e6535a362b94497b97c28",
+    "sg_stored": 68,
+    "sg_profile": 67,
+    "myhijau_receipts": [
+      [
+        200,
+        108
+      ],
+      [
+        404,
+        1
+      ]
+    ]
+  },
+  "register": {
+    "pages": 532,
+    "selected_pages": 133,
+    "unique_pps": 30,
+    "company_pps_pairs": 31,
+    "distinct_pps_product_certificate_pairs": 34,
+    "shared_pps_with_separate_listings": 1,
+    "other_historical_name_match_among_additions": 1
+  },
+  "windows": {
+    "malaysia": 42,
+    "all": 109,
+    "pile_search_results": 1,
+    "detail_contact_both": true,
+    "detail_product": "Precast Pretensioned Spun Concrete Piles",
+    "detail_expiry": "2026-12-30"
+  },
+  "isolated": {
+    "external_requests": 0,
+    "add": 1,
+    "fill": 1,
+    "repeat_existing": 2,
+    "repeat_evidence_writes": 0
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "task": "LEAD-MAP-05",
+  "date": "2026-12-23",
+  "method": "Windows 正常工作区原生界面与本机只读核对。仅保留汇总，不记录个人位置、企业标识、原始坐标或导航链接。",
+  "baseline": {
+    "build": "r71",
+    "existing_amap": true,
+    "extra_click_required": true,
+    "baidu": false
+  },
+  "desktop": {
+    "build": "r72",
+    "profile": "DEV_LOCAL_NORMAL",
+    "sha256": "245c6d97e85967cdcd1d22ba01b4809936b13b006c6f24549b05e7718a71b78f",
+    "single_window": true,
+    "visible": 893,
+    "road_or_better": 364,
+    "cn_navigation": {
+      "both_before_planning": true,
+      "from_pin": true,
+      "from_detail": true,
+      "from_result": true,
+      "amap_decode": true,
+      "baidu_decode": true,
+      "matched_selected_wgs84": true,
+      "distance_to_matched_road_m": 0.09,
+      "gate_verified": false
+    },
+    "local_place_search": {
+      "hotel_by_name": true,
+      "hotel_by_full_address": true,
+      "office": true,
+      "industrial_park_and_stop_distinct": true,
+      "preview_before_assignment": true
+    },
+    "cn_visit": {
+      "origin": "public_hotel",
+      "km": 10.5,
+      "minutes": 8,
+      "steps_zh": 7,
+      "road_offsets_m": [
+        7,
+        0
+      ],
+      "whole_route": true,
+      "detail_fills_destination": true
+    },
+    "device": {
+      "prompt": true,
+      "initial": "timeout_during_consent",
+      "fix_observed": false
+    },
+    "map_pick_after_timeout": {
+      "km": 6.89,
+      "minutes": 6,
+      "steps_zh": 7
+    },
+    "sg_visit": {
+      "origin": "enterprise",
+      "km": 24.8,
+      "minutes": 24,
+      "steps_zh": 13,
+      "google_qr_decode": true
+    },
+    "configuration": {
+      "navigation_grants_visible": 2,
+      "changes": 105,
+      "generic": 9
+    }
+  },
+  "phone": {
+    "google": "user_verified_success",
+    "amap": "pending_user_scan",
+    "baidu": "pending_user_scan"
+  },
+  "verified_unchanged": {
+    "formal_identity_address_history": {
+      "count": 899,
+      "digest_equal": true
+    },
+    "worker_history": {
+      "count": 104,
+      "digest_equal": true
+    },
+    "usage": {
+      "count": 966,
+      "digest_equal": true
+    }
+  },
+  "new_external_lead_or_map_requests": 0,
+  "purchase_cost": 0,
+  "regression": {
+    "python": 49,
+    "node": 17,
+    "rust": 18,
+    "synthetic_browser": {
+      "location_success": true,
+      "permission_denied": true,
+      "manually_select": true,
+      "confirm_unlocated": true,
+      "no_external_requests": true
+    }
+  },
+  "followup": {
+    "build": "r73",
+    "sha256": "d0c5fc1750ceee3e59b627391f4e6e2352a58f4221b8fb6466ee7f12d84dcc52",
+    "built": true,
+    "simulated_consent_delay_s": 17,
+    "delayed_fix_handled": true,
+    "cancel_ignores_late_fix": true,
+    "reset_clears_search": true,
+    "normal_desktop_verified": true,
+    "device_location": "user_allowed_timeout_no_fix",
+    "fallback_hotel": {
+      "km": 10.5,
+      "minutes": 8,
+      "steps_zh": 7
+    },
+    "cn_both_decoded_before_route": true,
+    "reset_empty_inputs": true,
+    "active_page": "/leads/map",
+    "normal_counts_checked": true
+  }
+}

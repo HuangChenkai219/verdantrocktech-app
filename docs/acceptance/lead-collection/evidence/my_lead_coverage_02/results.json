@@ -1,0 +1,711 @@
+{
+  "first": {
+    "cidb": {
+      "operation_id": "2655697e-fd2b-4d78-94c4-2fe4cfc909e3",
+      "state": "completed",
+      "rows": 335,
+      "result": {
+        "id": "de22c1d6-253a-42f1-be18-b55a58ebbb8a",
+        "added": 296,
+        "enriched": 0,
+        "existing": 39,
+        "non_local_or_unknown": 68,
+        "entries": 1051,
+        "other_product": 64,
+        "targets": 335,
+        "eligible_records": 912,
+        "expired": 1014,
+        "products": 1196,
+        "ambiguous_manufacturer": 7,
+        "unknown_dates": 1,
+        "overlap": 51,
+        "editions": {
+          "2024": {
+            "entries": 148,
+            "expired": 147,
+            "products": 164,
+            "non_local_or_unknown": 28,
+            "other_product": 5,
+            "unknown_dates": 1,
+            "eligible_records": 115,
+            "targets": 72,
+            "by_section": {
+              "CEMENT": {
+                "records": 19,
+                "eligible": 0
+              },
+              "FIBRE CEMENT FLAT SHEET": {
+                "records": 8,
+                "eligible": 0
+              },
+              "INDUSTRIALISED BUILDING SYSTEM": {
+                "records": 15,
+                "eligible": 10
+              },
+              "PRECAST CONCRETE": {
+                "records": 7,
+                "eligible": 7
+              },
+              "READY MIX CONCRETE": {
+                "records": 99,
+                "eligible": 98
+              }
+            }
+          },
+          "2025": {
+            "entries": 903,
+            "expired": 867,
+            "products": 1032,
+            "non_local_or_unknown": 40,
+            "other_product": 59,
+            "ambiguous_manufacturer": 7,
+            "eligible_records": 797,
+            "targets": 314,
+            "by_section": {
+              "CEMENT": {
+                "records": 40,
+                "eligible": 28
+              },
+              "FIBRE CEMENT FLAT SHEET": {
+                "records": 9,
+                "eligible": 2
+              },
+              "INDUSTRIALISED BUILDING SYSTEM": {
+                "records": 128,
+                "eligible": 50
+              },
+              "PRECAST CONCRETE PILES": {
+                "records": 66,
+                "eligible": 66
+              },
+              "READY MIX CONCRETE": {
+                "records": 660,
+                "eligible": 651
+              }
+            }
+          }
+        },
+        "requests": 0,
+        "visited": 1051,
+        "partial": false,
+        "remaining": 0,
+        "cached": 1,
+        "evidence_writes": 335,
+        "matched": 18
+      },
+      "error": null,
+      "synthetic": false
+    },
+    "cream": {
+      "operation_id": "99878680-aaf6-43c8-bb2d-2c2a7efedd82",
+      "state": "completed",
+      "rows": 83,
+      "result": {
+        "id": "e5ec8f70-772e-4d2e-b002-a79ebf8786eb",
+        "added": 1,
+        "enriched": 0,
+        "existing": 82,
+        "requests": 0,
+        "entries": 234,
+        "matched": 79,
+        "unmatched": 22,
+        "websites": 6,
+        "evidence_writes": 83,
+        "failures": []
+      },
+      "error": null,
+      "synthetic": false
+    },
+    "myhijau": {
+      "operation_id": "75178562-731b-4066-9d43-c5c30ca08319",
+      "state": "blocked",
+      "rows": 1,
+      "result": null,
+      "error": "unsafe_resume",
+      "synthetic": false
+    }
+  },
+  "repeat": {
+    "cidb": {
+      "operation_id": "c0c99f54-6723-4761-9d7e-a2ba0478d684",
+      "state": "completed",
+      "rows": 335,
+      "result": {
+        "id": "3082265f-adf5-4879-987b-4f276c4017f4",
+        "added": 0,
+        "enriched": 0,
+        "existing": 335,
+        "non_local_or_unknown": 68,
+        "entries": 1051,
+        "other_product": 64,
+        "targets": 335,
+        "eligible_records": 912,
+        "expired": 1014,
+        "products": 1196,
+        "ambiguous_manufacturer": 7,
+        "unknown_dates": 1,
+        "overlap": 51,
+        "editions": {
+          "2024": {
+            "entries": 148,
+            "expired": 147,
+            "products": 164,
+            "non_local_or_unknown": 28,
+            "other_product": 5,
+            "unknown_dates": 1,
+            "eligible_records": 115,
+            "targets": 72,
+            "by_section": {
+              "CEMENT": {
+                "records": 19,
+                "eligible": 0
+              },
+              "FIBRE CEMENT FLAT SHEET": {
+                "records": 8,
+                "eligible": 0
+              },
+              "INDUSTRIALISED BUILDING SYSTEM": {
+                "records": 15,
+                "eligible": 10
+              },
+              "PRECAST CONCRETE": {
+                "records": 7,
+                "eligible": 7
+              },
+              "READY MIX CONCRETE": {
+                "records": 99,
+                "eligible": 98
+              }
+            }
+          },
+          "2025": {
+            "entries": 903,
+            "expired": 867,
+            "products": 1032,
+            "non_local_or_unknown": 40,
+            "other_product": 59,
+            "ambiguous_manufacturer": 7,
+            "eligible_records": 797,
+            "targets": 314,
+            "by_section": {
+              "CEMENT": {
+                "records": 40,
+                "eligible": 28
+              },
+              "FIBRE CEMENT FLAT SHEET": {
+                "records": 9,
+                "eligible": 2
+              },
+              "INDUSTRIALISED BUILDING SYSTEM": {
+                "records": 128,
+                "eligible": 50
+              },
+              "PRECAST CONCRETE PILES": {
+                "records": 66,
+                "eligible": 66
+              },
+              "READY MIX CONCRETE": {
+                "records": 660,
+                "eligible": 651
+              }
+            }
+          }
+        },
+        "requests": 0,
+        "visited": 1051,
+        "partial": false,
+        "remaining": 0,
+        "cached": 1,
+        "evidence_writes": 0,
+        "matched": 18
+      },
+      "error": null,
+      "synthetic": false
+    },
+    "cream": {
+      "operation_id": "b1917b33-3056-468b-848e-70bc052e8f87",
+      "state": "completed",
+      "rows": 83,
+      "result": {
+        "id": "fcdb9208-d7d7-4128-9253-ae9e7b2fef47",
+        "added": 0,
+        "enriched": 0,
+        "existing": 83,
+        "requests": 0,
+        "entries": 234,
+        "matched": 79,
+        "unmatched": 22,
+        "websites": 6,
+        "evidence_writes": 0,
+        "failures": []
+      },
+      "error": null,
+      "synthetic": false
+    }
+  },
+  "stats": {
+    "build": "41b503875d155133919881769a1b51a93a4b8003b61eed57dd510495b095dcfb",
+    "mh": {
+      "companies": 21,
+      "unique": 21,
+      "complete": 21,
+      "phone": 21,
+      "email": 21,
+      "industry": {
+        "商品混凝土": 4,
+        "管桩": 2,
+        "预制混凝土": 8,
+        "砂浆与水泥基建材": 2,
+        "低碳混凝土": 3,
+        "水泥": 2
+      },
+      "segments": {
+        "mix": 7,
+        "spun": 2,
+        "precast": 8,
+        "mortar": 2,
+        "cement": 2
+      },
+      "expired": 0
+    },
+    "cidb": {
+      "companies": 335,
+      "unique": 335,
+      "complete": 335,
+      "phone": 330,
+      "email": 335,
+      "industry": {
+        "商品混凝土": 238,
+        "预制混凝土": 71,
+        "管桩": 7,
+        "砂浆与水泥基建材": 5,
+        "水泥": 14
+      },
+      "segments": {
+        "mix": 259,
+        "precast": 75,
+        "spun": 7,
+        "mortar": 5,
+        "cement": 14
+      },
+      "expired": 312
+    },
+    "extra": 83,
+    "daily": {
+      "companies": 338,
+      "unique": 338,
+      "complete": 338,
+      "phone": 333,
+      "email": 337,
+      "industry": {
+        "商品混凝土": 234,
+        "管桩": 7,
+        "预制混凝土": 74,
+        "砂浆与水泥基建材": 5,
+        "低碳混凝土": 3,
+        "水泥": 15
+      },
+      "segments": {
+        "mix": 261,
+        "spun": 7,
+        "precast": 79,
+        "mortar": 5,
+        "cement": 15
+      },
+      "expired": 296
+    },
+    "readback": true,
+    "requests": [
+      [
+        "cidb",
+        "book2024",
+        "ok",
+        1,
+        718,
+        718,
+        0
+      ],
+      [
+        "cream",
+        "acotec",
+        "ok",
+        1,
+        715,
+        715,
+        0
+      ],
+      [
+        "cream",
+        "cima",
+        "ok",
+        1,
+        714,
+        714,
+        0
+      ],
+      [
+        "cream",
+        "cream",
+        "ok",
+        1,
+        712,
+        712,
+        0
+      ],
+      [
+        "cream",
+        "excel",
+        "http_error",
+        1,
+        720,
+        720,
+        0
+      ],
+      [
+        "cream",
+        "mdc",
+        "http_error",
+        1,
+        716,
+        716,
+        0
+      ],
+      [
+        "cream",
+        "mgb",
+        "ok",
+        1,
+        721,
+        721,
+        0
+      ],
+      [
+        "cream",
+        "procast",
+        "http_error",
+        1,
+        719,
+        719,
+        0
+      ],
+      [
+        "cream",
+        "sabah",
+        "ok",
+        1,
+        717,
+        717,
+        0
+      ],
+      [
+        "cream",
+        "suntiga",
+        "ok",
+        1,
+        713,
+        713,
+        0
+      ],
+      [
+        "myhijau",
+        "product_detail",
+        "ok",
+        1,
+        722,
+        722,
+        0
+      ],
+      [
+        "myhijau",
+        "product_detail",
+        "reserved",
+        1,
+        723,
+        723,
+        0
+      ]
+    ],
+    "mh_day": 142,
+    "pending": 4,
+    "initial": {
+      "count": 42,
+      "digest": "7341c5330ce0b89e66882b97f43908e0c861985fde54b2c3a882e5762e7fd9e0"
+    },
+    "all_stored": 339,
+    "unique_stored": 339,
+    "earlier_hidden": 1,
+    "new": {
+      "companies": 297,
+      "unique": 297,
+      "complete": 297,
+      "phone": 292,
+      "email": 296,
+      "industry": {
+        "商品混凝土": 214,
+        "预制混凝土": 64,
+        "管桩": 4,
+        "砂浆与水泥基建材": 3,
+        "水泥": 12
+      },
+      "segments": {
+        "mix": 235,
+        "precast": 67,
+        "spun": 4,
+        "mortar": 3,
+        "cement": 12
+      },
+      "expired": 296
+    },
+    "sg": "9d194d9549c7ee07ba9ce0db30372bd1066b72c5630e6535a362b94497b97c28",
+    "new_commits": [
+      [
+        "myhijau_formal_admit",
+        10,
+        0,
+        0,
+        null
+      ],
+      [
+        "myhijau_formal_admit",
+        11,
+        0,
+        10,
+        null
+      ],
+      [
+        "cidb_formal_admit",
+        21,
+        0,
+        2,
+        23
+      ],
+      [
+        "cidb_formal_admit",
+        296,
+        0,
+        39,
+        335
+      ],
+      [
+        "cream_formal_admit",
+        1,
+        0,
+        82,
+        83
+      ],
+      [
+        "myhijau_formal_admit",
+        0,
+        0,
+        21,
+        null
+      ]
+    ],
+    "source_receipts": [
+      [
+        "cidb_receive",
+        200,
+        1,
+        718,
+        718
+      ],
+      [
+        "cream_receive",
+        200,
+        6,
+        712,
+        721
+      ],
+      [
+        "cream_receive",
+        403,
+        1,
+        716,
+        716
+      ],
+      [
+        "cream_receive",
+        406,
+        2,
+        719,
+        720
+      ],
+      [
+        "myhijau_receive",
+        200,
+        1,
+        722,
+        722
+      ]
+    ],
+    "local_legacy_match_count": 1,
+    "old_legacy_matches": 1,
+    "sg_displayed": 66,
+    "expired_no_plant": 296
+  },
+  "as_of": "2026-12-16T01:51:00+08:00",
+  "retained": [
+    {
+      "id": "78f5e940-4fd1-4ba9-bc7b-379bc1947ffb",
+      "added": 0,
+      "enriched": 0,
+      "existing": 21,
+      "pending": 0,
+      "requests": 0,
+      "cached": 105,
+      "entries": 69,
+      "visited": 56,
+      "products": 403,
+      "companies": 66,
+      "targets": 21,
+      "categories": {
+        "水泥": 2,
+        "低碳混凝土": 3,
+        "商品混凝土": 4,
+        "预制混凝土": 8,
+        "管桩": 2,
+        "砂浆与水泥基建材": 2
+      },
+      "by_group": {
+        "79": {
+          "entries": 10,
+          "visited": 4,
+          "products": 43,
+          "targets": 1
+        },
+        "208": {
+          "entries": 16,
+          "visited": 11,
+          "products": 156,
+          "targets": 9
+        },
+        "209": {
+          "entries": 17,
+          "visited": 15,
+          "products": 70,
+          "targets": 12
+        },
+        "211": {
+          "entries": 16,
+          "visited": 16,
+          "products": 35,
+          "targets": 0
+        },
+        "218": {
+          "entries": 10,
+          "visited": 10,
+          "products": 99,
+          "targets": 0
+        }
+      },
+      "remaining": 13,
+      "partial": true,
+      "rejected": 0,
+      "cache_hits": 105
+    },
+    {
+      "id": "78780d39-0a28-494a-ac27-6a68211560bf",
+      "added": 0,
+      "enriched": 0,
+      "existing": 21,
+      "pending": 0,
+      "requests": 0,
+      "cached": 105,
+      "entries": 69,
+      "visited": 56,
+      "products": 403,
+      "companies": 66,
+      "targets": 21,
+      "categories": {
+        "水泥": 2,
+        "低碳混凝土": 3,
+        "商品混凝土": 4,
+        "预制混凝土": 8,
+        "管桩": 2,
+        "砂浆与水泥基建材": 2
+      },
+      "by_group": {
+        "79": {
+          "entries": 10,
+          "visited": 4,
+          "products": 43,
+          "targets": 1
+        },
+        "208": {
+          "entries": 16,
+          "visited": 11,
+          "products": 156,
+          "targets": 9
+        },
+        "209": {
+          "entries": 17,
+          "visited": 15,
+          "products": 70,
+          "targets": 12
+        },
+        "211": {
+          "entries": 16,
+          "visited": 16,
+          "products": 35,
+          "targets": 0
+        },
+        "218": {
+          "entries": 10,
+          "visited": 10,
+          "products": 99,
+          "targets": 0
+        }
+      },
+      "remaining": 13,
+      "partial": true,
+      "rejected": 0,
+      "cache_hits": 105
+    }
+  ],
+  "baseline": {
+    "count": 42,
+    "digest": "7341c5330ce0b89e66882b97f43908e0c861985fde54b2c3a882e5762e7fd9e0",
+    "industry": {
+      "商品混凝土": 20,
+      "低碳混凝土": 3,
+      "管桩": 3,
+      "预制混凝土": 12,
+      "水泥": 3,
+      "胶凝材料": 1
+    },
+    "cidb": {
+      "records": 894,
+      "expired_excluded": 858,
+      "eligible_records": 33,
+      "targets": 23
+    },
+    "myhijau": 21
+  },
+  "ui": {
+    "version": "r39",
+    "my": 338,
+    "cement": 15,
+    "filtered_name_result": 1,
+    "phone_and_email_visible": true,
+    "certificate": "expired",
+    "expiry": "2026-06-12",
+    "all": 404,
+    "isolated": {
+      "unknown_equipment": true,
+      "expired": true,
+      "repeat_write": 0,
+      "reload_visible": true,
+      "added": 1,
+      "enriched": 1
+    }
+  },
+  "ledger": {
+    "before": 711,
+    "through": 723,
+    "success": 8,
+    "http_error": 3,
+    "unconfirmed": 1,
+    "reservation": 723,
+    "cost": 0
+  }
+}

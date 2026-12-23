@@ -1,0 +1,466 @@
+{
+  "task": "UI-03 R33 · Windows 正常环境及读取性能",
+  "date": "2026-12-15",
+  "mode": "DEV_LOCAL_NORMAL",
+  "scope": "本机已有工作区只读验收。合成读取压力测试和页面交互测试不代表生产上线、外部采集或业务写入。",
+  "rollback": {
+    "profile": "DEV_LOCAL",
+    "desktop_sha256": "af26242a65c24ac20c36426af0546b8390809c2083b0e4da17e966a54ae75ed0",
+    "api_version": "lead-http.v1",
+    "lead_contract": "lead-collection.v1",
+    "worker_contract": "lead-worker.v1",
+    "desktop_path": "desktop/artifacts/windows/dev-local/oss-01.5.6-live-r30/verdantrock-desktop.exe"
+  },
+  "standard_entry": "desktop/scripts/launch-windows-dev.cmd",
+  "business": {
+    "profile": "DEV_LOCAL_NORMAL",
+    "sha": "d2d509381e184b4143997ca1f384cb6af59f4bf9e9077887949a5dccdc432e88",
+    "worker": "WORKER_DISABLED",
+    "daily": 67,
+    "four_fields": 67,
+    "converted": 0,
+    "map_rows": 0,
+    "partial": false,
+    "located": 0,
+    "unlocated": 67,
+    "summary": 67,
+    "crm": 1,
+    "won": 0
+  },
+  "history": {
+    "management.audit": {
+      "prior": 454,
+      "now": 454,
+      "lost": 0
+    },
+    "management.commands": {
+      "prior": 306,
+      "now": 306,
+      "lost": 0
+    },
+    "management.formal_lead_admission": {
+      "prior": 68,
+      "now": 68,
+      "lost": 0
+    },
+    "management.formal_lead_destination_review": {
+      "prior": 208,
+      "now": 208,
+      "lost": 0
+    },
+    "management.lead_fusion_score_snapshot": {
+      "prior": 1705,
+      "now": 1705,
+      "lost": 0
+    },
+    "worker.worker_runs": {
+      "prior": 104,
+      "now": 104,
+      "lost": 0
+    },
+    "worker.worker_events": {
+      "prior": 1253,
+      "now": 1253,
+      "lost": 0
+    },
+    "worker.worker_commands": {
+      "prior": 9,
+      "now": 9,
+      "lost": 0
+    },
+    "worker.worker_collection_audit": {
+      "prior": 21,
+      "now": 21,
+      "lost": 0
+    },
+    "worker.worker_collection_tasks": {
+      "prior": 6,
+      "now": 6,
+      "lost": 0
+    },
+    "worker.provider_usage": {
+      "prior": 565,
+      "now": 565,
+      "lost": 0
+    },
+    "crm.crm_objects": {
+      "prior": 2,
+      "now": 2,
+      "lost": 0
+    },
+    "crm.crm_receipts": {
+      "prior": 1,
+      "now": 1,
+      "lost": 0
+    },
+    "crm.crm_audit": {
+      "prior": 2,
+      "now": 2,
+      "lost": 0
+    },
+    "crm.crm_active_links": {
+      "prior": 1,
+      "now": 1,
+      "lost": 0
+    },
+    "material.material_objects": {
+      "prior": 0,
+      "now": 0,
+      "lost": 0
+    },
+    "material.material_history": {
+      "prior": 0,
+      "now": 0,
+      "lost": 0
+    },
+    "material.material_receipts": {
+      "prior": 0,
+      "now": 0,
+      "lost": 0
+    },
+    "leads.companies": {
+      "prior": 5,
+      "now": 5,
+      "lost": 0
+    },
+    "leads.source_records": {
+      "prior": 5,
+      "now": 5,
+      "lost": 0
+    },
+    "leads.review_actions": {
+      "prior": 1,
+      "now": 1,
+      "lost": 0
+    }
+  },
+  "views": {
+    "coldHome": {
+      "view": "coldHome",
+      "title": "工作台 · 绿磐科技",
+      "values": {
+        "已转客户": "0",
+        "客户总数": "1",
+        "待办研发计划": "0",
+        "在研项目": "0",
+        "正式线索": "67"
+      },
+      "errors": 0,
+      "candidate": 0,
+      "hasTask": false
+    },
+    "fastHome": {
+      "view": "fastHome",
+      "title": "工作台 · 绿磐科技",
+      "values": {
+        "客户总数": "未知",
+        "待办研发计划": "0",
+        "正式线索": "67",
+        "在研项目": "0",
+        "已转客户": "0"
+      },
+      "errors": 0,
+      "candidate": 0,
+      "hasTask": false
+    },
+    "settledHome": {
+      "view": "settledHome",
+      "title": "工作台 · 绿磐科技",
+      "values": {
+        "客户总数": "1",
+        "待办研发计划": "0",
+        "正式线索": "67",
+        "在研项目": "0",
+        "已转客户": "0"
+      },
+      "errors": 0,
+      "candidate": 0,
+      "hasTask": false
+    },
+    "summaryFinal": {
+      "view": "summaryFinal",
+      "title": "采集总览 · 绿磐科技",
+      "values": {
+        "已转为客户的线索": "0",
+        "正式线索": "67",
+        "运行任务": "0"
+      },
+      "errors": 0,
+      "candidate": 0,
+      "hasTask": false
+    },
+    "leads50": {
+      "view": "leads50",
+      "title": "线索数据库 · 绿磐科技",
+      "values": {},
+      "errors": 0,
+      "candidate": 0,
+      "hasTask": false
+    },
+    "map": {
+      "view": "map",
+      "title": "企业地图 · 绿磐科技",
+      "values": {},
+      "errors": 0,
+      "candidate": 0,
+      "hasTask": false
+    },
+    "jumpToLogs": {
+      "view": "jumpToLogs",
+      "title": "运行日志 · 绿磐科技",
+      "values": {},
+      "errors": 0,
+      "candidate": 0,
+      "hasTask": false
+    },
+    "logRefresh": {
+      "view": "logRefresh",
+      "title": "运行日志 · 绿磐科技",
+      "values": {},
+      "errors": 0,
+      "candidate": 0,
+      "hasTask": false
+    },
+    "finalDirectory": {
+      "view": "finalDirectory",
+      "title": "线索数据库 · 绿磐科技",
+      "values": {},
+      "errors": 0,
+      "candidate": 0,
+      "hasTask": false
+    },
+    "verified-采集任务": {
+      "view": "verified-采集任务",
+      "title": "采集任务 · 绿磐科技",
+      "values": {},
+      "errors": 0,
+      "candidate": 0,
+      "hasTask": true
+    },
+    "verified-采集配置": {
+      "view": "verified-采集配置",
+      "title": "采集配置 · 绿磐科技",
+      "values": {},
+      "errors": 0,
+      "candidate": 0,
+      "hasTask": false
+    },
+    "verified-数据源管理": {
+      "view": "verified-数据源管理",
+      "title": "数据源管理 · 绿磐科技",
+      "values": {},
+      "errors": 0,
+      "candidate": 0,
+      "hasTask": false
+    },
+    "verified-客户总览": {
+      "view": "verified-客户总览",
+      "title": "客户总览 · 绿磐科技",
+      "values": {
+        "已成交商机": "0",
+        "跟进记录": "0",
+        "商机总数": "0",
+        "客户总数": "1"
+      },
+      "errors": 0,
+      "candidate": 0,
+      "hasTask": false
+    },
+    "verified-研发总览": {
+      "view": "verified-研发总览",
+      "title": "研发总览 · 绿磐科技",
+      "values": {
+        "试验记录": "0"
+      },
+      "errors": 0,
+      "candidate": 0,
+      "hasTask": false
+    },
+    "verified-通知设置": {
+      "view": "verified-通知设置",
+      "title": "通知设置 · 绿磐科技",
+      "values": {},
+      "errors": 0,
+      "candidate": 0,
+      "hasTask": false
+    },
+    "verified-外观设置": {
+      "view": "verified-外观设置",
+      "title": "外观设置 · 绿磐科技",
+      "values": {},
+      "errors": 0,
+      "candidate": 0,
+      "hasTask": false
+    },
+    "verified-线索采集": {
+      "view": "verified-线索采集",
+      "title": "线索采集 · 绿磐科技",
+      "values": {},
+      "errors": 0,
+      "candidate": 0,
+      "hasTask": false
+    },
+    "startupFinal": {
+      "view": "startupFinal",
+      "title": "工作台 · 绿磐科技",
+      "values": {
+        "在研项目": "0",
+        "客户总数": "未知",
+        "已转客户": "0",
+        "正式线索": "67",
+        "待办研发计划": "0"
+      },
+      "errors": 0,
+      "candidate": 0,
+      "hasTask": false
+    }
+  },
+  "ui": {
+    "page_size": 50,
+    "rows": [
+      50,
+      17
+    ],
+    "unique": 67,
+    "search": 1,
+    "no_match": 0,
+    "reset": 67,
+    "map_result": 67,
+    "map_search": 1,
+    "overview_logs_link": true,
+    "logs_refresh_header_delta_px": 0,
+    "launch_verified": true,
+    "background_reuse": true,
+    "location_note": "仅展示已授权且已核实的关联坐标，未定位仍列入企业结果。"
+  },
+  "measured_seconds": {
+    "cold_to_process": 10.26,
+    "cold_to_workbench_read": 20.23,
+    "reopen_to_process": 2.13,
+    "reopen_to_workbench_read": 6.44,
+    "directory": 3.15,
+    "next": 2.01,
+    "search": 1.24,
+    "noMatch": 0.73,
+    "reset": 1.96,
+    "map": 2.53,
+    "mapQuery": 0.58,
+    "directoryAgain": 1.96
+  },
+  "synthetic_search": {
+    "note": "本机生成的已核验格式索引条目，仅测内存索引构建与查询，不包括来源解密、权限查询、API、渲染。ms 为九次查询中位数。",
+    "cases": [
+      {
+        "rows": 1000,
+        "first50_ms": 16.84,
+        "build_sec": 0.09,
+        "fts": true,
+        "ms": {
+          "first": 0.134,
+          "deep": 0.104,
+          "company": 4.953,
+          "address": 2.365,
+          "contact": 5.486,
+          "short": 0.457,
+          "stage": 0.654,
+          "map": 0.177,
+          "broad": 2.318,
+          "empty": 0.112,
+          "converted": 0.16
+        }
+      },
+      {
+        "rows": 10000,
+        "first50_ms": 9.24,
+        "build_sec": 0.84,
+        "fts": true,
+        "ms": {
+          "first": 0.077,
+          "deep": 0.074,
+          "company": 22.821,
+          "address": 9.045,
+          "contact": 13.398,
+          "short": 3.38,
+          "stage": 1.766,
+          "map": 0.196,
+          "broad": 9.755,
+          "empty": 0.201,
+          "converted": 0.34
+        }
+      },
+      {
+        "rows": 100000,
+        "first50_ms": 5.9,
+        "build_sec": 9.91,
+        "fts": true,
+        "ms": {
+          "first": 0.061,
+          "deep": 0.081,
+          "company": 78.811,
+          "address": 26.405,
+          "contact": 54.526,
+          "short": 42.084,
+          "stage": 25.821,
+          "map": 1.044,
+          "broad": 111.055,
+          "empty": 0.385,
+          "converted": 1.475
+        }
+      }
+    ]
+  },
+  "tests": {
+    "focused_business": 19,
+    "launcher": 9,
+    "native_bridge": 3,
+    "synthetic_clicks": "passed on UI patch 88c3b724; normal window reconfirmed with final build"
+  },
+  "limits": [
+    "全库首轮核验及索引建立的总耗时仍随规模增加。",
+    "冷启动与重开计时为 Windows 实测样本，受 CPU、磁盘及后台状态影响。",
+    "旧版和最终版读数不能混用。启动数据按每次单独观测记录，未承诺恒定耗时。"
+  ],
+  "ui_verified_build": {
+    "profile": "DEV_LOCAL",
+    "desktop_sha256": "d2d509381e184b4143997ca1f384cb6af59f4bf9e9077887949a5dccdc432e88",
+    "api_version": "lead-http.v1",
+    "lead_contract": "lead-collection.v1",
+    "worker_contract": "lead-worker.v1",
+    "desktop_path": "desktop/artifacts/windows/dev-local/oss-01.5.6-live-r33/verdantrock-desktop.exe"
+  },
+  "current": {
+    "profile": "DEV_LOCAL",
+    "desktop_sha256": "bf5279a3ed26fad2799c045642bf758c72ec971e36b713caf0e6b50dc448e0b3",
+    "api_version": "lead-http.v1",
+    "lead_contract": "lead-collection.v1",
+    "worker_contract": "lead-worker.v1",
+    "desktop_path": "desktop/artifacts/windows/dev-local/oss-01.5.6-live-r33/verdantrock-desktop.exe"
+  },
+  "launch_checks": {
+    "unmodified_design": true,
+    "window_process_exits_on_close": true,
+    "startup_tests": 9,
+    "system_identity_tests": 9,
+    "measured_ms": [
+      {
+        "process": 12727,
+        "window": 13044,
+        "dashboard": 15350,
+        "data": 15404
+      },
+      {
+        "process": 6488,
+        "window": 6816,
+        "dashboard": 9333,
+        "data": 9427
+      }
+    ],
+    "local_shortcut_trial_ms": {
+      "process": 17297,
+      "window": 17641,
+      "dashboard": 20358,
+      "data": 20419
+    },
+    "note": "逐项核验与历史摘要来自 ui_verified_build。最终构建只合并启动时的读取。进程打开和工作台数值就绪分别计时，关窗不保留桌面进程。"
+  }
+}

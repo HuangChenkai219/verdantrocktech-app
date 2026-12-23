@@ -127,7 +127,17 @@
     "user:UI-READING-R52": "参照 ChatGPT 桌面端的阅读比例，增大页面文字，保留独立滚动、紧凑分组和用户的字号、缩放设置。",
     "user:WORKBENCH-LEAD-TOTAL-R53": "正常工作台的正式线索显示线索数据库全部国家下当前可见的企业总数，启动和部分失败时禁止回退到单国数字。",
     "user:WORKBENCH-DEFAULT-R54": "工作台正式线索和采集总览默认显示全部获权国家可见合计，不加国家名或“全部国家”标注，其他指标按各自有效权限汇总。",
-    "user:UI-SIDEBAR-R55": "移除侧栏搜索框、折叠模式的搜索入口、Ctrl+K 快捷键和帮助中的页面搜索提示。分组、固定页、折叠、全部既有路由及业务页面内的搜索保持不变。"
+    "user:UI-SIDEBAR-R55": "移除侧栏搜索框、折叠模式的搜索入口、Ctrl+K 快捷键和帮助中的页面搜索提示。分组、固定页、折叠、全部既有路由及业务页面内的搜索保持不变。",
+    "user:CN-LEAD-02": "广东六城手动联合采集，优先复用有出处和观察日的资料。分市核对四字段，隔离平台电话及非目标业务，保留其他地区原数据和在途请求。",
+    "user:UI-COLLECTION-R58": "任务清单、新建任务、来源管理共用登记。按国家选择方式并核对权限与结果，已有计划完整分页。单选除新加坡外的国家显示中文省级筛选，各总览共用工作台统计栏。",
+    "user:UI-LEAD-OVERVIEW-R59": "采集总览沿用工作台数据栏，集中展示当前可见正式线索、首次入库趋势、地区占比、最近入库与执行及需核对事项。通过已登记的任务、来源和线索详情入口查看，不自动启动采集。",
+    "user:LEAD-MAP-01": "优先完成四国企业地图再进入客户管理。全量筛选与列表独立分页，展示真实道路和获准位置，按地址增量匹配，区分近似、门牌及人工核实，未定位保留企业。禁止外发企业资料。",
+    "user:LEAD-MAP-02": "在正常工作区提供按企业主动选择的导航、路线预览、纯本机制码与区域查看。禁止批量外发及默认保存第三方坐标。优先按需服务，年费目标 500 元以内，未批准采购。",
+    "user:LEAD-MAP-03": "允许可信道路级及以上定位。使用现有正式企业及本机资料，保持原精度和人工纠正，自动补点与地址变更重匹配。显示道路名称、企业与点选起终点、逐路段驾车路线、时间、里程、重算和清除，保留单家导航二维码。无批量外发、不采购、不扩量。",
+    "user:LEAD-MAP-04": "LEAD-MAP-04 在 r68 基础上复核实际道路覆盖及缺口，保留人工纠正、可靠位置、现有路线架构及权限边界，减少同次路线的重复读取。",
+    "user:UI-COLLECTION-R70": "重做采集配置和运行日志的显示与查询，补齐当前权限下有据可查的配置和运行记录。",
+    "user:LEAD-MAP-05": "国内高德、百度单家二维码，海外 Google Maps，支持定位、公共地点、地图选点、已有企业起点和企业详情去这里。电脑起点不持久化，手机从自身位置出发。",
+    "user:CN-LEAD-03": "广东六城复用待核、住建与公开行业材料，按企业身份和四字段补全、去重入库及地图联动。区分取得方式、增量及限制，复跑幂等后判断日常维护与后续客户管理条件。"
   },
   "features": [
     {
@@ -162,7 +172,16 @@
         "user:VN-LEAD-PROVINCIAL-06",
         "docs/acceptance/lead-collection/VN-LEAD-PROVINCIAL-06_ACCEPTANCE_REPORT.md",
         "user:CN-LEAD-01",
-        "docs/acceptance/lead-collection/CN-LEAD-01_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/lead-collection/CN-LEAD-01_ACCEPTANCE_REPORT.md",
+        "user:CN-LEAD-02",
+        "docs/acceptance/lead-collection/CN-LEAD-02_ACCEPTANCE_REPORT.md",
+        "user:UI-LEAD-OVERVIEW-R59",
+        "user:LEAD-MAP-01",
+        "docs/acceptance/lead-collection/LEAD-MAP-01_ACCEPTANCE_REPORT.md",
+        "user:LEAD-MAP-02",
+        "docs/acceptance/lead-collection/LEAD-MAP-02_ACCEPTANCE_REPORT.md",
+        "user:CN-LEAD-03",
+        "docs/acceptance/lead-collection/CN-LEAD-03_ACCEPTANCE_REPORT.md"
       ],
       "backend": [
         "src/verdantrock_leads/lead_collection/service.py",
@@ -203,13 +222,18 @@
           "path": "desktop/evidence/d8/e2e.json",
           "pointer": "/checks/sg_acra_database_ui",
           "value": true
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/cn_lead_03/results.json",
+          "pointer": "/cn",
+          "value": 395
         }
       ],
-      "issue": "真实ACRA默认查询保留；新增固定来源筛选及测试持久化标签，OSM字段受限；不代表真实多源业务新入库。 D8增量：历史真实ACRA受控重放2条原生查询/来源及原回执通过；不证明新联网或生产授权。 D10：封闭OSM许可包分支已实现；仅pending准备与历史查询有原生证据，真实源正向待批。原功能状态不提升。 【r28】r25 登记候选筛选、清空、前后页。r27 正式列表 30+30+8。旧来源组合未穷尽 r36 数据库统一国家筛选。新加坡和马来西亚使用各自的授权读取路径，默认全部，保留马来西亚结果链接。 r38 CIDB 2025 名录实测，实时续证查询受限。 r39 行业与国家联合筛选、过期仍可用，MyHIJAU 外部补查有一笔待核。",
+      "issue": "真实ACRA默认查询保留；新增固定来源筛选及测试持久化标签，OSM字段受限；不代表真实多源业务新入库。 D8增量：历史真实ACRA受控重放2条原生查询/来源及原回执通过；不证明新联网或生产授权。 D10：封闭OSM许可包分支已实现；仅pending准备与历史查询有原生证据，真实源正向待批。原功能状态不提升。 【r28】r25 登记候选筛选、清空、前后页。r27 正式列表 30+30+8。旧来源组合未穷尽 r36 数据库统一国家筛选。新加坡和马来西亚使用各自的授权读取路径，默认全部，保留马来西亚结果链接。 r38 CIDB 2025 名录实测，实时续证查询受限。 r39 行业与国家联合筛选、过期仍可用，MyHIJAU 外部补查有一笔待核。 LEAD-MAP-01 正常工作区的正式企业和地图可按身份双向查看，保留既有权限及独立场所核实。",
       "priority": "P2",
-      "task": "D7 / preserve historical evidence / SG-LEAD-FINAL-ACCEPTANCE-01 / MY-LEAD-MYHIJAU-02 / MY-LEAD-CIDB-01 / MY-LEAD-COVERAGE-02 / GLOBAL-LEAD-COVERAGE-03 / VN-LEAD-COVERAGE-02 / VN-LEAD-DIRECTORY-03 / VN-LEAD-PROVINCIAL-06 / CN-LEAD-01",
+      "task": "D7 / preserve historical evidence / SG-LEAD-FINAL-ACCEPTANCE-01 / MY-LEAD-MYHIJAU-02 / MY-LEAD-CIDB-01 / MY-LEAD-COVERAGE-02 / GLOBAL-LEAD-COVERAGE-03 / VN-LEAD-COVERAGE-02 / VN-LEAD-DIRECTORY-03 / VN-LEAD-PROVINCIAL-06 / CN-LEAD-01 / CN-LEAD-02 / UI-LEAD-OVERVIEW-R59 / CN-LEAD-03",
       "product": {
-        "updated": "2026-12-07",
+        "updated": "2026-12-23",
         "platforms": [
           "Windows"
         ],
@@ -221,10 +245,11 @@
         },
         "dev_local": "normal",
         "countries": [
-          "SG"
+          "SG",
+          "CN"
         ],
         "deployment": "现有统一 Windows 主窗口",
-        "current_status": "已核准登记候选和相应证据可以原生读回。实际批量候选和完整分页另有后续证据。"
+        "current_status": "已核准登记候选和相应证据可以原生读回。实际批量候选和完整分页另有后续证据。 CN-LEAD-03 · 中国大陆 395 家。实测广东省、六市及行业组合筛选。"
       }
     },
     {
@@ -255,7 +280,15 @@
         "user:VN-LEAD-PROVINCIAL-06",
         "docs/acceptance/lead-collection/VN-LEAD-PROVINCIAL-06_ACCEPTANCE_REPORT.md",
         "user:CN-LEAD-01",
-        "docs/acceptance/lead-collection/CN-LEAD-01_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/lead-collection/CN-LEAD-01_ACCEPTANCE_REPORT.md",
+        "user:CN-LEAD-02",
+        "docs/acceptance/lead-collection/CN-LEAD-02_ACCEPTANCE_REPORT.md",
+        "user:LEAD-MAP-01",
+        "docs/acceptance/lead-collection/LEAD-MAP-01_ACCEPTANCE_REPORT.md",
+        "user:LEAD-MAP-02",
+        "docs/acceptance/lead-collection/LEAD-MAP-02_ACCEPTANCE_REPORT.md",
+        "user:CN-LEAD-03",
+        "docs/acceptance/lead-collection/CN-LEAD-03_ACCEPTANCE_REPORT.md"
       ],
       "backend": [
         "src/verdantrock_leads/lead_collection/service.py",
@@ -290,13 +323,18 @@
           "path": "desktop/evidence/d8/e2e.json",
           "pointer": "/checks/restart_receipt_and_query",
           "value": true
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/cn_lead_03/results.json",
+          "pointer": "/ui/source_and_history",
+          "value": true
         }
       ],
-      "issue": "测试存储详情与批次溯源已接线；测试主体/地点不是已确认的法人/工厂，真实来源字段边界保留。 D8增量：历史真实ACRA受控重放2条原生查询/来源及原回执通过；不证明新联网或生产授权。 【r28】r25 核对登记详情。r28 隔离正式资料和原电话回读 r36 数据库统一国家筛选。新加坡和马来西亚使用各自的授权读取路径，默认全部，保留马来西亚结果链接。 r38 CIDB 2025 名录实测，实时续证查询受限。 r39 行业与国家联合筛选、过期仍可用，MyHIJAU 外部补查有一笔待核。",
+      "issue": "测试存储详情与批次溯源已接线；测试主体/地点不是已确认的法人/工厂，真实来源字段边界保留。 D8增量：历史真实ACRA受控重放2条原生查询/来源及原回执通过；不证明新联网或生产授权。 【r28】r25 核对登记详情。r28 隔离正式资料和原电话回读 r36 数据库统一国家筛选。新加坡和马来西亚使用各自的授权读取路径，默认全部，保留马来西亚结果链接。 r38 CIDB 2025 名录实测，实时续证查询受限。 r39 行业与国家联合筛选、过期仍可用，MyHIJAU 外部补查有一笔待核。 LEAD-MAP-01 正常工作区的正式企业和地图可按身份双向查看，保留既有权限及独立场所核实。",
       "priority": "P2",
-      "task": "D7 / preserve historical evidence / SG-LEAD-FINAL-ACCEPTANCE-01 / MY-LEAD-MYHIJAU-02 / MY-LEAD-CIDB-01 / MY-LEAD-COVERAGE-02 / GLOBAL-LEAD-COVERAGE-03 / VN-LEAD-COVERAGE-02 / VN-LEAD-PROVINCIAL-06 / CN-LEAD-01",
+      "task": "D7 / preserve historical evidence / SG-LEAD-FINAL-ACCEPTANCE-01 / MY-LEAD-MYHIJAU-02 / MY-LEAD-CIDB-01 / MY-LEAD-COVERAGE-02 / GLOBAL-LEAD-COVERAGE-03 / VN-LEAD-COVERAGE-02 / VN-LEAD-PROVINCIAL-06 / CN-LEAD-01 / CN-LEAD-02 / CN-LEAD-03",
       "product": {
-        "updated": "2026-12-07",
+        "updated": "2026-12-23",
         "platforms": [
           "Windows"
         ],
@@ -308,10 +346,11 @@
         },
         "dev_local": "normal",
         "countries": [
-          "SG"
+          "SG",
+          "CN"
         ],
         "deployment": "现有统一 Windows 主窗口",
-        "current_status": "已核准登记候选和相应证据可以原生读回。实际批量候选和完整分页另有后续证据。"
+        "current_status": "已核准登记候选和相应证据可以原生读回。实际批量候选和完整分页另有后续证据。 CN-LEAD-03 · 企业详情按字段展示信用代码、企业官网、地址类型和出处，历史依据与在产状态分开。"
       }
     },
     {
@@ -557,7 +596,11 @@
         "docs/acceptance/lead-collection/SG-LEAD-FINAL-ACCEPTANCE-01_ACCEPTANCE_REPORT.md",
         "user:LEAD-COUNTRY-FILTER",
         "user:CN-LEAD-01",
-        "docs/acceptance/lead-collection/CN-LEAD-01_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/lead-collection/CN-LEAD-01_ACCEPTANCE_REPORT.md",
+        "user:CN-LEAD-02",
+        "docs/acceptance/lead-collection/CN-LEAD-02_ACCEPTANCE_REPORT.md",
+        "user:UI-COLLECTION-R58",
+        "user:UI-LEAD-OVERVIEW-R59"
       ],
       "backend": [
         "src/verdantrock_leads/lead_collection/service.py",
@@ -593,7 +636,7 @@
       ],
       "issue": "来源固定enum接线；许可投影在搜索/排序/数量之前，未开放任意过滤SQL或隐藏字段搜索。 【r28】SSIC 23951 匹配 11。隔离正式跟进状态与优先级筛选通过 r36 数据库统一国家筛选。新加坡和马来西亚使用各自的授权读取路径，默认全部，保留马来西亚结果链接。",
       "priority": "P2",
-      "task": "D7 / preserve historical evidence / SG-LEAD-FINAL-ACCEPTANCE-01 / CN-LEAD-01"
+      "task": "D7 / preserve historical evidence / SG-LEAD-FINAL-ACCEPTANCE-01 / CN-LEAD-01 / CN-LEAD-02 / UI-COLLECTION-R58 / UI-LEAD-OVERVIEW-R59"
     },
     {
       "id": "LEAD-GLOBAL-REVIEWS",
@@ -652,7 +695,9 @@
         "docs/acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md",
         "docs/acceptance/oss/OSS-01.5.6-LIVE_ACCEPTANCE_REPORT.md",
         "user:SG-LEAD-FINAL-ACCEPTANCE-01",
-        "docs/acceptance/lead-collection/SG-LEAD-FINAL-ACCEPTANCE-01_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/lead-collection/SG-LEAD-FINAL-ACCEPTANCE-01_ACCEPTANCE_REPORT.md",
+        "user:LEAD-MAP-02",
+        "docs/acceptance/lead-collection/LEAD-MAP-02_ACCEPTANCE_REPORT.md"
       ],
       "backend": [
         "src/verdantrock_leads/lead_collection/service.py",
@@ -705,7 +750,7 @@
       "id": "MAP-DISPLAY",
       "module": "地图",
       "name": "真实底图及地图服务",
-      "description": "真实底图及地图服务",
+      "description": "四国正式企业地图、道路及别称、区域查询、增量定位、人工场所复核、本地驾车路线及导航二维码。",
       "requirements": [
         "docs/acceptance/platform/desktop/BUSINESS_FEATURE_GAP_MATRIX.md",
         "user:D6",
@@ -713,23 +758,57 @@
         "docs/acceptance/oss/OSS-01.5.5_ACCEPTANCE_REPORT.md",
         "docs/acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md",
         "user:SG-LEAD-FINAL-ACCEPTANCE-01",
-        "docs/acceptance/lead-collection/SG-LEAD-FINAL-ACCEPTANCE-01_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/lead-collection/SG-LEAD-FINAL-ACCEPTANCE-01_ACCEPTANCE_REPORT.md",
+        "user:LEAD-MAP-01",
+        "docs/acceptance/lead-collection/LEAD-MAP-01_ACCEPTANCE_REPORT.md",
+        "user:LEAD-MAP-02",
+        "docs/acceptance/lead-collection/LEAD-MAP-02_ACCEPTANCE_REPORT.md",
+        "user:LEAD-MAP-03",
+        "docs/acceptance/lead-collection/LEAD-MAP-03_ACCEPTANCE_REPORT.md",
+        "user:LEAD-MAP-04",
+        "docs/acceptance/lead-collection/LEAD-MAP-04_ACCEPTANCE_REPORT.md",
+        "user:LEAD-MAP-05",
+        "docs/acceptance/lead-collection/LEAD-MAP-05_ACCEPTANCE_REPORT.md",
+        "user:CN-LEAD-03",
+        "docs/acceptance/lead-collection/CN-LEAD-03_ACCEPTANCE_REPORT.md"
       ],
       "backend": [
         "src/verdantrock_leads/api/app.py",
         "src/verdantrock_leads/lead_collection/overture_bridge.py",
-        "src/verdantrock_leads/lead_collection/sg_overture.py"
+        "src/verdantrock_leads/lead_collection/sg_overture.py",
+        "scripts/dev_enterprise_map.py",
+        "scripts/dev_map_layers.py",
+        "scripts/dev_map_review.py",
+        "scripts/dev_map_match.py",
+        "scripts/dev_map_index.py",
+        "scripts/dev_map_assets.py",
+        "scripts/dev_safe_start.py",
+        "scripts/dev_map_context.py",
+        "scripts/dev_map_places.py",
+        "scripts/dev_navigation.py",
+        "scripts/dev_navigation_review.py",
+        "scripts/dev_map_regions.py",
+        "scripts/dev_map_trial.py",
+        "scripts/dev_map_trial_review.py",
+        "scripts/dev_map_reference_review.py",
+        "scripts/dev_driving.py",
+        "scripts/dev_drive_graph.py",
+        "scripts/dev_road_matching.py",
+        "scripts/dev_road_index.py",
+        "scripts/dev_map_landmarks.py",
+        "scripts/dev_map_refine.py",
+        "scripts/dev_visit_search.py"
       ],
       "apis": [
         "GET /v1/map/places",
         "GET /v1/leads/{id}/places"
       ],
       "backend_status": "partial",
-      "page": "/leads/database",
-      "entry": "来源地点/线索地点Tab→许可坐标SVG点选",
-      "ui_status": "partial",
-      "wiring": "partial",
-      "permission": "本地受控CLI/业务服务；不保证统一经过M3 RBAC。按各入口许可、隔离写开关和授权约束；接桌面前必须加服务端身份/国家范围与审计。",
+      "page": "/leads/map",
+      "entry": "企业地图、标记、企业详情和路线面板。正常工作区 GET /v1/enterprise-map、/layer、/navigation、/places，POST /v1/enterprise-map、/route、/navigation、/navigation/review。",
+      "ui_status": "wired",
+      "wiring": "wired",
+      "permission": "DEV_LOCAL_NORMAL 原 Owner 本机地图及企业来源许可同时有效。加密保存获准位置，行程仅供本机预览。外部导航另按单家授权，只在用户主动打开或扫码时跳转，不写 CRM。",
       "production": "not_authorized",
       "e2e": "partial_historical_native",
       "evidence": [
@@ -757,23 +836,312 @@
           "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
           "pointer": "/r18_concentrated_delivery/overture/osm_map_projection_visible_places",
           "value": 3
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_map_01/results.json",
+          "pointer": "/version",
+          "value": "r62"
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_map_01/results.json",
+          "pointer": "/all/visible",
+          "value": 893
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_map_01/results.json",
+          "pointer": "/all/located",
+          "value": 289
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_map_01/results.json",
+          "pointer": "/identity_sets_unchanged",
+          "value": true
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_map_01/results.json",
+          "pointer": "/new_address_keys_after_restart",
+          "value": 0
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_map_01/r63.json",
+          "pointer": "/version",
+          "value": "r63"
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_map_01/r63.json",
+          "pointer": "/all/visible",
+          "value": 893
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_map_01/r63.json",
+          "pointer": "/all/located",
+          "value": 375
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_map_01/r63.json",
+          "pointer": "/all/unlocated",
+          "value": 518
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_map_01/r63.json",
+          "pointer": "/new_keys_repeat_read",
+          "value": 0
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_map_01/r63.json",
+          "pointer": "/checks/desktop_observations/my_marker_detail_return",
+          "value": true
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_map_02/r67.json",
+          "pointer": "/version",
+          "value": "r67"
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_map_02/r67.json",
+          "pointer": "/all/visible",
+          "value": 893
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_map_02/r67.json",
+          "pointer": "/all/located",
+          "value": 378
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_map_02/r67.json",
+          "pointer": "/all/area_only",
+          "value": 477
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_map_02/r67.json",
+          "pointer": "/original_points_preserved",
+          "value": true
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_map_02/r67.json",
+          "pointer": "/manual_map_links/real_qr_rendered_in_r67",
+          "value": true
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_map_02/r67.json",
+          "pointer": "/new_address_keys_after_restart",
+          "value": 0
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_map_03/r68.json",
+          "pointer": "/version",
+          "value": "r68"
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_map_03/r68.json",
+          "pointer": "/all/total",
+          "value": 893
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_map_03/r68.json",
+          "pointer": "/all/baseline",
+          "value": 272
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_map_03/r68.json",
+          "pointer": "/all/qualified",
+          "value": 313
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_map_03/r68.json",
+          "pointer": "/all/delta",
+          "value": 41
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_map_03/r68.json",
+          "pointer": "/all/remaining",
+          "value": 580
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_map_03/r68.json",
+          "pointer": "/old_qualified_points_unchanged",
+          "value": 272
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_map_03/r68.json",
+          "pointer": "/native/clear_verified",
+          "value": true
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_map_03/r68.json",
+          "pointer": "/local_driver/api_checks/repeat_identical",
+          "value": true
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_map_03/r68.json",
+          "pointer": "/new_address_keys_on_readback",
+          "value": 0
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_map_04/r69.json",
+          "pointer": "/after",
+          "value": "r69"
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_map_04/r69.json",
+          "pointer": "/all/total",
+          "value": 893
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_map_04/r69.json",
+          "pointer": "/all/prior",
+          "value": 313
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_map_04/r69.json",
+          "pointer": "/all/now",
+          "value": 364
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_map_04/r69.json",
+          "pointer": "/all/delta",
+          "value": 51
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_map_04/r69.json",
+          "pointer": "/all/missing",
+          "value": 529
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_map_04/r69.json",
+          "pointer": "/preserved",
+          "value": 313
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_map_04/r69.json",
+          "pointer": "/runtime/unchanged_replay_keys",
+          "value": 0
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_map_04/r69.json",
+          "pointer": "/route_measurements/same_geometry_and_steps",
+          "value": true
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_map_04/r69.json",
+          "pointer": "/runtime/proximity/changed_within450",
+          "value": 55
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_map_04/r69.json",
+          "pointer": "/native_followup/normal/road_filter",
+          "value": 364
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_map_04/r69.json",
+          "pointer": "/native_followup/normal/manual_records_after",
+          "value": 0
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_map_04/r69.json",
+          "pointer": "/native_followup/route/native_overlay",
+          "value": true
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_map_04/r69.json",
+          "pointer": "/native_followup/layer/native_full_route_after_reload",
+          "value": true
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_map_04/r69.json",
+          "pointer": "/native_followup/isolated_native/manual_revision",
+          "value": 2
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_map_04/r69.json",
+          "pointer": "/native_followup/isolated_native/site_count",
+          "value": 1
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_map_04/r69.json",
+          "pointer": "/native_followup/isolated_native/corrected_position_unchanged",
+          "value": true
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_map_05/windows.json",
+          "pointer": "/desktop/cn_navigation/both_before_planning",
+          "value": true
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_map_05/windows.json",
+          "pointer": "/desktop/cn_navigation/amap_decode",
+          "value": true
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_map_05/windows.json",
+          "pointer": "/desktop/cn_navigation/baidu_decode",
+          "value": true
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_map_05/windows.json",
+          "pointer": "/desktop/cn_visit/whole_route",
+          "value": true
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_map_05/windows.json",
+          "pointer": "/desktop/cn_visit/steps_zh",
+          "value": 7
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_map_05/windows.json",
+          "pointer": "/desktop/sg_visit/google_qr_decode",
+          "value": true
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_map_05/windows.json",
+          "pointer": "/phone/google",
+          "value": "user_verified_success"
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_map_05/windows.json",
+          "pointer": "/verified_unchanged/formal_identity_address_history/digest_equal",
+          "value": true
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_map_05/windows.json",
+          "pointer": "/followup/normal_desktop_verified",
+          "value": true
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_map_05/windows.json",
+          "pointer": "/followup/device_location",
+          "value": "user_allowed_timeout_no_fix"
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_map_05/windows.json",
+          "pointer": "/followup/reset_empty_inputs",
+          "value": true
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/cn_lead_03/results.json",
+          "pointer": "/cn_coverage",
+          "value": 115
         }
       ],
-      "issue": "统一客户端重启后读回 3 个真实 OSM 场所。保留已有道路展示和署名。完整道路及真实企业关联仍未验收。 【r28】r26 本机坐标图和视野操作通过。未接入外部底图",
-      "priority": "P2",
-      "task": "D6统一整合 / 遗留按台账 / SG-LEAD-FINAL-ACCEPTANCE-01",
+      "issue": "未定位企业需人工确认搜索结果。道路附近与车辆出入口分开，设备定位依赖设备条件及系统许可。",
+      "priority": "P0",
+      "task": "LEAD-MAP-05 / CN-LEAD-03",
       "product": {
-        "updated": "2026-12-07",
+        "updated": "2026-12-23",
         "platforms": [
           "Windows"
         ],
         "countries": [
+          "CN",
+          "MY",
+          "VN",
           "SG"
         ],
         "enablement": "conditional",
-        "deployment": "R16 本机地图来源投影",
+        "deployment": "Windows 正常工作区 r74",
         "dev_local": "normal",
-        "current_status": "实际新加坡道路、边界及获准地点已显示。新增两地点独立投影已核验。"
+        "current_status": "r74 全球 955 家，388 家道路级及以上。广东 395 家，115 家达到道路级，原有达标点未减少。 珠海酒店和企业间路线、国内双码及海外导航见 LEAD-MAP-05。",
+        "remaining_scope": "567 家缺可靠位置。r73 获许可后设备定位仍超时，未取得真实位置，备用起点通过。国内手机扫码与实际通行待验。"
       }
     },
     {
@@ -1263,7 +1631,8 @@
         "docs/acceptance/d-series/D26.5_ACCEPTANCE_REPORT.md",
         "docs/acceptance/oss/OSS-01.5.6-LIVE_ACCEPTANCE_REPORT.md",
         "user:SG-LEAD-FINAL-ACCEPTANCE-01",
-        "docs/acceptance/lead-collection/SG-LEAD-FINAL-ACCEPTANCE-01_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/lead-collection/SG-LEAD-FINAL-ACCEPTANCE-01_ACCEPTANCE_REPORT.md",
+        "user:UI-COLLECTION-R58"
       ],
       "backend": [
         "src/verdantrock_leads/worker/service.py",
@@ -1295,7 +1664,7 @@
       ],
       "issue": "旧模块页证据保留，D4新增设置页只读投影尚未取得本轮原生证据。仅隔离已有计划/运行；不宣称真实Provider调度已获授权 D5补真实分页/过滤入口；原历史证据保留，新正向多页/全部游标分支未取得原生证据。 D6复用现有入口/权威；受影响范围与未验证动作见统一报告，不提升生产授权。 长期要求：自动采集开关、日频/时间与真实来源运行状态需统一接线；已有隔离计划历史不能证明日常生产调度。 D18以原计划/运行关联多国家任务，自动开关、多时隙、下次时间与原日志可见，旧API保留；真实来源常设调度未开放。 D25 原计划按 IANA 时区、DST 和固定时钟补跑。DEV_LOCAL 单计划最多补最近一个一小时内的时隙；并发去重后端通过。 D26.4 合成自动计划沿用原时隙和队列，和手动任务共享授权与预算。 D26.5 原计划编辑、启停及历史保留，按工作区权限允许。",
       "priority": "P2",
-      "task": "D6统一整合 / 遗留按台账；后续：自主采集与长期运行（真实来源稳定后集中实施，尚未启动）；D18受影响离线控制整合，真实范围另审 / SG-LEAD-FINAL-ACCEPTANCE-01",
+      "task": "D6统一整合 / 遗留按台账；后续：自主采集与长期运行（真实来源稳定后集中实施，尚未启动）；D18受影响离线控制整合，真实范围另审 / SG-LEAD-FINAL-ACCEPTANCE-01 / UI-COLLECTION-R58",
       "product": {
         "updated": "2026-12-07",
         "current_status": "R19 两个离线来源按多个时段运行并跨 UTC 日生成独立时段。真实联合定时待验。"
@@ -1341,11 +1710,15 @@
         "docs/acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md",
         "user:SG-LEAD-FINAL-ACCEPTANCE-01",
         "docs/acceptance/lead-collection/SG-LEAD-FINAL-ACCEPTANCE-01_ACCEPTANCE_REPORT.md",
-        "user:UI-03-R33"
+        "user:UI-03-R33",
+        "user:UI-LEAD-OVERVIEW-R59",
+        "user:UI-COLLECTION-R70"
       ],
       "backend": [
         "src/verdantrock_leads/worker/service.py",
-        "src/verdantrock_leads/api/desktop_governance_routes.py"
+        "src/verdantrock_leads/api/desktop_governance_routes.py",
+        "scripts/dev_collection_records.py",
+        "scripts/dev_safe_start.py"
       ],
       "apis": [
         "GET /v1/worker/history",
@@ -1355,7 +1728,7 @@
       ],
       "backend_status": "implemented",
       "page": "/leads/tasks；/leads/logs",
-      "entry": "运行历史 / 日志页 → 运行详情 运行日志刷新后台状态位于标题行。",
+      "entry": "Windows 正常工作区 运行日志 → 执行记录 → 执行详情。原有入口 运行历史 / 日志页 → 运行详情 运行日志刷新后台状态位于标题行。",
       "ui_status": "wired",
       "wiring": "wired",
       "permission": "服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权",
@@ -1413,16 +1786,18 @@
           "value": true
         },
         {
-          "path": "desktop/evidence/ui03/final-normal.json"
+          "path": "desktop/evidence/ui03/final-normal.json",
+          "pointer": "/history/worker.worker_runs/lost",
+          "value": 0
         }
       ],
-      "issue": "原运行状态与目标测试提交分别展示，可从原执行ID查询持久回执；不能把target commit当作Worker完成或生产业务成功。 D10：封闭OSM许可包分支已实现；仅pending准备与历史查询有原生证据，真实源正向待批。原功能状态不提升。 D12新接收能力另列SOURCE-ACRA-RECEPTION；不提升本项旧采集/真实新入库/生产状态。 长期要求：父任务/子运行及已保存结果可追溯，采集目标不视为完成数；此新增聚合未验收。 D18原子运行/日志链接及重启回读；累计处理与唯一离线记录单列，真实净新增始终0。 D24：重新打开后原生读取同一任务与六条子运行。真实采集、生产权限及D25故障复验不在本轮。 D25 原生重开读回原任务、运行和状态；配置修订保留，真实来源和正式发布未执行。 D26.5 原运行日志与历史详情入口接同一 Usage ID。 【r28】r26 共 101 次执行，100+1 翻页返回，单击打开执行",
+      "issue": "原运行状态与目标测试提交分别展示，可从原执行ID查询持久回执；不能把target commit当作Worker完成或生产业务成功。 D10：封闭OSM许可包分支已实现；仅pending准备与历史查询有原生证据，真实源正向待批。原功能状态不提升。 D12新接收能力另列SOURCE-ACRA-RECEPTION；不提升本项旧采集/真实新入库/生产状态。 长期要求：父任务/子运行及已保存结果可追溯，采集目标不视为完成数；此新增聚合未验收。 D18原子运行/日志链接及重启回读；累计处理与唯一离线记录单列，真实净新增始终0。 D24：重新打开后原生读取同一任务与六条子运行。真实采集、生产权限及D25故障复验不在本轮。 D25 原生重开读回原任务、运行和状态；配置修订保留，真实来源和正式发布未执行。 D26.5 原运行日志与历史详情入口接同一 Usage ID。 【r28】r26 共 101 次执行，100+1 翻页返回，单击打开执行 r70 正常工作区 Owner 只读 GET /v1/experience/collection-records 受原有范围约束，未留存的历史操作不推算。",
       "priority": "P2",
-      "task": "D7 / preserve historical evidence；后续：自主采集与长期运行（真实来源稳定后集中实施，尚未启动）；D18受影响离线控制整合，真实范围另审 / SG-LEAD-FINAL-ACCEPTANCE-01",
+      "task": "D7 / preserve historical evidence；后续：自主采集与长期运行（真实来源稳定后集中实施，尚未启动）；D18受影响离线控制整合，真实范围另审 / SG-LEAD-FINAL-ACCEPTANCE-01 / UI-LEAD-OVERVIEW-R59 / UI-COLLECTION-R70",
       "product": {
-        "updated": "2026-12-07",
+        "updated": "2026-12-23",
         "dev_local": "normal",
-        "current_status": "真实 ACRA 与 Overture 源执行、提交回执和等待额度已可查询。",
+        "current_status": "执行记录按已有权限合并后台运行与手动回执。入库回执可查看新增、补全和已有企业。业务执行统计排除隔离演练。",
         "platforms": [
           "Windows"
         ]
@@ -1446,11 +1821,16 @@
         "docs/acceptance/d-series/D26.5_IMPLEMENTATION_REPORT.md",
         "docs/acceptance/d-series/D26.5_ACCEPTANCE_REPORT.md",
         "user:SG-LEAD-FINAL-ACCEPTANCE-01",
-        "docs/acceptance/lead-collection/SG-LEAD-FINAL-ACCEPTANCE-01_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/lead-collection/SG-LEAD-FINAL-ACCEPTANCE-01_ACCEPTANCE_REPORT.md",
+        "user:UI-COLLECTION-R70",
+        "user:CN-LEAD-03",
+        "docs/acceptance/lead-collection/CN-LEAD-03_ACCEPTANCE_REPORT.md"
       ],
       "backend": [
         "src/verdantrock_leads/worker/service.py",
-        "src/verdantrock_leads/api/desktop_governance_routes.py"
+        "src/verdantrock_leads/api/desktop_governance_routes.py",
+        "scripts/dev_collection_records.py",
+        "scripts/dev_safe_start.py"
       ],
       "apis": [
         "GET /v1/worker/logs",
@@ -1458,7 +1838,7 @@
       ],
       "backend_status": "implemented",
       "page": "/leads/tasks；/leads/logs",
-      "entry": "运行详情 → 历史日志 / 异常信息",
+      "entry": "Windows 正常工作区 运行日志 → 请求明细 / 过程事件。原有入口 运行详情 → 历史日志 / 异常信息",
       "ui_status": "wired",
       "wiring": "wired",
       "permission": "服务端 RBAC、国家范围、来源 RightsGrant；当前仅隔离开发授权",
@@ -1469,11 +1849,24 @@
           "path": "desktop/evidence/d1_4a/e2e.json",
           "pointer": "/checks/d13_read_regression",
           "value": true
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/cn_lead_03/results.json",
+          "pointer": "/ui/task_source_config_logs",
+          "value": true
         }
       ],
-      "issue": "仅隔离已有计划/运行；不宣称真实Provider调度已获授权 D5补真实分页/过滤入口；原历史证据保留，新正向多页/全部游标分支未取得原生证据。 长期要求：实时进度需标更新时间、在途与断连状态，现有手动刷新/历史读取不能证明实时业务推送。 D18任务统一面板4秒轮询，带更新时间/断连写锁，原运行日志/结果链接；不是实时push或真实Provider健康证明。 D26.5 运行日志详情可读取原运行 Usage 与执行证据。 【r28】r26 有界日志页往返。末页空翻已修，r28 接口回归通过，最新窗口待复验",
+      "issue": "仅隔离已有计划/运行；不宣称真实Provider调度已获授权 D5补真实分页/过滤入口；原历史证据保留，新正向多页/全部游标分支未取得原生证据。 长期要求：实时进度需标更新时间、在途与断连状态，现有手动刷新/历史读取不能证明实时业务推送。 D18任务统一面板4秒轮询，带更新时间/断连写锁，原运行日志/结果链接；不是实时push或真实Provider健康证明。 D26.5 运行日志详情可读取原运行 Usage 与执行证据。 【r28】r26 有界日志页往返。末页空翻已修，r28 接口回归通过，最新窗口待复验 r70 正常工作区 Owner 只读 GET /v1/experience/collection-records 受原有范围约束，未留存的历史操作不推算。",
       "priority": "P2",
-      "task": "D5隔离整合；剩余项待后续批准；后续：自主采集与长期运行（真实来源稳定后集中实施，尚未启动）；D18受影响离线控制整合，真实范围另审 / SG-LEAD-FINAL-ACCEPTANCE-01"
+      "task": "D5隔离整合；剩余项待后续批准；后续：自主采集与长期运行（真实来源稳定后集中实施，尚未启动）；D18受影响离线控制整合，真实范围另审 / SG-LEAD-FINAL-ACCEPTANCE-01 / UI-COLLECTION-R70 / CN-LEAD-03",
+      "product": {
+        "updated": "2026-12-23",
+        "platforms": [
+          "Windows"
+        ],
+        "dev_local": "normal",
+        "current_status": "执行记录、请求明细、过程事件分开查阅。Windows 正常工作区实测搜索、重置、跨页、地区跳转和详情。 CN-LEAD-03 · 两批写入回执、两次无变化的手动执行及来源请求均可回读。"
+      }
     },
     {
       "id": "WORKER-BUDGET",
@@ -3034,10 +3427,16 @@
       "requirements": [
         "docs/acceptance/platform/desktop/BUSINESS_FEATURE_GAP_MATRIX.md",
         "user:D1.4-C1",
-        "docs/acceptance/d-series/D1_4C1_ACCEPTANCE.md"
+        "docs/acceptance/d-series/D1_4C1_ACCEPTANCE.md",
+        "user:UI-COLLECTION-R70",
+        "docs/product/LEAD_COLLECTION_DAILY_OPERATIONS.md",
+        "user:CN-LEAD-03",
+        "docs/acceptance/lead-collection/CN-LEAD-03_ACCEPTANCE_REPORT.md"
       ],
       "backend": [
-        "src/verdantrock_leads/management/service.py"
+        "src/verdantrock_leads/management/service.py",
+        "scripts/dev_collection_records.py",
+        "scripts/dev_safe_start.py"
       ],
       "apis": [
         "GET /v1/configurations/{id}/history",
@@ -3045,7 +3444,7 @@
       ],
       "backend_status": "implemented",
       "page": "/leads/config",
-      "entry": "配置行 → Drawer详情/版本审计/激活状态；编辑冲突后主动重读",
+      "entry": "Windows 正常工作区 配置记录 → 配置详情。原有入口 配置行 → Drawer详情/版本审计/激活状态；编辑冲突后主动重读",
       "ui_status": "wired",
       "wiring": "wired",
       "permission": "隔离短时管理员工身份；服务端admin/RBAC、国家写入范围、稳定自然键、If-Match与幂等。草稿不授予来源使用权或运行授权。",
@@ -3056,14 +3455,24 @@
           "path": "desktop/evidence/d1_4c1/e2e.json",
           "pointer": "/checks/history_and_inactive",
           "value": true
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/cn_lead_03/results.json",
+          "pointer": "/ui/task_source_config_logs",
+          "value": true
         }
       ],
-      "issue": "审计为版本元信息，无完整历史值回滚；当前effective=false/快照0，发布激活未开放。",
+      "issue": "审计为版本元信息，无完整历史值回滚；当前effective=false/快照0，发布激活未开放。 r70 正常工作区 Owner 只读 GET /v1/experience/collection-records 受原有范围约束，未留存的历史操作不推算。",
       "priority": "P2",
-      "task": "D1.4-C1隔离验收完成",
+      "task": "D1.4-C1隔离验收完成 / UI-COLLECTION-R70 / CN-LEAD-03",
       "product": {
-        "updated": "2026-12-07",
-        "remaining_scope": "可读取版本元信息。历史全值回滚及发布激活尚未交付。"
+        "updated": "2026-12-23",
+        "remaining_scope": "可读取版本元信息。历史全值回滚及发布激活尚未交付。",
+        "platforms": [
+          "Windows"
+        ],
+        "dev_local": "normal",
+        "current_status": "采集范围、行业与准入、定时与计划、配置记录。四国范围共用采集目录，配置历史与当前状态分开。BCA 参数保存与重启回读使用隔离测试。 CN-LEAD-03 · 六城补充范围与原来源配置分别可查，额度共享。"
       }
     },
     {
@@ -4151,7 +4560,9 @@
         "docs/acceptance/lead-collection/SG-LEAD-FINAL-ACCEPTANCE-01_ACCEPTANCE_REPORT.md",
         "user:UI-03-R33",
         "user:WORKBENCH-LEAD-TOTAL-R53",
-        "user:WORKBENCH-DEFAULT-R54"
+        "user:WORKBENCH-DEFAULT-R54",
+        "user:UI-COLLECTION-R58",
+        "user:UI-LEAD-OVERVIEW-R59"
       ],
       "backend": [
         "src/verdantrock_leads/api/experience_routes.py",
@@ -4212,7 +4623,7 @@
       ],
       "issue": "实际候选7/客户1及研发统计读取、独立CRM403不影响研发、窗口布局已原生验证；待办/活动仅有界批次，研发两卡逐值/所有深链点击未独立取证。全量、多国、趋势、全局心跳未知；未跨模块合计。 R9 工作台与采集总览已原生读取真实汇总、账本及转换计数。未装配的跨候选明细、研发和通知维持独立状态。 【r28】r27 刷新见登记 4296、正式 68，r28 初次工作台出现超时，模块未定位",
       "priority": "P3",
-      "task": "D4 Windows隔离核心交付；范围限制见D4统一报告，生产/Release未授权 / SG-LEAD-FINAL-ACCEPTANCE-01 / WORKBENCH-LEAD-TOTAL-R53 / WORKBENCH-DEFAULT-R54",
+      "task": "D4 Windows隔离核心交付；范围限制见D4统一报告，生产/Release未授权 / SG-LEAD-FINAL-ACCEPTANCE-01 / WORKBENCH-LEAD-TOTAL-R53 / WORKBENCH-DEFAULT-R54 / UI-COLLECTION-R58 / UI-LEAD-OVERVIEW-R59",
       "product": {
         "updated": "2026-12-07",
         "dev_local": "normal",
@@ -5009,7 +5420,10 @@
         "docs/acceptance/lead-collection/SG-LEAD-SCALE-01_ACCEPTANCE_REPORT.md",
         "user:SG-LEAD-MULTISOURCE-CLOSURE-02",
         "docs/acceptance/lead-collection/SG-LEAD-MULTISOURCE-CLOSURE-02_ACCEPTANCE_REPORT.md",
-        "docs/acceptance/lead-collection/SG-LEAD-FINAL-ACCEPTANCE-01_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/lead-collection/SG-LEAD-FINAL-ACCEPTANCE-01_ACCEPTANCE_REPORT.md",
+        "user:UI-COLLECTION-R58",
+        "user:CN-LEAD-03",
+        "docs/acceptance/lead-collection/CN-LEAD-03_ACCEPTANCE_REPORT.md"
       ],
       "backend": [
         "src/verdantrock_leads/b2b_sources/catalog.py",
@@ -5100,21 +5514,28 @@
           "path": "docs/acceptance/lead-collection/evidence/sg_lead_scale_01/summary.json",
           "pointer": "/verification/committed",
           "value": 17
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/cn_lead_03/results.json",
+          "pointer": "/ui/task_source_config_logs",
+          "value": true
         }
       ],
       "issue": "BCA 扩展首批实际新增 17 家，行业依据和数据时效仍需分层核实。 【r28】r27 数据源管理及首个来源诊断，未逐一检查全部来源",
       "priority": "P2",
-      "task": "SG-LEAD-SCALE-01 / SG-LEAD-FINAL-ACCEPTANCE-01",
+      "task": "SG-LEAD-SCALE-01 / SG-LEAD-FINAL-ACCEPTANCE-01 / UI-COLLECTION-R58 / CN-LEAD-03",
       "product": {
-        "updated": "2026-12-07",
+        "updated": "2026-12-23",
         "platforms": [
           "Windows"
         ],
         "countries": [
-          "SG"
+          "SG",
+          "CN"
         ],
         "enablement": "conditional",
-        "deployment": "DEV_LOCAL CR10B 采集与正式准入"
+        "deployment": "DEV_LOCAL CR10B 采集与正式准入",
+        "current_status": "CN-LEAD-03 · 珠海、中山住建附件及已核实官网接入六城联合采集。省协会和广州历史名单需要辅助核验。"
       }
     },
     {
@@ -5259,7 +5680,9 @@
         "docs/acceptance/d-series/D26.6.3.3_EVIDENCE_INDEX.md",
         "docs/acceptance/d-series/d26/D26.6.3.3_FAILURE_RECOVERY_MATRIX.md",
         "user:SG-LEAD-FINAL-ACCEPTANCE-01",
-        "docs/acceptance/lead-collection/SG-LEAD-FINAL-ACCEPTANCE-01_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/lead-collection/SG-LEAD-FINAL-ACCEPTANCE-01_ACCEPTANCE_REPORT.md",
+        "user:UI-COLLECTION-R58",
+        "user:UI-LEAD-OVERVIEW-R59"
       ],
       "backend": [
         "src/verdantrock_leads/multi_source/usage.py",
@@ -5309,7 +5732,7 @@
       ],
       "issue": "已有可归属尝试费用只读接通；原生OSM账本读取、ACRA未知及researcher 403已验。官方剩余额度/全局消费统计、ACRA protocol费用整合未接，未知不填零；与Worker镜像不相加。 长期要求：来源/员工/父子任务用量与真实费用口径明确，额度未知不展示无限可用。 D26.3 合成请求区分预留、交接、确认、未知、释放和费用，旧来源镜像不重复扣减，真实费用和生产验收仍未取得。 D26.4 合成发送意图、交接和原结果分开计量，真实历史归属未知；不将历史未知当零。 D26.5 治理分项与旧记录分别展示，合成估算不作真实费用。 D26.5.1 合成 Usage 1 的预留、发送意图、交接、未知事件在 Windows 可读，重开后可回读；不产生真实发送或费用。 D26.5.2 独立合成 Windows 原生补验，详见 D26.5.2_ACCEPTANCE_REPORT.md；真实治理、真实 Provider 和生产权限未提升。 D26.6.1 只读Backup历史副本STRUCTURE_DRILL通过，原行/ID/旧reserved保留；原Store副本执行仍BLOCKED，未改变既有原生或生产状态。 D26.6.2 P0-07 FAIL：历史bc68711 WorkerService源码tick能改变受治理队列，Usage守卫仍拒绝旧消费写入；迁移事务子范围通过，旧EXE BLOCKED。不得据此进入D26.6.3或升级真实授权。 D26.6.2-Fix补充：上述P0-07历史源码写入缺陷已通过queue_guard.v1合成修复复测；原FAIL保留、旧EXE仍BLOCKED，本次无新增原生或真实授权。 D26.6.3.2：原Key恢复/回执绑定/受租约检查点补全已完成后端合成验收；本轮无Windows新原生证据、无真实来源或生产授权。 D26.6.3.3：18个原Key跨库P0节点最终合成集成通过，含17次真实子进程退出；显式补偿保留原If-Match，无业务源码/安全契约变更，不代表原生或真实业务授权。 【r28】r27 展开今日、累计和估算费用。r28 账本筛选隔离验证",
       "priority": "P2",
-      "task": "D5隔离整合；剩余项待后续批准；后续：自主采集与长期运行（真实来源稳定后集中实施，尚未启动） / SG-LEAD-FINAL-ACCEPTANCE-01"
+      "task": "D5隔离整合；剩余项待后续批准；后续：自主采集与长期运行（真实来源稳定后集中实施，尚未启动） / SG-LEAD-FINAL-ACCEPTANCE-01 / UI-COLLECTION-R58 / UI-LEAD-OVERVIEW-R59"
     },
     {
       "id": "PLAN-CATALOG",
@@ -5564,7 +5987,11 @@
         "user:VN-LEAD-PROVINCIAL-06",
         "docs/acceptance/lead-collection/VN-LEAD-PROVINCIAL-06_ACCEPTANCE_REPORT.md",
         "user:CN-LEAD-01",
-        "docs/acceptance/lead-collection/CN-LEAD-01_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/lead-collection/CN-LEAD-01_ACCEPTANCE_REPORT.md",
+        "user:CN-LEAD-02",
+        "docs/acceptance/lead-collection/CN-LEAD-02_ACCEPTANCE_REPORT.md",
+        "user:CN-LEAD-03",
+        "docs/acceptance/lead-collection/CN-LEAD-03_ACCEPTANCE_REPORT.md"
       ],
       "backend": [
         "src/verdantrock_leads/dedupe.py",
@@ -5576,7 +6003,11 @@
         "src/verdantrock_leads/lead_collection/vn_provincial_match.py",
         "scripts/dev_china.py",
         "src/verdantrock_leads/lead_collection/china.py",
-        "src/verdantrock_leads/lead_collection/cn_identity.py"
+        "src/verdantrock_leads/lead_collection/cn_identity.py",
+        "scripts/dev_guangdong.py",
+        "scripts/dev_gd_supplement.py",
+        "src/verdantrock_leads/lead_collection/gd_history.py",
+        "src/verdantrock_leads/lead_collection/gd_tables.py"
       ],
       "apis": [
         "GET /v1/experience/quality/{id}"
@@ -5594,11 +6025,20 @@
           "path": "desktop/evidence/d5/verification.json",
           "pointer": "/backend/passed",
           "value": 14
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/cn_lead_03/results.json",
+          "pointer": "/verified/prior_phones_names_ids_addresses_and_urls_kept",
+          "value": true
         }
       ],
       "issue": "仅已存结果子集接线；14项针对性测试含明确合成的许可正向样本。历史7候选阻断，正向原生未验证；不运行分类器、合并、完整来源质量报告或Sales审批。 【r28】r28 同一身份补全、第二轮无重复，未实测跨源冲突裁决 r38 CIDB 2025 名录实测，实时续证查询受限。 r39 行业与国家联合筛选、过期仍可用，MyHIJAU 外部补查有一笔待核。",
       "priority": "P2",
-      "task": "D5隔离整合；剩余项待后续批准 / SG-LEAD-FINAL-ACCEPTANCE-01 / MY-LEAD-MYHIJAU-02 / MY-LEAD-CIDB-01 / MY-LEAD-COVERAGE-02 / GLOBAL-LEAD-COVERAGE-03 / VN-LEAD-COVERAGE-02 / VN-LEAD-DIRECTORY-03 / VN-LEAD-PROVINCIAL-06 / CN-LEAD-01"
+      "task": "D5隔离整合；剩余项待后续批准 / SG-LEAD-FINAL-ACCEPTANCE-01 / MY-LEAD-MYHIJAU-02 / MY-LEAD-CIDB-01 / MY-LEAD-COVERAGE-02 / GLOBAL-LEAD-COVERAGE-03 / VN-LEAD-COVERAGE-02 / VN-LEAD-DIRECTORY-03 / VN-LEAD-PROVINCIAL-06 / CN-LEAD-01 / CN-LEAD-02 / CN-LEAD-03",
+      "product": {
+        "updated": "2026-12-23",
+        "current_status": "CN-LEAD-03 · 按身份跨源核对。共号不能单独合并不同主体，原有身份、主要地址及可靠证据保留。"
+      }
     },
     {
       "id": "QUALITY-CLASSIFY",
@@ -5834,7 +6274,11 @@
         "user:VN-LEAD-PROVINCIAL-06",
         "docs/acceptance/lead-collection/VN-LEAD-PROVINCIAL-06_ACCEPTANCE_REPORT.md",
         "user:CN-LEAD-01",
-        "docs/acceptance/lead-collection/CN-LEAD-01_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/lead-collection/CN-LEAD-01_ACCEPTANCE_REPORT.md",
+        "user:CN-LEAD-02",
+        "docs/acceptance/lead-collection/CN-LEAD-02_ACCEPTANCE_REPORT.md",
+        "user:CN-LEAD-03",
+        "docs/acceptance/lead-collection/CN-LEAD-03_ACCEPTANCE_REPORT.md"
       ],
       "backend": [
         "src/verdantrock_leads/enrichment/contacts.py",
@@ -5850,7 +6294,11 @@
         "src/verdantrock_leads/lead_collection/vn_dongnai.py",
         "scripts/dev_china.py",
         "src/verdantrock_leads/lead_collection/china.py",
-        "src/verdantrock_leads/lead_collection/cn_identity.py"
+        "src/verdantrock_leads/lead_collection/cn_identity.py",
+        "scripts/dev_guangdong.py",
+        "scripts/dev_gd_supplement.py",
+        "src/verdantrock_leads/lead_collection/gd_history.py",
+        "src/verdantrock_leads/lead_collection/gd_tables.py"
       ],
       "apis": [],
       "backend_status": "implemented",
@@ -5866,21 +6314,27 @@
           "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
           "pointer": "/r13_range_budget_and_owned_website/owned_website/retest/reopened_in_new_process",
           "value": true
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/cn_lead_03/results.json",
+          "pointer": "/totals/enriched",
+          "value": 53
         }
       ],
       "issue": "自有官网已实测业务描述、产品及主体字段的隔离指纹。第三方目标企业的自动补全、独立标签准确率及正式字段落库待验。 r38 CIDB 2025 名录实测，实时续证查询受限。 r39 行业与国家联合筛选、过期仍可用，MyHIJAU 外部补查有一笔待核。",
       "priority": "P2",
-      "task": "D5隔离整合；剩余项待后续批准 / MY-LEAD-MYHIJAU-02 / MY-LEAD-CIDB-01 / MY-LEAD-COVERAGE-02 / GLOBAL-LEAD-COVERAGE-03 / VN-LEAD-COVERAGE-02 / VN-LEAD-DIRECTORY-03 / VN-LEAD-PROVINCIAL-06 / CN-LEAD-01",
+      "task": "D5隔离整合；剩余项待后续批准 / MY-LEAD-MYHIJAU-02 / MY-LEAD-CIDB-01 / MY-LEAD-COVERAGE-02 / GLOBAL-LEAD-COVERAGE-03 / VN-LEAD-COVERAGE-02 / VN-LEAD-DIRECTORY-03 / VN-LEAD-PROVINCIAL-06 / CN-LEAD-01 / CN-LEAD-02 / CN-LEAD-03",
       "product": {
-        "updated": "2026-12-07",
+        "updated": "2026-12-23",
         "platforms": [
           "Windows"
         ],
         "countries": [
-          "SG"
+          "SG",
+          "CN"
         ],
         "dev_local": "normal",
-        "current_status": "正常宿主提供第三方官网证据到期与撤权清理。自有官网已取证，第三方站点和原生字段复核待证。",
+        "current_status": "正常宿主提供第三方官网证据到期与撤权清理。自有官网已取证，第三方站点和原生字段复核待证。 CN-LEAD-03 · 原有 53 家补字段，新增资料合并后送入原地图流程。",
         "remaining_scope": "第三方站点实际适用权利、许可任务、原生复核和到期实际验收待完成。"
       }
     },
@@ -6093,7 +6547,9 @@
         "user:GLOBAL-LEAD-COVERAGE-03",
         "docs/acceptance/lead-collection/GLOBAL-LEAD-COVERAGE-03_ACCEPTANCE_REPORT.md",
         "user:CN-LEAD-01",
-        "docs/acceptance/lead-collection/CN-LEAD-01_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/lead-collection/CN-LEAD-01_ACCEPTANCE_REPORT.md",
+        "user:CN-LEAD-02",
+        "docs/acceptance/lead-collection/CN-LEAD-02_ACCEPTANCE_REPORT.md"
       ],
       "backend": [
         "src/verdantrock_leads/lead_collection/router.py",
@@ -6145,7 +6601,7 @@
       ],
       "issue": "DI-032真实saved配置编译已接；不发布/执行；旧area语义比较false，任意新地域及完整持久入库仍未完成。 长期要求：获准来源优先级及多国家范围按现有Router编译，不增平行规划/执行数据库。 r38 CIDB 2025 名录实测，实时续证查询受限。 r39 行业与国家联合筛选、过期仍可用，MyHIJAU 外部补查有一笔待核。",
       "priority": "P2",
-      "task": "D6统一整合 / 遗留按台账；后续：自主采集与长期运行（真实来源稳定后集中实施，尚未启动） / MY-LEAD-MYHIJAU-02 / MY-LEAD-CIDB-01 / MY-LEAD-COVERAGE-02 / GLOBAL-LEAD-COVERAGE-03 / CN-LEAD-01"
+      "task": "D6统一整合 / 遗留按台账；后续：自主采集与长期运行（真实来源稳定后集中实施，尚未启动） / MY-LEAD-MYHIJAU-02 / MY-LEAD-CIDB-01 / MY-LEAD-COVERAGE-02 / GLOBAL-LEAD-COVERAGE-03 / CN-LEAD-01 / CN-LEAD-02"
     },
     {
       "id": "QUALITY-PROFILE",
@@ -6385,7 +6841,8 @@
         "docs/acceptance/platform/desktop/BUSINESS_FEATURE_GAP_MATRIX.md",
         "docs/acceptance/d-series/D2_ACCEPTANCE.md",
         "docs/acceptance/d-series/D2_OPEN_ISSUES.md",
-        "user:UI-03-R33"
+        "user:UI-03-R33",
+        "user:UI-COLLECTION-R58"
       ],
       "backend": [
         "src/verdantrock_crm/service.py",
@@ -6418,7 +6875,7 @@
       ],
       "issue": "自定义时间范围、本月新增、全量待办、趋势、产品需求及实际收入未接线；未推算汇率、转化率或未查询国家为零。",
       "priority": "P2",
-      "task": "D2 CRM隔离开发"
+      "task": "D2 CRM隔离开发 / UI-COLLECTION-R58"
     },
     {
       "id": "CRM-EXPORT",
@@ -6801,7 +7258,8 @@
       "requirements": [
         "user:D3",
         "docs/acceptance/d-series/D3_ACCEPTANCE.md",
-        "user:UI-04"
+        "user:UI-04",
+        "user:UI-COLLECTION-R58"
       ],
       "backend": [
         "src/verdantrock_material/models.py",
@@ -6832,7 +7290,7 @@
       ],
       "issue": "实际统计与9类查询一致；未实现时间趋势、预测、正式业务绩效、待审批提醒或完整审计动态流。未知不填演示数字。 D2 DI-036至DI-042及D3 DI-043至DI-049保留，原库续期/恢复未完善。",
       "priority": "P2",
-      "task": "D3材料研发隔离开发"
+      "task": "D3材料研发隔离开发 / UI-COLLECTION-R58"
     },
     {
       "id": "ETEAMS-SYNC",
@@ -8860,7 +9318,13 @@
         "user:VN-LEAD-PROVINCIAL-06",
         "docs/acceptance/lead-collection/VN-LEAD-PROVINCIAL-06_ACCEPTANCE_REPORT.md",
         "user:CN-LEAD-01",
-        "docs/acceptance/lead-collection/CN-LEAD-01_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/lead-collection/CN-LEAD-01_ACCEPTANCE_REPORT.md",
+        "user:CN-LEAD-02",
+        "docs/acceptance/lead-collection/CN-LEAD-02_ACCEPTANCE_REPORT.md",
+        "user:UI-COLLECTION-R58",
+        "user:UI-LEAD-OVERVIEW-R59",
+        "user:CN-LEAD-03",
+        "docs/acceptance/lead-collection/CN-LEAD-03_ACCEPTANCE_REPORT.md"
       ],
       "backend": [
         "src/verdantrock_leads/worker/autonomy.py",
@@ -8877,7 +9341,11 @@
         "scripts/dev_vn_provincial_review.py",
         "src/verdantrock_leads/lead_collection/router.py",
         "scripts/dev_china.py",
-        "scripts/dev_china_review.py"
+        "scripts/dev_china_review.py",
+        "scripts/dev_guangdong.py",
+        "scripts/dev_gd_supplement.py",
+        "src/verdantrock_leads/lead_collection/gd_history.py",
+        "src/verdantrock_leads/lead_collection/gd_tables.py"
       ],
       "apis": [
         "GET /v1/collection-control/catalog",
@@ -8945,20 +9413,26 @@
           "path": "docs/acceptance/lead-collection/evidence/sg_lead_scale_01/summary.json",
           "pointer": "/verification/committed",
           "value": 17
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/cn_lead_03/results.json",
+          "pointer": "/windows_runs/3/writes",
+          "value": 0
         }
       ],
       "issue": "D18已验证配置引用/原Worker多国家离线创建、回执、范围拒绝、状态与重启。当前只有fixture可执行；真实Provider优先级执行/净新增停止策略、真实重复/质量指标未验收，synthetic永不计真实净新增。 D24：DEV_LOCAL实际手动及受控自动均通过，真实净新增保持0。真实采集、生产权限及D25故障复验不在本轮。 D25 原生切换独立总开关和读取原对账状态，后台保留回执。关闭时手动入口保持可用；手动独立和漏时隙由定向测试验证。 D26.5 全局自动开关与手动入口各自独立，沿用原命令及回执。 【r28】r28 隔离一键 1 新增、1 补全，重复 2 已有；真实预览识别留存 r38 CIDB 2025 名录实测，实时续证查询受限。 r39 行业与国家联合筛选、过期仍可用，MyHIJAU 外部补查有一笔待核。",
       "priority": "P1",
-      "task": "D18离线自主控制已交付；真实来源常设准入待独立批准 / SG-LEAD-FINAL-ACCEPTANCE-01 / MY-LEAD-MYHIJAU-02 / MY-LEAD-CIDB-01 / MY-LEAD-COVERAGE-02 / GLOBAL-LEAD-COVERAGE-03 / VN-LEAD-COVERAGE-02 / VN-LEAD-DIRECTORY-03 / VN-LEAD-PROVINCIAL-06 / CN-LEAD-01",
+      "task": "D18离线自主控制已交付；真实来源常设准入待独立批准 / SG-LEAD-FINAL-ACCEPTANCE-01 / MY-LEAD-MYHIJAU-02 / MY-LEAD-CIDB-01 / MY-LEAD-COVERAGE-02 / GLOBAL-LEAD-COVERAGE-03 / VN-LEAD-COVERAGE-02 / VN-LEAD-DIRECTORY-03 / VN-LEAD-PROVINCIAL-06 / CN-LEAD-01 / CN-LEAD-02 / UI-COLLECTION-R58 / UI-LEAD-OVERVIEW-R59 / CN-LEAD-03",
       "product": {
-        "updated": "2026-12-07",
+        "updated": "2026-12-23",
         "dev_local": "normal",
-        "current_status": "R20 回归保留隔离多来源及原账本。真实联合执行需同一计划的各来源新授权。",
+        "current_status": "R20 回归保留隔离多来源及原账本。真实联合执行需同一计划的各来源新授权。 CN-LEAD-03 · 广东六城复用同一手动入口。两批各复跑一次，零请求、零写入。",
         "platforms": [
           "Windows"
         ],
         "countries": [
-          "SG"
+          "SG",
+          "CN"
         ]
       }
     },
@@ -9677,7 +10151,9 @@
         "user:LEAD-ENTITY-ATTRIBUTION-01",
         "user:SG-LEAD-FINAL-ACCEPTANCE-01",
         "docs/acceptance/lead-collection/SG-LEAD-FINAL-ACCEPTANCE-01_ACCEPTANCE_REPORT.md",
-        "user:UI-03-R33"
+        "user:UI-03-R33",
+        "user:LEAD-MAP-01",
+        "docs/acceptance/lead-collection/LEAD-MAP-01_ACCEPTANCE_REPORT.md"
       ],
       "backend": [
         "src/verdantrock_leads/api/fusion_routes.py",
@@ -9785,7 +10261,7 @@
           "path": "desktop/evidence/ui03/final-normal.json"
         }
       ],
-      "issue": "已真实保存 1696 家获准企业评分及历史，桌面新版已构建。自动准入、跟进、获准导出及原生新版操作待验。 【r28】r26 地图优先、范围筛选、单点详情及刷新成功。未修改评分或关系",
+      "issue": "已真实保存 1696 家获准企业评分及历史，桌面新版已构建。自动准入、跟进、获准导出及原生新版操作待验。 【r28】r26 地图优先、范围筛选、单点详情及刷新成功。未修改评分或关系 LEAD-MAP-01 正常工作区的正式企业和地图可按身份双向查看，保留既有权限及独立场所核实。",
       "priority": "P1",
       "task": "OSS-01.5.5 / SG-LEAD-FINAL-ACCEPTANCE-01",
       "product": {
@@ -9842,7 +10318,11 @@
         "user:VN-LEAD-PROVINCIAL-06",
         "docs/acceptance/lead-collection/VN-LEAD-PROVINCIAL-06_ACCEPTANCE_REPORT.md",
         "user:CN-LEAD-01",
-        "docs/acceptance/lead-collection/CN-LEAD-01_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/lead-collection/CN-LEAD-01_ACCEPTANCE_REPORT.md",
+        "user:CN-LEAD-02",
+        "docs/acceptance/lead-collection/CN-LEAD-02_ACCEPTANCE_REPORT.md",
+        "user:CN-LEAD-03",
+        "docs/acceptance/lead-collection/CN-LEAD-03_ACCEPTANCE_REPORT.md"
       ],
       "backend": [
         "src/verdantrock_leads/api/formal_lead_routes.py",
@@ -9857,7 +10337,11 @@
         "scripts/dev_vn_provincial.py",
         "scripts/dev_vn_provincial_scan.py",
         "scripts/dev_china.py",
-        "src/verdantrock_leads/lead_collection/china.py"
+        "src/verdantrock_leads/lead_collection/china.py",
+        "scripts/dev_guangdong.py",
+        "scripts/dev_gd_supplement.py",
+        "src/verdantrock_leads/lead_collection/gd_history.py",
+        "src/verdantrock_leads/lead_collection/gd_tables.py"
       ],
       "apis": [
         "GET /v1/formal-leads",
@@ -9945,25 +10429,33 @@
           "value": 17
         },
         {
-          "path": "desktop/evidence/ui03/final-normal.json"
+          "path": "desktop/evidence/ui03/final-normal.json",
+          "pointer": "/history/management.formal_lead_admission/lost",
+          "value": 0
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/cn_lead_03/results.json",
+          "pointer": "/totals/added",
+          "value": 62
         }
       ],
       "issue": "已验收一个真实主体的人工准入与原 CRM 关联。SG-LEAD-MULTISOURCE-CLOSURE-01 已暂停，阶段验收 PARTIAL。隔离验证四项门槛、历史回执、零请求补证及逐字段原生用途复核。准入前官网可依赖已独立核实且获准使用的登记主体。十条真实补证预览受当前 Owner 会话限制。缺少既有身份锚点的主体、Windows 界面实测和首批真实线索仍待完成。跟进另见 LEAD-FOLLOWUP。 【r28】r28 隔离两家正式回读。正式库 68 家，67 家四字段，3 家双证 r38 CIDB 2025 名录实测，实时续证查询受限。 r39 行业与国家联合筛选、过期仍可用，MyHIJAU 外部补查有一笔待核。",
       "priority": "P1",
-      "task": "OSS-01.5.5 / SG-LEAD-FINAL-ACCEPTANCE-01 / MY-LEAD-MYHIJAU-02 / MY-LEAD-CIDB-01 / MY-LEAD-COVERAGE-02 / GLOBAL-LEAD-COVERAGE-03 / VN-LEAD-COVERAGE-02 / VN-LEAD-DIRECTORY-03 / VN-LEAD-PROVINCIAL-06 / CN-LEAD-01",
+      "task": "OSS-01.5.5 / SG-LEAD-FINAL-ACCEPTANCE-01 / MY-LEAD-MYHIJAU-02 / MY-LEAD-CIDB-01 / MY-LEAD-COVERAGE-02 / GLOBAL-LEAD-COVERAGE-03 / VN-LEAD-COVERAGE-02 / VN-LEAD-DIRECTORY-03 / VN-LEAD-PROVINCIAL-06 / CN-LEAD-01 / CN-LEAD-02 / CN-LEAD-03",
       "product": {
-        "updated": "2026-12-07",
+        "updated": "2026-12-23",
         "platforms": [
           "Windows"
         ],
         "countries": [
-          "SG"
+          "SG",
+          "CN"
         ],
         "enablement": "conditional",
         "deployment": "R16 读回正式线索，已验收原样本的人工准入",
         "dev_local": "normal",
-        "current_status": "R20 当前真实批次预检为零新增。原正式及 CRM 关系已重开读回。",
-        "remaining_scope": "一个原真实准入继续有效，新规则批次须 Owner 确认，已通过隔离接线测试。真实合资格新增样本、无人值守规则与合法字段导出待验。"
+        "current_status": "R20 当前真实批次预检为零新增。原正式及 CRM 关系已重开读回。 CN-LEAD-03 · 六城净增 62 家，前后正式记录及重复执行均有摘要回读。",
+        "remaining_scope": "仅验收本机获准的手动采集和字段准入。辅助索引仍依赖人工核实，正式转客、无人值守与生产使用独立核对。"
       }
     },
     {
@@ -10087,7 +10579,9 @@
         "user:OSS-01.5.5-LIVE-PRODUCT-REGISTER",
         "docs/acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md",
         "user:SG-LEAD-FINAL-ACCEPTANCE-01",
-        "docs/acceptance/lead-collection/SG-LEAD-FINAL-ACCEPTANCE-01_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/lead-collection/SG-LEAD-FINAL-ACCEPTANCE-01_ACCEPTANCE_REPORT.md",
+        "user:UI-COLLECTION-R58",
+        "user:UI-LEAD-OVERVIEW-R59"
       ],
       "backend": [],
       "apis": [],
@@ -10102,7 +10596,7 @@
       "evidence": [],
       "issue": "先合并各来源的有限期执行、停启和跨日恢复，再验收联合实跑。",
       "priority": "P1",
-      "task": "OSS-01.5.5-LIVE / SG-LEAD-FINAL-ACCEPTANCE-01",
+      "task": "OSS-01.5.5-LIVE / SG-LEAD-FINAL-ACCEPTANCE-01 / UI-COLLECTION-R58 / UI-LEAD-OVERVIEW-R59",
       "product": {
         "updated": "2026-12-07",
         "platforms": [
@@ -10184,24 +10678,6 @@
       "status": "wired",
       "signature": "88e6530041c7240cd375f96370af243fbcf860a9144bc09bf8beaa103200346f",
       "note": "r39 真实组合筛选，马来西亚 338 家，水泥 15 家，名称查得 1 家。"
-    },
-    "desktop:205bae6a79daae2e85ad:1": {
-      "feature": "COLLECT-MANUAL-TARGET",
-      "status": "wired",
-      "signature": "205bae6a79daae2e85ad72874f91beb80335ef246b7f1bc9cf80ff1b7454f112",
-      "note": "r39 已核对 CREAM 与官网真实接收、写入和重复执行。"
-    },
-    "desktop:0127a61780672900c656:1": {
-      "feature": "COLLECT-MANUAL-TARGET",
-      "status": "wired",
-      "signature": "0127a61780672900c6566634a677b1036d69bb892f918c18de8b0e94941718aa",
-      "note": "r38 CIDB 受权名录实采与重复执行。"
-    },
-    "desktop:e65f475831821c280aae:2": {
-      "feature": "LEAD-LIST",
-      "status": "wired",
-      "signature": "e65f475831821c280aaecab622c5c2f1f2a73be498cd7dadbe3a17a0fd87694e",
-      "note": "CIDB 结果链接限定 MY，正式列表、企业详情与重置已核验。"
     },
     "desktop:b30606e6e8000c368c17:1": {
       "feature": "SHELL-NAV",
@@ -15633,12 +16109,6 @@
       "signature": "571e65ee66da9af61f783fa8e9ff438bbc3fd8e6058f5fe6059ceccb5b824fff",
       "note": "D1.5逐控件核对真实handler→固定原生枚举→服务端；输入/容器仅本地，动态复核含未独立原生测的reject；来源旧卡Mock、未渲染DemoOverview为legacy。"
     },
-    "desktop:3082e8bdd3d48807f468:1": {
-      "feature": "HOME-SUMMARY",
-      "status": "partial",
-      "signature": "3082e8bdd3d48807f468357c33284cb1d72fcf3fdede3600cc24e8c0fa9a1787",
-      "note": "D1.5逐控件核对真实handler→固定原生枚举→服务端；输入/容器仅本地，动态复核含未独立原生测的reject；来源旧卡Mock、未渲染DemoOverview为legacy。 WORKBENCH-DEFAULT-R54 使用全部正式线索口径。"
-    },
     "desktop:4d0367f934177cb2d056:1": {
       "feature": "HOME-SUMMARY",
       "status": "partial",
@@ -19605,12 +20075,6 @@
       "signature": "a577fab13d6cc6c4a769e5946bc70c2232356838ad295b5658c61ff34a54b656",
       "note": "批量暂停disabled无handler；未调用全停或CLI。"
     },
-    "desktop:0afcdf8881d1941030cf:1": {
-      "feature": "WORKER-HISTORY",
-      "status": "wired",
-      "signature": "0afcdf8881d1941030cfc686f96cfa78f2b001dd50a0c19413114f26f1dadded",
-      "note": "historyOnly运行Table点击execution_id触发GET /v1/worker/runs/{id}；重置日志游标，仅返回实际业务状态，不以HTTP成功推断运行完成。"
-    },
     "desktop:d5cd8c52200e54e3af24:1": {
       "feature": "WORKER-PLANS",
       "status": "wired",
@@ -19622,12 +20086,6 @@
       "status": "wired",
       "signature": "e5752c1978ee964af65df970acbfa2d08943e37b9ecb074a6ca23ba9e2fca890",
       "note": "此选择器会重置runOffset并发送固定GET /v1/worker/history?plan_id=<UUID>&offset；区别于keyword本地筛选。选项只来自当前可读计划批次，D5未正向多页筛选验收。"
-    },
-    "desktop:080e2384d11ea235e3ad:1": {
-      "feature": "WORKER-HISTORY",
-      "status": "wired",
-      "signature": "080e2384d11ea235e3ad73591c91dd095f82d779a2aa994292d08d929616777f",
-      "note": "任务页运行历史Table点击真实execution_id→固定GET run详情；与日志页同类能力，不额外声称独立运行验收。"
     },
     "desktop:bcc253f8036c1b6c0521:1": {
       "feature": "WORKER-HISTORY",
@@ -21111,12 +21569,6 @@
       "note": "Edit a local schedule time",
       "signature": "5e044e20cc98192d9df8e4fb6419cfaadaca71ccc03bf18a85c46c7c5f7173be"
     },
-    "desktop:0385079cf3717b59ebb7:1": {
-      "feature": "MAP-DISPLAY",
-      "status": "partial",
-      "note": "Filter the permitted local map extent",
-      "signature": "0385079cf3717b59ebb7d65646baea4056d701090454c1542e9de74164ab27ff"
-    },
     "desktop:61c93dd8e0a240ec5d93:1": {
       "feature": "LEAD-RELATION-READ",
       "status": "partial",
@@ -21807,24 +22259,6 @@
       "status": "wired",
       "note": "本机受控 BCA 采集与原有规划入口"
     },
-    "desktop:6b43bbaf82d25bcf6deb:1": {
-      "feature": "COLLECT-MANUAL-TARGET",
-      "signature": "6b43bbaf82d25bcf6debdc958533e766745b6d44422e5fb9b34e3ba3b37c8bd6",
-      "status": "local_only",
-      "note": "本机受控 BCA 采集与原有规划入口"
-    },
-    "desktop:4ad2e502720912f5adba:1": {
-      "feature": "COLLECT-MANUAL-TARGET",
-      "signature": "4ad2e502720912f5adbadd7f7b47617beb20ed5360185863333f2d9cb79809a8",
-      "status": "local_only",
-      "note": "本机受控 BCA 采集与原有规划入口"
-    },
-    "desktop:54e910f8f4009978024e:1": {
-      "feature": "ACRA-BATCH",
-      "signature": "54e910f8f4009978024ec94f3f9535387c756033b9a3cb4f26c9792182c157a5",
-      "status": "local_only",
-      "note": "ACRA 批次规划抽屉，沿用现有权限，打开不发起采集。"
-    },
     "desktop:5f554a9301f8092f2bb7:1": {
       "feature": "WORKER-RUN-PAUSE",
       "signature": "5f554a9301f8092f2bb7d15004367129171158bbae927a25b14717e602fcea28",
@@ -21840,18 +22274,6 @@
     "desktop:8b60fe8aaab79ee73122:1": {
       "feature": "COLLECT-MANUAL-TARGET",
       "signature": "8b60fe8aaab79ee731226d59d882a9f46610a565ced163c7e22f57df35090b40",
-      "status": "partial",
-      "note": "r26 局部原生实测，操作及限制见 SG-LEAD-FINAL-ACCEPTANCE-01_ACCEPTANCE_REPORT.md"
-    },
-    "desktop:d3bf2fbf7de99c954be7:1": {
-      "feature": "COLLECT-MANUAL-TARGET",
-      "signature": "d3bf2fbf7de99c954be756a602300701ba642d6b7933addd0e10f5e88b995916",
-      "status": "partial",
-      "note": "r26 局部原生实测，操作及限制见 SG-LEAD-FINAL-ACCEPTANCE-01_ACCEPTANCE_REPORT.md"
-    },
-    "desktop:96cdb2f86da35a200140:1": {
-      "feature": "COLLECT-MANUAL-TARGET",
-      "signature": "96cdb2f86da35a200140382260748a5fe03f0b3a28eed781fd7f1052b234f615",
       "status": "partial",
       "note": "r26 局部原生实测，操作及限制见 SG-LEAD-FINAL-ACCEPTANCE-01_ACCEPTANCE_REPORT.md"
     },
@@ -21897,27 +22319,9 @@
       "status": "partial",
       "note": "r26 局部原生实测，操作及限制见 SG-LEAD-FINAL-ACCEPTANCE-01_ACCEPTANCE_REPORT.md"
     },
-    "desktop:439f4f9fa4dd04454f3c:1": {
-      "feature": "COLLECT-MANUAL-TARGET",
-      "signature": "439f4f9fa4dd04454f3c22493b933eea722cf3326157715b150c7e7aefb89450",
-      "status": "partial",
-      "note": "r26 局部原生实测，操作及限制见 SG-LEAD-FINAL-ACCEPTANCE-01_ACCEPTANCE_REPORT.md"
-    },
-    "desktop:9ed3371dd3b508a1def7:1": {
-      "feature": "COLLECT-MANUAL-TARGET",
-      "signature": "9ed3371dd3b508a1def70da4f5146291e8b7c779df2469df1f3cd16e81b2971b",
-      "status": "partial",
-      "note": "r26 局部原生实测，操作及限制见 SG-LEAD-FINAL-ACCEPTANCE-01_ACCEPTANCE_REPORT.md"
-    },
     "desktop:6646dcf85605315b7a34:1": {
       "feature": "COLLECT-MANUAL-TARGET",
       "signature": "6646dcf85605315b7a34e56c6e894b5d275ae9093a33680d1b8bde9fbd1d03cd",
-      "status": "partial",
-      "note": "r26 局部原生实测，操作及限制见 SG-LEAD-FINAL-ACCEPTANCE-01_ACCEPTANCE_REPORT.md"
-    },
-    "desktop:cf85f61e2be38db51159:1": {
-      "feature": "COLLECT-MANUAL-TARGET",
-      "signature": "cf85f61e2be38db51159f74ea3d85cfb8eee071e7ac21d46c711c4ce09ea3976",
       "status": "partial",
       "note": "r26 局部原生实测，操作及限制见 SG-LEAD-FINAL-ACCEPTANCE-01_ACCEPTANCE_REPORT.md"
     },
@@ -21960,12 +22364,6 @@
     "desktop:738753a6da7d1721d102:1": {
       "feature": "SOURCE-USAGE",
       "signature": "738753a6da7d1721d102adeea50487c4e0dd213cddd9ccf394546b437418c490",
-      "status": "partial",
-      "note": "r26 局部原生实测，操作及限制见 SG-LEAD-FINAL-ACCEPTANCE-01_ACCEPTANCE_REPORT.md"
-    },
-    "desktop:6d3aecd90cbfe7693002:1": {
-      "feature": "MAP-DISPLAY",
-      "signature": "6d3aecd90cbfe7693002dba00fd65ae0d8d995fecc36418d4246dbd0196a3b20",
       "status": "partial",
       "note": "r26 局部原生实测，操作及限制见 SG-LEAD-FINAL-ACCEPTANCE-01_ACCEPTANCE_REPORT.md"
     },
@@ -22113,12 +22511,6 @@
       "signature": "deedb4022435c3e194221b36af162294aa3d074614b89ed400af5efb17a7c466",
       "note": "UI-02 · 监测本页编辑以提示重载风险"
     },
-    "desktop:00e212cdc30903ba8b0a:1": {
-      "feature": "COLLECT-MANUAL-TARGET",
-      "status": "local_only",
-      "signature": "00e212cdc30903ba8b0a52d8b7cc5610cb22713cdce3a53ca3f4cfd5097279ba",
-      "note": "UI-04 · 新加坡 BCA 顶栏入口仅打开或关闭确认框，默认焦点取消。"
-    },
     "desktop:010986e62f74e189629e:1": {
       "feature": "MATERIAL-PRODUCT",
       "status": "local_only",
@@ -22257,12 +22649,6 @@
       "signature": "8f0b8eeb559fc56076ab720d50926a9a9771266a398c789dc3126420fd457e7e",
       "note": "UI-04 · 隔离任务入口按锁、范围及计划能力打开原草稿，保存仍需原表单提交。"
     },
-    "desktop:9855e15e69dd794864f5:1": {
-      "feature": "COLLECT-MANUAL-TARGET",
-      "status": "partial",
-      "signature": "9855e15e69dd794864f5b94263793c26de8eedd4ff2c5b2169e5f4d361e15153",
-      "note": "UI-04 · 显式确认后沿用 BCA 启动路径。仅登记入口，不证明获权采集或业务入库。"
-    },
     "desktop:a7b5bd17d6d353b6160a:1": {
       "feature": "MATERIAL-PRODUCT",
       "status": "local_only",
@@ -22310,12 +22696,6 @@
       "status": "local_only",
       "signature": "c2f6282e751c79f89fa5aec47a713963977f53cd63e346c4182b203917a39697",
       "note": "UI-04 · 设置模块保留通知、线索采集及外观入口。"
-    },
-    "desktop:cb8e5fde39d7d1d46423:1": {
-      "feature": "COLLECT-MANUAL-TARGET",
-      "status": "local_only",
-      "signature": "cb8e5fde39d7d1d46423c6873e5eb830d172a7a6d6d30c52aa0e150f90c7d30d",
-      "note": "UI-04 · 新加坡 BCA 顶栏入口仅打开或关闭确认框，默认焦点取消。"
     },
     "desktop:d313412c0e2f33d12167:1": {
       "feature": "MATERIAL-SUMMARY",
@@ -22446,24 +22826,6 @@
     "desktop:b34a3c7619a938f997cd:1": {
       "feature": "LEAD-LIST",
       "signature": "b34a3c7619a938f997cd5f282b8a4211aa05304eb8b99e6481e24964c91f31d6",
-      "status": "partial",
-      "note": "R33 页面跳转采用文字按钮。保留原路由和权限。"
-    },
-    "desktop:8085f9e835dc72e777e5:1": {
-      "feature": "HOME-SUMMARY",
-      "signature": "8085f9e835dc72e777e5d10cf0a464b8c8072f58c8b5577e5d8175f71ed64551",
-      "status": "partial",
-      "note": "R33 页面跳转采用文字按钮。保留原路由和权限。 WORKBENCH-DEFAULT-R54 使用全部正式线索口径。"
-    },
-    "desktop:366a112882600173c304:1": {
-      "feature": "HOME-SUMMARY",
-      "status": "local_only",
-      "signature": "366a112882600173c3046eb3b13ecdd333694635012abff0d233746f6efc00ad",
-      "note": "R33 页面跳转采用文字按钮。保留原路由和权限。"
-    },
-    "desktop:08eaff7082a6c845b84e:1": {
-      "feature": "HOME-SUMMARY",
-      "signature": "08eaff7082a6c845b84efd59d1f5219f5461f9b3cc75be8ad66b58e93ed61374",
       "status": "partial",
       "note": "R33 页面跳转采用文字按钮。保留原路由和权限。"
     },
@@ -22725,12 +23087,6 @@
       "status": "partial",
       "note": "MyHIJAU 限定手动范围，原生回读通过。只登记本轮改动，不延伸为其它来源的许可。"
     },
-    "desktop:e65f475831821c280aae:1": {
-      "feature": "LEAD-LIST",
-      "signature": "e65f475831821c280aaecab622c5c2f1f2a73be498cd7dadbe3a17a0fd87694e",
-      "status": "local_only",
-      "note": "MyHIJAU 限定手动范围，原生回读通过。只登记本轮改动，不延伸为其它来源的许可。"
-    },
     "desktop:178e36ce91f5d6d62dc3:1": {
       "feature": "LEAD-LIST",
       "signature": "178e36ce91f5d6d62dc3bda6335cc74ecbef4d7103946e5cf6cd6d6735512535",
@@ -22821,36 +23177,6 @@
       "status": "local_only",
       "note": "r36 数据库统一国家筛选。新加坡和马来西亚使用各自的授权读取路径，默认全部，保留马来西亚结果链接。"
     },
-    "desktop:afe27667bc7703ba157f:1": {
-      "feature": "COLLECT-MANUAL-TARGET",
-      "signature": "afe27667bc7703ba157fb940b5aa8dc586662825ae767c0b85ac745bf4256209",
-      "status": "partial",
-      "note": "r36 数据库统一国家筛选。新加坡和马来西亚使用各自的授权读取路径，默认全部，保留马来西亚结果链接。"
-    },
-    "desktop:5e3c400c70a16730a0f7:1": {
-      "feature": "COLLECT-MANUAL-TARGET",
-      "signature": "5e3c400c70a16730a0f72f526abec7740dac548e779be1b9c597608e9c5e78f7",
-      "status": "wired",
-      "note": "r46 来源选择仅列已授权选项。"
-    },
-    "desktop:32c0fdbb0d98ea09aff8:1": {
-      "feature": "COLLECT-MANUAL-TARGET",
-      "signature": "32c0fdbb0d98ea09aff83070abc88eb05ec9dc8c72f4d1922312a16e95a05913",
-      "status": "wired",
-      "note": "r46 刷新当前越南任务及线索。"
-    },
-    "desktop:dec7efae2d0503ecb633:1": {
-      "feature": "COLLECT-MANUAL-TARGET",
-      "signature": "dec7efae2d0503ecb6332de96294929bcd2f2ac0404b5333120bca4dd94b2cda",
-      "status": "wired",
-      "note": "r46 手动启动所选越南来源。"
-    },
-    "desktop:d80cff1018d6d1bbd85f:1": {
-      "feature": "LEAD-LIST",
-      "signature": "d80cff1018d6d1bbd85fb7e43ea735e3d16a0bf64bdd917c536f512be03da1ab",
-      "status": "wired",
-      "note": "r46 打开越南正式线索列表。"
-    },
     "desktop:cb48789024300ae1a808:1": {
       "feature": "SHELL-NAV",
       "signature": "cb48789024300ae1a808a85e2d8de22d90e51d6198e04f904f7710c2a34c15b3",
@@ -22868,24 +23194,6 @@
       "signature": "1977bba0491f080a5e27ec69858afc5b37f378c343550a37fc90fc3330a679cb",
       "status": "local_only",
       "note": "r48 桌面原生窗口操作。请求关闭当前窗口。"
-    },
-    "desktop:7d15670a59e028bcddda:1": {
-      "feature": "COLLECT-MANUAL-TARGET",
-      "signature": "7d15670a59e028bcddda255f1d1319a1e4ee484e4bd7eaedf9fc25ae3def9706",
-      "status": "wired",
-      "note": "CN-LEAD-01 刷新中国大陆任务状态。"
-    },
-    "desktop:9b818ecad4178e85744d:1": {
-      "feature": "COLLECT-MANUAL-TARGET",
-      "signature": "9b818ecad4178e85744dc30707c07fa5ed01819b1b79c6db29d8031b424b9923",
-      "status": "wired",
-      "note": "CN-LEAD-01 手动启动，未获授权、工作区停止或结果待确认时禁用。"
-    },
-    "desktop:2bd8fbf66441d12d463a:1": {
-      "feature": "LEAD-LIST",
-      "signature": "2bd8fbf66441d12d463a13658744f9d7284e3979e4baedfb55222c2178524d04",
-      "status": "wired",
-      "note": "CN-LEAD-01 打开中国大陆正式线索。"
     },
     "desktop:5bd2b237ef1431beb506:1": {
       "feature": "LEAD-ADVANCED-FILTER",
@@ -22952,6 +23260,1512 @@
       "signature": "93a6f030a492274b40d90bca373c8a807e26acebf04eb2006ce001be1df8a2a0",
       "status": "local_only",
       "note": "UI-SIDEBAR-R55 返回工作台后关闭浮层。"
+    },
+    "desktop:ebe7977a93818fe389f6:1": {
+      "feature": "COLLECT-MANUAL-TARGET",
+      "signature": "ebe7977a93818fe389f63f5798176a19692efbf9fa398f0d1f58981805a3a8b4",
+      "status": "local_only",
+      "note": "UI-COLLECTION-R58 BcaCollection.tsx · '日常采集'。沿用原权限，未推断生产验收。"
+    },
+    "desktop:35b70601804d2f99eaa7:1": {
+      "feature": "COLLECT-MANUAL-TARGET",
+      "signature": "35b70601804d2f99eaa7fec29405848bbda71e75ae7066cf5b2794c455949cb2",
+      "status": "local_only",
+      "note": "UI-COLLECTION-R58 BcaCollection.tsx · '定时采集'。沿用原权限，未推断生产验收。"
+    },
+    "desktop:b2c927ca57884f813bb1:1": {
+      "feature": "COLLECT-MANUAL-TARGET",
+      "signature": "b2c927ca57884f813bb10f430a79906aa8dfd60bd2115a361d93d3b66026a494",
+      "status": "local_only",
+      "note": "UI-COLLECTION-R58 BcaCollection.tsx · '已有计划'。沿用原权限，未推断生产验收。"
+    },
+    "desktop:383aaff881eacde46452:1": {
+      "feature": "COLLECT-MANUAL-TARGET",
+      "signature": "383aaff881eacde464522b735e34bb450a1e1a53bf8719b42609beae36732fc5",
+      "status": "wired",
+      "note": "UI-COLLECTION-R58 BcaCollection.tsx · button。沿用原权限，未推断生产验收。"
+    },
+    "desktop:bdc6a96037932a3831ae:1": {
+      "feature": "COLLECT-MANUAL-TARGET",
+      "signature": "bdc6a96037932a3831ae3ee77696fde5aff533e9c90a122c6cfdffe77553d23a",
+      "status": "local_only",
+      "note": "UI-COLLECTION-R58 BcaCollection.tsx · button。沿用原权限，未推断生产验收。"
+    },
+    "desktop:59661cce48e1688c2d6c:1": {
+      "feature": "COLLECT-MANUAL-TARGET",
+      "signature": "59661cce48e1688c2d6cfe1b35805997f9103919f460b3bd1e4f0c6afec297a3",
+      "status": "local_only",
+      "note": "UI-COLLECTION-R58 BcaCollection.tsx · 。沿用原权限，未推断生产验收。"
+    },
+    "desktop:c9c08b6d1a957dc15c20:1": {
+      "feature": "WORKER-EMERGENCY-STOP",
+      "signature": "c9c08b6d1a957dc15c20ebac397f1f8c2833231073440d11c066971e441392b3",
+      "status": "local_only",
+      "note": "UI-COLLECTION-R58 BcaCollection.tsx · button。沿用原权限，未推断生产验收。"
+    },
+    "desktop:c0d8b9cf45b7cacd41bc:1": {
+      "feature": "COLLECT-MANUAL-TARGET",
+      "signature": "c0d8b9cf45b7cacd41bc9b3bbc313bd7e6987ba6177edefdd9a71cfbdf5c12b8",
+      "status": "wired",
+      "note": "UI-COLLECTION-R58 BcaCollection.tsx · button。沿用原权限，未推断生产验收。"
+    },
+    "desktop:8d7670f5eab34a0418ba:1": {
+      "feature": "COLLECT-MANUAL-TARGET",
+      "signature": "8d7670f5eab34a0418ba001ad7de0931972e3f021189636de4c095c56c1c77d5",
+      "status": "local_only",
+      "note": "UI-COLLECTION-R58 BcaCollection.tsx · \"搜索任务\"。沿用原权限，未推断生产验收。"
+    },
+    "desktop:f39b5e4c867ded085715:1": {
+      "feature": "COLLECT-MANUAL-TARGET",
+      "signature": "f39b5e4c867ded0857154556125426d49c4f1108269eea6fd86f35b867ad3b91",
+      "status": "local_only",
+      "note": "UI-COLLECTION-R58 BcaCollection.tsx · \"任务国家或地区\"。沿用原权限，未推断生产验收。"
+    },
+    "desktop:def071a29f6ea05f401e:1": {
+      "feature": "COLLECT-MANUAL-TARGET",
+      "signature": "def071a29f6ea05f401e91baebdc1934169965aaea5b356e9e4aefb699f96473",
+      "status": "local_only",
+      "note": "UI-COLLECTION-R58 BcaCollection.tsx · \"任务状态\"。沿用原权限，未推断生产验收。"
+    },
+    "desktop:c79ae784c0564d7820ca:1": {
+      "feature": "COLLECT-MANUAL-TARGET",
+      "signature": "c79ae784c0564d7820ca0c8dc8d1d9f774872ae8ce84677354503baa2025c684",
+      "status": "local_only",
+      "note": "UI-COLLECTION-R58 BcaCollection.tsx · tr。沿用原权限，未推断生产验收。"
+    },
+    "desktop:2888c2ed7ec7f36a84e4:1": {
+      "feature": "COLLECT-MANUAL-TARGET",
+      "signature": "2888c2ed7ec7f36a84e450ab92704a15048788a13b58f8ff771b7137b23e97a7",
+      "status": "local_only",
+      "note": "UI-COLLECTION-R58 BcaCollection.tsx · button。沿用原权限，未推断生产验收。"
+    },
+    "desktop:ff47c2cb71f482b929ee:1": {
+      "feature": "COLLECT-MANUAL-TARGET",
+      "signature": "ff47c2cb71f482b929eedb81a978f0fa0cb0e1a9bf2c6500cfba6881488c51de",
+      "status": "local_only",
+      "note": "UI-COLLECTION-R58 BcaCollection.tsx · button。沿用原权限，未推断生产验收。"
+    },
+    "desktop:a0cf0333bb12b2f1caa9:1": {
+      "feature": "COLLECT-JOINT-SCHEDULE",
+      "signature": "a0cf0333bb12b2f1caa9f51766a479c52755df7e54c436c4066e558eb8056530",
+      "status": "local_only",
+      "note": "UI-COLLECTION-R58 BcaCollection.tsx · button。沿用原权限，未推断生产验收。"
+    },
+    "desktop:149037dac6c42a0236a7:1": {
+      "feature": "COLLECT-MANUAL-TARGET",
+      "signature": "149037dac6c42a0236a7a29686dc91bc626b29a81c3cdb7b9332f620ab764f0f",
+      "status": "local_only",
+      "note": "UI-COLLECTION-R58 BcaCollection.tsx · \"新建任务\"。沿用原权限，未推断生产验收。"
+    },
+    "desktop:a2963d3449524b3bdaf6:1": {
+      "feature": "COLLECT-MANUAL-TARGET",
+      "signature": "a2963d3449524b3bdaf6e1ea675b6adcf17426cfc8d60909ac9990ef2f41bcdb",
+      "status": "local_only",
+      "note": "UI-COLLECTION-R58 BcaCollection.tsx · 。沿用原权限，未推断生产验收。"
+    },
+    "desktop:d5ada9bd23733be41c8f:1": {
+      "feature": "COLLECT-MANUAL-TARGET",
+      "signature": "d5ada9bd23733be41c8fb76fe63318fc5047e0f58195ee352747cb229252713d",
+      "status": "local_only",
+      "note": "UI-COLLECTION-R58 BcaCollection.tsx · \"任务详情\"。沿用原权限，未推断生产验收。"
+    },
+    "desktop:6862cbbabd5b11cd3087:1": {
+      "feature": "COLLECT-MANUAL-TARGET",
+      "signature": "6862cbbabd5b11cd3087643cb43b7b73c7449eaec31385d25011dd5883ec5a0a",
+      "status": "local_only",
+      "note": "UI-COLLECTION-R58 BcaCollection.tsx · Link。沿用原权限，未推断生产验收。"
+    },
+    "desktop:3ba35bfc10b1467e4d08:1": {
+      "feature": "COLLECT-MANUAL-TARGET",
+      "signature": "3ba35bfc10b1467e4d086535942ab0b1b2239dfd8892ed3284a32ba1e7916354",
+      "status": "local_only",
+      "note": "UI-COLLECTION-R58 BcaCollection.tsx · Link。沿用原权限，未推断生产验收。"
+    },
+    "desktop:14a6c6a1f41765db1d34:1": {
+      "feature": "COLLECT-MANUAL-TARGET",
+      "signature": "14a6c6a1f41765db1d34076ccb2cdeb2916823e7330cb7f43c641ebbd766ef6c",
+      "status": "local_only",
+      "note": "UI-COLLECTION-R58 BcaCollection.tsx · button。沿用原权限，未推断生产验收。"
+    },
+    "desktop:6de0d0464eed8771e606:1": {
+      "feature": "COLLECT-MANUAL-TARGET",
+      "signature": "6de0d0464eed8771e606d681bc22f34444f48778ddb99b4cefb171205b5698ee",
+      "status": "local_only",
+      "note": "UI-COLLECTION-R58 BcaCollection.tsx · Link。沿用原权限，未推断生产验收。"
+    },
+    "desktop:b12d8c98b126103472b2:1": {
+      "feature": "COLLECT-MANUAL-TARGET",
+      "signature": "b12d8c98b126103472b2cae5a4ef9bcc626e13582e46926dc11ededc0ef0514e",
+      "status": "local_only",
+      "note": "UI-COLLECTION-R58 BcaCollection.tsx · Link。沿用原权限，未推断生产验收。"
+    },
+    "desktop:647fab7a4cc8fff2d5e7:1": {
+      "feature": "WORKER-EMERGENCY-STOP",
+      "signature": "647fab7a4cc8fff2d5e75a094373bda756b255a57f7d7995b9e43c3f3f1fe96a",
+      "status": "local_only",
+      "note": "UI-COLLECTION-R58 BcaCollection.tsx · \"工作区安全控制\"。沿用原权限，未推断生产验收。"
+    },
+    "desktop:08c26df0c2ae29be8de3:1": {
+      "feature": "WORKER-EMERGENCY-STOP",
+      "signature": "08c26df0c2ae29be8de384931a0fd232314bcb82bf75505215137b5db8bf9d77",
+      "status": "wired",
+      "note": "UI-COLLECTION-R58 BcaCollection.tsx · button。沿用原权限，未推断生产验收。"
+    },
+    "desktop:fda2d49f79423785b9a8:1": {
+      "feature": "WORKER-EMERGENCY-STOP",
+      "signature": "fda2d49f79423785b9a882d9524492bbbee6efc0d347ce7fc1af8320a719d6ee",
+      "status": "local_only",
+      "note": "UI-COLLECTION-R58 BcaCollection.tsx · button。沿用原权限，未推断生产验收。"
+    },
+    "desktop:480ca7479486a8444f8c:1": {
+      "feature": "WORKER-EMERGENCY-STOP",
+      "signature": "480ca7479486a8444f8c6dcefe8297a25d863910164237c39fbaf1a879bd9f97",
+      "status": "wired",
+      "note": "UI-COLLECTION-R58 BcaCollection.tsx · button。沿用原权限，未推断生产验收。"
+    },
+    "desktop:15ca3c6c9d4e536a5b61:1": {
+      "feature": "WORKER-EMERGENCY-STOP",
+      "signature": "15ca3c6c9d4e536a5b61e7a61c4035e7d8ca2dd90a309e58185e0f04d86ea08d",
+      "status": "wired",
+      "note": "UI-COLLECTION-R58 BcaCollection.tsx · button。沿用原权限，未推断生产验收。"
+    },
+    "desktop:4b51526c7b17c25eb4c5:1": {
+      "feature": "COLLECT-JOINT-SCHEDULE",
+      "signature": "4b51526c7b17c25eb4c5e1644430b54e5e6df716c6eaf7ddc6a6fa9f00a6481a",
+      "status": "local_only",
+      "note": "UI-COLLECTION-R58 BcaCollection.tsx · \"定时采集\"。沿用原权限，未推断生产验收。"
+    },
+    "desktop:90046d01115cad0b1bdc:1": {
+      "feature": "COLLECT-MANUAL-TARGET",
+      "signature": "90046d01115cad0b1bdcb2f0c868d3f41c43ddbcaa04f58968ab0510f1064f39",
+      "status": "local_only",
+      "note": "UI-COLLECTION-R58 BcaCollection.tsx · {task.title}。沿用原权限，未推断生产验收。"
+    },
+    "desktop:74c3c7716dfa155c4689:1": {
+      "feature": "LEAD-ADVANCED-FILTER",
+      "signature": "74c3c7716dfa155c4689203e27a85f199d0637b06eda23ed36a3cca8dae60edd",
+      "status": "local_only",
+      "note": "UI-COLLECTION-R58 BusinessLeads.tsx · \"省份筛选\"。沿用原权限，未推断生产验收。"
+    },
+    "desktop:e7d4d1aab63b864822b0:1": {
+      "feature": "LEAD-ADVANCED-FILTER",
+      "signature": "e7d4d1aab63b864822b0edac9275407bb381eac624e610e9ff07b7ca3341ce73",
+      "status": "local_only",
+      "note": "UI-COLLECTION-R58 BusinessLeads.tsx · \"城市筛选\"。沿用原权限，未推断生产验收。"
+    },
+    "desktop:c6e555cc2a9be5de9d2a:1": {
+      "feature": "WORKER-PLANS",
+      "signature": "c6e555cc2a9be5de9d2ad8a9023362fd1a20362041ba30237405c55ef537cfd0",
+      "status": "local_only",
+      "note": "UI-COLLECTION-R58 RegisteredPlans.tsx · \"搜索已有计划\"。沿用原权限，未推断生产验收。"
+    },
+    "desktop:5644b6c562eec7f1a0db:1": {
+      "feature": "WORKER-PLANS",
+      "signature": "5644b6c562eec7f1a0dbbd40154ddb0fda915e28ac35477a36b74a8767a6fbcb",
+      "status": "local_only",
+      "note": "UI-COLLECTION-R58 RegisteredPlans.tsx · \"计划来源\"。沿用原权限，未推断生产验收。"
+    },
+    "desktop:832cdf838ab660a79221:1": {
+      "feature": "WORKER-PLANS",
+      "signature": "832cdf838ab660a7922199e0a3d6255bd5078ee2c519953858e2a8b0212d59e8",
+      "status": "local_only",
+      "note": "UI-COLLECTION-R58 RegisteredPlans.tsx · \"计划状态\"。沿用原权限，未推断生产验收。"
+    },
+    "desktop:dde27d5b80d6d27d2da8:1": {
+      "feature": "WORKER-PLANS",
+      "signature": "dde27d5b80d6d27d2da87e489ef32d117c2b74fe924d4425a14dea0a9d27c689",
+      "status": "local_only",
+      "note": "UI-COLLECTION-R58 RegisteredPlans.tsx · button。沿用原权限，未推断生产验收。"
+    },
+    "desktop:8d6023efa74aae7ea36a:1": {
+      "feature": "WORKER-PLANS",
+      "signature": "8d6023efa74aae7ea36ae8b1d729420aa4b71a28ac67b64822d7dd9f6e464532",
+      "status": "local_only",
+      "note": "UI-COLLECTION-R58 RegisteredPlans.tsx · button。沿用原权限，未推断生产验收。"
+    },
+    "desktop:f57f6c8d54529a42949f:1": {
+      "feature": "WORKER-PLANS",
+      "signature": "f57f6c8d54529a42949fe0f8c7f60d294f79135750d2e71a86652b5c857b9a98",
+      "status": "local_only",
+      "note": "UI-COLLECTION-R58 RegisteredPlans.tsx · \"计划详情\"。沿用原权限，未推断生产验收。"
+    },
+    "desktop:109afaedae50639a9c55:1": {
+      "feature": "WORKER-HISTORY",
+      "signature": "109afaedae50639a9c557a89ec8fe04102e92eb797de088164b318604c6183f0",
+      "status": "local_only",
+      "note": "UI-COLLECTION-R58 RegisteredPlans.tsx · Link。沿用原权限，未推断生产验收。"
+    },
+    "desktop:58bfcde3dfdd51794fd4:1": {
+      "feature": "SOURCE-CATALOG",
+      "signature": "58bfcde3dfdd51794fd4fac073fc1358978a74a63c6f9e347ad5b2686d07fdbc",
+      "status": "wired",
+      "note": "UI-COLLECTION-R58 SourceDirectory.tsx · button。沿用原权限，未推断生产验收。"
+    },
+    "desktop:367c8e1b518f0289beb3:1": {
+      "feature": "SOURCE-CATALOG",
+      "signature": "367c8e1b518f0289beb34b06387ef44efd7f45fef15003fe6bf86f0748c33611",
+      "status": "local_only",
+      "note": "UI-COLLECTION-R58 SourceDirectory.tsx · \"搜索数据源\"。沿用原权限，未推断生产验收。"
+    },
+    "desktop:385448c292de62325f7a:1": {
+      "feature": "SOURCE-CATALOG",
+      "signature": "385448c292de62325f7af243e1756779aeb5e41bfb941f588d7d47fecc692b79",
+      "status": "local_only",
+      "note": "UI-COLLECTION-R58 SourceDirectory.tsx · \"来源国家或地区\"。沿用原权限，未推断生产验收。"
+    },
+    "desktop:db2c69396626295b6072:1": {
+      "feature": "SOURCE-CATALOG",
+      "signature": "db2c69396626295b6072eb2f551d5fdaed1a90f5b621b778ac79617e77e524ab",
+      "status": "local_only",
+      "note": "UI-COLLECTION-R58 SourceDirectory.tsx · \"来源用途\"。沿用原权限，未推断生产验收。"
+    },
+    "desktop:88bf4a7451a29c90d7fb:1": {
+      "feature": "SOURCE-CATALOG",
+      "signature": "88bf4a7451a29c90d7fb1fd08e0445389e5d8a7a5b42b6edfffd003abd9e6172",
+      "status": "local_only",
+      "note": "UI-COLLECTION-R58 SourceDirectory.tsx · \"授权状态\"。沿用原权限，未推断生产验收。"
+    },
+    "desktop:8f974c820c047946bd59:1": {
+      "feature": "SOURCE-CATALOG",
+      "signature": "8f974c820c047946bd59e367f43e7b5cd912eabf115d2c387733d4a57e645fa8",
+      "status": "local_only",
+      "note": "UI-COLLECTION-R58 SourceDirectory.tsx · tr。沿用原权限，未推断生产验收。"
+    },
+    "desktop:45d0c5baef97676e81d9:1": {
+      "feature": "SOURCE-CATALOG",
+      "signature": "45d0c5baef97676e81d9bdbc2a3afe18a03787372455d2c6f195b0baebede0ee",
+      "status": "local_only",
+      "note": "UI-COLLECTION-R58 SourceDirectory.tsx · button。沿用原权限，未推断生产验收。"
+    },
+    "desktop:e4659194ec8fc9d0680b:1": {
+      "feature": "SOURCE-CATALOG",
+      "signature": "e4659194ec8fc9d0680b84b18b96db2f502aa487594b83046c5bc3f756966b20",
+      "status": "local_only",
+      "note": "UI-COLLECTION-R58 SourceDirectory.tsx · \"来源详情\"。沿用原权限，未推断生产验收。"
+    },
+    "desktop:57bb7bd1289b62b6d864:1": {
+      "feature": "SOURCE-CATALOG",
+      "signature": "57bb7bd1289b62b6d86449dba7c364f36d99e86f3ad05c428f83d7ea7835b578",
+      "status": "local_only",
+      "note": "UI-COLLECTION-R58 SourceDirectory.tsx · Link。沿用原权限，未推断生产验收。"
+    },
+    "desktop:3bc9622246721fa6b159:1": {
+      "feature": "SOURCE-CATALOG",
+      "signature": "3bc9622246721fa6b15972b7e6790a1ff21653fb1ef90d8f1340cf9aa71487fa",
+      "status": "local_only",
+      "note": "UI-COLLECTION-R58 SourceDirectory.tsx · Link。沿用原权限，未推断生产验收。"
+    },
+    "desktop:863e7ff30348aee4d446:1": {
+      "feature": "COLLECT-MANUAL-TARGET",
+      "signature": "863e7ff30348aee4d44612b8824b2a3f10a4d2640039797e22116a4ec0863962",
+      "status": "local_only",
+      "note": "UI-COLLECTION-R58 TaskForm.tsx · button。沿用原权限，未推断生产验收。"
+    },
+    "desktop:11b45b418806d30f4b3d:1": {
+      "feature": "COLLECT-MANUAL-TARGET",
+      "signature": "11b45b418806d30f4b3de10856612671ed353aabb40862cd4e2cb78304cc552f",
+      "status": "local_only",
+      "note": "UI-COLLECTION-R58 TaskForm.tsx · button。沿用原权限，未推断生产验收。"
+    },
+    "desktop:2e2b32485151af6a2c5b:1": {
+      "feature": "COLLECT-MANUAL-TARGET",
+      "signature": "2e2b32485151af6a2c5b4a7bdeaad2a69536dadbac6f9ee098bce44d4e9651fa",
+      "status": "local_only",
+      "note": "UI-COLLECTION-R58 TaskForm.tsx · \"越南采集来源\"。沿用原权限，未推断生产验收。"
+    },
+    "desktop:8db0a36863acd50490bc:1": {
+      "feature": "COLLECT-MANUAL-TARGET",
+      "signature": "8db0a36863acd50490bc51286dd65b58f00b36fadc2545723a7841a87dd07112",
+      "status": "local_only",
+      "note": "UI-COLLECTION-R58 TaskForm.tsx · 。沿用原权限，未推断生产验收。"
+    },
+    "desktop:213ef8c2351271854d15:1": {
+      "feature": "COLLECT-MANUAL-TARGET",
+      "signature": "213ef8c2351271854d157ef7d10618bd94f086bbefac3b0b2936d44b404b477d",
+      "status": "local_only",
+      "note": "UI-COLLECTION-R58 TaskForm.tsx · Link。沿用原权限，未推断生产验收。"
+    },
+    "desktop:fe4ea33467f1d37361ba:1": {
+      "feature": "COLLECT-MANUAL-TARGET",
+      "signature": "fe4ea33467f1d37361bacd7df47515768325e0afc4f06363f38a0a00e8fbc770",
+      "status": "local_only",
+      "note": "UI-COLLECTION-R58 TaskForm.tsx · button。沿用原权限，未推断生产验收。"
+    },
+    "desktop:84ea694b78cb686fd198:1": {
+      "feature": "COLLECT-MANUAL-TARGET",
+      "signature": "84ea694b78cb686fd1983830fd4477b3e5edd4e94e7fa10b8d938c2d37ca2c9a",
+      "status": "wired",
+      "note": "UI-COLLECTION-R58 TaskForm.tsx · button。沿用原权限，未推断生产验收。"
+    },
+    "desktop:54cc15af68dbf96ef334:1": {
+      "feature": "COLLECT-MANUAL-TARGET",
+      "signature": "54cc15af68dbf96ef33497ef1d70b9305463db7a04e871ab06c90de660c62256",
+      "status": "local_only",
+      "note": "UI-COLLECTION-R58 TaskForm.tsx · Link。沿用原权限，未推断生产验收。"
+    },
+    "desktop:ff49a6ce92544aa106b6:1": {
+      "feature": "LEAD-LIST",
+      "signature": "ff49a6ce92544aa106b6d3295e65fffa8e366ed7b1c689bb7f649fdfa988a4c9",
+      "status": "local_only",
+      "note": "UI-LEAD-OVERVIEW-R59 查看全部正式线索。"
+    },
+    "desktop:b986bf7ac1a019223a7c:1": {
+      "feature": "LEAD-ADVANCED-FILTER",
+      "signature": "b986bf7ac1a019223a7c4f1de03b803f8c668bb3307fd5b23a0c67379359aefc",
+      "status": "local_only",
+      "note": "UI-LEAD-OVERVIEW-R59 按国家或地区进入正式线索库。"
+    },
+    "desktop:aad3057419cb0e03aee6:1": {
+      "feature": "WORKER-HISTORY",
+      "signature": "aad3057419cb0e03aee62f5e9a782dd9aee0aec388d9e943427dd7f72b451d1d",
+      "status": "local_only",
+      "note": "UI-LEAD-OVERVIEW-R59 从执行记录进入原有日志详情。"
+    },
+    "desktop:f9c430c8127f9d4cdd24:1": {
+      "feature": "HOME-SUMMARY",
+      "signature": "f9c430c8127f9d4cdd244d2c31178ad58563fa625fe9c04a0f42a36c3d4f11f8",
+      "status": "local_only",
+      "note": "UI-LEAD-OVERVIEW-R59 按任务查看上次成功入库批次。"
+    },
+    "desktop:5f8cbcbe248a995c7942:1": {
+      "feature": "WORKER-HISTORY",
+      "signature": "5f8cbcbe248a995c7942be1df6e13713e0b9a5b6831c8787bf46edb91948f3d2",
+      "status": "local_only",
+      "note": "UI-LEAD-OVERVIEW-R59 查看近期执行。"
+    },
+    "desktop:9e8ccf166b469a0872a8:1": {
+      "feature": "WORKER-HISTORY",
+      "signature": "9e8ccf166b469a0872a8a893b9e56b4d5bb426437a82bd44bcf29fc7aea2f7f4",
+      "status": "local_only",
+      "note": "UI-LEAD-OVERVIEW-R59 跳转已有的任务或运行日志页。"
+    },
+    "desktop:c9ac2f0e69005deb7763:1": {
+      "feature": "COLLECT-MANUAL-TARGET",
+      "signature": "c9ac2f0e69005deb7763b7b2b158a902a1f69e332d201a59e986b82e89e29447",
+      "status": "local_only",
+      "note": "UI-LEAD-OVERVIEW-R59 只打开现有任务详情。"
+    },
+    "desktop:c0d6c3b0efdc909b5a98:1": {
+      "feature": "WORKER-HISTORY",
+      "signature": "c0d6c3b0efdc909b5a980bdbfd22a0c68ed087dc99b86707868c29057488d4e0",
+      "status": "local_only",
+      "note": "UI-LEAD-OVERVIEW-R59 连接原异常执行详情。"
+    },
+    "desktop:d2a778de9ebfbbbc207b:1": {
+      "feature": "WORKER-HISTORY",
+      "signature": "d2a778de9ebfbbbc207ba5727592460b5837cfafc052c80c175948885dcad8c8",
+      "status": "local_only",
+      "note": "UI-LEAD-OVERVIEW-R59 查看运行日志。"
+    },
+    "desktop:f190f5b6619db2d440cb:1": {
+      "feature": "HOME-SUMMARY",
+      "signature": "f190f5b6619db2d440cba575d2699582ed32c4261bb9e39e8d633005be643514",
+      "status": "local_only",
+      "note": "UI-LEAD-OVERVIEW-R59 转至定时计划或数据源管理，不改变计划开关。"
+    },
+    "desktop:68f6f5f20f2243ab93b1:1": {
+      "feature": "HOME-SUMMARY",
+      "signature": "68f6f5f20f2243ab93b110c388e929aba4ab49edd7827809f161beeab54c80f3",
+      "status": "local_only",
+      "note": "UI-LEAD-OVERVIEW-R59 打开待核对执行或来源。"
+    },
+    "desktop:d8f0c8f7732d58e32c4f:1": {
+      "feature": "HOME-SUMMARY",
+      "signature": "d8f0c8f7732d58e32c4f9c649f6787c09fda2a1237a838664b9a0379d44a36fb",
+      "status": "local_only",
+      "note": "UI-LEAD-OVERVIEW-R59 只读核对抽屉。"
+    },
+    "desktop:a33b815d8cb254454748:1": {
+      "feature": "SOURCE-USAGE",
+      "signature": "a33b815d8cb254454748c0accc97ba751b8fb37a967d7bb3729f982d35f56692",
+      "status": "local_only",
+      "note": "UI-LEAD-OVERVIEW-R59 按登记来源打开明细。"
+    },
+    "desktop:c734a601f1737c515dd8:1": {
+      "feature": "HOME-SUMMARY",
+      "signature": "c734a601f1737c515dd82d757c7e0e2b80469533bab37f791c5d56aace5ccc5d",
+      "status": "wired",
+      "note": "UI-LEAD-OVERVIEW-R59 刷新可见汇总和任务状态。"
+    },
+    "desktop:28f5f2045f1738811a30:1": {
+      "feature": "COLLECT-MANUAL-TARGET",
+      "signature": "28f5f2045f1738811a3067bcb4cf7dedfca7f2c651fa2f5dcfe5a7851fc64a39",
+      "status": "local_only",
+      "note": "UI-LEAD-OVERVIEW-R59 仅打开新建任务面板，保留来源和启动权限限制。"
+    },
+    "desktop:4eca654cd4f3eb6c02c9:1": {
+      "feature": "HOME-SUMMARY",
+      "signature": "4eca654cd4f3eb6c02c9874f9c518318306ee42b4bbc82d8bbace13d2fbc43fb",
+      "status": "wired",
+      "note": "UI-LEAD-OVERVIEW-R59 刷新受限模式的原有摘要。"
+    },
+    "desktop:8d66061118c7700080ce:1": {
+      "feature": "WORKER-HISTORY",
+      "signature": "8d66061118c7700080ce0b2a86bd15802c17b46712d4e6f0f2d9c01be2e4eed2",
+      "status": "local_only",
+      "note": "UI-LEAD-OVERVIEW-R59 只读模式转到运行日志。"
+    },
+    "desktop:07fd7139066a813431b7:1": {
+      "feature": "HOME-SUMMARY",
+      "signature": "07fd7139066a813431b71e8106f6bfd0ca552ee5af39af90fd5e8618599c8d1f",
+      "status": "local_only",
+      "note": "UI-LEAD-OVERVIEW-R59 趋势点鼠标、触控及键盘查阅。"
+    },
+    "desktop:9b9ea8a0a8b432c54f5b:1": {
+      "feature": "HOME-SUMMARY",
+      "signature": "9b9ea8a0a8b432c54f5b044564f970c01704fea3106a6e9c2b385563741c2226",
+      "status": "local_only",
+      "note": "UI-LEAD-OVERVIEW-R59 本地切换七日和三十日区间。"
+    },
+    "desktop:db7833c2d40ba9c38df0:1": {
+      "feature": "LEAD-DETAIL",
+      "signature": "db7833c2d40ba9c38df0ecf264de5456dfc9d01650c28f291068aa87ca9c38a6",
+      "status": "wired",
+      "note": "LEAD-MAP-01 按当前企业权限回读或提交，人工确认写入只做隔离实测。"
+    },
+    "desktop:e85c86db004993e4f5c9:1": {
+      "feature": "LEAD-DETAIL",
+      "signature": "e85c86db004993e4f5c9baedd721237d51a951d91727afde7a6e09a5b501f35a",
+      "status": "wired",
+      "note": "LEAD-MAP-01 按当前企业权限回读或提交，人工确认写入只做隔离实测。"
+    },
+    "desktop:10226646af1fa386cf9e:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "10226646af1fa386cf9e37e99067cd749bbcb292fedc269834127d737b6f068c",
+      "status": "wired",
+      "note": "LEAD-MAP-01 按当前企业权限回读或提交，人工确认写入只做隔离实测。"
+    },
+    "desktop:6e01424449c9bc547851:1": {
+      "feature": "LEAD-DETAIL",
+      "signature": "6e01424449c9bc54785144f6b6e8aa573508e05099aeb49753783dd8f2a42783",
+      "status": "wired",
+      "note": "LEAD-MAP-01 按当前企业权限回读或提交，人工确认写入只做隔离实测。"
+    },
+    "desktop:d3b3d198f229747de6f5:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "d3b3d198f229747de6f51b19aba8df02883d8804f762f7e0539eaf09f80e84e9",
+      "status": "wired",
+      "note": "LEAD-MAP-01 按当前企业权限回读或提交，人工确认写入只做隔离实测。"
+    },
+    "desktop:4dff366ddf845bb290d7:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "4dff366ddf845bb290d7f93ec4d2d3a7edb3de6eeb217da4e7ab46e35a63434d",
+      "status": "local_only",
+      "note": "LEAD-MAP-01 本地交互及筛选，实测范围见阶段报告。"
+    },
+    "desktop:0e51131cec76aba13941:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "0e51131cec76aba13941e6fec659ad441f14e335ccc7fe7747710cb9e2c6321a",
+      "status": "local_only",
+      "note": "LEAD-MAP-01 本地交互及筛选，实测范围见阶段报告。"
+    },
+    "desktop:c7338020a6b7f45c89fe:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "c7338020a6b7f45c89fee99f01a0d5efbc777a6aab1d0c3916a9c04174c4ff83",
+      "status": "local_only",
+      "note": "LEAD-MAP-01 本地交互及筛选，实测范围见阶段报告。"
+    },
+    "desktop:b1e15dfeefcc1f133f19:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "b1e15dfeefcc1f133f19b5ea3079ec4cd1e4436cbe3178f0f76e0a5926bb0fe8",
+      "status": "local_only",
+      "note": "LEAD-MAP-01 本地交互及筛选，实测范围见阶段报告。"
+    },
+    "desktop:e86c55c6ad3bdf9cdb99:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "e86c55c6ad3bdf9cdb99c75ace7a41e4a9c2f62765656c0892c236b8385da370",
+      "status": "local_only",
+      "note": "LEAD-MAP-01 本地交互及筛选，实测范围见阶段报告。"
+    },
+    "desktop:528b73a13238ce911727:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "528b73a13238ce91172765a94b6010886bf6a554f7fd5cb77ba352ce39c93648",
+      "status": "local_only",
+      "note": "LEAD-MAP-01 本地交互及筛选，实测范围见阶段报告。"
+    },
+    "desktop:7179dd010a01ec928c39:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "7179dd010a01ec928c393f4b1b8b73029780b64ed0b2f33cc962113d7834d69d",
+      "status": "local_only",
+      "note": "LEAD-MAP-01 本地交互及筛选，实测范围见阶段报告。"
+    },
+    "desktop:b01c9ef4d1ffcbc4dcd6:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "b01c9ef4d1ffcbc4dcd6e96d7147fc9a482d6513ad44c33cd949938ed3c5ec7e",
+      "status": "local_only",
+      "note": "LEAD-MAP-01 本地交互及筛选，实测范围见阶段报告。"
+    },
+    "desktop:e2db255c86f3a0e25450:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "e2db255c86f3a0e25450efb964e741fc2df2027863c9210df300517cc9902e75",
+      "status": "wired",
+      "note": "LEAD-MAP-01 按当前企业权限回读或提交，人工确认写入只做隔离实测。"
+    },
+    "desktop:3a23b93dcab33e7f4191:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "3a23b93dcab33e7f4191acc2fc26b331599e5b480d7b7facec55a32c543beec0",
+      "status": "local_only",
+      "note": "LEAD-MAP-01 本地交互及筛选，实测范围见阶段报告。"
+    },
+    "desktop:5321f84cfd0390d27b78:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "5321f84cfd0390d27b78ed9dc2dfdb82c9a6f9f530749644ca9ed65c925cf9fd",
+      "status": "local_only",
+      "note": "LEAD-MAP-01 本地交互及筛选，实测范围见阶段报告。"
+    },
+    "desktop:2bda5b4778db76890c4b:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "2bda5b4778db76890c4b491dd06e6e3e7c6c0879df02dbf95a997f36c475b0b1",
+      "status": "local_only",
+      "note": "LEAD-MAP-01 本地交互及筛选，实测范围见阶段报告。"
+    },
+    "desktop:c8edb12ba7cf0eecd62c:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "c8edb12ba7cf0eecd62cd762a481ea7ab2ccd5c06388ec257a7d22a62c12f617",
+      "status": "local_only",
+      "note": "LEAD-MAP-01 本地交互及筛选，实测范围见阶段报告。"
+    },
+    "desktop:d9ee38e0bda9ff4b9872:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "d9ee38e0bda9ff4b9872830929c81afaa63e97855c5b6060a68a9f87636e766c",
+      "status": "local_only",
+      "note": "LEAD-MAP-01 本地交互及筛选，实测范围见阶段报告。"
+    },
+    "desktop:9d9a5c104e124ee17fce:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "9d9a5c104e124ee17fcefd6b8b6715d94935b5d72cf87b2113b7ac9281a37e0f",
+      "status": "local_only",
+      "note": "LEAD-MAP-01 本地交互及筛选，实测范围见阶段报告。"
+    },
+    "desktop:0275f0a5b0ad5afcda2d:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "0275f0a5b0ad5afcda2d861da854523b743e7d0441642c7c2260a0f8afb38d6f",
+      "status": "local_only",
+      "note": "LEAD-MAP-01 本地交互及筛选，实测范围见阶段报告。"
+    },
+    "desktop:20c518fccd92aa59cb56:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "20c518fccd92aa59cb561a412cff1218eb38e5b1ce8ff7bcd7502e2869cc15c8",
+      "status": "local_only",
+      "note": "LEAD-MAP-01 本地交互及筛选，实测范围见阶段报告。"
+    },
+    "desktop:8675bef31414dcb2a862:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "8675bef31414dcb2a8629afc87dd55c2ad1bd2e851973ceb5a1bcee6aa9780e4",
+      "status": "local_only",
+      "note": "LEAD-MAP-01 本地交互及筛选，实测范围见阶段报告。"
+    },
+    "desktop:b64b67a66fd817439bb5:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "b64b67a66fd817439bb5f5492e10806711dc02e024508dbb94d87ef8c423cdef",
+      "status": "local_only",
+      "note": "LEAD-MAP-01 本地交互及筛选，实测范围见阶段报告。"
+    },
+    "desktop:c37d7290a5d90435c612:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "c37d7290a5d90435c612c6ef0418f87ed93e23a72f0fc6cbc9ce33f159cb51d5",
+      "status": "local_only",
+      "note": "LEAD-MAP-01 本地交互及筛选，实测范围见阶段报告。"
+    },
+    "desktop:0a35a436d18322dc73c7:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "0a35a436d18322dc73c768c0e41014ceec84664e1af3e290788e7b5606914f60",
+      "status": "local_only",
+      "note": "LEAD-MAP-01 本地交互及筛选，实测范围见阶段报告。"
+    },
+    "desktop:54928e73ad9e80193f32:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "54928e73ad9e80193f32a623bca7a85d31a20d462c87f42af1255cff10574fd2",
+      "status": "local_only",
+      "note": "LEAD-MAP-01 本地交互及筛选，实测范围见阶段报告。"
+    },
+    "desktop:9177c6964c8d37b475a8:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "9177c6964c8d37b475a88a0169f87567fc422dab6591d44139adc70dcb7a633e",
+      "status": "local_only",
+      "note": "LEAD-MAP-01 本地交互及筛选，实测范围见阶段报告。"
+    },
+    "desktop:f15b89df4fc664bef5c9:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "f15b89df4fc664bef5c973ca5ff8846436c2e4f0ce1346cf215ecea4aba8ae42",
+      "status": "local_only",
+      "note": "LEAD-MAP-01 本地交互及筛选，实测范围见阶段报告。"
+    },
+    "desktop:510bd923ca5c90745c36:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "510bd923ca5c90745c36d72f910891c1070c40e711e70251dd2c8513920eb7d2",
+      "status": "local_only",
+      "note": "LEAD-MAP-01 本地交互及筛选，实测范围见阶段报告。"
+    },
+    "desktop:d9260a9cf06367731978:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "d9260a9cf06367731978592f639aac4aaf3a689e2812fecf8d00ac6a06e55729",
+      "status": "local_only",
+      "note": "LEAD-MAP-01 本地交互及筛选，实测范围见阶段报告。"
+    },
+    "desktop:ed58ca119925fe4893c4:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "ed58ca119925fe4893c4a4a97375127fdf8f0c8e512df18d2fdad19395e4a80c",
+      "status": "wired",
+      "note": "LEAD-MAP-01 按当前企业权限回读或提交，人工确认写入只做隔离实测。"
+    },
+    "desktop:645a32f2e1fc05fb40db:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "645a32f2e1fc05fb40dbb497746b4de98dc4526a53cd1c1a50f97d894e745f15",
+      "status": "local_only",
+      "note": "LEAD-MAP-01 本地交互及筛选，实测范围见阶段报告。"
+    },
+    "desktop:3f07beb3af35c866550a:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "3f07beb3af35c866550aa142c39971ad816e80a238165f78fa4d5cb7ad52e5b7",
+      "status": "local_only",
+      "note": "LEAD-MAP-01 本地交互及筛选，实测范围见阶段报告。"
+    },
+    "desktop:f1011b44b0e310ff4aaf:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "f1011b44b0e310ff4aafe1fbe690193f52932bee1e4910a9bdb862861714098c",
+      "status": "wired",
+      "note": "LEAD-MAP-01 按当前企业权限回读或提交，人工确认写入只做隔离实测。"
+    },
+    "desktop:85b7f2293708d5e02367:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "85b7f2293708d5e023672aa32f6968697020acc60adc85a8279b8c2b89525843",
+      "status": "local_only",
+      "note": "LEAD-MAP-01 本地交互及筛选，实测范围见阶段报告。"
+    },
+    "desktop:7abdbd03c91718ce2a04:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "7abdbd03c91718ce2a043d555001e801e0120eb0b1660d256249477c7ca7346c",
+      "status": "local_only",
+      "note": "LEAD-MAP-01 本地交互及筛选，实测范围见阶段报告。"
+    },
+    "desktop:1cc434935aabf5eba249:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "1cc434935aabf5eba249522d25376275061cbf57de3bbd71b8212210a90c028a",
+      "status": "local_only",
+      "note": "LEAD-MAP-01 本地交互及筛选，实测范围见阶段报告。"
+    },
+    "desktop:98f30435efc14d9003b0:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "98f30435efc14d9003b06eff71e3f9a364c6c0b95be2869effb3298e36818996",
+      "status": "local_only",
+      "note": "LEAD-MAP-01 本地交互及筛选，实测范围见阶段报告。"
+    },
+    "desktop:9d64094eb41b1814135e:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "9d64094eb41b1814135edfcd6d1013945192fc6114f0c4a0f94cc2a068269d1c",
+      "status": "local_only",
+      "note": "LEAD-MAP-01 本地交互及筛选，实测范围见阶段报告。"
+    },
+    "desktop:6ab13e9fc8b76b0f0579:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "6ab13e9fc8b76b0f0579b5f29b931b2d37a1a820a68ee26815c08806367fd077",
+      "status": "local_only",
+      "note": "LEAD-MAP-01 本地交互及筛选，实测范围见阶段报告。"
+    },
+    "desktop:b197803e2dcf7eafdfab:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "b197803e2dcf7eafdfab689659f4cb9406b2fc194b6b01f37e4d770b2e988b54",
+      "status": "local_only",
+      "note": "LEAD-MAP-01 本地交互及筛选，实测范围见阶段报告。"
+    },
+    "desktop:e0e16da0ecf039b06a50:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "e0e16da0ecf039b06a501dee8a5e46af5685b1ab72ecddab8658f455fa284003",
+      "status": "local_only",
+      "note": "LEAD-MAP-01 本地交互及筛选，实测范围见阶段报告。"
+    },
+    "desktop:d9d1571ddabcb95ac03f:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "d9d1571ddabcb95ac03f28542bdadfae5d6b3468da6b75ab2e09d9b782c93879",
+      "status": "local_only",
+      "note": "LEAD-MAP-01 本地交互及筛选，实测范围见阶段报告。"
+    },
+    "desktop:4851f9683dde4669cf4a:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "4851f9683dde4669cf4a70e6a70c62fdf054782ce4fe85b815bff3b6d63335a4",
+      "status": "local_only",
+      "note": "LEAD-MAP-01 本地交互及筛选，实测范围见阶段报告。"
+    },
+    "desktop:204a76b7f6a8dbcc6208:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "204a76b7f6a8dbcc6208bfe66f8a87e743bfad383cf853bf9b74bdd68e72d028",
+      "status": "legacy",
+      "note": "LEAD-MAP-01 保留非正常工作区原有入口。"
+    },
+    "desktop:d64a68c5a41f1f2361f7:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "d64a68c5a41f1f2361f77a52fcb0b7faab254a7d1f5430251991f141488595ae",
+      "status": "legacy",
+      "note": "LEAD-MAP-01 保留非正常工作区原有入口。"
+    },
+    "desktop:7fde202f99633168601c:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "7fde202f99633168601c2ded38574f85950d671f6edcbc428163fce3fc445714",
+      "status": "legacy",
+      "note": "LEAD-MAP-01 保留非正常工作区原有入口。"
+    },
+    "desktop:ba96cbc41f61d0fe06ff:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "ba96cbc41f61d0fe06ff0c27c85dedb013a05db96d60910dc08830cef80c93a1",
+      "status": "legacy",
+      "note": "LEAD-MAP-01 保留非正常工作区原有入口。"
+    },
+    "desktop:d382a33af5dd2991d8c6:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "d382a33af5dd2991d8c6ddc5c620d16845af94c077e237e5f3dc66bd13af47ea",
+      "status": "legacy",
+      "note": "LEAD-MAP-01 保留非正常工作区原有入口。"
+    },
+    "desktop:b9f73a3c60692eb86c06:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "b9f73a3c60692eb86c0646008b526dbc619ff2128079d1ae1de997f08602a688",
+      "status": "local_only",
+      "note": "LEAD-MAP-02 只限正常工作区和选定企业，单家导航和区域操作按报告区分实测范围。"
+    },
+    "desktop:3bce6583a0532cc9be95:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "3bce6583a0532cc9be9585c13eb1734162ad81518d38c3a30e4594441d1a1c4f",
+      "status": "local_only",
+      "note": "LEAD-MAP-02 只限正常工作区和选定企业，单家导航和区域操作按报告区分实测范围。"
+    },
+    "desktop:0e1da83e335f9cf337cc:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "0e1da83e335f9cf337cc3386f3f51e471fa9bec5db88f942f46cce62efc0998d",
+      "status": "local_only",
+      "note": "LEAD-MAP-02 只限正常工作区和选定企业，单家导航和区域操作按报告区分实测范围。"
+    },
+    "desktop:a0394e663902b2a1f213:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "a0394e663902b2a1f2132202258548b845f982bf5851165dfa23382f2c4254fb",
+      "status": "local_only",
+      "note": "LEAD-MAP-02 只限正常工作区和选定企业，单家导航和区域操作按报告区分实测范围。"
+    },
+    "desktop:f80de5bc014d76c9a296:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "f80de5bc014d76c9a2967dca5b4fc5f2c1eba98185cb0705770565200d846968",
+      "status": "local_only",
+      "note": "LEAD-MAP-02 只限正常工作区和选定企业，单家导航和区域操作按报告区分实测范围。"
+    },
+    "desktop:af418c12f82fede9d949:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "af418c12f82fede9d9494601b9637a796167ad5ac6ecf2f73a58bc7e016d5b4b",
+      "status": "local_only",
+      "note": "LEAD-MAP-02 只限正常工作区和选定企业，单家导航和区域操作按报告区分实测范围。"
+    },
+    "desktop:5dad3a5ef41ba595302f:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "5dad3a5ef41ba595302f3eecc6a08c8cada16d450e99081359574391c7852be8",
+      "status": "local_only",
+      "note": "LEAD-MAP-02 只限正常工作区和选定企业，单家导航和区域操作按报告区分实测范围。"
+    },
+    "desktop:1305b2ecde1f177b3d52:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "1305b2ecde1f177b3d52f63b77b4ed2eeed3bb352e2e42bdded90a3b1c6cf6ac",
+      "status": "local_only",
+      "note": "LEAD-MAP-02 只限正常工作区和选定企业，单家导航和区域操作按报告区分实测范围。"
+    },
+    "desktop:9330836cf0ca4d8b9da9:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "9330836cf0ca4d8b9da90a5d5d6870761f989286b461485c8caece7756060f10",
+      "status": "local_only",
+      "note": "LEAD-MAP-02 只限正常工作区和选定企业，单家导航和区域操作按报告区分实测范围。"
+    },
+    "desktop:b88b27255b6839ccdf99:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "b88b27255b6839ccdf992bc8fa07063fe8c07edd14fd203d6abc4973721392cf",
+      "status": "wired",
+      "note": "LEAD-MAP-02 只限正常工作区和选定企业，单家导航和区域操作按报告区分实测范围。"
+    },
+    "desktop:303e845c6ef8ae4755bb:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "303e845c6ef8ae4755bb034f4cd3a3efb4726375455eaecef862192777a130aa",
+      "status": "local_only",
+      "note": "LEAD-MAP-02 只限正常工作区和选定企业，单家导航和区域操作按报告区分实测范围。"
+    },
+    "desktop:1bc4691f487ccebe957d:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "1bc4691f487ccebe957d000ffa4a8d71f87c9e30631bb43537ffa1caf25260a3",
+      "status": "local_only",
+      "note": "LEAD-MAP-02 只限正常工作区和选定企业，单家导航和区域操作按报告区分实测范围。"
+    },
+    "desktop:2ede74faaef255590ac0:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "2ede74faaef255590ac0f2b0e2757cae497a4c5b355758350020c21866f2994f",
+      "status": "local_only",
+      "note": "LEAD-MAP-03 地图内筛选、选择起终点、路线规划与指引。具体实测范围以 r68 报告为准。"
+    },
+    "desktop:2d6a274ad6b3edb513db:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "2d6a274ad6b3edb513dbf0f96ea604adf7a3765f784ff779c43cee83b1d1e7d2",
+      "status": "local_only",
+      "note": "LEAD-MAP-03 地图内筛选、选择起终点、路线规划与指引。具体实测范围以 r68 报告为准。"
+    },
+    "desktop:510081eb32dfe21d376e:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "510081eb32dfe21d376eb3cdd611b3356a1552192cc3e58f7984d131aba3cd6c",
+      "status": "local_only",
+      "note": "LEAD-MAP-03 地图内筛选、选择起终点、路线规划与指引。具体实测范围以 r68 报告为准。"
+    },
+    "desktop:423d54c58a98145ca779:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "423d54c58a98145ca779e262997390224edc59d5481ac3c9339552248e88cb01",
+      "status": "local_only",
+      "note": "LEAD-MAP-03 地图内筛选、选择起终点、路线规划与指引。具体实测范围以 r68 报告为准。"
+    },
+    "desktop:b76c4bf165a0323b4634:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "b76c4bf165a0323b46342caca4b4b4046e7945bc3791ece798c0b66031e60d13",
+      "status": "local_only",
+      "note": "LEAD-MAP-03 地图内筛选、选择起终点、路线规划与指引。具体实测范围以 r68 报告为准。"
+    },
+    "desktop:5fa7f3f4251c3989d932:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "5fa7f3f4251c3989d9322c6afbf5f4203d07f0387eb7049d51b2e15783b21d43",
+      "status": "wired",
+      "note": "LEAD-MAP-03 地图内筛选、选择起终点、路线规划与指引。具体实测范围以 r68 报告为准。"
+    },
+    "desktop:a3bf7b6b7a83de25d2ad:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "a3bf7b6b7a83de25d2adf0c2c8f30385fd83b50b29bf1ba0cfd85f2c5c9a9191",
+      "status": "local_only",
+      "note": "LEAD-MAP-03 地图内筛选、选择起终点、路线规划与指引。具体实测范围以 r68 报告为准。"
+    },
+    "desktop:b97e58352f6e6b13d493:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "b97e58352f6e6b13d4937bd62b72d2af28091f35ce68d423c10c7fdd588549e5",
+      "status": "local_only",
+      "note": "LEAD-MAP-03 地图内筛选、选择起终点、路线规划与指引。具体实测范围以 r68 报告为准。"
+    },
+    "desktop:ea5a5829edb7416d9ae4:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "ea5a5829edb7416d9ae40a2a0a19ae9331ce0e697248863b8ed10b4247518379",
+      "status": "local_only",
+      "note": "LEAD-MAP-03 地图内筛选、选择起终点、路线规划与指引。具体实测范围以 r68 报告为准。"
+    },
+    "desktop:76494664a261bdc19df1:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "76494664a261bdc19df1bfeceb06106b773164c00c720f242c7ff68bfe161a28",
+      "status": "local_only",
+      "note": "LEAD-MAP-04 手动标注、纠正及回读，角色和正常工作区实测范围见 r69 报告。"
+    },
+    "desktop:2093b45c098498085639:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "2093b45c098498085639635974fe548fa7b593514ea140bf9d39266d5084403f",
+      "status": "wired",
+      "note": "LEAD-MAP-04 手动标注、纠正及回读，角色和正常工作区实测范围见 r69 报告。"
+    },
+    "desktop:0f8d3740bba5eaff2896:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "0f8d3740bba5eaff2896612846db2a6de9ee6843710563beb2084da16cb2226f",
+      "status": "local_only",
+      "note": "LEAD-MAP-04 手动标注、纠正及回读，角色和正常工作区实测范围见 r69 报告。"
+    },
+    "desktop:e617dd0e884aab29f245:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "e617dd0e884aab29f245d2c9f5787efd0991afb6efc8c93d6a74b6c51f3cb323",
+      "status": "local_only",
+      "note": "LEAD-MAP-04 手动标注、纠正及回读，角色和正常工作区实测范围见 r69 报告。"
+    },
+    "desktop:3941c9e42adaa1da5c69:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "3941c9e42adaa1da5c69249f0d966b37bfa6f8bb33bb4dd68e82e3cdf0f870f7",
+      "status": "local_only",
+      "note": "LEAD-MAP-04 手动标注、纠正及回读，角色和正常工作区实测范围见 r69 报告。"
+    },
+    "desktop:ae311ec078b44d8ed821:1": {
+      "feature": "WORKER-HISTORY",
+      "status": "local_only",
+      "signature": "ae311ec078b44d8ed821817ff2839fb662a38fc7422f24670c4a7207784f4964",
+      "note": "UI-COLLECTION-R70 运行记录、请求与事件按原作用域分别读取，筛选不触发采集。"
+    },
+    "desktop:280d80429d985c9a0ba1:1": {
+      "feature": "WORKER-HISTORY",
+      "status": "local_only",
+      "signature": "280d80429d985c9a0ba169c85b267a5580e3bbac5e672106b6447b748f0a9070",
+      "note": "UI-COLLECTION-R70 运行记录、请求与事件按原作用域分别读取，筛选不触发采集。"
+    },
+    "desktop:4f00293813ba3e34a7a4:1": {
+      "feature": "WORKER-HISTORY",
+      "status": "local_only",
+      "signature": "4f00293813ba3e34a7a444c3ffbf9d802bf6bea2851f9fddf9fa31f5b536ad52",
+      "note": "UI-COLLECTION-R70 运行记录、请求与事件按原作用域分别读取，筛选不触发采集。"
+    },
+    "desktop:43fb473818bf7a7c5ff4:1": {
+      "feature": "WORKER-LOGS",
+      "status": "wired",
+      "signature": "43fb473818bf7a7c5ff44e709f3d3680c9d62b000451c6d13600d8f823d0f178",
+      "note": "UI-COLLECTION-R70 运行记录、请求与事件按原作用域分别读取，筛选不触发采集。"
+    },
+    "desktop:fa56dee4626e5396b73f:1": {
+      "feature": "WORKER-LOGS",
+      "status": "wired",
+      "signature": "fa56dee4626e5396b73f0f09390da3377fa13ef602e5098a74e6ae9daca6e251",
+      "note": "UI-COLLECTION-R70 运行记录、请求与事件按原作用域分别读取，筛选不触发采集。"
+    },
+    "desktop:e70f7bd9381a96d0a390:1": {
+      "feature": "WORKER-LOGS",
+      "status": "wired",
+      "signature": "e70f7bd9381a96d0a3903f287629427a4aa9b88110ef96f6944ffd54c78a587a",
+      "note": "UI-COLLECTION-R70 运行记录、请求与事件按原作用域分别读取，筛选不触发采集。"
+    },
+    "desktop:330db98b80053d7eb0ef:1": {
+      "feature": "WORKER-HISTORY",
+      "status": "local_only",
+      "signature": "330db98b80053d7eb0ef731514812012355dd1f6c7132a3c20c81733ab432b3c",
+      "note": "UI-COLLECTION-R70 运行记录、请求与事件按原作用域分别读取，筛选不触发采集。"
+    },
+    "desktop:c0d7b1b681749af61212:1": {
+      "feature": "WORKER-HISTORY",
+      "status": "local_only",
+      "signature": "c0d7b1b681749af61212b12b892c8a91d3d8344785715aa2508c2d5b6d59e8bf",
+      "note": "UI-COLLECTION-R70 运行记录、请求与事件按原作用域分别读取，筛选不触发采集。"
+    },
+    "desktop:2714c9306181c46f78d4:1": {
+      "feature": "WORKER-HISTORY",
+      "status": "local_only",
+      "signature": "2714c9306181c46f78d457820bd8d348302748b19fc4884d5016324f1c4b283a",
+      "note": "UI-COLLECTION-R70 运行记录、请求与事件按原作用域分别读取，筛选不触发采集。"
+    },
+    "desktop:891960a88c817bea350b:1": {
+      "feature": "WORKER-HISTORY",
+      "status": "wired",
+      "signature": "891960a88c817bea350b209c589f24130e346510be3292d42f2d9180969b19ad",
+      "note": "UI-COLLECTION-R70 运行记录、请求与事件按原作用域分别读取，筛选不触发采集。"
+    },
+    "desktop:926be0b92417af0e0c90:1": {
+      "feature": "WORKER-LOGS",
+      "status": "wired",
+      "signature": "926be0b92417af0e0c909b7b6a4cfaa2b0d9c3c646b946d3580749beccf1eaba",
+      "note": "UI-COLLECTION-R70 运行记录、请求与事件按原作用域分别读取，筛选不触发采集。"
+    },
+    "desktop:14679b3c17ef8715469b:1": {
+      "feature": "WORKER-LOGS",
+      "status": "wired",
+      "signature": "14679b3c17ef8715469b54a92e15b303b063a6f29c8d1a9846f3c320d973e2c0",
+      "note": "UI-COLLECTION-R70 运行记录、请求与事件按原作用域分别读取，筛选不触发采集。"
+    },
+    "desktop:71007a26634968cfab04:1": {
+      "feature": "WORKER-LOGS",
+      "status": "wired",
+      "signature": "71007a26634968cfab04674ee0c3392ac5a0adb364157a93537084a133dec32e",
+      "note": "UI-COLLECTION-R70 运行记录、请求与事件按原作用域分别读取，筛选不触发采集。"
+    },
+    "desktop:9bf4fb8fe28f506ee8f5:1": {
+      "feature": "WORKER-LOGS",
+      "status": "local_only",
+      "signature": "9bf4fb8fe28f506ee8f504990eca51372b15edea409864d8c111d9588809e7a4",
+      "note": "UI-COLLECTION-R70 运行记录、请求与事件按原作用域分别读取，筛选不触发采集。"
+    },
+    "desktop:37aaa5efb59557cb04a3:1": {
+      "feature": "WORKER-LOGS",
+      "status": "local_only",
+      "signature": "37aaa5efb59557cb04a3754e16a1b7a2cc47122e96fc25ccaf8c56b3cb8aecb9",
+      "note": "UI-COLLECTION-R70 运行记录、请求与事件按原作用域分别读取，筛选不触发采集。"
+    },
+    "desktop:476e60bd6379aee8b759:1": {
+      "feature": "WORKER-LOGS",
+      "status": "local_only",
+      "signature": "476e60bd6379aee8b759c60a0cb1452a5151c8a330662fef86315fdb73357ac8",
+      "note": "UI-COLLECTION-R70 运行记录、请求与事件按原作用域分别读取，筛选不触发采集。"
+    },
+    "desktop:ba2034a2d4a1adf59522:1": {
+      "feature": "WORKER-LOGS",
+      "status": "local_only",
+      "signature": "ba2034a2d4a1adf595224026af7c7a0c89ddc1b2ede7d79585e56d213fdd84dc",
+      "note": "UI-COLLECTION-R70 运行记录、请求与事件按原作用域分别读取，筛选不触发采集。"
+    },
+    "desktop:65ba6d07ae09949d47cd:1": {
+      "feature": "WORKER-LOGS",
+      "status": "local_only",
+      "signature": "65ba6d07ae09949d47cdb74ad4ec7b8b25f278c201ce026dc3dc96c17967e6ae",
+      "note": "UI-COLLECTION-R70 运行记录、请求与事件按原作用域分别读取，筛选不触发采集。"
+    },
+    "desktop:486d9efe385f5d65edc3:1": {
+      "feature": "WORKER-LOGS",
+      "status": "local_only",
+      "signature": "486d9efe385f5d65edc30ac73553233e6d684af3b99578ed6824c95976e43988",
+      "note": "UI-COLLECTION-R70 运行记录、请求与事件按原作用域分别读取，筛选不触发采集。"
+    },
+    "desktop:2cd832a50d353d142e8c:1": {
+      "feature": "WORKER-LOGS",
+      "status": "local_only",
+      "signature": "2cd832a50d353d142e8ceab045f8b61093e8e3de5f2a36990e60073fb37e272f",
+      "note": "UI-COLLECTION-R70 运行记录、请求与事件按原作用域分别读取，筛选不触发采集。"
+    },
+    "desktop:b439b17fd85c2cf6ebc1:1": {
+      "feature": "WORKER-LOGS",
+      "status": "local_only",
+      "signature": "b439b17fd85c2cf6ebc1ebac72ce2729d1214a2358989d0fd4cc2e3c84b4717c",
+      "note": "UI-COLLECTION-R70 运行记录、请求与事件按原作用域分别读取，筛选不触发采集。"
+    },
+    "desktop:03cdb1c36cf5601d72fd:1": {
+      "feature": "WORKER-LOGS",
+      "status": "local_only",
+      "signature": "03cdb1c36cf5601d72fd3c91de05a1c96208b895cddacf723b4ebb9d97e1a78a",
+      "note": "UI-COLLECTION-R70 运行记录、请求与事件按原作用域分别读取，筛选不触发采集。"
+    },
+    "desktop:31ad4eb1c6b75690df4f:1": {
+      "feature": "WORKER-LOGS",
+      "status": "local_only",
+      "signature": "31ad4eb1c6b75690df4ffda544c35481034d22e14265640ff777439106bb756e",
+      "note": "UI-COLLECTION-R70 运行记录、请求与事件按原作用域分别读取，筛选不触发采集。"
+    },
+    "desktop:fcc131c81711f63f8e46:1": {
+      "feature": "WORKER-HISTORY",
+      "status": "local_only",
+      "signature": "fcc131c81711f63f8e46561e2817591535446bf40f570f54147614f82ec9b6b0",
+      "note": "UI-COLLECTION-R70 运行记录、请求与事件按原作用域分别读取，筛选不触发采集。"
+    },
+    "desktop:897628072603e7cc0084:1": {
+      "feature": "WORKER-HISTORY",
+      "status": "local_only",
+      "signature": "897628072603e7cc00845a5b40224d8e59ec8e362fe25b0b05386ea1c34416fe",
+      "note": "UI-COLLECTION-R70 运行记录、请求与事件按原作用域分别读取，筛选不触发采集。"
+    },
+    "desktop:4f1f05b48011d3108dba:1": {
+      "feature": "WORKER-LOGS",
+      "status": "local_only",
+      "signature": "4f1f05b48011d3108dba62e2ee70b5a56a5746a6a1b41275b40cee152207a16e",
+      "note": "UI-COLLECTION-R70 运行记录、请求与事件按原作用域分别读取，筛选不触发采集。"
+    },
+    "desktop:b1105e1de8bbec0a2622:1": {
+      "feature": "WORKER-LOGS",
+      "status": "local_only",
+      "signature": "b1105e1de8bbec0a2622ece3aaafc089efcd191d2a4c0094531053c233c5eb29",
+      "note": "UI-COLLECTION-R70 运行记录、请求与事件按原作用域分别读取，筛选不触发采集。"
+    },
+    "desktop:889f675197fbfdab1c01:1": {
+      "feature": "WORKER-LOGS",
+      "status": "local_only",
+      "signature": "889f675197fbfdab1c01d6a6411eecf68babf633f77393ea609755a202031128",
+      "note": "UI-COLLECTION-R70 运行记录、请求与事件按原作用域分别读取，筛选不触发采集。"
+    },
+    "desktop:3e83ef90199abc3ce970:1": {
+      "feature": "WORKER-HISTORY",
+      "status": "local_only",
+      "signature": "3e83ef90199abc3ce9709bfe0eaf4c64299e6842f938d701bf73d6cd3c2f8d23",
+      "note": "UI-COLLECTION-R70 运行记录、请求与事件按原作用域分别读取，筛选不触发采集。"
+    },
+    "desktop:88987b28c1317e2413e5:1": {
+      "feature": "WORKER-HISTORY",
+      "status": "local_only",
+      "signature": "88987b28c1317e2413e5df61711b15c8625fe874d3937ee63d3434dd12633431",
+      "note": "UI-COLLECTION-R70 运行记录、请求与事件按原作用域分别读取，筛选不触发采集。"
+    },
+    "desktop:d52e67786b46b78eb541:1": {
+      "feature": "WORKER-LOGS",
+      "status": "wired",
+      "signature": "d52e67786b46b78eb541e30ccb1fd12121224d56693178989e07b2397d18b2a8",
+      "note": "UI-COLLECTION-R70 运行记录、请求与事件按原作用域分别读取，筛选不触发采集。"
+    },
+    "desktop:2cd832a50d353d142e8c:2": {
+      "feature": "WORKER-LOGS",
+      "status": "local_only",
+      "signature": "2cd832a50d353d142e8ceab045f8b61093e8e3de5f2a36990e60073fb37e272f",
+      "note": "UI-COLLECTION-R70 运行记录、请求与事件按原作用域分别读取，筛选不触发采集。"
+    },
+    "desktop:f3ec5cc4111ba16e0b81:1": {
+      "feature": "WORKER-HISTORY",
+      "status": "local_only",
+      "signature": "f3ec5cc4111ba16e0b81315279f7477c4b2c7c2f7c67ce1499375a81de5dfce1",
+      "note": "UI-COLLECTION-R70 运行记录、请求与事件按原作用域分别读取，筛选不触发采集。"
+    },
+    "desktop:f98241f12e3394753cbe:1": {
+      "feature": "WORKER-LOGS",
+      "status": "local_only",
+      "signature": "f98241f12e3394753cbeb1fb417dcf8823c43a908333a05d5c9d942ab0dfa4ca",
+      "note": "UI-COLLECTION-R70 运行记录、请求与事件按原作用域分别读取，筛选不触发采集。"
+    },
+    "desktop:859fb0cc65451a921c6f:1": {
+      "feature": "CONFIG-PROVIDER",
+      "status": "local_only",
+      "signature": "859fb0cc65451a921c6fdc8f5c76d19f5e0f2265d6afad068abf8475e2641dac",
+      "note": "UI-COLLECTION-R70 按采集目录分组，配置与计划沿用已登记入口。"
+    },
+    "desktop:d66bac5233198f2d2436:1": {
+      "feature": "CONFIG-INDUSTRY",
+      "status": "local_only",
+      "signature": "d66bac5233198f2d2436d59b48cb1fb86d6885962d6c125203693bcd95070240",
+      "note": "UI-COLLECTION-R70 按采集目录分组，配置与计划沿用已登记入口。"
+    },
+    "desktop:6e2758522d9c84528fbe:1": {
+      "feature": "CONFIG-REVISION",
+      "status": "local_only",
+      "signature": "6e2758522d9c84528fbea6b8ecd8592ce72f3cefdbc049c8c34f1bc506625d43",
+      "note": "UI-COLLECTION-R70 按采集目录分组，配置与计划沿用已登记入口。"
+    },
+    "desktop:ba87befa7173d50cd57a:1": {
+      "feature": "CONFIG-REVISION",
+      "status": "local_only",
+      "signature": "ba87befa7173d50cd57a571f547ae2f5451c1e4a2cf288affde6599bbd50b211",
+      "note": "UI-COLLECTION-R70 按采集目录分组，配置与计划沿用已登记入口。"
+    },
+    "desktop:87106c67b40951140683:1": {
+      "feature": "COLLECT-MANUAL-TARGET",
+      "status": "wired",
+      "signature": "87106c67b40951140683c704ef6cf78ff2fdf09673873f5f032d55f179526198",
+      "note": "UI-COLLECTION-R70 按采集目录分组，配置与计划沿用已登记入口。"
+    },
+    "desktop:bbe137c2c41145d76959:1": {
+      "feature": "CONFIG-PROVIDER",
+      "status": "local_only",
+      "signature": "bbe137c2c41145d76959b7c2407288b912880a4f4c3122ed6cdad7f7f5058712",
+      "note": "UI-COLLECTION-R70 按采集目录分组，配置与计划沿用已登记入口。"
+    },
+    "desktop:ec4694f7802581cb5e38:1": {
+      "feature": "COLLECT-MANUAL-TARGET",
+      "status": "local_only",
+      "signature": "ec4694f7802581cb5e3814de41023885f5e895075bd611d6331f909a91dae2ee",
+      "note": "UI-COLLECTION-R70 按采集目录分组，配置与计划沿用已登记入口。"
+    },
+    "desktop:2fabd190760de0a9a264:1": {
+      "feature": "WORKER-LOGS",
+      "status": "local_only",
+      "signature": "2fabd190760de0a9a2644828bf2dbbbc61cb5b77b5674ffa1e755ba6df0be2c4",
+      "note": "UI-COLLECTION-R70 按采集目录分组，配置与计划沿用已登记入口。"
+    },
+    "desktop:a6266e490bf1b530b6fb:1": {
+      "feature": "CONFIG-PROVIDER",
+      "status": "local_only",
+      "signature": "a6266e490bf1b530b6fbe7e40e8aa2dc8048935cb2b18bd1fc017593a96ba250",
+      "note": "UI-COLLECTION-R70 按采集目录分组，配置与计划沿用已登记入口。"
+    },
+    "desktop:4019c59e306c057811ea:1": {
+      "feature": "WORKER-PLANS",
+      "status": "local_only",
+      "signature": "4019c59e306c057811ea1ea2b2bab58fd732d7a2e1a00e26284acf0bcea61ce3",
+      "note": "UI-COLLECTION-R70 按采集目录分组，配置与计划沿用已登记入口。"
+    },
+    "desktop:98a2a6fc13d74538c7f4:1": {
+      "feature": "CONFIG-REVISION",
+      "status": "wired",
+      "signature": "98a2a6fc13d74538c7f46bc9eec5b764cd8942c0fae4cab99da3e00e135989a7",
+      "note": "UI-COLLECTION-R70 按采集目录分组，配置与计划沿用已登记入口。"
+    },
+    "desktop:c6371b8dbf4ac840f28e:1": {
+      "feature": "COLLECT-MANUAL-TARGET",
+      "status": "local_only",
+      "signature": "c6371b8dbf4ac840f28e80b751b704ba6e2e5918e1544c8d20438d2a8d87763f",
+      "note": "UI-COLLECTION-R70 按采集目录分组，配置与计划沿用已登记入口。"
+    },
+    "desktop:3941d6f47be502403883:1": {
+      "feature": "CONFIG-REVISION",
+      "status": "local_only",
+      "signature": "3941d6f47be5024038837c4efde5b06b38a9a96697f01925ca950fe30d34582d",
+      "note": "UI-COLLECTION-R70 按采集目录分组，配置与计划沿用已登记入口。"
+    },
+    "desktop:995d67f0dfca147018c8:1": {
+      "feature": "CONFIG-PROVIDER",
+      "status": "local_only",
+      "signature": "995d67f0dfca147018c803fde7c3ebd8218c31c5630220661dc1108a1fedbf47",
+      "note": "UI-COLLECTION-R70 按采集目录分组，配置与计划沿用已登记入口。"
+    },
+    "desktop:d25fc61eb95e75648c83:1": {
+      "feature": "CONFIG-PROVIDER",
+      "status": "local_only",
+      "signature": "d25fc61eb95e75648c83b4d8cabe4ae0b65cdb6f58c097663c1cb27b5b378b17",
+      "note": "UI-COLLECTION-R70 按采集目录分组，配置与计划沿用已登记入口。"
+    },
+    "desktop:52f99abd3716d8a8391f:1": {
+      "feature": "CONFIG-PROVIDER",
+      "status": "local_only",
+      "signature": "52f99abd3716d8a8391f68403e2ac0757cc425714df757465190430e0f263e24",
+      "note": "UI-COLLECTION-R70 按采集目录分组，配置与计划沿用已登记入口。"
+    },
+    "desktop:5eedb8c6f714720bd368:1": {
+      "feature": "COLLECT-MANUAL-TARGET",
+      "status": "local_only",
+      "signature": "5eedb8c6f714720bd36850aa35d638a656a3f54ecc41aa4a22ab4ba1de96fe30",
+      "note": "UI-COLLECTION-R70 按采集目录分组，配置与计划沿用已登记入口。"
+    },
+    "desktop:29171ae8908949d0b896:1": {
+      "feature": "CONFIG-PROVIDER",
+      "status": "local_only",
+      "signature": "29171ae8908949d0b896ef0367bacd71efedf7a983b6a7297065d30d6ecbb835",
+      "note": "UI-COLLECTION-R70 按采集目录分组，配置与计划沿用已登记入口。"
+    },
+    "desktop:f9bdeddbe864d56555d5:1": {
+      "feature": "COLLECT-MANUAL-TARGET",
+      "status": "wired",
+      "signature": "f9bdeddbe864d56555d579eac316c27cead89f285aa765efd804b00a9d519a2a",
+      "note": "UI-COLLECTION-R70 按采集目录分组，配置与计划沿用已登记入口。"
+    },
+    "desktop:07472a7bdbfbd0f56c46:1": {
+      "feature": "WORKER-PLANS",
+      "status": "wired",
+      "signature": "07472a7bdbfbd0f56c4689f0f5b1220c3f75540d56c195a5ecc3276d980a4e4f",
+      "note": "UI-COLLECTION-R70 按采集目录分组，配置与计划沿用已登记入口。"
+    },
+    "desktop:4f0f283374de21ff77f5:1": {
+      "feature": "CONFIG-REVISION",
+      "status": "wired",
+      "signature": "4f0f283374de21ff77f57b7e11d563d8dcf82b726a9ec90ed2c52adb930775e5",
+      "note": "UI-COLLECTION-R70 变更和通用配置分列类型，版本历史按原权限读取。"
+    },
+    "desktop:d76e97273cc47110bc07:1": {
+      "feature": "CONFIG-REVISION",
+      "status": "wired",
+      "signature": "d76e97273cc47110bc077a9183cbd3a822fe05e14c45a26e606a9921740f8896",
+      "note": "UI-COLLECTION-R70 变更和通用配置分列类型，版本历史按原权限读取。"
+    },
+    "desktop:f162b294604e79104cbd:1": {
+      "feature": "CONFIG-REVISION",
+      "status": "local_only",
+      "signature": "f162b294604e79104cbddf90fa4a605cae83ac625868bf41f3fd1edb7f42f13a",
+      "note": "UI-COLLECTION-R70 变更和通用配置分列类型，版本历史按原权限读取。"
+    },
+    "desktop:37b6226e8848ce06ccb7:1": {
+      "feature": "CONFIG-REVISION",
+      "status": "local_only",
+      "signature": "37b6226e8848ce06ccb775b3b773da1699399265ed1c452b5a093f3eb111e037",
+      "note": "UI-COLLECTION-R70 变更和通用配置分列类型，版本历史按原权限读取。"
+    },
+    "desktop:9b17bd7a50e48e02b0af:1": {
+      "feature": "CONFIG-REVISION",
+      "status": "local_only",
+      "signature": "9b17bd7a50e48e02b0afb93a546968e534d348c2fd57631d17a0e6dc54a50d5f",
+      "note": "UI-COLLECTION-R70 变更和通用配置分列类型，版本历史按原权限读取。"
+    },
+    "desktop:b80d88cca56771e42009:1": {
+      "feature": "CONFIG-REVISION",
+      "status": "local_only",
+      "signature": "b80d88cca56771e42009fac4b18e9666f4e96a7182662f709f05e69859157e17",
+      "note": "UI-COLLECTION-R70 变更和通用配置分列类型，版本历史按原权限读取。"
+    },
+    "desktop:22b44e018f8eed6f93ec:1": {
+      "feature": "CONFIG-REVISION",
+      "status": "local_only",
+      "signature": "22b44e018f8eed6f93ec4ca6069e9f4395f26409e16ab73a8570d0c2318f9a00",
+      "note": "UI-COLLECTION-R70 变更和通用配置分列类型，版本历史按原权限读取。"
+    },
+    "desktop:4c4b3ce5b6a41a32b568:1": {
+      "feature": "CONFIG-REVISION",
+      "status": "local_only",
+      "signature": "4c4b3ce5b6a41a32b568aaf8085f72b31e5b4e3b8111b235b2ad943a52bde54e",
+      "note": "UI-COLLECTION-R70 变更和通用配置分列类型，版本历史按原权限读取。"
+    },
+    "desktop:c0883addce32f45b7de7:1": {
+      "feature": "WORKER-HISTORY",
+      "status": "wired",
+      "signature": "c0883addce32f45b7de7b8fff5d5b7493b211317adc847202629b7eee291c81e",
+      "note": "UI-COLLECTION-R70 原有任务页和日志表按执行编号读取详情。正常工作区 Owner 日志另走采集记录查询。"
+    },
+    "desktop:fa3542ec6254f9f3a2c2:1": {
+      "feature": "WORKER-HISTORY",
+      "status": "wired",
+      "signature": "fa3542ec6254f9f3a2c28ef6ba6b429477d2127d4263478fb4ad731f168eefa0",
+      "note": "UI-COLLECTION-R70 原有任务页和日志表按执行编号读取详情。正常工作区 Owner 日志另走采集记录查询。"
+    },
+    "desktop:37e9526eaba20a2cd4f8:1": {
+      "feature": "COLLECT-MANUAL-TARGET",
+      "status": "wired",
+      "signature": "37e9526eaba20a2cd4f8f824dcea76f3c16e7c97c0936fe2b11bd45b16ccc4b6",
+      "note": "UI-COLLECTION-R70 BCA 采集参数按版本保存，保留原资料维护流程。维护操作未在正常库执行。"
+    },
+    "desktop:d769a75f79e6407efdee:1": {
+      "feature": "COLLECT-MANUAL-TARGET",
+      "status": "wired",
+      "signature": "d769a75f79e6407efdee9e9d5f86ee95afc33f81d5afaf7b7c456e4351442ede",
+      "note": "UI-COLLECTION-R70 BCA 采集参数按版本保存，保留原资料维护流程。维护操作未在正常库执行。"
+    },
+    "desktop:44934bd37575376c3108:1": {
+      "feature": "COLLECT-MANUAL-TARGET",
+      "status": "local_only",
+      "signature": "44934bd37575376c3108e618f96e974874b3862fb2a4e60807c644ea5a5a7619",
+      "note": "UI-COLLECTION-R70 BCA 采集参数按版本保存，保留原资料维护流程。维护操作未在正常库执行。"
+    },
+    "desktop:c771629ea85ee79e0f00:1": {
+      "feature": "COLLECT-MANUAL-TARGET",
+      "status": "local_only",
+      "signature": "c771629ea85ee79e0f004c54233794d13a298a78d45b59d946750e2106806f88",
+      "note": "UI-COLLECTION-R70 BCA 采集参数按版本保存，保留原资料维护流程。维护操作未在正常库执行。"
+    },
+    "desktop:481555860540dea5df6c:1": {
+      "feature": "COLLECT-MANUAL-TARGET",
+      "status": "wired",
+      "signature": "481555860540dea5df6cbdbedf47fc506a098346c5cb9770dee124da4802881f",
+      "note": "UI-COLLECTION-R70 BCA 采集参数按版本保存，保留原资料维护流程。维护操作未在正常库执行。"
+    },
+    "desktop:9d2393c2f45a59960c20:1": {
+      "feature": "COLLECT-MANUAL-TARGET",
+      "status": "local_only",
+      "signature": "9d2393c2f45a59960c205294f82da54b62711ea61b412a3f84f22f634ed6b849",
+      "note": "UI-COLLECTION-R70 BCA 采集参数按版本保存，保留原资料维护流程。维护操作未在正常库执行。"
+    },
+    "desktop:6b8c97b0c821cdd727f3:1": {
+      "feature": "COLLECT-MANUAL-TARGET",
+      "status": "local_only",
+      "signature": "6b8c97b0c821cdd727f34d5dff950f3d4f80cbfab6c473939f720d8f682c903c",
+      "note": "UI-COLLECTION-R70 BCA 采集参数按版本保存，保留原资料维护流程。维护操作未在正常库执行。"
+    },
+    "desktop:1ead3f138a52c8d3ebdb:1": {
+      "feature": "WORKER-LOGS",
+      "status": "local_only",
+      "signature": "1ead3f138a52c8d3ebdbc765a7abda049d735d19a26cfdca70d4881fcca62b9c",
+      "note": "UI-COLLECTION-R70 配置与运行记录共享页码选择及前后翻页。"
+    },
+    "desktop:5eef7425d1e773c8d12c:1": {
+      "feature": "WORKER-LOGS",
+      "status": "local_only",
+      "signature": "5eef7425d1e773c8d12c95e4950b656eb359f7f10a3033b8a500651da12c6716",
+      "note": "UI-COLLECTION-R70 配置与运行记录共享页码选择及前后翻页。"
+    },
+    "desktop:39a18263e2e7fe0d5995:1": {
+      "feature": "WORKER-LOGS",
+      "status": "local_only",
+      "signature": "39a18263e2e7fe0d5995b816c0675f89db37c47d6d78cf96abfb9ec8b7a7ddbc",
+      "note": "UI-COLLECTION-R70 配置与运行记录共享页码选择及前后翻页。"
+    },
+    "desktop:f884fef303db78c405a5:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "f884fef303db78c405a51027893c74786290e6ff188b247d61bf88efc5222d62",
+      "status": "local_only",
+      "note": "LEAD-MAP-05 企业详情跳转到选定目的地。"
+    },
+    "desktop:cb6b958721a94699ef9d:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "cb6b958721a94699ef9dde082b5c1eb4503c1af4c0363e20a49a2acb42192df3",
+      "status": "local_only",
+      "note": "LEAD-MAP-05 起点按需定位、检索、选点及已有企业。地图确认不写正式位置。"
+    },
+    "desktop:585fa25b5266e7487001:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "585fa25b5266e7487001842eea34180108211d9dbdb88c85aa9f40fe531333cb",
+      "status": "wired",
+      "note": "LEAD-MAP-05 起点按需定位、检索、选点及已有企业。地图确认不写正式位置。"
+    },
+    "desktop:778885b3365b132c08b5:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "778885b3365b132c08b5b6bf73311f2bfb33ca0a5efdf0e5cadab4dc2bd33c70",
+      "status": "local_only",
+      "note": "LEAD-MAP-05 起点按需定位、检索、选点及已有企业。地图确认不写正式位置。"
+    },
+    "desktop:a1c64b4b3eb98637b39d:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "a1c64b4b3eb98637b39d2e9d9ba6bb96e83ed6c6b48ebb213d75d39cddc9f7bd",
+      "status": "local_only",
+      "note": "LEAD-MAP-05 起点按需定位、检索、选点及已有企业。地图确认不写正式位置。"
+    },
+    "desktop:7ae49df71d11a42aeae2:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "7ae49df71d11a42aeae297f3b36ec6b86fdeb180e48093f38370851c72a41948",
+      "status": "local_only",
+      "note": "LEAD-MAP-05 起点按需定位、检索、选点及已有企业。地图确认不写正式位置。"
+    },
+    "desktop:853e6ad967ece2e7d970:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "853e6ad967ece2e7d97015cf66759f41d9dc07a4f5748dbbc534c4302035c12c",
+      "status": "wired",
+      "note": "LEAD-MAP-05 起点按需定位、检索、选点及已有企业。地图确认不写正式位置。"
+    },
+    "desktop:7e087b5b8876cb4b3a41:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "7e087b5b8876cb4b3a41adba940423cb507183347bbf410cab76b6c36c8ae20b",
+      "status": "wired",
+      "note": "LEAD-MAP-05 起点按需定位、检索、选点及已有企业。地图确认不写正式位置。"
+    },
+    "desktop:253495e3b15c75757cfe:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "253495e3b15c75757cfe24fd2ddb184616819e7a90d82b9fd94fa9fb0f4dc3cb",
+      "status": "local_only",
+      "note": "LEAD-MAP-05 起点按需定位、检索、选点及已有企业。地图确认不写正式位置。"
+    },
+    "desktop:591fcbc2775e73be9340:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "591fcbc2775e73be93408137b66c10bba9aeff332a2994d45f79d45ba8addc1b",
+      "status": "local_only",
+      "note": "LEAD-MAP-05 起点按需定位、检索、选点及已有企业。地图确认不写正式位置。"
+    },
+    "desktop:b452a9065d7c948ca839:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "b452a9065d7c948ca839c93093db664a0e15fe5ff60c85d304053d5bd3df028f",
+      "status": "local_only",
+      "note": "LEAD-MAP-05 起点按需定位、检索、选点及已有企业。地图确认不写正式位置。"
+    },
+    "desktop:29471cb5ba6d07de065e:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "29471cb5ba6d07de065e9dbf6d66ef4a553a9d8f3f620e9be7ab4d8086427ff4",
+      "status": "wired",
+      "note": "LEAD-MAP-05 起点按需定位、检索、选点及已有企业。地图确认不写正式位置。"
+    },
+    "desktop:78ec7dcc8184b08c23ef:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "78ec7dcc8184b08c23efaa28fe0820425ad836907be9bc38be0e1e0fcaff41e9",
+      "status": "local_only",
+      "note": "LEAD-MAP-05 起点按需定位、检索、选点及已有企业。地图确认不写正式位置。"
+    },
+    "desktop:21ee85d8caff7f6d61d5:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "21ee85d8caff7f6d61d59cfe1a8312c269a9d35d6abfb8b334c8e0b47627d90b",
+      "status": "local_only",
+      "note": "LEAD-MAP-05 起点按需定位、检索、选点及已有企业。地图确认不写正式位置。"
+    },
+    "desktop:85f341ce322160248185:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "85f341ce3221602481854f4fd8019147329f1db04de02229eee5fd5e0f95c326",
+      "status": "local_only",
+      "note": "LEAD-MAP-05 起点按需定位、检索、选点及已有企业。地图确认不写正式位置。"
+    },
+    "desktop:0d3e842b415ca845462b:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "0d3e842b415ca845462b673022bc1682f0b723ee2491a344a08deb7a0a30173a",
+      "status": "local_only",
+      "note": "LEAD-MAP-05 起点按需定位、检索、选点及已有企业。地图确认不写正式位置。"
+    },
+    "desktop:2f4fbb23691387fcd07b:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "2f4fbb23691387fcd07bda796de52e3583d9b04d8c9ce7acc0327f9039dc49e0",
+      "status": "local_only",
+      "note": "LEAD-MAP-05 起点按需定位、检索、选点及已有企业。地图确认不写正式位置。"
+    },
+    "desktop:e137683fc539a216486e:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "e137683fc539a216486ec922ef160fb8cce82cc9bdd5119034e8a045ac33a4b4",
+      "status": "wired",
+      "note": "LEAD-MAP-05 起点按需定位、检索、选点及已有企业。地图确认不写正式位置。"
+    },
+    "desktop:e99c41d85e570441daad:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "e99c41d85e570441daadd7a982ac364d2ed99f6b279c48367a363ceacab67dab",
+      "status": "local_only",
+      "note": "LEAD-MAP-05 去这里预填企业，缺乏可信坐标时要求选点。"
+    },
+    "desktop:655cdb505149a5574852:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "655cdb505149a5574852cbec0b425c7ef40a0e2a83b869570cf007a47956db94",
+      "status": "local_only",
+      "note": "LEAD-MAP-05 去这里预填企业，缺乏可信坐标时要求选点。"
+    },
+    "desktop:5c14ac15f83bfca2cbd2:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "5c14ac15f83bfca2cbd2573c3d546b0dc14d2f2db0417c830bf867ab6cc7edba",
+      "status": "local_only",
+      "note": "LEAD-MAP-05 地图预览与全程切换不保存临时位置。"
+    },
+    "desktop:6a45978ae2e69ed3f1ff:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "6a45978ae2e69ed3f1ff84cc9874081b490d0dcd4d4f343b2d541ab1df0a839a",
+      "status": "wired",
+      "note": "LEAD-MAP-05 仅主动选择的企业按原生许可生成单家二维码，实际扫码与电脑解码分开。"
+    },
+    "desktop:8625e0177402065eb0c3:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "8625e0177402065eb0c3f640bced583d861d1b2c9d3f49fe2eb21bbee0892982",
+      "status": "wired",
+      "note": "LEAD-MAP-05 仅主动选择的企业按原生许可生成单家二维码，实际扫码与电脑解码分开。"
+    },
+    "desktop:40bc5ba8ce27a64a0e0b:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "40bc5ba8ce27a64a0e0be9f022cb6edb2bb57c82ad9e062c6c3f9c78867d8a0b",
+      "status": "wired",
+      "note": "LEAD-MAP-05 仅主动选择的企业按原生许可生成单家二维码，实际扫码与电脑解码分开。"
+    },
+    "desktop:749b5bbd24d48ebc9703:1": {
+      "feature": "MAP-DISPLAY",
+      "signature": "749b5bbd24d48ebc97038a32e88babbd35b9adf5a419aafd0701422e253fa436",
+      "status": "wired",
+      "note": "LEAD-MAP-05 仅主动选择的企业按原生许可生成单家二维码，实际扫码与电脑解码分开。"
     }
   },
   "apis": {
@@ -24825,10 +26639,11 @@
         "COLLECT-MANUAL-TARGET",
         "LEAD-FORMAL-ADMISSION",
         "LEAD-LIST",
-        "HOME-SUMMARY"
+        "HOME-SUMMARY",
+        "MAP-DISPLAY"
       ],
-      "signature": "fe7056383b89c9288396a95d957f7341e9073a4cfc7beb12b6653f81d2a92ec6",
-      "note": "同一企业主键关联独立加密证据，在线查询未通过。 WORKBENCH-LEAD-TOTAL-R53 仅汇总获准的可见企业数量。"
+      "signature": "a8d0754f5bf737fc63e03bd56aed61cce716cb287a3f47647d27dd25a965650f",
+      "note": "LEAD-MAP-04 r69 核对当前可用地址、道路与企业场所，按身份读取两个端点并保留合理人工位置。"
     },
     "src/verdantrock_leads/lead_collection/cidb.py": {
       "features": [
@@ -25430,8 +27245,8 @@
         "SOURCE-ACRA",
         "COLLECT-MANUAL-TARGET"
       ],
-      "signature": "0966e2804c2c8836aeb02caba59e3fccfb8145439e32650251b41b2585ff6483",
-      "note": "补证使用现有地区、行业、用途与预算规划。官网字段供现有权限审阅使用。 r46 增加越南省级目录入口，受国家启用状态约束。 CN-LEAD-01 按 CN 与广东预拌混凝土来源范围选择资料。"
+      "signature": "6b0b775a62e0ebfcda0120bb52504c8e216ff4ad59943cfbb028af2dfa3dc1bc",
+      "note": "补证使用现有地区、行业、用途与预算规划。官网字段供现有权限审阅使用。 r46 增加越南省级目录入口，受国家启用状态约束。 CN-LEAD-01 按 CN 与广东预拌混凝土来源范围选择资料。 CN-LEAD-02 六城与原两市名录分别按已签范围路由。"
     },
     "src/verdantrock_leads/lead_collection/service.py": {
       "features": [
@@ -26109,8 +27924,8 @@
         "WORKER-AUTHORITY",
         "SHELL-NAV"
       ],
-      "signature": "c6fc5200fd7791af7bccb38e8274e534da2a3c06360c4e7614c86ab0ba9d98d8",
-      "note": "UI-02 · 定位原采集控制区"
+      "signature": "bc802b201afc0a40a36737fefcbf074df3df37087e3b8c13c85cd303546feaa4",
+      "note": "UI-02 · 定位原采集控制区 UI-COLLECTION-R58 统一任务、数据源、地区筛选与总览展示，未改授权范围。 UI-COLLECTION-R70 正常工作区配置与历史记录，保留既有来源权限及隔离入口。"
     },
     "desktop/src/api/ReviewPanel.tsx": {
       "features": [
@@ -26324,10 +28139,13 @@
         "NOTIFY-INBOX",
         "SETTINGS-GLOBAL",
         "LEAD-LIST",
-        "HOME-SUMMARY"
+        "HOME-SUMMARY",
+        "MAP-DISPLAY",
+        "CONFIG-REVISION",
+        "WORKER-LOGS"
       ],
-      "signature": "61b765badfcda56897b1ee8e130746522259007523b221e32fe2ba02e8f05fac",
-      "note": "UI-02 · 统一工具栏与重载确认 r48 集成标题栏和独立页面操作区。 UI-COMPACT-R51 分组导航、搜索及固定页相关外壳变更，沿用原权限。 WORKBENCH-LEAD-TOTAL-R53 仅汇总获准的可见企业数量。 WORKBENCH-DEFAULT-R54 默认展示获准总数，无额外国家标记。 UI-SIDEBAR-R55 移除侧栏搜索及其快捷键，保留分组、固定页、折叠和原路由。"
+      "signature": "210c6df8a1d0904f78fefd2f333440fae247197cabb350667e4c5c35626f3202",
+      "note": "LEAD-MAP-01 地图、正式企业双向查看、授权位置和本地筛选。 UI-COLLECTION-R70 正常工作区配置与历史记录，保留既有来源权限及隔离入口。"
     },
     "desktop/src/layouts/Sidebar.tsx": {
       "features": [
@@ -26386,8 +28204,8 @@
         "HOME-SUMMARY",
         "SHELL-NAV"
       ],
-      "signature": "ef20f2bfbdcd0bf42c983fe8d91ead1226577058e5a89a4f549d37347f986e82",
-      "note": "UI-02 · 原独立模块统计、待办与活动 WORKBENCH-LEAD-TOTAL-R53 仅汇总获准的可见企业数量。 WORKBENCH-DEFAULT-R54 默认展示获准总数，无额外国家标记。"
+      "signature": "521cb25420600d832aa18e09b8fa57a7fac427066574667df3bd3c930b3ad46a",
+      "note": "UI-02 · 原独立模块统计、待办与活动 WORKBENCH-LEAD-TOTAL-R53 仅汇总获准的可见企业数量。 WORKBENCH-DEFAULT-R54 默认展示获准总数，无额外国家标记。 UI-COLLECTION-R58 统一任务、数据源、地区筛选与总览展示，未改授权范围。"
     },
     "desktop/src/pages/customers/CustAnalysisPage.tsx": {
       "features": [
@@ -26430,8 +28248,8 @@
         "CRM-CUSTOMER",
         "CRM-FOLLOW"
       ],
-      "signature": "eca498bcf5f26265fd9534f7733009a58cd1920f17e761b6d7f3128fc3567c27",
-      "note": "源码变化必须重新审查影响；内部辅助函数不要求独立按钮。 D2逐文件核对：CRM独立库/身份目录/来源端口，固定原生枚举与受控保存、双向UI；测试与启动器仅隔离fixture，不扩大生产或历史来源资格。门禁test_d*.py扩展纳入D2，无排除/降标。"
+      "signature": "90b8e8b8faaaf84ffdb7dbf42e2b20ca350f110be6d3681fd8f1aebff41cf5c1",
+      "note": "源码变化必须重新审查影响；内部辅助函数不要求独立按钮。 D2逐文件核对：CRM独立库/身份目录/来源端口，固定原生枚举与受控保存、双向UI；测试与启动器仅隔离fixture，不扩大生产或历史来源资格。门禁test_d*.py扩展纳入D2，无排除/降标。 UI-COLLECTION-R58 统一任务、数据源、地区筛选与总览展示，未改授权范围。"
     },
     "desktop/src/pages/customers/CustomersLayout.tsx": {
       "features": [
@@ -26488,10 +28306,11 @@
     "desktop/src/pages/leads/SourcesPage.tsx": {
       "features": [
         "SOURCE-DIAGNOSTICS",
-        "SHELL-LEGACY"
+        "SHELL-LEGACY",
+        "SOURCE-CATALOG"
       ],
-      "signature": "c24d81b47502570f66f45b9cff1e7c2461574063b3cdafb211af538fa5c18e49",
-      "note": "D9 explicit per-file review: pending real map DTOs are NOT approved inputs; source fields/derived counts stay denied, fixed reads/current permissions/journal reused, no external execution or production promotion."
+      "signature": "47af4ab766453417686cf7531587d3389d73d8fff122b4a885b24dded138713f",
+      "note": "D9 explicit per-file review: pending real map DTOs are NOT approved inputs; source fields/derived counts stay denied, fixed reads/current permissions/journal reused, no external execution or production promotion. UI-COLLECTION-R58 正常入口显示真实来源目录。"
     },
     "desktop/src/pages/leads/TasksPage.tsx": {
       "features": [
@@ -27166,10 +28985,14 @@
         "ACRA-BATCH",
         "LEAD-FUSION",
         "LEAD-FORMAL-ADMISSION",
-        "LEAD-LIST"
+        "LEAD-LIST",
+        "MAP-DISPLAY",
+        "CONFIG-REVISION",
+        "WORKER-HISTORY",
+        "WORKER-LOGS"
       ],
-      "signature": "e28fa8c271ab710f88984e6601151b1e7618a147df939f35fb796da1892cefe3",
-      "note": "固定只读动作和预算维度，无 URL 参数入口。 允许正式线索只读取证最多 45 秒。 CN-LEAD-01 允许中国大陆采集端点并限制读取体积。"
+      "signature": "665cb53b1e3c1e9e795776c1a6b73737029807839271b669be3ce53aa2ca9b5b",
+      "note": "LEAD-MAP-03 r68 按当前权限加载本机路网，复核路段级位置、路线控制、逐步指引与单家导航。 UI-COLLECTION-R70 正常工作区配置与历史记录，保留既有来源权限及隔离入口。 LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。"
     },
     "desktop/src-tauri/src/main.rs": {
       "features": [
@@ -27183,10 +29006,11 @@
         "NOTIFY-INBOX",
         "WORKSPACE-DEVELOPMENT",
         "SOURCE-ACRA-CSV",
-        "GOVERNANCE-SINGLE-OWNER"
+        "GOVERNANCE-SINGLE-OWNER",
+        "MAP-DISPLAY"
       ],
-      "signature": "0b680b8ef09ce44a852684deb7d5eef55475dfb1ea648c8c7d47e69aef5ad7f1",
-      "note": "D22逐文件复核：register one closed Owner command r48 主窗口挂载任务栏图标。"
+      "signature": "95225012798d50613059a421c039c59643d3ddc32dd1cd8144c2b2eef2c76b03",
+      "note": "LEAD-MAP-02 r67 本机正常入口、Windows 单家传递与二维码依赖。"
     },
     "desktop/src-tauri/capabilities/main.json": {
       "features": [
@@ -27623,19 +29447,21 @@
         "SOURCE-OSM",
         "SOURCE-OVERTURE",
         "SOURCE-GOOGLE",
-        "ENRICH-EXTRACT"
+        "ENRICH-EXTRACT",
+        "MAP-DISPLAY"
       ],
-      "signature": "b8fe93e825865358c4af6fa999d1e2edcc190dfa578991aeedbb8815225265a9",
-      "note": "D6逐文件复核组 provider：见统一报告、限定离线/字段权利/并发及实际原生证据；不以源码存在升级业务或生产状态。 离线联系字段解析依赖 idna 与 phonenumbers。"
+      "signature": "7e4c104fe948c4f81ac4aebf783ba2098e174ec55bdca2584aaa54fc045ff7b2",
+      "note": "LEAD-MAP-03 r68 按当前权限加载本机路网，复核路段级位置、路线控制、逐步指引与单家导航。"
     },
     "desktop/package.json": {
       "features": [
         "COVERAGE-GOVERNANCE",
         "SHELL-NAV",
-        "LEAD-LIST"
+        "LEAD-LIST",
+        "MAP-DISPLAY"
       ],
-      "signature": "73742ef85125651db76daaec17694b929060696eb35d643eb40cdf54bb8444c8",
-      "note": "UI-02 · 复用 R2 的 Lucide 0.544.0"
+      "signature": "55eac912148232fe3ec191bea7fab23bedd4c771e4f2a383bd875275cb3cbd8c",
+      "note": "LEAD-MAP-02 r67 本机正常入口、Windows 单家传递与二维码依赖。 LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。"
     },
     "desktop/src-tauri/Cargo.toml": {
       "features": [
@@ -27643,10 +29469,11 @@
         "MATERIAL-FILES",
         "SHELL-NAV",
         "SOURCE-ACRA-CSV",
-        "GOVERNANCE-SINGLE-OWNER"
+        "GOVERNANCE-SINGLE-OWNER",
+        "MAP-DISPLAY"
       ],
-      "signature": "eee609f835c8cb4997a8becd3d58afa09e992a7937d8fbdb25813cec070e155b",
-      "note": "D22逐文件复核：cached windows-sys credential/token/DPAPI APIs; no new general plugin"
+      "signature": "3f9b54a9cb69c1b8a798a31dcc76b655a95dec1a7aaeda192bdf8733940710b4",
+      "note": "LEAD-MAP-02 r67 本机正常入口、Windows 单家传递与二维码依赖。"
     },
     "config/acra.yaml": {
       "features": [
@@ -28088,10 +29915,11 @@
       "features": [
         "RELEASE",
         "SHELL-CONNECTION",
-        "SHELL-NAV"
+        "SHELL-NAV",
+        "MAP-DISPLAY"
       ],
-      "signature": "da875ad44792dfac23945b2afe791fcfc1e6dc268376a2a6abb89e7e42da12a4",
-      "note": "UI-02 · 离线锁定 Lucide，ISC 与 Feather 声明"
+      "signature": "8c620157beb0e6b679f7698b70e2d305baa63cb11d3f629f17255875e03aca13",
+      "note": "LEAD-MAP-02 r67 本机正常入口、Windows 单家传递与二维码依赖。 LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。"
     },
     "desktop/scripts/verify-d14c1.mjs": {
       "features": [
@@ -28209,8 +30037,8 @@
         "AUTH-PUBLISH",
         "COLLECT-MANUAL-TARGET"
       ],
-      "signature": "f1b19b83fc9fc3db8bab7016c6aa61507de2b166e217ab809d26c1c94f630e0b",
-      "note": "D18 explicit source review: existing original Worker and same authority metadata, fixed offline profile/source guard, safe controls/receipts and scoped UI. Historical signatures accepted only for listed reviewed files; no real/production permission. Migration/test files included rather than excluded."
+      "signature": "f885310bc2eb98220cdbf27711949eba09b28b30d1663f48057844a7d64dab08",
+      "note": "D18 explicit source review: existing original Worker and same authority metadata, fixed offline profile/source guard, safe controls/receipts and scoped UI. Historical signatures accepted only for listed reviewed files; no real/production permission. Migration/test files included rather than excluded. UI-COLLECTION-R70 正常工作区配置与历史记录，保留既有来源权限及隔离入口。"
     },
     "desktop/src/api/config-client.ts": {
       "features": [
@@ -28225,8 +30053,8 @@
         "CONFIG-REVISION",
         "CONFIG-SEARCH_RULE"
       ],
-      "signature": "be934b7cc187c7a4edd86b04450324e9b2d4122b72e67978b8d6b5e78942f38d",
-      "note": "C1逐项审查：Typed草稿/固定原生传输/真实字段证据；旧模板与历史仍保留，保存不发布/授权/执行。新增依赖锁/权限扫描不代表依赖变更。"
+      "signature": "c1dd6e6fc91230e04d6f320d7945e1979a5148bc876e5c1cfed2252d421f29c4",
+      "note": "C1逐项审查：Typed草稿/固定原生传输/真实字段证据；旧模板与历史仍保留，保存不发布/授权/执行。新增依赖锁/权限扫描不代表依赖变更。 UI-COLLECTION-R70 正常工作区配置与历史记录，保留既有来源权限及隔离入口。"
     },
     "desktop/src/api/config-flow.ts": {
       "features": [
@@ -28340,10 +30168,11 @@
       "features": [
         "SHELL-CONNECTION",
         "SOURCE-DIAGNOSTICS",
-        "QUALITY-READ"
+        "QUALITY-READ",
+        "MAP-DISPLAY"
       ],
-      "signature": "3b20c8463ee00306ffc2bcf676e477e36f808e5fc5e4514193b1bd722be75f58",
-      "note": "D5人工复核该文件的固定接口/事件/数据与权限影响；只更新本轮明确改变文件的签名，不提升相邻Mock、原生证据或生产权限。"
+      "signature": "e976e78e10f625a03981d3d37c1df29867dbcdaa01e808f4d88b7d55cd093e17",
+      "note": "LEAD-MAP-01 现有接口与桌面受控读写路径，地图响应不缓存。"
     },
     "desktop/src/api/control-flow.ts": {
       "features": [
@@ -28351,10 +30180,13 @@
         "LEAD-RELATION-READ",
         "SOURCE-SG-OSM-TRIAL",
         "SOURCE-ACRA-RECEPTION",
-        "HOME-SUMMARY"
+        "HOME-SUMMARY",
+        "CONFIG-REVISION",
+        "WORKER-HISTORY",
+        "WORKER-LOGS"
       ],
-      "signature": "5dd9d44fe08e0780322a49d98cc698532a8ba25826d9dbd633639dfe0a0cf73c",
-      "note": "D10逐项复核：独立ODbL包/原审批Worker/当前许可读投影或固定准备入口；详见统一报告。保留旧能力/Mock/授权状态，不授予真实采集；源变化独立静态审查已完成。 D12: One new read union member; no new write operation or unknown-result flow change. WORKBENCH-LEAD-TOTAL-R53 仅汇总获准的可见企业数量。"
+      "signature": "58d61b21ecc13a6badc4a80e0a8e0ee9b1eb57d5d337abc94655ecd64a2d4079",
+      "note": "D10逐项复核：独立ODbL包/原审批Worker/当前许可读投影或固定准备入口；详见统一报告。保留旧能力/Mock/授权状态，不授予真实采集；源变化独立静态审查已完成。 D12: One new read union member; no new write operation or unknown-result flow change. WORKBENCH-LEAD-TOTAL-R53 仅汇总获准的可见企业数量。 UI-LEAD-OVERVIEW-R59 采集总览关联的可见汇总、趋势和查看入口。不自动派发。 UI-COLLECTION-R70 正常工作区配置与历史记录，保留既有来源权限及隔离入口。"
     },
     "desktop/src-tauri/src/controls.rs": {
       "features": [
@@ -28368,10 +30200,14 @@
         "COLLECT-STANDING-DELEGATION",
         "LEAD-DETAIL",
         "LEAD-LIST",
-        "HOME-SUMMARY"
+        "HOME-SUMMARY",
+        "MAP-DISPLAY",
+        "CONFIG-REVISION",
+        "WORKER-HISTORY",
+        "WORKER-LOGS"
       ],
-      "signature": "0ed9463725bbd8017daba6963755afb5e86855852608b2e580a979ea1a438159",
-      "note": "D18 explicit source review: existing original Worker and same authority metadata, fixed offline profile/source guard, safe controls/receipts and scoped UI. Historical signatures accepted only for listed reviewed files; no real/production permission. Migration/test files included rather than excluded. r46 越南手动采集携带来源选择，沿用本机 /v1/vietnam。 CN-LEAD-01 本机 /v1/china 读写分开，启动任务使用操作标识。 WORKBENCH-LEAD-TOTAL-R53 仅汇总获准的可见企业数量。"
+      "signature": "4eda8c5a0047b8b5e28e6c8018aab2d33782f0c6a1f06ee72d55d2272dcfc91b",
+      "note": "LEAD-MAP-03 r68 按当前权限加载本机路网，复核路段级位置、路线控制、逐步指引与单家导航。 UI-COLLECTION-R70 正常工作区配置与历史记录，保留既有来源权限及隔离入口。 LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。"
     },
     "desktop/src-tauri/permissions/autogenerated/api_control.toml": {
       "features": [
@@ -28432,8 +30268,8 @@
         "HOME-SUMMARY",
         "LEAD-GLOBAL-REVIEWS"
       ],
-      "signature": "d8fa962b8331a0cb0defa57ad08fd3aab893ed0d4d0e712431c995a12e5cadab",
-      "note": "D1.5逐文件审阅：固定桥、现有许可与审计、纯只读投影/预览、fixture显式隔离；不能据文件存在推导业务完成。 WORKBENCH-DEFAULT-R54 默认展示获准总数，无额外国家标记。"
+      "signature": "d474b08a0c665567e85ad53cbd91488f390d7d15a0d4230c4add0a796e7052af",
+      "note": "D1.5逐文件审阅：固定桥、现有许可与审计、纯只读投影/预览、fixture显式隔离；不能据文件存在推导业务完成。 WORKBENCH-DEFAULT-R54 默认展示获准总数，无额外国家标记。 UI-COLLECTION-R58 统一任务、数据源、地区筛选与总览展示，未改授权范围。 UI-LEAD-OVERVIEW-R59 采集总览关联的可见汇总、趋势和查看入口。不自动派发。"
     },
     "desktop/src/api/ExperiencePanels.tsx": {
       "features": [
@@ -28443,8 +30279,8 @@
         "WORKER-HISTORY",
         "HOME-SUMMARY"
       ],
-      "signature": "d3de46f7e6850007a1b511edf3202d53f4d953bccc17c32a3b550921465cf44c",
-      "note": "D6逐文件复核组 planning：见统一报告、限定离线/字段权利/并发及实际原生证据；不以源码存在升级业务或生产状态。 UI-03 R33 日常读取、导航与工作区验收。"
+      "signature": "dd4192430a2f250b52e7597141f484b561b20b99f53c0a37fc7711e4076fa6b5",
+      "note": "D6逐文件复核组 planning：见统一报告、限定离线/字段权利/并发及实际原生证据；不以源码存在升级业务或生产状态。 UI-03 R33 日常读取、导航与工作区验收。 UI-LEAD-OVERVIEW-R59 采集总览关联的可见汇总、趋势和查看入口。不自动派发。"
     },
     "scripts/d15_fixture.py": {
       "features": [
@@ -28817,8 +30653,8 @@
         "MATERIAL-RECEIPT",
         "SHELL-NAV"
       ],
-      "signature": "22acff09328136ecb8e51abc58e9afb3418f7c4b5de62ca62064237dc8aa07d6",
-      "note": "UI-04 · 研发标题栏、试验新建跳转、统计、近期资料与当月只读计划日历。 UI-03 R33 日常读取、导航与工作区验收。"
+      "signature": "3609ccd5fe3531af3bf8e456c27f033b6933ffb90e5c52ea2f9fad85e2102361",
+      "note": "UI-04 · 研发标题栏、试验新建跳转、统计、近期资料与当月只读计划日历。 UI-03 R33 日常读取、导航与工作区验收。 UI-COLLECTION-R58 研发统计共用工作台样式。"
     },
     "desktop/src/material/validation.ts": {
       "features": [
@@ -29171,8 +31007,8 @@
         "SOURCE-DIAGNOSTICS",
         "QUALITY-READ"
       ],
-      "signature": "8d358fa59fbb56d9f1bd423d7159d7e06423eea262ec0decc8157aa4c214abd7",
-      "note": "UI-04 · 来源刷新、规划及授权入口归入页首，保留来源卡片及详情。 UI-03 R33 日常读取、导航与工作区验收。"
+      "signature": "20b94282561b01142ebc0aea3556c234358cdbc86caea6c11f02dc2d3a2389da",
+      "note": "UI-04 · 来源刷新、规划及授权入口归入页首，保留来源卡片及详情。 UI-03 R33 日常读取、导航与工作区验收。 UI-COLLECTION-R58 统一任务、数据源、地区筛选与总览展示，未改授权范围。"
     },
     "desktop/scripts/verify-d5.mjs": {
       "features": [
@@ -29391,8 +31227,8 @@
         "MAP-QUERY",
         "MAP-DISPLAY"
       ],
-      "signature": "683e3d04805f1a419b0af64444a353801c2abc950b98a9339c9b2011189a5a7d",
-      "note": "D6逐文件复核组 map：见统一报告、限定离线/字段权利/并发及实际原生证据；不以源码存在升级业务或生产状态。"
+      "signature": "afe47a0864ef7c829acf1887072767605bb4327bfe9726505efdb689d22119c9",
+      "note": "LEAD-MAP-01 地图、正式企业双向查看、授权位置和本地筛选。"
     },
     "desktop/src/api/field-flow.ts": {
       "features": [
@@ -30572,10 +32408,11 @@
     "src/verdantrock_leads/management/owner_runtime.py": {
       "features": [
         "GOVERNANCE-SINGLE-OWNER",
-        "WORKER-CHECKPOINT"
+        "WORKER-CHECKPOINT",
+        "MAP-DISPLAY"
       ],
-      "signature": "e2ebcf31542e2a150f6185e7edb90cd3f65c5776d6bb7d0b49c44898850833da",
-      "note": "原签名路由增加仅当前 Owner 可读的目录。 D26.6.3.2：原Key恢复只读投影与受租约检查点补全；合成测试，不扩展生产权限。"
+      "signature": "0b637f4f6f5a5c6c753d10d1ad8e2285af104853ba971137721318747b0d7039",
+      "note": "LEAD-MAP-01 仅 Windows 并发读写使用统一结构类型，保持用户和熵绑定。"
     },
     "src/verdantrock_leads/worker/owner_csv_provider.py": {
       "features": [
@@ -30679,10 +32516,18 @@
         "ACRA-C-ISOLATED-REVIEW",
         "COLLECT-MANUAL-TARGET",
         "SHELL-NAV",
-        "HOME-SUMMARY"
+        "HOME-SUMMARY",
+        "SOURCE-CATALOG",
+        "MAP-DISPLAY",
+        "CONFIG-REVISION",
+        "WORKER-HISTORY",
+        "WORKER-LOGS",
+        "LEAD-FORMAL-ADMISSION",
+        "ENRICH-EXTRACT",
+        "QUALITY-DEDUPE"
       ],
-      "signature": "57b0f994621e9146d4b632f6bb43913bf3573239f0660c7d4678474e2d0300ca",
-      "note": "UI-SIDEBAR-R55 · 移除侧栏搜索，保留 r54 回退。"
+      "signature": "75d7e41ff128c7675ac335f2175dedbb57811e9a7f4437e8169289dfd8e980bd",
+      "note": "LEAD-MAP-04 r69 核对当前可用地址、道路与企业场所，按身份读取两个端点并保留合理人工位置。 UI-COLLECTION-R70 正常工作区配置与历史记录，保留既有来源权限及隔离入口。 r71 四国线描与采集目录、配置和日志联动检查。 LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。 CN-LEAD-03 六城补充证据、字段归属及 r74 一键验收，其他授权和受限来源保持原边界。"
     },
     "desktop/scripts/launch-windows-dev.cmd": {
       "features": [
@@ -31161,10 +33006,15 @@
         "LEAD-FOLLOWUP",
         "ENRICH-PERMIT",
         "COLLECT-MANUAL-TARGET",
-        "LEAD-LIST"
+        "LEAD-LIST",
+        "SOURCE-CATALOG",
+        "MAP-DISPLAY",
+        "CONFIG-REVISION",
+        "WORKER-HISTORY",
+        "WORKER-LOGS"
       ],
-      "note": "SAFE_START 保留诊断模式限制。DEV_LOCAL_NORMAL 复用 Owner 校验及 CRM 跟进写入契约。 CN-LEAD-01 正常开发模式挂载 /v1/china 和既有 Worker，清理到期缓存。 WORKBENCH-LEAD-TOTAL-R53 仅汇总获准的可见企业数量。",
-      "signature": "7723a0d9756d68510bac6668da3e1b172a834bcb8d5411b07d6997f4c572351c"
+      "note": "LEAD-MAP-04 r69 核对当前可用地址、道路与企业场所，按身份读取两个端点并保留合理人工位置。 UI-COLLECTION-R70 正常工作区配置与历史记录，保留既有来源权限及隔离入口。",
+      "signature": "4cd3bdfed64e7411176649ae4665e0d2c4b3e61ed2eec2873083c9a9f4d563fb"
     },
     "scripts/dev_acra_c_pilot.py": {
       "features": [
@@ -31254,10 +33104,11 @@
       "features": [
         "ACRA-BATCH",
         "ACRA-FILTERED",
-        "SOURCE-ACRA-RECEPTION"
+        "SOURCE-ACRA-RECEPTION",
+        "MAP-DISPLAY"
       ],
-      "signature": "4d671cfc33ad80390c4c94934f9881c0a7fef6eb5c12781e394caa64b07a3216",
-      "note": "Authenticate expiry before pruning and journal the bound local maintenance result."
+      "signature": "ea64d9c5ccbf951c692fd676d492a53c81708f15385c52335da0688704e8c5b1",
+      "note": "LEAD-MAP-01 仅 Windows 并发读写使用统一结构类型，保持用户和熵绑定。"
     },
     "src/verdantrock_leads/worker/observed_acra.py": {
       "features": [
@@ -31468,10 +33319,11 @@
         "WORKER-AUTHORITY",
         "WORKER-RUNTIME",
         "SOURCE-ACRA",
-        "ACRA-BATCH"
+        "ACRA-BATCH",
+        "COLLECT-JOINT-SCHEDULE"
       ],
-      "signature": "510ffad0549c0a18747f21290dc4ea3bb0178831939aa48c313b7f95544c07ba",
-      "note": "Normal mode exact P form with status-only replay. 单源每日计划草稿校验及还原，不升级联合定时。"
+      "signature": "6d40374601be63e26954d01b5e1249e7cb6d8b34ebb7c95fa7b3e8055be65de7",
+      "note": "Normal mode exact P form with status-only replay. 单源每日计划草稿校验及还原，不升级联合定时。 UI-COLLECTION-R58 保留现有设置，允许按场景打开定时、分片或身份核验。"
     },
     "scripts/dev_acra_automation.py": {
       "features": [
@@ -31562,8 +33414,8 @@
         "LEAD-FUSION",
         "MAP-DISPLAY"
       ],
-      "signature": "e0007cffe81663dec2584c52878c02328706a68c3ea87f01fecf34b5afaab076",
-      "note": "Open relationship review from an eligible OSM place."
+      "signature": "e7126b3792547f6ebc8d6579ebc7880a4e65db47139dfc79c3e9c656b4db2d09",
+      "note": "LEAD-MAP-01 地图、正式企业双向查看、授权位置和本地筛选。"
     },
     "desktop/src/pages/leads/fusion-map.css": {
       "features": [
@@ -31583,10 +33435,11 @@
     },
     "src/verdantrock_leads/api/fusion_routes.py": {
       "features": [
-        "LEAD-FUSION"
+        "LEAD-FUSION",
+        "MAP-DISPLAY"
       ],
-      "signature": "fbf2d687b9c0f4512fe0cf5d5c94031afb1c45316fbcaee00c3efd8d7ab46735",
-      "note": "Reviewed OSS-01.5.5 scoped fusion or lead admission. UI-03 R33 日常读取、导航与工作区验收。"
+      "signature": "4a68c486a1dae62bc8e8bbf1167622b87c602c4200f89cba9da51b1c8852a6b7",
+      "note": "LEAD-MAP-01 现有接口与桌面受控读写路径，地图响应不缓存。"
     },
     "src/verdantrock_leads/enrichment/fusion.py": {
       "features": [
@@ -31628,8 +33481,8 @@
         "LEAD-FORMAL-ADMISSION",
         "OVERTURE-FINITE-CAMPAIGN"
       ],
-      "signature": "420c64cd9026475c19ae785b7613e58b0f44dad40ea0f978816c06e168ce2a0d",
-      "note": "Reviewed Singapore operations or evidence."
+      "signature": "db603c6e9cc8e26177c8d4d81681fec3db22bb92ffc575543ee9971aff6919b3",
+      "note": "Reviewed Singapore operations or evidence. UI-COLLECTION-R58 统一任务、数据源、地区筛选与总览展示，未改授权范围。"
     },
     "desktop/tests/sg-basemap.test.mjs": {
       "features": [
@@ -31987,17 +33840,22 @@
     },
     "scripts/dev_sg_bca_oneclick.py": {
       "features": [
-        "COLLECT-MANUAL-TARGET"
+        "COLLECT-MANUAL-TARGET",
+        "WORKER-HISTORY"
       ],
-      "note": "BCA 定向任务、核验和补证。",
-      "signature": "aa1e9e6de9fc29f7dada4997a8ac70726f0a38d745e7df520eb53bd459692a9b"
+      "note": "BCA 定向任务、核验和补证。 UI-COLLECTION-R70 正常工作区配置与历史记录，保留既有来源权限及隔离入口。",
+      "signature": "b47f1747dc9ec46a5fc3589c8a1fe92334da2e3fa33ce7df367b9668721220c0"
     },
     "desktop/src/api/BcaCollection.tsx": {
       "features": [
-        "COLLECT-MANUAL-TARGET"
+        "COLLECT-MANUAL-TARGET",
+        "WORKER-PLANS",
+        "COLLECT-JOINT-SCHEDULE",
+        "WORKER-EMERGENCY-STOP",
+        "HOME-SUMMARY"
       ],
-      "note": "BCA 定向任务、核验和补证。 CN-LEAD-01 新建任务面板显示中国大陆采集入口并传递停止状态。",
-      "signature": "270970135e6ae2ecf2abb90fc81ff33c774fc43a72669a331e82def119fccea1"
+      "note": "BCA 定向任务、核验和补证。 CN-LEAD-01 新建任务面板显示中国大陆采集入口并传递停止状态。 UI-COLLECTION-R58 统一日常、定时及已有计划；安全控制仍按原权限执行。 UI-LEAD-OVERVIEW-R59 采集总览关联的可见汇总、趋势和查看入口。不自动派发。",
+      "signature": "ff0de42d64a2066873ea6333959833c1d020f839d7030ef273157d97e33cab6e"
     },
     "desktop/scripts/verify-bca-oneclick.mjs": {
       "features": [
@@ -32044,10 +33902,11 @@
     },
     "desktop/src/api/LeadOperations.tsx": {
       "features": [
-        "COLLECT-MANUAL-TARGET"
+        "COLLECT-MANUAL-TARGET",
+        "CONFIG-REVISION"
       ],
-      "note": "r26 局部原生实测，操作及限制见 SG-LEAD-FINAL-ACCEPTANCE-01_ACCEPTANCE_REPORT.md",
-      "signature": "55eb411d3a66adc069177ffde576b4b6341d8803fcbade9f6dd007ad82d8d596"
+      "note": "r26 局部原生实测，操作及限制见 SG-LEAD-FINAL-ACCEPTANCE-01_ACCEPTANCE_REPORT.md UI-COLLECTION-R58 定向补查深链接。 UI-COLLECTION-R70 正常工作区配置与历史记录，保留既有来源权限及隔离入口。",
+      "signature": "fc1b20946a156157ed7a14f38c350388115606e1cb0c2182df0a6463ba117b05"
     },
     "desktop/src/api/lead-operations.css": {
       "features": [
@@ -32058,10 +33917,15 @@
     },
     "scripts/dev_lead_operations.py": {
       "features": [
-        "COLLECT-MANUAL-TARGET"
+        "COLLECT-MANUAL-TARGET",
+        "SOURCE-CATALOG",
+        "SOURCE-USAGE",
+        "WORKER-PLANS",
+        "WORKER-HISTORY",
+        "CONFIG-REVISION"
       ],
-      "note": "r26 局部原生实测，操作及限制见 SG-LEAD-FINAL-ACCEPTANCE-01_ACCEPTANCE_REPORT.md",
-      "signature": "129457269c49ce96f3eda44d9488074e24d2449138eabdc34d59836cea684032"
+      "note": "r26 局部原生实测，操作及限制见 SG-LEAD-FINAL-ACCEPTANCE-01_ACCEPTANCE_REPORT.md UI-COLLECTION-R58 返回授权来源、任务摘要和计划最近执行时间。 UI-COLLECTION-R70 正常工作区配置与历史记录，保留既有来源权限及隔离入口。",
+      "signature": "8ed74917c9a6793d9ba726552f65fbd795073bc89c517b17e9344f2dd90d6209"
     },
     "src/verdantrock_leads/lead_collection/osm_coverage.py": {
       "features": [
@@ -32208,10 +34072,11 @@
         "CRM-LEAD-LINK",
         "LEAD-LIST",
         "LEAD-DETAIL",
-        "LEAD-ADVANCED-FILTER"
+        "LEAD-ADVANCED-FILTER",
+        "MAP-DISPLAY"
       ],
-      "signature": "e1a0cb9aa294d7ec90a326a98a79fd86ef0b8107d7b5de67c6efe8b59eee9840",
-      "note": "UI-03 R33 · 正式资料投影、按页查询与页面布局。 CN-LEAD-01 合并中国大陆授权范围内的正式线索，回读信用代码、业务依据及各站点。 UI-READING-R52 阅读字号和控件适配。"
+      "signature": "c6e9e36d749a00d7b340c167fbec154b594f5efc970cde7904c89f88bd98c92f",
+      "note": "LEAD-MAP-02 r67 精度、行政范围、单家导航入口与离线二维码。 LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。 CN-LEAD-03 六城补充证据、字段归属及 r74 一键验收，其他授权和受限来源保持原边界。"
     },
     "desktop/src/styles/business.css": {
       "features": [
@@ -32263,8 +34128,8 @@
         "LEAD-LIST",
         "LEAD-DETAIL"
       ],
-      "note": "MyHIJAU 限定手动范围，原生回读通过。只登记本轮改动，不延伸为其它来源的许可。",
-      "signature": "ec9e49182f6b6504b8244f83a531780e31ccb5efbda6ae12e112c08efe45585d"
+      "note": "MyHIJAU 限定手动范围，原生回读通过。只登记本轮改动，不延伸为其它来源的许可。 UI-COLLECTION-R58 保留地区正式列表读取，任务放入统一面板。",
+      "signature": "38b2c74d7e77d4fc8ef990b80de43a4e375011dcda7aed01a7dfa1f8b646a1ae"
     },
     "desktop/src/api/lead-routes.ts": {
       "features": [
@@ -32279,10 +34144,13 @@
       "features": [
         "SHELL-NAV",
         "LEAD-LIST",
-        "LEAD-ADVANCED-FILTER"
+        "LEAD-ADVANCED-FILTER",
+        "HOME-SUMMARY",
+        "CONFIG-REVISION",
+        "WORKER-LOGS"
       ],
-      "note": "MyHIJAU 限定手动范围，原生回读通过。只登记本轮改动，不延伸为其它来源的许可。 CN-LEAD-01 国家选择和中国大陆结果跳转的离线检查。",
-      "signature": "80ccf1ab98e2752be90383789553881f4f1b458edf7a484ca8bb295d9f7adb2e"
+      "note": "MyHIJAU 限定手动范围，原生回读通过。只登记本轮改动，不延伸为其它来源的许可。 CN-LEAD-01 国家选择和中国大陆结果跳转的离线检查。 CN-LEAD-02 断言六城任务入口、未授权禁用和中国结果路由。 UI-COLLECTION-R58 统一任务、数据源、地区筛选与总览展示，未改授权范围。 UI-LEAD-OVERVIEW-R59 采集总览关联的可见汇总、趋势和查看入口。不自动派发。 UI-COLLECTION-R70 正常工作区配置与历史记录，保留既有来源权限及隔离入口。",
+      "signature": "f80f47f2ce8d8dc61c5bd983a934544b2a0aa873ac07ece4ac7fb75623a0660b"
     },
     "desktop/src/api/LeadCountryFilter.tsx": {
       "features": [
@@ -32296,10 +34164,12 @@
         "LEAD-LIST",
         "LEAD-DETAIL",
         "COLLECT-MANUAL-TARGET",
-        "LEAD-FORMAL-ADMISSION"
+        "LEAD-FORMAL-ADMISSION",
+        "MAP-DISPLAY",
+        "WORKER-HISTORY"
       ],
-      "note": "r46 省级来源选择和分授权读取，保留已有企业的其他来源引用。",
-      "signature": "3001542b4c57d8347b1a0ac36c4441b54fbd66929052160a93ac15c5bdf687e7"
+      "note": "LEAD-MAP-04 r69 核对当前可用地址、道路与企业场所，按身份读取两个端点并保留合理人工位置。 UI-COLLECTION-R70 正常工作区配置与历史记录，保留既有来源权限及隔离入口。",
+      "signature": "66e8c8d461e83319cb7aeb89d6c56aa0914f9db367b86da52b00d6c7b4bf8eb2"
     },
     "scripts/dev_vn_provincial.py": {
       "features": [
@@ -32363,8 +34233,8 @@
         "LEAD-LIST",
         "COLLECT-MANUAL-TARGET"
       ],
-      "note": "r46 按可用授权选择来源，展示本次读取、复用和待核对数量。",
-      "signature": "6b4584f95d95513a2ecf1b02e92cb9b7747f3a65490602b228346b9819570df4"
+      "note": "r46 按可用授权选择来源，展示本次读取、复用和待核对数量。 UI-COLLECTION-R58 保留地区正式列表读取，任务放入统一面板。",
+      "signature": "cca59fb8b3fd7536267c679462e9c6459da2a5f9cac13a5de7a00090c118fd00"
     },
     "desktop/src/desktop/WindowControls.tsx": {
       "features": [
@@ -32394,10 +34264,11 @@
         "QUALITY-DEDUPE",
         "ENRICH-EXTRACT",
         "COLLECT-MANUAL-TARGET",
-        "LEAD-FORMAL-ADMISSION"
+        "LEAD-FORMAL-ADMISSION",
+        "MAP-DISPLAY"
       ],
-      "note": "CN-LEAD-01 中国大陆手动任务，按授权核对来源回执及有效缓存，未确认的请求保留原状态。",
-      "signature": "d9ef62bb4582f7bb0a1595900cc40066849ec95d372d5ad391968bc2a2e1053c"
+      "note": "LEAD-MAP-04 r69 核对当前可用地址、道路与企业场所，按身份读取两个端点并保留合理人工位置。 CN-LEAD-03 六城补充证据、字段归属及 r74 一键验收，其他授权和受限来源保持原边界。",
+      "signature": "9c178ebdf193e18d5df0bf09260453f26773c34a91cee6bee2040e55ff2ab649"
     },
     "scripts/dev_china_review.py": {
       "features": [
@@ -32429,8 +34300,8 @@
         "LEAD-LIST",
         "COLLECT-MANUAL-TARGET"
       ],
-      "note": "CN-LEAD-01 采集、刷新和中国大陆正式线索入口。",
-      "signature": "8c0387b3fa5ba92fe65405da76ba42ecc0e36af4938abe59ef8c8ca79de3a6d4"
+      "note": "CN-LEAD-01 采集、刷新和中国大陆正式线索入口。 CN-LEAD-02 展示六城范围、分市增量、请求、直连与公开索引留存，区分历史可读与本轮可执行。 UI-COLLECTION-R58 保留地区正式列表读取，任务放入统一面板。",
+      "signature": "08046c4398e498f4b5c9d2a672b01ba38f08dfc4621b8f320c19484181292200"
     },
     "desktop/src/api/useRegionalCollection.ts": {
       "features": [
@@ -32446,8 +34317,8 @@
         "LEAD-DETAIL",
         "LEAD-ADVANCED-FILTER"
       ],
-      "note": "CN-LEAD-01 保留国家前缀、多站点、信用代码及业务电话检索。",
-      "signature": "4732085239560833f3989d70f623a83e3ac7d15401609b134abe3dc6baea64cb"
+      "note": "CN-LEAD-01 保留国家前缀、多站点、信用代码及业务电话检索。 CN-LEAD-03 六城补充证据、字段归属及 r74 一键验收，其他授权和受限来源保持原边界。",
+      "signature": "fddbcfe75cce38864475a74e0a703e274c9be57ea87aa881c391e7b32ba9b278"
     },
     "desktop/tests/china-leads.test.mjs": {
       "features": [
@@ -32455,8 +34326,8 @@
         "LEAD-DETAIL",
         "LEAD-ADVANCED-FILTER"
       ],
-      "note": "CN-LEAD-01 中国大陆线索展示与检索的离线检查。",
-      "signature": "3c54431231e11ebbdfd5b36f2d901d732c99fb7fbf62a7bcbcbe23c7677b2ee0"
+      "note": "CN-LEAD-01 中国大陆线索展示与检索的离线检查。 CN-LEAD-03 六城补充证据、字段归属及 r74 一键验收，其他授权和受限来源保持原边界。",
+      "signature": "68dc4e0f6a7d09543236bf42b8b602f12e9c7aa63378a8ac3dfb7162f525c1d5"
     },
     "desktop/src/layouts/sidebar.css": {
       "features": [
@@ -32479,6 +34350,563 @@
       ],
       "note": " WORKBENCH-DEFAULT-R54 默认展示获准总数，无额外国家标记。",
       "signature": "dc94be977338ae3922bdcdc7d4cc39b578b598783dba3e73650675fd9aeab296"
+    },
+    "scripts/dev_guangdong.py": {
+      "features": [
+        "LEAD-LIST",
+        "LEAD-DETAIL",
+        "QUALITY-DEDUPE",
+        "ENRICH-EXTRACT",
+        "COLLECT-MANUAL-TARGET",
+        "LEAD-FORMAL-ADMISSION",
+        "MAP-DISPLAY"
+      ],
+      "signature": "c13850c4872d62668f455735eff37ffdcb2fe26578f6d3679074a70e8efbef22",
+      "note": "LEAD-MAP-04 r69 核对当前可用地址、道路与企业场所，按身份读取两个端点并保留合理人工位置。 CN-LEAD-03 六城补充证据、字段归属及 r74 一键验收，其他授权和受限来源保持原边界。"
+    },
+    "scripts/dev_gd_review.py": {
+      "features": [
+        "COLLECT-MANUAL-TARGET",
+        "GOVERNANCE-SINGLE-OWNER"
+      ],
+      "signature": "b0f79dcdea7c2d4b1d67ce21596e4033e75711708ac3b3f0752737227bbdc4f5",
+      "note": "CN-LEAD-02 独立审阅，不承接湛江或云浮授权。 CN-LEAD-02 独立审阅，不承接湛江或云浮授权。"
+    },
+    "src/verdantrock_leads/lead_collection/gd_six.py": {
+      "features": [
+        "QUALITY-DEDUPE",
+        "ENRICH-EXTRACT",
+        "LEAD-FORMAL-ADMISSION",
+        "COLLECT-MANUAL-TARGET"
+      ],
+      "signature": "14b30200020c19084d109793d16672f60509e0abf6a66dd51565a7349d4d9329",
+      "note": "CN-LEAD-02 核对来源、业务角色、电话归属和分市网站证据。 CN-LEAD-02 核对来源、业务角色、电话归属和分市网站证据。 CN-LEAD-03 六城补充证据、字段归属及 r74 一键验收，其他授权和受限来源保持原边界。"
+    },
+    "desktop/src/api/RegisteredPlans.tsx": {
+      "features": [
+        "WORKER-PLANS",
+        "WORKER-HISTORY"
+      ],
+      "signature": "e2e2740e1edba1a7bd75c7d2524c669ee2628383fd452ae8e1681e39f5915b1c",
+      "note": "UI-COLLECTION-R58 统一任务、数据源、地区筛选与总览展示，未改授权范围。"
+    },
+    "desktop/src/api/SourceDirectory.tsx": {
+      "features": [
+        "SOURCE-CATALOG",
+        "SOURCE-USAGE",
+        "COLLECT-MANUAL-TARGET",
+        "HOME-SUMMARY"
+      ],
+      "signature": "c047dcc08b6ccea79a6c2477c0686c4b77d3788323834d8a73ffb5afe005a550",
+      "note": "UI-COLLECTION-R58 统一任务、数据源、地区筛选与总览展示，未改授权范围。 UI-LEAD-OVERVIEW-R59 采集总览关联的可见汇总、趋势和查看入口。不自动派发。"
+    },
+    "desktop/src/api/TaskForm.tsx": {
+      "features": [
+        "COLLECT-MANUAL-TARGET",
+        "SOURCE-CATALOG"
+      ],
+      "signature": "62888d04c2e3f862a2517ed78ec77030716e7bfcb0404b64d9dbd12770bc657d",
+      "note": "UI-COLLECTION-R58 统一任务、数据源、地区筛选与总览展示，未改授权范围。 CN-LEAD-03 六城补充证据、字段归属及 r74 一键验收，其他授权和受限来源保持原边界。"
+    },
+    "desktop/src/api/collection-catalog.ts": {
+      "features": [
+        "COLLECT-MANUAL-TARGET",
+        "WORKER-PLANS",
+        "SOURCE-CATALOG",
+        "COLLECT-JOINT-SCHEDULE",
+        "HOME-SUMMARY",
+        "CONFIG-PROVIDER",
+        "CONFIG-REVISION"
+      ],
+      "signature": "163988b346ba8d68ae127e6f391a7512c097309a488f0dab42f5bab6ded280d3",
+      "note": "UI-COLLECTION-R58 统一任务、数据源、地区筛选与总览展示，未改授权范围。 UI-LEAD-OVERVIEW-R59 采集总览关联的可见汇总、趋势和查看入口。不自动派发。 UI-COLLECTION-R70 正常工作区配置与历史记录，保留既有来源权限及隔离入口。 CN-LEAD-03 六城补充证据、字段归属及 r74 一键验收，其他授权和受限来源保持原边界。"
+    },
+    "desktop/src/api/collection-desk.css": {
+      "features": [
+        "COLLECT-MANUAL-TARGET",
+        "WORKER-PLANS",
+        "SOURCE-CATALOG"
+      ],
+      "signature": "e35e3ef46ce56a2971557fa6a2b602c1769e2b2cbfd943795d2e54eacd1d1065",
+      "note": "UI-COLLECTION-R58 统一任务、数据源、地区筛选与总览展示，未改授权范围。"
+    },
+    "desktop/src/api/provinces.ts": {
+      "features": [
+        "LEAD-ADVANCED-FILTER"
+      ],
+      "signature": "3c29773ecaeac2be097685f1a109a2180693ac0888006c66efa16ed6ff25768e",
+      "note": "UI-COLLECTION-R58 统一任务、数据源、地区筛选与总览展示，未改授权范围。"
+    },
+    "desktop/src/api/useCollectionDesk.ts": {
+      "features": [
+        "COLLECT-MANUAL-TARGET",
+        "SOURCE-CATALOG",
+        "COLLECT-JOINT-SCHEDULE",
+        "HOME-SUMMARY"
+      ],
+      "signature": "7fcfa28300ac0963672b7a59244d17cd74e9ef8fd620cbc5cdb5b0cb07e0c6a3",
+      "note": "UI-COLLECTION-R58 统一任务、数据源、地区筛选与总览展示，未改授权范围。 UI-LEAD-OVERVIEW-R59 采集总览关联的可见汇总、趋势和查看入口。不自动派发。"
+    },
+    "desktop/src/components/ui/MetricStrip.tsx": {
+      "features": [
+        "HOME-SUMMARY",
+        "MATERIAL-SUMMARY",
+        "CRM-ANALYSIS"
+      ],
+      "signature": "67a5951400e0d463d8220b02b3bd142d497eb1aee64af24db8bc48a5109f3a2e",
+      "note": "UI-COLLECTION-R58 统一任务、数据源、地区筛选与总览展示，未改授权范围。"
+    },
+    "desktop/src/components/ui/metric-strip.css": {
+      "features": [
+        "HOME-SUMMARY",
+        "MATERIAL-SUMMARY",
+        "CRM-ANALYSIS"
+      ],
+      "signature": "7468f41ff399efe68352f907508812b837ea5e3c3b43cb419f842799acf03b36",
+      "note": "UI-COLLECTION-R58 统一任务、数据源、地区筛选与总览展示，未改授权范围。"
+    },
+    "scripts/dev_collection_home.py": {
+      "features": [
+        "COLLECT-MANUAL-TARGET",
+        "SOURCE-CATALOG",
+        "SOURCE-USAGE"
+      ],
+      "signature": "def4122c591202ca8630a10042cdf71005064774e5051560782ee46a935c8e52",
+      "note": "UI-COLLECTION-R58 统一任务、数据源、地区筛选与总览展示，未改授权范围。 CN-LEAD-03 六城补充证据、字段归属及 r74 一键验收，其他授权和受限来源保持原边界。"
+    },
+    "desktop/tests/collection-catalog.test.mjs": {
+      "features": [
+        "COLLECT-MANUAL-TARGET",
+        "WORKER-PLANS",
+        "SOURCE-CATALOG"
+      ],
+      "signature": "b38416f09de3e222b47cc64edc69d2846adc45239bed876d5e28d4c3cf9d4944",
+      "note": "UI-COLLECTION-R58 统一任务、数据源、地区筛选与总览展示，未改授权范围。"
+    },
+    "desktop/tests/province-filter.test.mjs": {
+      "features": [
+        "LEAD-ADVANCED-FILTER"
+      ],
+      "signature": "8410bd9649db7577851c8b490bd4a617bd71dbd51d233af6e92c46d946700957",
+      "note": "UI-COLLECTION-R58 统一任务、数据源、地区筛选与总览展示，未改授权范围。"
+    },
+    "desktop/src/api/LeadTrend.tsx": {
+      "features": [
+        "HOME-SUMMARY"
+      ],
+      "signature": "9cbaf6c1d618865387eb07630d88facf150a78b05e02df7555db0ad71c6abbfd",
+      "note": "UI-LEAD-OVERVIEW-R59 采集总览关联的可见汇总、趋势和查看入口。不自动派发。"
+    },
+    "desktop/src/api/lead-overview.css": {
+      "features": [
+        "HOME-SUMMARY"
+      ],
+      "signature": "8a8fc685ef27c1aae7d2de96d737e59c96d61c43f716b734227a58da5284aa31",
+      "note": "UI-LEAD-OVERVIEW-R59 采集总览关联的可见汇总、趋势和查看入口。不自动派发。"
+    },
+    "desktop/src/api/overview-data.ts": {
+      "features": [
+        "HOME-SUMMARY"
+      ],
+      "signature": "fd830202f97481705c7c8fa098b02f68a6d5e1654513d2378850b43c282cbbe6",
+      "note": "UI-LEAD-OVERVIEW-R59 采集总览关联的可见汇总、趋势和查看入口。不自动派发。"
+    },
+    "desktop/tests/lead-overview.test.mjs": {
+      "features": [
+        "HOME-SUMMARY"
+      ],
+      "signature": "40ba75e0a0dc97ec2ad48ea9b54ba5c3ff7749b9657d3fc54c9e6d1ea204422e",
+      "note": "UI-LEAD-OVERVIEW-R59 采集总览关联的可见汇总、趋势和查看入口。不自动派发。"
+    },
+    "scripts/dev_lead_overview.py": {
+      "features": [
+        "HOME-SUMMARY"
+      ],
+      "signature": "4b8104f5e79cb729bb6ca9bce7c63e85f73b9a0667bfc96ada6bbc8e39068103",
+      "note": "UI-LEAD-OVERVIEW-R59 采集总览关联的可见汇总、趋势和查看入口。不自动派发。"
+    },
+    "scripts/dev_enterprise_map.py": {
+      "features": [
+        "MAP-DISPLAY"
+      ],
+      "signature": "ac52a683066399020cf03c4f4f233970c05df69190ff0fd2080f7a9635025ed5",
+      "note": "LEAD-MAP-04 r69 核对当前可用地址、道路与企业场所，按身份读取两个端点并保留合理人工位置。 LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。"
+    },
+    "scripts/dev_map_layers.py": {
+      "features": [
+        "MAP-DISPLAY"
+      ],
+      "signature": "a1385386326657db3d31328393dfed9179664f4078109e0eebb56dd0d3c15bd3",
+      "note": "LEAD-MAP-04 r69 原生复验。密集区域只排序选取编号，地图确认、隔离保存和重启回读见验收正文。"
+    },
+    "scripts/dev_map_review.py": {
+      "features": [
+        "MAP-DISPLAY"
+      ],
+      "signature": "1ee96d99ad25624584cfc32aa67c13e79a7729965cf8cc39e8cf39fd9d4d663f",
+      "note": "LEAD-MAP-01 正常工作区独立本机地图授权、资料、投影、增量定位与重试。"
+    },
+    "scripts/dev_map_match.py": {
+      "features": [
+        "MAP-DISPLAY"
+      ],
+      "signature": "09449e15647b4115f32cb30e0146d68605a8080792491492bdf0b403cbf1eecf",
+      "note": "LEAD-MAP-02 r67 授权区域展示、单家地图链接、分级地址或试验边界。"
+    },
+    "scripts/dev_map_index.py": {
+      "features": [
+        "MAP-DISPLAY"
+      ],
+      "signature": "e4998f7d46309a1f25be73d253ce17fabd42e116c613c4f6355b6d30ba9f42bf",
+      "note": "LEAD-MAP-01 正常工作区独立本机地图授权、资料、投影、增量定位与重试。"
+    },
+    "scripts/dev_map_assets.py": {
+      "features": [
+        "MAP-DISPLAY"
+      ],
+      "signature": "54a3c33fcde910789db3b405d56de2a2aa7f79c7eca5dc65de73670269e0fded",
+      "note": "LEAD-MAP-01 正常工作区独立本机地图授权、资料、投影、增量定位与重试。"
+    },
+    "desktop/src/api/GlobalEnterpriseMap.tsx": {
+      "features": [
+        "MAP-DISPLAY"
+      ],
+      "signature": "5b9477d5ee8bde60d2229bf247fe88bc2577a694fec9cb0e9355f08f824c285e",
+      "note": "LEAD-MAP-04 r69 核对当前可用地址、道路与企业场所，按身份读取两个端点并保留合理人工位置。 LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。"
+    },
+    "desktop/src/api/MapCanvas.tsx": {
+      "features": [
+        "MAP-DISPLAY"
+      ],
+      "signature": "9bab5ba5fb798caf2783440431a476f562ac95442a1f3d2415301f290467a3ea",
+      "note": "LEAD-MAP-04 r69 核对当前可用地址、道路与企业场所，按身份读取两个端点并保留合理人工位置。 LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。"
+    },
+    "desktop/src/api/enterprise-map.css": {
+      "features": [
+        "MAP-DISPLAY"
+      ],
+      "signature": "c47951ab8a3e6c7d1e9de29a4ba25d02c408fe767d5cd2219ad262ea1bc9422e",
+      "note": "LEAD-MAP-04 r69 核对当前可用地址、道路与企业场所，按身份读取两个端点并保留合理人工位置。"
+    },
+    "desktop/src/api/enterprise-map.ts": {
+      "features": [
+        "MAP-DISPLAY"
+      ],
+      "signature": "f107645cd95727db4118252c364d323b6558db255711925090c1304826f0bd5e",
+      "note": "LEAD-MAP-04 r69 核对当前可用地址、道路与企业场所，按身份读取两个端点并保留合理人工位置。 LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。"
+    },
+    "desktop/tests/enterprise-map.test.mjs": {
+      "features": [
+        "MAP-DISPLAY"
+      ],
+      "signature": "4dc56802f1f473ce11152d29fcebbc732a3b9de38bd546f0af2ee49cffc83916",
+      "note": "LEAD-MAP-04 r69 核对当前可用地址、道路与企业场所，按身份读取两个端点并保留合理人工位置。"
+    },
+    "desktop/src/api/leaflet-license.ts": {
+      "features": [
+        "MAP-DISPLAY"
+      ],
+      "signature": "a75d8954458077280bfc8e98906c0f5e97bb67bca4033fba411cc0128e6c6ea5",
+      "note": "LEAD-MAP-01 Leaflet 1.9.4 本机显示和许可。"
+    },
+    "scripts/dev_map_context.py": {
+      "features": [
+        "MAP-DISPLAY"
+      ],
+      "signature": "0123971a422696a60c479f337415e4f5cbc4f009995a832840b6f8e079045312",
+      "note": "LEAD-MAP-01 r63 沿用本机授权和缓存，增加广东及马来西亚区划、社区、楼宇、邮区校验和版本绑定。"
+    },
+    "scripts/dev_map_places.py": {
+      "features": [
+        "MAP-DISPLAY"
+      ],
+      "signature": "d003672846e8b0f36e35a53e397f96cdbbdd087537a24620a79e9d6fd4328c8e",
+      "note": "LEAD-MAP-02 r67 授权区域展示、单家地图链接、分级地址或试验边界。"
+    },
+    "scripts/dev_navigation.py": {
+      "features": [
+        "MAP-DISPLAY"
+      ],
+      "signature": "66ea594730f05a84737b4b70f197e23f73bd209becaa9cfbcfb80f3a13c50090",
+      "note": "LEAD-MAP-03 r68 按当前权限加载本机路网，复核路段级位置、路线控制、逐步指引与单家导航。 LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。"
+    },
+    "scripts/dev_navigation_review.py": {
+      "features": [
+        "MAP-DISPLAY"
+      ],
+      "signature": "ffd1f1d56fee0914e0598cf01fb78c907faf472c71d0bce228a3b5f5529ed22b",
+      "note": "LEAD-MAP-02 r67 授权区域展示、单家地图链接、分级地址或试验边界。 LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。"
+    },
+    "scripts/dev_map_regions.py": {
+      "features": [
+        "MAP-DISPLAY"
+      ],
+      "signature": "af54ba43ea4f9438d19dbb5d861f659976b000b9f98296a923a1e7bfe3d95a9f",
+      "note": "LEAD-MAP-02 r67 授权区域展示、单家地图链接、分级地址或试验边界。"
+    },
+    "scripts/dev_map_trial.py": {
+      "features": [
+        "MAP-DISPLAY"
+      ],
+      "signature": "89f21ea1945210f74af1ebcc4db329b780981253344944881011420a3eefd0b0",
+      "note": "LEAD-MAP-02 r67 授权区域展示、单家地图链接、分级地址或试验边界。"
+    },
+    "scripts/dev_map_trial_review.py": {
+      "features": [
+        "MAP-DISPLAY"
+      ],
+      "signature": "253b8b4f1d1b6dd4e744e4b9b53bcebe0eb1b6ededd5d7415a1224d7730b6201",
+      "note": "LEAD-MAP-02 r67 授权区域展示、单家地图链接、分级地址或试验边界。"
+    },
+    "scripts/dev_map_reference_review.py": {
+      "features": [
+        "MAP-DISPLAY"
+      ],
+      "signature": "c4836a0a5fb1f75c5b03a5ab34c888430bc36f00223f7aa398c927ae730f0faa",
+      "note": "LEAD-MAP-02 r67 授权区域展示、单家地图链接、分级地址或试验边界。"
+    },
+    "desktop/src/api/MapNavigation.tsx": {
+      "features": [
+        "MAP-DISPLAY"
+      ],
+      "signature": "ed4c1480bf53c863a6116d250e223e82bd15d1c9fb08894aec3372b751030e1d",
+      "note": "LEAD-MAP-03 r68 按当前权限加载本机路网，复核路段级位置、路线控制、逐步指引与单家导航。 LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。"
+    },
+    "desktop/src/api/map-navigation.css": {
+      "features": [
+        "MAP-DISPLAY"
+      ],
+      "signature": "d59b23ddea8a76bedeceda8f1fddf60794d56e0a96a1fad28cae88db07dcb1c2",
+      "note": "LEAD-MAP-02 r67 精度、行政范围、单家导航入口与离线二维码。 LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。"
+    },
+    "desktop/src/api/map-qr.ts": {
+      "features": [
+        "MAP-DISPLAY"
+      ],
+      "signature": "7eb30def8bfa91dfea8d3cb998e4a62e6457f1b43a5b8623815c981d768711c6",
+      "note": "LEAD-MAP-02 r67 精度、行政范围、单家导航入口与离线二维码。 LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。"
+    },
+    "desktop/tests/map-navigation.test.mjs": {
+      "features": [
+        "MAP-DISPLAY"
+      ],
+      "signature": "e5579b3ac7d493926499873af5669e2228b5895697489843d39966a1ea3de488",
+      "note": "LEAD-MAP-02 r67 精度、行政范围、单家导航入口与离线二维码。 LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。"
+    },
+    "desktop/src-tauri/src/map_handoff.rs": {
+      "features": [
+        "MAP-DISPLAY"
+      ],
+      "signature": "ec7311ae655ea53212938d62faf976fd28e87859312680eddbf36ace74a21fd5",
+      "note": "LEAD-MAP-02 r67 本机正常入口、Windows 单家传递与二维码依赖。 LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。"
+    },
+    "scripts/dev_driving.py": {
+      "features": [
+        "MAP-DISPLAY"
+      ],
+      "signature": "35c2ccdaff393e093d928b15656890b01059c1d351e595bac7a10bcfe3d250c1",
+      "note": "LEAD-MAP-04 r69 核对当前可用地址、道路与企业场所，按身份读取两个端点并保留合理人工位置。"
+    },
+    "scripts/dev_drive_graph.py": {
+      "features": [
+        "MAP-DISPLAY"
+      ],
+      "signature": "1175b7371b05962834522b53bf887f0b7bc79b6f239910749e5bb2742e5b4675",
+      "note": "LEAD-MAP-03 r68 按当前权限加载本机路网，复核路段级位置、路线控制、逐步指引与单家导航。"
+    },
+    "scripts/dev_road_matching.py": {
+      "features": [
+        "MAP-DISPLAY"
+      ],
+      "signature": "b9f57cee99e22a9a07213974370797846bebcef4e4d7141a3d0db0e48725edbb",
+      "note": "LEAD-MAP-04 r69 核对当前可用地址、道路与企业场所，按身份读取两个端点并保留合理人工位置。"
+    },
+    "scripts/dev_road_index.py": {
+      "features": [
+        "MAP-DISPLAY"
+      ],
+      "signature": "6be4088c41aca58aea915e7d9451fc79afebfc1e3a42caa09aae6ca332736245",
+      "note": "LEAD-MAP-03 r68 按当前权限加载本机路网，复核路段级位置、路线控制、逐步指引与单家导航。"
+    },
+    "desktop/src/api/DrivingPanel.tsx": {
+      "features": [
+        "MAP-DISPLAY"
+      ],
+      "signature": "ec93da56ffc9330159562324b0cec9ed712258ff8944c5d64fb16680d7eaecb5",
+      "note": "LEAD-MAP-04 r69 核对当前可用地址、道路与企业场所，按身份读取两个端点并保留合理人工位置。 LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。"
+    },
+    "desktop/src/api/driving.ts": {
+      "features": [
+        "MAP-DISPLAY"
+      ],
+      "signature": "dc18bc889c9c4c943d99fd8ed092a5230b75b48a4423f9680a1351dfd64966dd",
+      "note": "LEAD-MAP-03 r68 按当前权限加载本机路网，复核路段级位置、路线控制、逐步指引与单家导航。 LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。"
+    },
+    "desktop/src/api/driving.css": {
+      "features": [
+        "MAP-DISPLAY"
+      ],
+      "signature": "90883b6fc3d14d9bf7df0cfa902d2da06f8b3f1328e465f815487c57f495c069",
+      "note": "LEAD-MAP-03 r68 按当前权限加载本机路网，复核路段级位置、路线控制、逐步指引与单家导航。 LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。"
+    },
+    "desktop/tests/driving.test.mjs": {
+      "features": [
+        "MAP-DISPLAY"
+      ],
+      "signature": "65f4f063bfcf09b065feda28580a69ad8aa0d2027191652526818ff4106ee518",
+      "note": "LEAD-MAP-03 r68 按当前权限加载本机路网，复核路段级位置、路线控制、逐步指引与单家导航。 LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。"
+    },
+    "scripts/dev_map_landmarks.py": {
+      "features": [
+        "MAP-DISPLAY"
+      ],
+      "signature": "207eb5fb2115e26e0d40182613ecdda69c5325380797b593f2cb9d53ac4bd1d6",
+      "note": "LEAD-MAP-04 r69 核对当前可用地址、道路与企业场所，按身份读取两个端点并保留合理人工位置。"
+    },
+    "scripts/dev_map_refine.py": {
+      "features": [
+        "MAP-DISPLAY"
+      ],
+      "signature": "a5a475cf427f06129487d4d4b1e54001921aff2ae1536187b3e6b714f667ba60",
+      "note": "LEAD-MAP-04 r69 核对当前可用地址、道路与企业场所，按身份读取两个端点并保留合理人工位置。"
+    },
+    "scripts/dev_collection_records.py": {
+      "features": [
+        "CONFIG-REVISION",
+        "WORKER-HISTORY",
+        "WORKER-LOGS",
+        "MAP-DISPLAY"
+      ],
+      "signature": "dc4322cb5171756dcd66720d20bc7d47ec8c9a3b82d912a046c7703108d6b07c",
+      "note": "UI-COLLECTION-R70 正常工作区配置与历史记录，保留既有来源权限及隔离入口。 LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。 CN-LEAD-03 六城补充证据、字段归属及 r74 一键验收，其他授权和受限来源保持原边界。"
+    },
+    "desktop/src/api/CollectionJournal.tsx": {
+      "features": [
+        "WORKER-HISTORY",
+        "WORKER-LOGS",
+        "WORKER-BUDGET",
+        "SOURCE-USAGE"
+      ],
+      "signature": "785b5c53c158351dd12169a6f573dad9b323b0a0962c0b305934c6d102143cc0",
+      "note": "UI-COLLECTION-R70 正常工作区配置与历史记录，保留既有来源权限及隔离入口。"
+    },
+    "desktop/src/api/CollectionSettings.tsx": {
+      "features": [
+        "CONFIG-PROVIDER",
+        "CONFIG-REVISION",
+        "COLLECT-MANUAL-TARGET",
+        "WORKER-PLANS",
+        "CONFIG-INDUSTRY",
+        "COLLECT-JOINT-SCHEDULE"
+      ],
+      "signature": "5d5243bce44aafa0d0b4c54d76067e0434cadeefa6303fef3f7111fb8b1d763e",
+      "note": "UI-COLLECTION-R70 正常工作区配置与历史记录，保留既有来源权限及隔离入口。"
+    },
+    "desktop/src/api/ConfigArchive.tsx": {
+      "features": [
+        "CONFIG-REVISION",
+        "MAP-DISPLAY"
+      ],
+      "signature": "c2264a8428e56ee93964dd955763a008d65560177852295c5067b9d2154b9633",
+      "note": "UI-COLLECTION-R70 正常工作区配置与历史记录，保留既有来源权限及隔离入口。 LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。"
+    },
+    "desktop/src/api/MarketIllustration.tsx": {
+      "features": [
+        "CONFIG-PROVIDER"
+      ],
+      "signature": "2dfcd3909b3e6d6c4d98699ac9f220c6b29ed0def1657c97a3adf1166fbcb574",
+      "note": "UI-COLLECTION-R70 正常工作区配置与历史记录，保留既有来源权限及隔离入口。 r71 四国线描与采集目录、配置和日志联动检查。"
+    },
+    "desktop/src/api/RecordPager.tsx": {
+      "features": [
+        "CONFIG-REVISION",
+        "WORKER-HISTORY",
+        "WORKER-LOGS"
+      ],
+      "signature": "05b8b5b1e103b7e1bc5f62f43102f627eec81fc9396a0d0989943539448bc2f8",
+      "note": "UI-COLLECTION-R70 正常工作区配置与历史记录，保留既有来源权限及隔离入口。"
+    },
+    "desktop/src/api/collection-records.ts": {
+      "features": [
+        "CONFIG-REVISION",
+        "WORKER-HISTORY",
+        "WORKER-LOGS",
+        "MAP-DISPLAY"
+      ],
+      "signature": "73e6d89fcd487ae074a6c2933b137e6b1dbc1c94570f9b871c452d5bf4a93ea8",
+      "note": "UI-COLLECTION-R70 正常工作区配置与历史记录，保留既有来源权限及隔离入口。 LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。"
+    },
+    "desktop/src/api/useCollectionRecords.ts": {
+      "features": [
+        "CONFIG-REVISION",
+        "WORKER-HISTORY",
+        "WORKER-LOGS"
+      ],
+      "signature": "8ad70b82fbfccfbc2b757a141e23a98bf90311657986f388a4110da7d2ebe6fc",
+      "note": "UI-COLLECTION-R70 正常工作区配置与历史记录，保留既有来源权限及隔离入口。"
+    },
+    "desktop/src/api/collection-pages.css": {
+      "features": [
+        "CONFIG-REVISION",
+        "WORKER-HISTORY",
+        "WORKER-LOGS"
+      ],
+      "signature": "9340a620fb53ff2749cc1532b6608c13f2e3b62152e5b1dff3fe9586975011fc",
+      "note": "UI-COLLECTION-R70 正常工作区配置与历史记录，保留既有来源权限及隔离入口。 r71 四国线描与采集目录、配置和日志联动检查。"
+    },
+    "desktop/tests/collection-records.test.mjs": {
+      "features": [
+        "CONFIG-REVISION",
+        "WORKER-HISTORY",
+        "WORKER-LOGS"
+      ],
+      "signature": "8df55e57c3d45b01dfbb73f6d080b5186356eb718299e035f8bbb4de82dc27ad",
+      "note": "UI-COLLECTION-R70 正常工作区配置与历史记录，保留既有来源权限及隔离入口。 r71 四国线描与采集目录、配置和日志联动检查。"
+    },
+    "scripts/dev_visit_search.py": {
+      "features": [
+        "MAP-DISPLAY"
+      ],
+      "signature": "393ea610af98836f358c3692a4600df2f0785645d8927c684a01135118cb649f",
+      "note": "LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。"
+    },
+    "scripts/dev_gd_supplement.py": {
+      "features": [
+        "COLLECT-MANUAL-TARGET",
+        "LEAD-FORMAL-ADMISSION",
+        "ENRICH-EXTRACT",
+        "QUALITY-DEDUPE"
+      ],
+      "signature": "5b91809216abc554178d4d403d48e1b53ebd9e2468d624d2867268ebd397f952",
+      "note": "CN-LEAD-03 六城补充证据、字段归属及 r74 一键验收，其他授权和受限来源保持原边界。"
+    },
+    "scripts/dev_gd_history_review.py": {
+      "features": [
+        "SOURCE-CATALOG",
+        "CONFIG-REVISION"
+      ],
+      "signature": "f14682534456580cf2c5514bacc93eba1bc03adecbc8ad68ae2d02c5bc770027",
+      "note": "CN-LEAD-03 六城补充证据、字段归属及 r74 一键验收，其他授权和受限来源保持原边界。"
+    },
+    "src/verdantrock_leads/lead_collection/gd_history.py": {
+      "features": [
+        "COLLECT-MANUAL-TARGET",
+        "LEAD-FORMAL-ADMISSION",
+        "ENRICH-EXTRACT",
+        "QUALITY-DEDUPE"
+      ],
+      "signature": "6d60208c3fb22b351ce9026cbd7e00481bfe8c1ccb8075d44b2a602a7b94b4ef",
+      "note": "CN-LEAD-03 六城补充证据、字段归属及 r74 一键验收，其他授权和受限来源保持原边界。"
+    },
+    "src/verdantrock_leads/lead_collection/gd_tables.py": {
+      "features": [
+        "COLLECT-MANUAL-TARGET",
+        "LEAD-FORMAL-ADMISSION",
+        "ENRICH-EXTRACT",
+        "QUALITY-DEDUPE"
+      ],
+      "signature": "cd59c017b979f5a15a5e3fe9bbf5a429bab31315e32e96ee33467c32a246db53",
+      "note": "CN-LEAD-03 六城补充证据、字段归属及 r74 一键验收，其他授权和受限来源保持原边界。"
     }
   },
   "requirements": {
@@ -32624,10 +35052,12 @@
         "ACRA-C-ISOLATED-REVIEW",
         "QUALITY-PROFILE",
         "SOURCE-CATALOG",
-        "LEAD-FORMAL-ADMISSION"
+        "LEAD-FORMAL-ADMISSION",
+        "MAP-DISPLAY",
+        "COLLECT-MANUAL-TARGET"
       ],
-      "signature": "2fad22c7fb487357ff0481a886a8534f22d45f2c76e80500ae42752dfd0c24d5",
-      "note": "历史需求/实施/验收参考索引；不是当前通过或新授权凭证。以真实源码和独立证据为准。 LEAD-QUALITY-GOVERNANCE-01 同步治理及选型口径，历史业务或生产验收状态保持原证据。"
+      "signature": "c93936d8969c7e2e959707b0f7ac8a5ec1f64e43fe00acb747366adb2fe2641a",
+      "note": "LEAD-MAP-03 本机道路级定位、分级展示、企业选点和路线验收。 LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。 CN-LEAD-03 六城补充证据、字段归属及 r74 一键验收，其他授权和受限来源保持原边界。"
     },
     "docs/architecture/README.md": {
       "features": [
@@ -32759,10 +35189,15 @@
         "GOVERNANCE-SINGLE-OWNER",
         "SOURCE-CATALOG",
         "LEAD-FORMAL-ADMISSION",
-        "WORKER-BUDGET"
+        "WORKER-BUDGET",
+        "HOME-SUMMARY",
+        "MAP-DISPLAY",
+        "CONFIG-REVISION",
+        "WORKER-HISTORY",
+        "WORKER-LOGS"
       ],
-      "signature": "0d23434bc050be1ad1f2184dc9db7c17c2247c9a1f5b785a172d8c66c0b51941",
-      "note": "公开产品说明。功能状态按实际记录维护，开发说明仍在现行开发文档。 采集日常使用入口和验收限制。"
+      "signature": "9838829fcb1247cf2294b4bc8c9e6f27a271a63e48b2718b11b8e856a71ba962",
+      "note": "LEAD-MAP-04 道路级定位、纠正与日常维护。 UI-COLLECTION-R70 采集配置与日志的使用范围、记录分类及实测边界。 LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。 CN-LEAD-03 六城补充证据、字段归属及 r74 一键验收，其他授权和受限来源保持原边界。"
     },
     "docs/development/WINDOWS_DEVELOPMENT_POLICY.md": {
       "features": [
@@ -32818,10 +35253,13 @@
         "COLLECT-MANUAL-TARGET",
         "WORKER-RUN-PAUSE",
         "WORKER-EMERGENCY-STOP",
-        "COLLECT-STANDING-DELEGATION"
+        "COLLECT-STANDING-DELEGATION",
+        "MAP-DISPLAY",
+        "CONFIG-REVISION",
+        "LEAD-FORMAL-ADMISSION"
       ],
-      "signature": "608873fea6d317613c91c1ad28abd8fe545077afb96854d7cbed089ac63ac719",
-      "note": "D18 current offline implementation/native scope and future permissions separately recorded; historical D15/D17 request and Accepted ADR bodies unchanged."
+      "signature": "f500f4deefee3f26a4c0eaec98a841d3c47cce1d4464cf262cefd3865925c668",
+      "note": "LEAD-MAP-04 道路级定位、纠正与日常维护。 UI-COLLECTION-R70 采集配置与日志的使用范围、记录分类及实测边界。 LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。 CN-LEAD-03 六城补充证据、字段归属及 r74 一键验收，其他授权和受限来源保持原边界。"
     },
     "docs/d22/GOVERNANCE_POLICY.md": {
       "features": [
@@ -34256,14 +36694,15 @@
       "note": "DOC-ARCHIVE-01逐份审阅的历史归档副本；原件SHA匹配历史清单，仅适配登记URL；沿用原文功能映射，不改变任何业务实现、原生验收或授权状态。原件：docs/d26/D26_BASELINE_AUDIT.md"
     },
     "docs/acceptance/INDEX.md": {
-      "signature": "9fc8e93b729b66a563343aec8db1efaac9ebc74e91af79cc25a04f1d47370fb0",
+      "signature": "59b5e9a38a7fcd51c3490922fa84507a2a73502009b7e5d1815657aa532a99ed",
       "features": [
         "COVERAGE-GOVERNANCE",
         "SOURCE-CATALOG",
         "LEAD-FORMAL-ADMISSION",
-        "COLLECT-MANUAL-TARGET"
+        "COLLECT-MANUAL-TARGET",
+        "MAP-DISPLAY"
       ],
-      "note": "DOC-ARCHIVE-01中央归档索引／验收；不是业务实现或来源准入证据。 线索全面验收唯一正文索引。"
+      "note": "LEAD-MAP-04 r69 原生复验。密集区域只排序选取编号，地图确认、隔离保存和重启回读见验收正文。 LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。 CN-LEAD-03 六城补充证据、字段归属及 r74 一键验收，其他授权和受限来源保持原边界。"
     },
     "docs/acceptance/platform/DOC-ARCHIVE-01_ACCEPTANCE_REPORT.md": {
       "signature": "9d77adacb33e9eabc850062169c606b10e79c461f919cecfe3537faa204da2cc",
@@ -36126,14 +38565,17 @@
       "note": "D22-05 original CONDITIONAL retrospectively archived from actual conversation tool outputs; no fresh native/business acceptance, deployment, identity or rebind"
     },
     "VERDANTROCK_PROJECT_MASTER_PLAN.md": {
-      "signature": "a70cafeab4b68fe31cd983a3811dd367539dfc3e29a2dc7e39534b94b9c620cc",
+      "signature": "5ecefd6594a2ff1145ca69c635f89c88485d3562e9a62328c82c0904a2692690",
       "features": [
         "COVERAGE-GOVERNANCE",
         "QUALITY-PROFILE",
         "SOURCE-COMMERCIAL",
-        "ENRICH-FIELD-REVIEW"
+        "ENRICH-FIELD-REVIEW",
+        "MAP-DISPLAY",
+        "COLLECT-MANUAL-TARGET",
+        "LEAD-FORMAL-ADMISSION"
       ],
-      "note": "现用项目治理基线，汇总既有产品与验收证据。 LEAD-QUALITY-GOVERNANCE-01 同步治理及选型口径，历史业务或生产验收状态保持原证据。 阶段验收与企业字段规则。"
+      "note": "LEAD-MAP-04 道路级定位、纠正与日常维护。 LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。 CN-LEAD-03 六城补充证据、字段归属及 r74 一键验收，其他授权和受限来源保持原边界。"
     },
     "docs/acceptance/platform/M0_PROJECT_BASELINE_INTEGRATION_REPORT.md": {
       "signature": "9d8bb1cc0b53d223ff83d25feda28e7173a2643c20ff0a787e4f66b4db28c6ab",
@@ -36644,10 +39086,15 @@
         "SOURCE-CATALOG",
         "LEAD-FORMAL-ADMISSION",
         "COLLECT-MANUAL-TARGET",
-        "WORKER-RUNTIME"
+        "WORKER-RUNTIME",
+        "HOME-SUMMARY",
+        "MAP-DISPLAY",
+        "CONFIG-REVISION",
+        "WORKER-HISTORY",
+        "WORKER-LOGS"
       ],
-      "signature": "0644373149400daf34026c16bfba6c3f64bf3000c930c8453cdf70bd268495b5",
-      "note": "Current cross-account checkpoint and recovery references. Independent acceptance remains in the formal report. r28 交接及未决执行保护。"
+      "signature": "399f81bcc287a6b6f1ec3e6f9ffb54605a4914f743fed6aad6f096f2dc5d0f85",
+      "note": "LEAD-MAP-04 r69 原生复验。密集区域只排序选取编号，地图确认、隔离保存和重启回读见验收正文。 UI-COLLECTION-R70 采集配置与日志的使用范围、记录分类及实测边界。 LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。 CN-LEAD-03 六城补充证据、字段归属及 r74 一键验收，其他授权和受限来源保持原边界。"
     },
     "docs/acceptance/oss/OSS-01.5.6-LIVE_ACCEPTANCE_REPORT.md": {
       "features": [
@@ -37085,6 +39532,71 @@
       ],
       "note": "区分实际取得的湛江名录、历史补全与云浮未确认请求。",
       "signature": "247b4306da7006107cecb8199a5b58bed05df04c0b5f940e60814dddd88bf7bb"
+    },
+    "docs/acceptance/lead-collection/CN-LEAD-02_ACCEPTANCE_REPORT.md": {
+      "features": [
+        "LEAD-LIST",
+        "LEAD-DETAIL",
+        "QUALITY-DEDUPE",
+        "ENRICH-EXTRACT",
+        "COLLECT-MANUAL-TARGET",
+        "LEAD-FORMAL-ADMISSION",
+        "LEAD-ADVANCED-FILTER",
+        "ROUTER-PLAN"
+      ],
+      "note": "六城市级统计分开记录直连、公开资料复用和来源限制。",
+      "signature": "616501b01b30fbf430beec6d5c4d7e3818361f6dce6dff1476415254594c3d31"
+    },
+    "docs/acceptance/lead-collection/LEAD-MAP-01_ACCEPTANCE_REPORT.md": {
+      "features": [
+        "MAP-DISPLAY"
+      ],
+      "signature": "5b722c990bc3c8b9aac488ea0e4fea68f56e044da77aac3999d2ad30481cf827",
+      "note": "LEAD-MAP-01 r63 四国企业地图更新与阶段证据。"
+    },
+    "docs/acceptance/lead-collection/LEAD-MAP-02_ACCEPTANCE_REPORT.md": {
+      "features": [
+        "MAP-DISPLAY"
+      ],
+      "signature": "0706156be0d6f7b715f1583d81d596a39121492989fa7f18373143c3c8a068d5",
+      "note": "LEAD-MAP-02 企业地图服务选型、数据去向、单家导航与阶段验收。"
+    },
+    "docs/acceptance/lead-collection/LEAD-MAP-03_ACCEPTANCE_REPORT.md": {
+      "features": [
+        "MAP-DISPLAY"
+      ],
+      "signature": "cf23f211d9ef9be992693a0f11e40b430b7af92d059300130bf1a3f317fc6092",
+      "note": "LEAD-MAP-03 本机道路级定位、分级展示、企业选点和路线验收。"
+    },
+    "docs/acceptance/lead-collection/LEAD-MAP-04_ACCEPTANCE_REPORT.md": {
+      "features": [
+        "MAP-DISPLAY"
+      ],
+      "signature": "19a165d532dd22f98da2e76a1e896fd1a92ffd37b282450b6c675874788d5cb8",
+      "note": "LEAD-MAP-04 r69 原生复验。密集区域只排序选取编号，地图确认、隔离保存和重启回读见验收正文。"
+    },
+    "docs/acceptance/lead-collection/LEAD-MAP-05_ACCEPTANCE_REPORT.md": {
+      "features": [
+        "MAP-DISPLAY"
+      ],
+      "signature": "dfda95f790f115d1c6d3578518887c2c58b4358a419dcfdf6bffcaf99bd9e6a2",
+      "note": "LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。"
+    },
+    "docs/acceptance/lead-collection/CN-LEAD-03_ACCEPTANCE_REPORT.md": {
+      "features": [
+        "LEAD-LIST",
+        "LEAD-DETAIL",
+        "QUALITY-DEDUPE",
+        "ENRICH-EXTRACT",
+        "COLLECT-MANUAL-TARGET",
+        "LEAD-FORMAL-ADMISSION",
+        "MAP-DISPLAY",
+        "SOURCE-CATALOG",
+        "CONFIG-REVISION",
+        "WORKER-LOGS"
+      ],
+      "signature": "8933108cccd74fbfff947b4c799b415cc7c58902014059a67879f98a57387ef8",
+      "note": "CN-LEAD-03 六城补充证据、字段归属及 r74 一键验收，其他授权和受限来源保持原边界。"
     }
   },
   "cli": {
@@ -47681,7 +50193,7 @@
   },
   "product_register": {
     "schema_version": 1,
-    "reviewed_on": "2026-12-07",
+    "reviewed_on": "2026-12-23",
     "singapore_acceptance_report": "docs/acceptance/oss/OSS-01.5.6-LIVE-R21_ACCEPTANCE_REPORT.md"
   },
   "_sg_lead_final_replaced_controls": [

@@ -1,0 +1,270 @@
+{
+  "version": "r63",
+  "desktop_sha256": "4b1b621daf7ed9fd28e48548a9ceb6c1f6184bf67d7af3b0bd18ce9887f0669e",
+  "profile": "DEV_LOCAL_NORMAL",
+  "crs": "WGS84",
+  "assets": [
+    "guangdong",
+    "malaysia",
+    "vietnam"
+  ],
+  "countries": {
+    "cn": {
+      "visible": 333,
+      "prior": 107,
+      "located": 131,
+      "house": 2,
+      "verified": 0,
+      "approx": 129,
+      "unlocated": 202,
+      "percent": 39.34
+    },
+    "my": {
+      "visible": 352,
+      "prior": 88,
+      "located": 150,
+      "house": 7,
+      "verified": 0,
+      "approx": 143,
+      "unlocated": 202,
+      "percent": 42.61
+    },
+    "vn": {
+      "visible": 138,
+      "prior": 29,
+      "located": 29,
+      "house": 5,
+      "verified": 0,
+      "approx": 24,
+      "unlocated": 109,
+      "percent": 21.01
+    },
+    "sg": {
+      "visible": 70,
+      "prior": 65,
+      "located": 65,
+      "house": 40,
+      "verified": 0,
+      "approx": 25,
+      "unlocated": 5,
+      "percent": 92.86
+    }
+  },
+  "cities": {
+    "中山市": {
+      "visible": 39,
+      "prior": 18,
+      "located": 18,
+      "house": 0,
+      "verified": 0,
+      "approx": 18,
+      "unlocated": 21,
+      "percent": 46.15
+    },
+    "佛山市": {
+      "visible": 29,
+      "prior": 8,
+      "located": 13,
+      "house": 0,
+      "verified": 0,
+      "approx": 13,
+      "unlocated": 16,
+      "percent": 44.83
+    },
+    "广州市": {
+      "visible": 96,
+      "prior": 41,
+      "located": 42,
+      "house": 1,
+      "verified": 0,
+      "approx": 41,
+      "unlocated": 54,
+      "percent": 43.75
+    },
+    "深圳市": {
+      "visible": 54,
+      "prior": 18,
+      "located": 33,
+      "house": 1,
+      "verified": 0,
+      "approx": 32,
+      "unlocated": 21,
+      "percent": 61.11
+    },
+    "湛江市": {
+      "visible": 78,
+      "prior": 16,
+      "located": 18,
+      "house": 0,
+      "verified": 0,
+      "approx": 18,
+      "unlocated": 60,
+      "percent": 23.08
+    },
+    "珠海市": {
+      "visible": 25,
+      "prior": 5,
+      "located": 6,
+      "house": 0,
+      "verified": 0,
+      "approx": 6,
+      "unlocated": 19,
+      "percent": 24.0
+    },
+    "阳江市": {
+      "visible": 12,
+      "prior": 1,
+      "located": 1,
+      "house": 0,
+      "verified": 0,
+      "approx": 1,
+      "unlocated": 11,
+      "percent": 8.33
+    }
+  },
+  "all": {
+    "visible": 893,
+    "prior": 289,
+    "located": 375,
+    "house": 54,
+    "verified": 0,
+    "approx": 321,
+    "unlocated": 518,
+    "percent": 41.99
+  },
+  "identity_sets_unchanged": true,
+  "observations": {
+    "categories": {
+      "address": 54,
+      "street": 196,
+      "place": 40,
+      "locality": 80,
+      "company_place": 5
+    },
+    "purposes": {
+      "registered": 73,
+      "contact": 296,
+      "approximate": 5,
+      "office": 1
+    },
+    "coincident_groups": 35,
+    "same_address_groups": 8,
+    "multi_aliases": [
+      [
+        2,
+        1
+      ]
+    ]
+  },
+  "admissions_retained": {
+    "formal_lead_admission": 72,
+    "formal_lead_admission_cn": 333,
+    "formal_lead_admission_my": 353,
+    "formal_lead_admission_vn": 141
+  },
+  "delta": {
+    "cn": {
+      "retained": 98,
+      "previous": 107,
+      "added": 33,
+      "shift_gt_10m": 7,
+      "shift_gt_3km": 3,
+      "withdrawn": 9
+    },
+    "my": {
+      "retained": 86,
+      "previous": 88,
+      "added": 64,
+      "shift_gt_10m": 22,
+      "shift_gt_3km": 1,
+      "withdrawn": 2
+    },
+    "sg": {
+      "retained": 65,
+      "previous": 65
+    },
+    "vn": {
+      "retained": 29,
+      "previous": 29
+    }
+  },
+  "context_countries": [
+    "CN",
+    "MY"
+  ],
+  "r61_before_alias_collapse_digest_verified": true,
+  "r62_counts_and_alias_collapse_verified": true,
+  "replayed_before_unchanged_ids": true,
+  "new_keys_first_read": 686,
+  "new_keys_repeat_read": 0,
+  "total_usage_since_r59": {
+    "requests": 17,
+    "cost_microusd": 0,
+    "bytes": 814978039,
+    "assets": {
+      "guangdong": 4,
+      "land": 1,
+      "malaysia": 4,
+      "names_CN": 1,
+      "names_MY": 1,
+      "names_SG": 1,
+      "names_VN": 1,
+      "vietnam": 4
+    },
+    "http_ok": 8
+  },
+  "requests": 0,
+  "cost_microusd": 0,
+  "checks": {
+    "formal_directory_unchanged": true,
+    "repeat_digest_equal": true,
+    "independent_read_only_process": {
+      "protected_address_keys": 894,
+      "visible_enterprises": 893,
+      "located_enterprises": 375,
+      "compared_to_live_projection": true,
+      "required_match_calls": 0,
+      "source_digests_rechecked": ["guangdong", "names_CN", "malaysia", "names_MY"],
+      "auxiliary_sqlite_quick_check": ["CN", "MY"]
+    },
+    "manual_confirmations": 0,
+    "desktop_observations": {
+      "workbench": 893,
+      "global_house": 54,
+      "global_approx": 321,
+      "unlocated": 518,
+      "my_visible": 352,
+      "my_house": 7,
+      "my_colocated_selector": 4,
+      "my_marker_detail_return": true,
+      "cn_visible": 333,
+      "cn_house": 2,
+      "cn_approx": 129,
+      "shenzhen_visible": 54,
+      "shenzhen_located": 33,
+      "neighborhood_search_results": 2,
+      "building_evidence_visible": true,
+      "drag_observed": true,
+      "restored_all_markets": true
+    },
+    "pilot": {
+      "markets": [
+        "CN",
+        "MY"
+      ],
+      "n": 15,
+      "initial_expected_matches": 11,
+      "initial_unexpected": 4,
+      "more_specific_feature_reviewed": 3,
+      "self_confirming_village_rejected": 1,
+      "independently_surveyed": false
+    },
+    "python_tests": 21,
+    "remaining_feature_probe": {
+      "cn": {"no_feature": 137, "outside": 44, "other_or_ambiguous": 21},
+      "my": {"no_feature": 90, "outside": 1, "no_anchor": 35, "other_or_ambiguous": 76}
+    },
+    "frontend_tests": 13,
+    "external_entity_requests": 0
+  }
+}

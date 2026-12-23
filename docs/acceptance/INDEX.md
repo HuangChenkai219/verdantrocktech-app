@@ -163,6 +163,46 @@
 | OSS-01.5.6-LIVE-R20 | oss | BLOCKED | [OSS-01.5.6-LIVE-R20_ACCEPTANCE_REPORT.md](<oss/OSS-01.5.6-LIVE-R20_ACCEPTANCE_REPORT.md>) | 新加坡正式线索评分持久化、R20 实机及来源权利核验 |
 | OSS-01.5.6-LIVE-R21 | oss | BLOCKED | [OSS-01.5.6-LIVE-R21_ACCEPTANCE_REPORT.md](<oss/OSS-01.5.6-LIVE-R21_ACCEPTANCE_REPORT.md>) | ACRA 原授权队列接手、安全对账及定向隔离复测 |
 | LEAD-ACCELERATION-01 | lead-collection | PASS（技术路线及开源评估）；真实规模化采集待验 | [LEAD-ACCELERATION-01_ACCEPTANCE_REPORT.md](<lead-collection/LEAD-ACCELERATION-01_ACCEPTANCE_REPORT.md>) | 唯一正式正文；开源复用顺序、采集候选及原部署参考比较 |
+| OSS-P0-01 | oss | PARTIAL（离线合成）；两目标版本实测 BLOCKED | [OSS-P0-01_ACCEPTANCE_REPORT.md](<oss/OSS-P0-01_ACCEPTANCE_REPORT.md>) | 唯一正式正文；原型、逐轮证据与回退核对 |
+| OSS-P0-02 | oss | PARTIAL（离线合成）；DuckDB 2.0.1 PASS，Trafilatura 2.4.0 整合准入 BLOCKED | [OSS-P0-02_ACCEPTANCE_REPORT.md](<oss/OSS-P0-02_ACCEPTANCE_REPORT.md>) | 唯一正式正文；目标 wheel、逐轮基准、供应链和回退证据 |
+| OSS-P0-03 | oss | PARTIAL（隔离整合）；区域路径 PASS，50 万行整合采用门槛 NOT RUN | [OSS-P0-03_ACCEPTANCE_REPORT.md](<oss/OSS-P0-03_ACCEPTANCE_REPORT.md>) | 唯一正式正文；保留历史、逐轮基准、拒绝与回退证据 |
+| LEAD-QUALITY-GOVERNANCE-01 | lead-collection | 文档治理验收 | [LEAD-QUALITY-GOVERNANCE-01_ACCEPTANCE_REPORT.md](<lead-collection/LEAD-QUALITY-GOVERNANCE-01_ACCEPTANCE_REPORT.md>) | 唯一正式正文，关联现行规范、数据治理口径与必要的项目索引 |
+| LEAD-SOURCE-STRATEGY-01 | lead-collection | PARTIAL（研究验收，真实对照 NOT RUN） | [LEAD-SOURCE-STRATEGY-01_ACCEPTANCE_REPORT.md](<lead-collection/LEAD-SOURCE-STRATEGY-01_ACCEPTANCE_REPORT.md>) | 唯一正式正文，关联国家、产品、价格、许可、成本及未来对照的机器证据 |
+| SG-SAC-RMC-EVIDENCE-01 | lead-collection | PARTIAL（公开资料研究）；真实验证 NOT RUN，使用权 BLOCKED | [SG-SAC-RMC-EVIDENCE-01_ACCEPTANCE_REPORT.md](<lead-collection/SG-SAC-RMC-EVIDENCE-01_ACCEPTANCE_REPORT.md>) | 唯一正式正文，附认证链、字段、权利与单批试验机器证据 |
+| LEAD-ZERO-COST-STRATEGY-01 | lead-collection | 阶段验收：治理与试验设计 PASS；真实试验 NOT RUN | [LEAD-ZERO-COST-STRATEGY-01_ACCEPTANCE_REPORT.md](<lead-collection/LEAD-ZERO-COST-STRATEGY-01_ACCEPTANCE_REPORT.md>) | 独立治理验收，关联 SG-ZERO-COST-SOURCE-01 试验预案 |
+| OSS-P0-03-ZCF-01 | oss | PARTIAL（10,000 行正确性 PASS，业务采用未启） | [OSS-P0-03-ZCF-01_ACCEPTANCE_REPORT.md](<oss/OSS-P0-03-ZCF-01_ACCEPTANCE_REPORT.md>) | 独立边界补测，原 OSS-P0-03 结论和证据保留 |
+| SG-ZERO-COST-SOURCE-02 | lead-collection | PASS（审计与合成验证）；真实整合 NOT RUN | [SG-ZERO-COST-SOURCE-02_ACCEPTANCE_REPORT.md](<lead-collection/SG-ZERO-COST-SOURCE-02_ACCEPTANCE_REPORT.md>) | 独立验收正文与七份审计、合成及回归机器证据 |
+| LEAD-INTELLIGENCE-STRATEGY-01 | lead-collection | PASS（长期治理与追溯）；真实质量 NOT RUN | [LEAD-INTELLIGENCE-STRATEGY-01_ACCEPTANCE_REPORT.md](<lead-collection/LEAD-INTELLIGENCE-STRATEGY-01_ACCEPTANCE_REPORT.md>) | 唯一正式治理报告，现行规范分工及原验收保留 |
+| LEAD-INTELLIGENCE-RESEARCH-02 | lead-collection | PARTIAL；BA Contracts 对照 BLOCKED | [LEAD-INTELLIGENCE-RESEARCH-02_ACCEPTANCE_REPORT.md](<lead-collection/LEAD-INTELLIGENCE-RESEARCH-02_ACCEPTANCE_REPORT.md>) | 唯一正式正文及四份 BA 状态证据与一份合成检查 |
+| LEAD-ENTITY-ATTRIBUTION-01 | lead-collection | PASS（离线实现及合成回归） | [LEAD-ENTITY-ATTRIBUTION-01_ACCEPTANCE_REPORT.md](<lead-collection/LEAD-ENTITY-ATTRIBUTION-01_ACCEPTANCE_REPORT.md>) | 唯一正式正文及独立机器证据 |
+| GIT-PARALLEL-DEV-PREPARATION | platform | PASS（Git 准备）；正式迁移待批准 | [GIT-PARALLEL-DEV-PREPARATION_ACCEPTANCE_REPORT.md](<platform/GIT-PARALLEL-DEV-PREPARATION_ACCEPTANCE_REPORT.md>) | 唯一正式正文；本机恢复点保持忽略 |
+| GIT-PARALLEL-DEV-MIGRATION | platform | PASS（本地 Git 迁移及隔离） | [GIT-PARALLEL-DEV-MIGRATION_ACCEPTANCE_REPORT.md](<platform/GIT-PARALLEL-DEV-MIGRATION_ACCEPTANCE_REPORT.md>) | 唯一正式正文；保留此前准备报告及本机恢复摘要 |
+| SG-ZERO-COST-SOURCE-01 | lead-collection | APPROVAL_READY（送审）；BCA BLOCKED，GeBIZ NOT RUN；本机投影核验 PASS；真实试点 NOT RUN<br>PASS（单人审核治理修订）；真实试点 NOT RUN，质量 BLOCKED | [SG-ZERO-COST-SOURCE-01_PREPARATION_REPORT.md](<lead-collection/SG-ZERO-COST-SOURCE-01_PREPARATION_REPORT.md>)<br>[SG-ZERO-COST-SOURCE-01-SINGLE-OWNER_ACCEPTANCE_REPORT.md](<lead-collection/SG-ZERO-COST-SOURCE-01-SINGLE-OWNER_ACCEPTANCE_REPORT.md>) | 原准备报告及本任务的单人审核机制修订验收，关联同一试点和机器证据 |
+| SG-ACRA-QUALITY-PILOT-01 | lead-collection | 准备审计完成；真实质量试点 No-Go／NOT RUN | [SG-ACRA-QUALITY-PILOT-01_ACCEPTANCE_REPORT.md](<lead-collection/SG-ACRA-QUALITY-PILOT-01_ACCEPTANCE_REPORT.md>) | 唯一正式审计与独立矩阵；原 36 单元和权限保留 |
+| SG-LEAD-MULTISOURCE-CLOSURE-02 | lead-collection | 3 家补证，新增 0，桩类 565 UNKNOWN | [SG-LEAD-MULTISOURCE-CLOSURE-02_ACCEPTANCE_REPORT.md](<lead-collection/SG-LEAD-MULTISOURCE-CLOSURE-02_ACCEPTANCE_REPORT.md>) | 唯一收尾记录 |
+| SG-LEAD-SCALE-01 | lead-collection | 采集入库 PASS，正式库净增 17 家，未达到 100 家努力目标 | [SG-LEAD-SCALE-01_ACCEPTANCE_REPORT.md](<lead-collection/SG-LEAD-SCALE-01_ACCEPTANCE_REPORT.md>) | 唯一验收正文与脱敏原执行摘要 |
+| SG-LEAD-ONECLICK-01 | lead-collection | 隔离原生双次执行、真实 10 家补全入库及 r21 实机留存复用 PASS | [SG-LEAD-ONECLICK-01_ACCEPTANCE_REPORT.md](<lead-collection/SG-LEAD-ONECLICK-01_ACCEPTANCE_REPORT.md>) | 唯一验收正文及隔离界面证据 |
+| SG-BCA-BULK-LEAD-02 | lead-collection | 真实采集及正式入库 PASS，运行中旧宿主待重开 | [SG-BCA-BULK-LEAD-02_ACCEPTANCE_REPORT.md](<lead-collection/SG-BCA-BULK-LEAD-02_ACCEPTANCE_REPORT.md>) | 唯一验收正文及脱敏摘要 |
+| SG-BCA-BULK-CONTACT-01 | lead-collection | CR10B 真实采集 PASS，精确净新增 UNKNOWN，实际生产未验证 | [SG-BCA-BULK-CONTACT-01_ACCEPTANCE_REPORT.md](<lead-collection/SG-BCA-BULK-CONTACT-01_ACCEPTANCE_REPORT.md>) | 唯一阶段验收正文，附脱敏汇总 |
+| SG-LEAD-MULTISOURCE-CLOSURE-01 | lead-collection | PARTIAL；Goal 已暂停；真实闭环 NOT RUN | [SG-LEAD-MULTISOURCE-CLOSURE-01_ACCEPTANCE_REPORT.md](<lead-collection/SG-LEAD-MULTISOURCE-CLOSURE-01_ACCEPTANCE_REPORT.md>) | 唯一阶段验收正文，保留原数据授权、历史证据及真实验收状态 |
+| SG-LEAD-CANDIDATE-ENRICH-01 | lead-collection | 本机核验 PASS；真实补全 BLOCKED | [SG-LEAD-CANDIDATE-ENRICH-01_ACCEPTANCE_REPORT.md](<lead-collection/SG-LEAD-CANDIDATE-ENRICH-01_ACCEPTANCE_REPORT.md>) | 唯一单候选验收，保留前序报告和业务状态 |
+| SG-LEAD-FINAL-ACCEPTANCE-01 | lead-collection | PARTIAL | [SG-LEAD-FINAL-ACCEPTANCE-01_ACCEPTANCE_REPORT.md](<lead-collection/SG-LEAD-FINAL-ACCEPTANCE-01_ACCEPTANCE_REPORT.md>) | 唯一正文 |
+| MY-LEAD-SOURCE-01 | lead-collection | 研究小样本通过，正式入库未启用 | [MY-LEAD-SOURCE-01_ACCEPTANCE_REPORT.md](<lead-collection/MY-LEAD-SOURCE-01_ACCEPTANCE_REPORT.md>) | 唯一正文 |
+| CN-LEAD-03 | lead-collection | 六城正式增量与复跑通过，部分来源受限，保留人工辅助 | [CN-LEAD-03_ACCEPTANCE_REPORT.md](<lead-collection/CN-LEAD-03_ACCEPTANCE_REPORT.md>) | 唯一正文 |
+| CN-LEAD-02 | lead-collection | 六城均有正式增量，直连和索引结果分列 | [CN-LEAD-02_ACCEPTANCE_REPORT.md](<lead-collection/CN-LEAD-02_ACCEPTANCE_REPORT.md>) | 唯一正文 |
+| CN-LEAD-01 | lead-collection | 湛江新旧版已取得，云浮请求待核 | [CN-LEAD-01_ACCEPTANCE_REPORT.md](<lead-collection/CN-LEAD-01_ACCEPTANCE_REPORT.md>) | 唯一正文 |
+| VN-LEAD-PROVINCIAL-06 | lead-collection | 山罗省多源关联 · 建材生产名录旧链接失效 | [VN-LEAD-PROVINCIAL-06_ACCEPTANCE_REPORT.md](<lead-collection/VN-LEAD-PROVINCIAL-06_ACCEPTANCE_REPORT.md>) | 唯一正文 |
+| VN-LEAD-DIRECTORY-03 | lead-collection | 已发现缺页全部完成，重跑通过 | [VN-LEAD-DIRECTORY-03_ACCEPTANCE_REPORT.md](<lead-collection/VN-LEAD-DIRECTORY-03_ACCEPTANCE_REPORT.md>) | 唯一正文 |
+| VN-LEAD-COVERAGE-02 | lead-collection | r42 增量入库通过 · 扫描页未覆盖 | [VN-LEAD-COVERAGE-02_ACCEPTANCE_REPORT.md](<lead-collection/VN-LEAD-COVERAGE-02_ACCEPTANCE_REPORT.md>) | 唯一正文 |
+| GLOBAL-LEAD-COVERAGE-03 | lead-collection | 两国增量通过 · 部分外站受限 | [GLOBAL-LEAD-COVERAGE-03_ACCEPTANCE_REPORT.md](<lead-collection/GLOBAL-LEAD-COVERAGE-03_ACCEPTANCE_REPORT.md>) | 唯一正文 |
+| MY-LEAD-COVERAGE-02 | lead-collection | 真实入库通过 · MyHIJAU 补查部分受限 | [MY-LEAD-COVERAGE-02_ACCEPTANCE_REPORT.md](<lead-collection/MY-LEAD-COVERAGE-02_ACCEPTANCE_REPORT.md>) | 唯一正文 |
+| MY-LEAD-CIDB-01 | lead-collection | 名录通过 · 在线查询受限 | [MY-LEAD-CIDB-01_ACCEPTANCE_REPORT.md](<lead-collection/MY-LEAD-CIDB-01_ACCEPTANCE_REPORT.md>) | 唯一正文 |
+| LEAD-MAP-01 | lead-collection | 部分完成 · 四国地图可用，定位覆盖仍有缺口 | [LEAD-MAP-01_ACCEPTANCE_REPORT.md](<lead-collection/LEAD-MAP-01_ACCEPTANCE_REPORT.md>) | 唯一正文 |
+| LEAD-MAP-02 | lead-collection | 部分完成 · 单家导航与区域查看，三家服务验证有条件限制 | [LEAD-MAP-02_ACCEPTANCE_REPORT.md](<lead-collection/LEAD-MAP-02_ACCEPTANCE_REPORT.md>) | 唯一正文 |
+| LEAD-MAP-03 | lead-collection | 通过 · 本机路线与道路级匹配流程，覆盖未满 | [LEAD-MAP-03_ACCEPTANCE_REPORT.md](<lead-collection/LEAD-MAP-03_ACCEPTANCE_REPORT.md>) | 唯一正文 |
+| LEAD-MAP-04 | lead-collection | 通过 · Windows r69 正常地图与隔离库人工纠正实测 | [LEAD-MAP-04_ACCEPTANCE_REPORT.md](<lead-collection/LEAD-MAP-04_ACCEPTANCE_REPORT.md>) | 唯一正文 |
+| LEAD-MAP-05 | lead-collection | 部分通过 · 路线与双码、Google Maps 手机实测通过，电脑定位超时 | [LEAD-MAP-05_ACCEPTANCE_REPORT.md](<lead-collection/LEAD-MAP-05_ACCEPTANCE_REPORT.md>) | 唯一正文 |
+| MY-LEAD-MYHIJAU-02 | lead-collection | 通过 · MY 首批手动采集 | [MY-LEAD-MYHIJAU-02_ACCEPTANCE_REPORT.md](<lead-collection/MY-LEAD-MYHIJAU-02_ACCEPTANCE_REPORT.md>) | 唯一正文 |
 
 ## 任务报告与配套资料
 

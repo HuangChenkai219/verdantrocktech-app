@@ -1,0 +1,29 @@
+{
+  "release": "r67",
+  "version": "road-grade-v1",
+  "formal": 893,
+  "locations": 378,
+  "qualified": 272,
+  "precisions": {
+    "road": 197,
+    "building_or_named_site_with_street": 19,
+    "address": 56
+  },
+  "by_market": {
+    "CN": 66,
+    "MY": 117,
+    "SG": 64,
+    "VN": 25
+  },
+  "guangdong": {
+    "珠海市": 5,
+    "深圳市": 19,
+    "广州市": 24,
+    "佛山市": 7,
+    "中山市": 8,
+    "阳江市": 0,
+    "湛江市": 3
+  },
+  "not_qualified": 621,
+  "existing_regional_or_candidate_points": 106
+}

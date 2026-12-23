@@ -36,10 +36,13 @@
         "WORKER-BUDGET",
         "SOURCE-USAGE",
         "WORKER-CHECKPOINT",
-        "ACRA-C-ISOLATED-REVIEW"
+        "ACRA-C-ISOLATED-REVIEW",
+        "WORKER-LOGS",
+        "LEAD-GLOBAL-REVIEWS",
+        "RELATION-DETAIL"
       ],
-      "signature": "dc4d167d9966fb53665cb7420d1cad472ef6b170c362f34344c7dc0a49c34590",
-      "note": "安装三个只读投影，旧端点签名不变。"
+      "signature": "a4af4c64d559fc261b42ef85019f61c61d2c112f16e91f6aac6cec4198c0a43b",
+      "note": "安装三个只读投影，旧端点签名不变。 有界游标末页探测。旧登记主体缺失时隐藏引用并返回部分结果。"
     },
     "src/verdantrock_leads/api/auth.py": {
       "features": [
@@ -86,7 +89,7 @@
         "AUDIT-GLOBAL",
         "NOTIFY-INBOX"
       ],
-      "signature": "d9a8f7c3aa69ee18c8a1848efdff57e8c7f41809b45f466bd187a44992e22c3a",
+      "signature": "2b17519555407d497da98be504b010d304bd7c3e827c67643287cc076446b891",
       "note": "D4逐源复核：四种系统写入以固定header返回规范回执，新增本人operation查询；旧默认结果/其他操作不变。"
     },
     "src/verdantrock_leads/api/oidc_routes.py": {
@@ -390,8 +393,8 @@
       "features": [
         "ENRICH-EXTRACT"
       ],
-      "signature": "20f857f10bc813b53b8bdd630864e4d1750b9de491549472db45f7542fd61d03",
-      "note": "源码变化必须重新审查影响；内部辅助函数不要求独立按钮。"
+      "signature": "3c32e1d420316b998cdd1f190e874ece8ad0955d820c71c5c7da38e8b2931214",
+      "note": "源码变化必须重新审查影响；内部辅助函数不要求独立按钮。 离线邮箱语法、域名与电话解析，解析结果不授予保存权。"
     },
     "src/verdantrock_leads/enrichment/discovery.py": {
       "features": [
@@ -404,8 +407,8 @@
       "features": [
         "ENRICH-FIELD-REVIEW"
       ],
-      "signature": "cf5c06d8d7c3e80d23a92dc980ec6dcebe86cab8dfcc417a071f69841605a939",
-      "note": "D6逐文件复核组 fields：见统一报告、限定离线/字段权利/并发及实际原生证据；不以源码存在升级业务或生产状态。"
+      "signature": "bad9d087dad592e51608547bc831771839fd181c08ba22e1efafe9ed09cd69b3",
+      "note": "D6逐文件复核组 fields：见统一报告、限定离线/字段权利/并发及实际原生证据；不以源码存在升级业务或生产状态。 证据邮箱语法校验。继续按字段目的地许可判定。"
     },
     "src/verdantrock_leads/enrichment/extractor.py": {
       "features": [
@@ -454,8 +457,8 @@
       "features": [
         "ENRICH-DISCOVER"
       ],
-      "signature": "74ba9da04537495a8ecb9cb14719121142bf1d9d98c651447a144ca60f4c3ac0",
-      "note": "源码变化必须重新审查影响；内部辅助函数不要求独立按钮。"
+      "signature": "64b0bc050a5260d31cddcba102ed1cda4eb5d087dc4722473ca28736320326f3",
+      "note": "仅用与候选企业同主体的结构化声明核验身份。"
     },
     "src/verdantrock_leads/enrichment/runner.py": {
       "features": [
@@ -471,8 +474,8 @@
         "ENRICH-SALES-ROWS",
         "ENRICH-EXTRACT"
       ],
-      "signature": "e529dc80a002d6fc252e67ad31e8474fe9e86f9fd492495c9361da1989b34166",
-      "note": "Limit website extraction to approved business fields."
+      "signature": "1bce83dc69242ee9057b46d1fdab19c6fc3f6d7d1abe6f76d76e9c7ad3cb34a1",
+      "note": "在原权利、证据和字段复核路径投影明确归属的字段。"
     },
     "src/verdantrock_leads/environment.py": {
       "features": [
@@ -533,7 +536,7 @@
         "WORKER-RETAINED-INGRESS",
         "LEAD-DETAIL"
       ],
-      "signature": "9e779f3698ce5b2b32ecb88796645878ced19f8373c908f087e9e98ffb701bb8",
+      "signature": "a27ede952f4a0b6d341eaa46b20d4f88a4fc5f4e16d65418d8875eb5e0d8ad9d",
       "note": "Optional pinned C receipt detail preserves legacy fields and separately labels approval scope and request accounting."
     },
     "src/verdantrock_leads/lead_collection/errors.py": {
@@ -587,8 +590,8 @@
         "ACRA-BATCH",
         "SOURCE-ACRA"
       ],
-      "signature": "5e58793c8d177b9bdbf67a7b2374439dc229d276e982e22d296a924d0f2a68e8",
-      "note": "源码变化必须重新审查影响；内部辅助函数不要求独立按钮。"
+      "signature": "b960d6e03ead0a22c828b34949d8e25ede213d277a23d04be6d886c5510e4114",
+      "note": "补证使用现有地区、行业、用途与预算规划。官网字段供现有权限审阅使用。"
     },
     "src/verdantrock_leads/lead_collection/service.py": {
       "features": [
@@ -715,9 +718,11 @@
         "IDENTITY-PROFILE",
         "IDENTITY-SESSIONS",
         "NOTIFY-INBOX",
-        "GOVERNANCE-SINGLE-OWNER"
+        "GOVERNANCE-SINGLE-OWNER",
+        "SOURCE-CATALOG",
+        "LEAD-FORMAL-ADMISSION"
       ],
-      "signature": "7a2672babbc1a723295ad7680c4f519f61962cac956e2587e023d3fb2703352c",
+      "signature": "8f535d17a4084818c664970698df19fd90b32654f414bad7a035950ff24259c1",
       "note": "D4逐源复核：既有commands.result内版本化四类本人回执，旧重放解包；actor启用/角色/范围再核，不迁移存储结构。 D26.2 原 objects 表增加仅显式合成装配运行的快照保护触发器。"
     },
     "src/verdantrock_leads/management/wecom.py": {
@@ -842,17 +847,19 @@
     },
     "src/verdantrock_leads/multi_source/osm.py": {
       "features": [
-        "SOURCE-OSM"
+        "SOURCE-OSM",
+        "QUALITY-CLASSIFY"
       ],
-      "signature": "eaf228e966d0d1c40bc3ee0cc99b10ff5a077e4dc3f93e2adf28231b5abe9f3a",
-      "note": "Interpret additional SG industrial tags and preserve source roles."
+      "signature": "66386efc25066e6b8456b88083ddb88c2cc1d8655a75ac284841d0c3febfd128",
+      "note": "Interpret additional SG industrial tags and preserve source roles. 登记当地覆盖分类与关键词映射。"
     },
     "src/verdantrock_leads/multi_source/osm_local.py": {
       "features": [
-        "SOURCE-OSM-LOCAL"
+        "SOURCE-OSM-LOCAL",
+        "WORKER-OSM-PACKAGE"
       ],
-      "signature": "5aec15fb84ccb8617e51484921453624ae403b9ff838a74ea4ec8f92eb13b9d5",
-      "note": "Apply scoped filtering, deduplication and aggregated screening metrics."
+      "signature": "295e0c5634993bea8fbf8417105dd81abc8bef6b6b4251494276673d173cdfa7",
+      "note": "Apply scoped filtering, deduplication and aggregated screening metrics. 区域限额、范围及 BBBike 离线覆盖分支。"
     },
     "src/verdantrock_leads/multi_source/overture.py": {
       "features": [
@@ -1033,7 +1040,7 @@
       "features": [
         "PLAN-CATALOG"
       ],
-      "signature": "c97090302f5bd835bc3f0095d483564f96ef4eb2a07c7c0202ba2201c4cfcdf3",
+      "signature": "d77fcad9dc32e743937d01ee9c147283d1b3cdfccd4f308739d57df7bb62b615",
       "note": "源码变化必须重新审查影响；内部辅助函数不要求独立按钮。"
     },
     "src/verdantrock_leads/search_planning/cli.py": {
@@ -1145,10 +1152,13 @@
         "WORKER-AUTHORITY",
         "WORKER-BUDGET",
         "SOURCE-ACRA",
-        "ACRA-BATCH"
+        "ACRA-BATCH",
+        "SOURCE-CATALOG",
+        "WORKER-RUNTIME",
+        "COLLECT-MANUAL-TARGET"
       ],
-      "signature": "7f29718ceefd4a508028ed59aed0b874913a206867678598a46aee1f7b3b11eb",
-      "note": "Add the narrow identity authority and bounded datastore outcomes."
+      "signature": "3dc52a32c6be9479a339197219d16de488a58c7cc1d6cd2a74cb857429f887e2",
+      "note": "BCA 仅允许登记身份或登记身份加联系方式证据，单次、十行、零费用。"
     },
     "src/verdantrock_leads/worker/management.py": {
       "features": [
@@ -1208,10 +1218,12 @@
         "SOURCE-USAGE",
         "WORKER-AUTHORITY",
         "WORKER-TRIGGER",
-        "WORKER-PLANS"
+        "WORKER-PLANS",
+        "SOURCE-CATALOG",
+        "COLLECT-MANUAL-TARGET"
       ],
-      "signature": "c8ba774c453baf474b584b74cf9079522acff17d7e26b46a5d1f9a3e8a1f4bb4",
-      "note": "Verify identity execution fences, settlement and terminal status."
+      "signature": "e2eda285e210ab61cb26ea580115bf02e2cc0e3134e295419bbf94edcb5c6315",
+      "note": "BCA 定向任务沿用常设并发限制与授权复核，保留原账本结算。"
     },
     "src/verdantrock_leads/worker/store.py": {
       "features": [
@@ -1240,7 +1252,7 @@
         "LEAD-LIST",
         "ACRA-C-ISOLATED-REVIEW"
       ],
-      "signature": "6c43de198e05e127ad6f58976629e80502ad8538a39b892e14a1243130c0b0ee",
+      "signature": "a86b5109f303b456a7a6f3a1babe69e3170b004fceb894d84c8d5c47cdd71d34",
       "note": "D10逐项复核：独立ODbL包/原审批Worker/当前许可读投影或固定准备入口；详见统一报告。保留旧能力/Mock/授权状态，不授予真实采集；源变化独立静态审查已完成。 D12: Original table/detail layout; labels distinguish new received origin from retained replay; synthetic branch remains test-only."
     },
     "desktop/src/api/ConnectedWorkerPage.tsx": {
@@ -1255,8 +1267,8 @@
         "ACRA-BATCH",
         "WORKER-AUTHORITY"
       ],
-      "signature": "c0600b661559788fa925454e3a71ac126ef2daf26fa5f1446a8e7a2d8fc12352",
-      "note": "运行及日志引用原详情和账本组件。"
+      "signature": "4695344ab3b8e9429cad63ed3556a9719c2b845e8d4c611ad39a5628804e636b",
+      "note": "运行及日志引用原详情和账本组件。 日志页提前展示账本，链接的执行记录错误可见。"
     },
     "desktop/src/api/ReviewPanel.tsx": {
       "features": [
@@ -1272,16 +1284,17 @@
         "MAP-QUERY",
         "ACRA-C-ISOLATED-REVIEW"
       ],
-      "signature": "f8f7e51bca0d703a410dbdb2f198b9d7986a1531c79e3222c3f697da14aa5240",
+      "signature": "93afc7af36917fca445b9e919ceb1b06abe202de3085473f75c93fbee3193c4a",
       "note": "D5人工复核该文件的固定接口/事件/数据与权限影响；只更新本轮明确改变文件的签名，不提升相邻Mock、原生证据或生产权限。"
     },
     "desktop/src/api/connection.tsx": {
       "features": [
         "SHELL-CONNECTION",
         "SHELL-ERROR",
-        "ACRA-C-ISOLATED-REVIEW"
+        "ACRA-C-ISOLATED-REVIEW",
+        "COLLECT-MANUAL-TARGET"
       ],
-      "signature": "9515c971aa02511014e0d05f0b45034ab1b8b2a090a2980945e841f09879c416",
+      "signature": "fe8740567ba0780f4becfae016c9d9e8d2a7177e5df1bc0b9bb401a27af2a417",
       "note": "D5人工复核该文件的固定接口/事件/数据与权限影响；只更新本轮明确改变文件的签名，不提升相邻Mock、原生证据或生产权限。"
     },
     "desktop/src/api/contracts.ts": {
@@ -1292,10 +1305,11 @@
         "WORKER-BUDGET",
         "WORKER-CHECKPOINT",
         "ACRA-C-ISOLATED-REVIEW",
-        "ACRA-BATCH"
+        "ACRA-BATCH",
+        "LEAD-FORMAL-ADMISSION"
       ],
-      "signature": "3ee093ad2da4813cb7d3240f7cb57cb952a9bd1a15687e096e2a6f69b430596c",
-      "note": "Scoped registry suggestions omit UEN."
+      "signature": "5922c1a68b95843baa58ccb00edc037501711a725df06379dd5d646722f20ce9",
+      "note": "准入预检兼容原回执及新增的四项字段缺口。"
     },
     "desktop/src/api/review-flow.ts": {
       "features": [
@@ -1628,7 +1642,7 @@
         "SOURCE-DIAGNOSTICS",
         "SHELL-LEGACY"
       ],
-      "signature": "6896e7937dc0b15704cac20c346c8a130538678de3dc607baf486ccab35c37df",
+      "signature": "c24d81b47502570f66f45b9cff1e7c2461574063b3cdafb211af538fa5c18e49",
       "note": "D9 explicit per-file review: pending real map DTOs are NOT approved inputs; source fields/derived counts stay denied, fixed reads/current permissions/journal reused, no external execution or production promotion."
     },
     "desktop/src/pages/leads/TasksPage.tsx": {
@@ -1733,7 +1747,7 @@
         "LEAD-FUSION",
         "LEAD-FORMAL-ADMISSION"
       ],
-      "signature": "bbde569ce75d758567b7654187e01309f35896664debdc1f4805bdd92e01a5ce",
+      "signature": "fda9bf24e987771c181f167f22595f9e6868dd52673694e6092277007013b55b",
       "note": "D18 explicit source review: existing original Worker and same authority metadata, fixed offline profile/source guard, safe controls/receipts and scoped UI. Historical signatures accepted only for listed reviewed files; no real/production permission. Migration/test files included rather than excluded."
     },
     "desktop/src/pages/settings/LoginScreen.tsx": {
@@ -2290,8 +2304,8 @@
         "LEAD-FUSION",
         "LEAD-FORMAL-ADMISSION"
       ],
-      "signature": "9f5ae6ca8cacc317ed3e400cdeaec7e2f791b8063723fa73277b041e6ab33381",
-      "note": "固定只读动作和预算维度，无 URL 参数入口。"
+      "signature": "b5bc8f9dfba2df0699e7128cdc549c516e67c3696c2e9b5c0ad2ccb2298b943c",
+      "note": "固定只读动作和预算维度，无 URL 参数入口。 允许正式线索只读取证最多 45 秒。"
     },
     "desktop/src-tauri/src/main.rs": {
       "features": [
@@ -2744,10 +2758,11 @@
         "SOURCE-ACRA",
         "SOURCE-OSM",
         "SOURCE-OVERTURE",
-        "SOURCE-GOOGLE"
+        "SOURCE-GOOGLE",
+        "ENRICH-EXTRACT"
       ],
-      "signature": "62b445888ffd468440a5b4ee4f4b52d9683211c92b3736dee34b87e5d7a70283",
-      "note": "D6逐文件复核组 provider：见统一报告、限定离线/字段权利/并发及实际原生证据；不以源码存在升级业务或生产状态。"
+      "signature": "b8fe93e825865358c4af6fa999d1e2edcc190dfa578991aeedbb8815225265a9",
+      "note": "D6逐文件复核组 provider：见统一报告、限定离线/字段权利/并发及实际原生证据；不以源码存在升级业务或生产状态。 离线联系字段解析依赖 idna 与 phonenumbers。"
     },
     "desktop/package.json": {
       "features": [
@@ -3326,7 +3341,7 @@
         "AUTH-PUBLISH",
         "COLLECT-MANUAL-TARGET"
       ],
-      "signature": "beca1c5cc6e3343b5bb69a613f8d1361bb8471447c77f70d3dc104d874ea8e2f",
+      "signature": "f1b19b83fc9fc3db8bab7016c6aa61507de2b166e217ab809d26c1c94f630e0b",
       "note": "D18 explicit source review: existing original Worker and same authority metadata, fixed offline profile/source guard, safe controls/receipts and scoped UI. Historical signatures accepted only for listed reviewed files; no real/production permission. Migration/test files included rather than excluded."
     },
     "desktop/src/api/config-client.ts": {
@@ -3483,7 +3498,7 @@
         "WORKER-EMERGENCY-STOP",
         "COLLECT-STANDING-DELEGATION"
       ],
-      "signature": "91b19765bf78b417272e7845adddbbe5eba8a9dfce59a00c627d0eb989503eb9",
+      "signature": "8b803f56b3d1870ae1c8830d6130a53d0e0f6d41b018a0a169efb38b13bb0992",
       "note": "D18 explicit source review: existing original Worker and same authority metadata, fixed offline profile/source guard, safe controls/receipts and scoped UI. Historical signatures accepted only for listed reviewed files; no real/production permission. Migration/test files included rather than excluded."
     },
     "desktop/src-tauri/permissions/autogenerated/api_control.toml": {
@@ -3545,7 +3560,7 @@
         "HOME-SUMMARY",
         "LEAD-GLOBAL-REVIEWS"
       ],
-      "signature": "fefef1f74aa9b8e07eff03a9c2bff3026a601ded61bd35c3ab80d30ec2fad68e",
+      "signature": "a38c0271b69d4ed844ec80246a0e4bc3d36edd22f917cc6191ffbf67f0d647f3",
       "note": "D1.5逐文件审阅：固定桥、现有许可与审计、纯只读投影/预览、fixture显式隔离；不能据文件存在推导业务完成。"
     },
     "desktop/src/api/ExperiencePanels.tsx": {
@@ -3638,7 +3653,7 @@
         "CRM-HISTORY",
         "CRM-RECEIPT"
       ],
-      "signature": "c6b674fbaf8799e55d35a21ddc06ded93ac4590039e71afb2368a4b62ec5915c",
+      "signature": "b0ea13590e939899a7b6f9a6c7a99284f29564cfb8b827badf0dc5c4db43fd39",
       "note": " D2逐文件核对：CRM独立库/身份目录/来源端口，固定原生枚举与受控保存、双向UI；测试与启动器仅隔离fixture，不扩大生产或历史来源资格。门禁test_d*.py扩展纳入D2，无排除/降标。 D2最终可靠主体冲突补强逐项复核：source/target注册标识trim/casefold冲突及绕过另一可靠匹配选择空ID客户均拒绝identity_conflict；HTTP409，事务不留下关联/回执；正确匹配仍可显式关联。新增2后端测试，最终联合57通过；本轮原生16checks不涵盖此正向准入分支且未扩证。"
     },
     "src/verdantrock_leads/api/crm_routes.py": {
@@ -4172,7 +4187,7 @@
         "ACRA-BATCH",
         "OVERTURE-FINITE-CAMPAIGN"
       ],
-      "signature": "ed38fc273e6d2a6eb6f47d77f9b7f33ad953d8e93bc9733eebbfae1a0ed432c8",
+      "signature": "8c4662f300cf41cf2c1ba53e74c9802d03057c57bbb6cfd8a99e1376894ba8aa",
       "note": "Closed identity IPC with bounded private stdin and limited response."
     },
     "desktop/src-tauri/permissions/autogenerated/api_system.toml": {
@@ -4282,7 +4297,7 @@
         "SOURCE-DIAGNOSTICS",
         "QUALITY-READ"
       ],
-      "signature": "d9a4e25bee0d8329f7b6e8ffcb0bf84e1c403c3c4122f67f73266a079d4407c2",
+      "signature": "cbe10bd766414b574750c9faea8011e4a93d3859ae75816ee20b2e8e377646b0",
       "note": "D6逐文件复核组 profile：见统一报告、限定离线/字段权利/并发及实际原生证据；不以源码存在升级业务或生产状态。"
     },
     "desktop/scripts/verify-d5.mjs": {
@@ -4465,8 +4480,8 @@
         "SOURCE-OVERTURE",
         "SOURCE-GOOGLE"
       ],
-      "signature": "ae8bcf95ac0d488a08f4c9bcc5f8375c020baba3e5093bd03e290a5a65b4643f",
-      "note": "Accept exact pinned official release asset hostname."
+      "signature": "882e0391bd18e3c78109dae1d10f032ac0d5de76b3eb0ba5d8914212bf2d37fc",
+      "note": "Accept exact pinned official release asset hostname. OSS-P0-03 复用现有校验给隔离区域批处理，保留原信任权威与默认功能。"
     },
     "src/verdantrock_leads/worker/compiled_provider.py": {
       "features": [
@@ -4938,10 +4953,11 @@
     },
     "src/verdantrock_leads/lead_collection/osm_package.py": {
       "features": [
-        "WORKER-OSM-PACKAGE"
+        "WORKER-OSM-PACKAGE",
+        "ENRICH-EXTRACT"
       ],
-      "signature": "61a0069b677a814458c07f2c44c02fc4b9600ed0e57c20c9a1b5b50d28f75c45",
-      "note": "Allow explicit SG-reviewed tags and retain package constraints."
+      "signature": "24211dbaaf4d489166867eb0935bfe4cb1915891e96435b02ff56e1f4a232490",
+      "note": "Allow explicit SG-reviewed tags and retain package constraints. 限定区域联系方式标签投影，保留明确私人标志。"
     },
     "src/verdantrock_leads/worker/osm_package_provider.py": {
       "features": [
@@ -5345,7 +5361,7 @@
         "COLLECT-STANDING-DELEGATION",
         "WORKER-PLANS"
       ],
-      "signature": "cb1306fde5dca8759c75f886f441976f0703240978a6bac7de273504e2fa053b",
+      "signature": "4675a645259d49841d4e4400646181f46cc3a221fd846cf32b2678abfdb188a7",
       "note": "全局、单计划和运行操作文案分离，原回执不变。"
     },
     "desktop/src/api/collection-control.ts": {
@@ -5355,7 +5371,7 @@
         "WORKER-EMERGENCY-STOP",
         "COLLECT-STANDING-DELEGATION"
       ],
-      "signature": "11e7b613101145fb9657c3d0f3259053f809964685e21c980aecf87ee1f33510",
+      "signature": "76d911a972996a0d74d03087919a5a30f0afb733d0e775dc5dbc3edb6fc0a586",
       "note": "D24逐文件复核：附加后端合成执行能力和真实计数类型 D25 兼容添加原服务返回的自动派发、统计和权限状态类型。"
     },
     "desktop/src/api/collection-control.css": {
@@ -5779,16 +5795,17 @@
         "ACRA-BATCH",
         "DESKTOP-LOGIN-STARTUP"
       ],
-      "signature": "41de536bb1b08b493331a7591e462e7f5e8d5c6cb812963abb9cdfbf44d4dcb9",
+      "signature": "ec167bc2e71495a65ade7fa855e8f2091064b9c7fa6703b8240eab8b7b637373",
       "note": "Unflagged startup is SAFE_START; normal development Worker requires explicit opt-in."
     },
     "config/windows_dev.json": {
       "features": [
         "WORKSPACE-DEVELOPMENT",
-        "ACRA-C-ISOLATED-REVIEW"
+        "ACRA-C-ISOLATED-REVIEW",
+        "COLLECT-MANUAL-TARGET"
       ],
-      "signature": "4a1977bfca6e0dfd101d88145d310fdc4b31a19c47a0796581e62a890fa40203",
-      "note": "R5 artifact pin with verified R4 rollback."
+      "signature": "565c54b0914c55a36bfc0ae6b4751f2670f2fc6bbf61e0ef37fc185cae76dd0a",
+      "note": "R5 artifact pin with verified R4 rollback. r28 正常开发窗口，保留 r27 回滚指针。"
     },
     "desktop/scripts/launch-windows-dev.cmd": {
       "features": [
@@ -5965,8 +5982,8 @@
         "SOURCE-USAGE",
         "WORKER-LOGS"
       ],
-      "signature": "b06a27b59269c1e8caa9cdecdd76bf21b4907bffdc65f523cf7dad1d15efe0da",
-      "note": "预算、旧记录和逐请求对账投影。"
+      "signature": "07c8a678ae329b64b7e7ace3f5dec0491a2b35eb5cf1f0c6d03e8d4a0144869c",
+      "note": "预算、旧记录和逐请求对账投影。 区分已查询及待应用范围，明确旧账本合计与只读核对。"
     },
     "src/verdantrock_leads/api/desktop_governance_routes.py": {
       "features": [
@@ -5976,8 +5993,8 @@
         "SOURCE-USAGE",
         "WORKER-LOGS"
       ],
-      "signature": "b2c6a779a3f8f0c5f9afc36db8c63b9d933314368911d00cf6a4001e7646d456",
-      "note": "D26.5.2 固定 fixture_b 的原账本读取标注 synthetic，权限范围与原 API 保持。"
+      "signature": "7aebfdd69c6849b17c594a2b6754a0d51a3d1883d9ba48d77cf5f789ec5d78cd",
+      "note": "D26.5.2 固定 fixture_b 的原账本读取标注 synthetic，权限范围与原 API 保持。 旧账本仅按可见国家过滤，支持 Provider 与国家键，治理余额不推断。"
     },
     "src/verdantrock_leads/management/standing_catalog.py": {
       "features": [
@@ -6176,8 +6193,8 @@
       "features": [
         "ENRICH-EXTRACT"
       ],
-      "signature": "3ecbb213d3d73a88118f1c5cf1bf1cc2b066de60521f21fe51e665f48c771481",
-      "note": "OSS-01.4纯离线本地调用适配。现有生产链、桌面接线及权限未升级。"
+      "signature": "43270ec3695248fb01dc4eca26aa8d56ade8c82ec67dcd636c4d8d1afb741bb0",
+      "note": "复用现有解析器，记录可定位的语义块、表格行及结构化节点。 离线 HTML 解析保留页级来源，单页联系人解析限 256。"
     },
     "scripts/dev_local_owner.py": {
       "features": [
@@ -6262,12 +6279,14 @@
         "LEAD-FUSION",
         "LEAD-FORMAL-ADMISSION",
         "CRM-LEAD-LINK",
+        "CRM-FOLLOW",
         "HOME-SUMMARY",
         "LEAD-FOLLOWUP",
-        "ENRICH-PERMIT"
+        "ENRICH-PERMIT",
+        "COLLECT-MANUAL-TARGET"
       ],
-      "note": "Read-only DEV_LOCAL safe-start without Worker or Scheduler.",
-      "signature": "fd87f8dbe8199145f38e23cca54fb22e0d85395b3449a20480ebca81a0ac32c9"
+      "note": "SAFE_START 保留诊断模式限制。DEV_LOCAL_NORMAL 复用 Owner 校验及 CRM 跟进写入契约。",
+      "signature": "f877333d46880fe99a2eb2a49fc72b768bdb00f0289a91ebdea8266e1cb261b9"
     },
     "scripts/dev_acra_c_pilot.py": {
       "features": [
@@ -6425,7 +6444,7 @@
         "ACRA-BATCH",
         "HOME-SUMMARY"
       ],
-      "signature": "6a31fb106b15aecbffaccb57beb1e18e11e57c6f17594ed922ee924d92c9202b",
+      "signature": "789cc2265caa5326ee4e7a9127c27a70e3ecff465bdd0f354d23760c870e1f2f",
       "note": "Exact duplicates preserve original review. Read-only sorts stay in memory and bounded candidate writes keep authorization reads available before commit."
     },
     "scripts/dev_acra_c_review.py": {
@@ -6476,12 +6495,13 @@
       "features": [
         "ACRA-C-ISOLATED-REVIEW",
         "GOVERNANCE-SINGLE-OWNER",
+        "LEAD-FORMAL-ADMISSION",
         "SOURCE-ACRA",
         "SOURCE-CATALOG",
         "OVERTURE-FINITE-CAMPAIGN"
       ],
-      "note": "Existing Owner host for ACRA operations and a redacted exact BCA lookup.",
-      "signature": "b34d9cb73b5d79ede0a320b7ec86735577c56390855d35a199675ba42611c08f"
+      "note": "现有 Owner 宿主处理限定的 ACRA 和 BCA 操作及新加坡证据用途审阅。",
+      "signature": "f6201865166f17c92a89f97cbfc4316fc863122d11cedcaa211eaf66b9901701"
     },
     "desktop/src/pages/settings/AcraRightsPanel.tsx": {
       "features": [
@@ -6571,8 +6591,8 @@
         "SOURCE-ACRA",
         "ACRA-BATCH"
       ],
-      "signature": "cbce30777c07f3f2e994a7dbad32d827f2e7c13087fb4e142ac488ec51a9e295",
-      "note": "Normal mode exact P form with status-only replay."
+      "signature": "510ffad0549c0a18747f21290dc4ea3bb0178831939aa48c313b7f95544c07ba",
+      "note": "Normal mode exact P form with status-only replay. 单源每日计划草稿校验及还原，不升级联合定时。"
     },
     "scripts/dev_acra_automation.py": {
       "features": [
@@ -6582,7 +6602,7 @@
         "WORKER-RUNTIME",
         "OVERTURE-FINITE-CAMPAIGN"
       ],
-      "signature": "93f451cbee9309abb6252ee95eda2f4d3b72bc8705a05d1d597f234679df5a60",
+      "signature": "c7381af9766d004ef74ff5b04e581a7dcebc2ca1c14be7b5bb36b9a42424f423",
       "note": "Append approved exact query combinations and preserve scheduler consent."
     },
     "src/verdantrock_leads/b2b_sources/acra/automation_admission.py": {
@@ -6636,18 +6656,19 @@
       "features": [
         "LEAD-FORMAL-ADMISSION",
         "CRM-LEAD-LINK",
-        "LEAD-FOLLOWUP"
+        "LEAD-FOLLOWUP",
+        "LEAD-LIST"
       ],
-      "signature": "a8481b9b81bd2019da4dbb8bb7f215544e381c1cef55921911a5e8cc0a17752a",
-      "note": "Reviewed OSS-01.5.5 scoped fusion or lead admission."
+      "signature": "7ed12e826a21ea15d683fd7cb57dc6bf2b023370d5eab7df727aea7cebf28ef9",
+      "note": "现有准入面板显示缺项与冲突。沿用提交和回执交互。 刷新后保存反馈、历史准入标记、页码与清空筛选。"
     },
     "desktop/src/api/fusion-view.ts": {
       "features": [
         "LEAD-FUSION",
         "LEAD-FORMAL-ADMISSION"
       ],
-      "signature": "c91c35a9eb92803ee1f22b6a63ada6f81619076168d34c052abd8b6727eb126a",
-      "note": "Normalize rights-filtered map-to-registry suggestions."
+      "signature": "9549f488d403ab67788007f96e7cc3ab1c2d0c2d57f56199c313fef52203ff1e",
+      "note": "校验准入缺项字段的有界枚举。"
     },
     "desktop/src/api/place-map.css": {
       "features": [
@@ -6661,7 +6682,7 @@
         "LEAD-FUSION",
         "MAP-DISPLAY"
       ],
-      "signature": "5916494548c5c6ab1ae9290979d1d3ca2b602a2dfb92184bff4603d415052453",
+      "signature": "e0007cffe81663dec2584c52878c02328706a68c3ea87f01fecf34b5afaab076",
       "note": "Open relationship review from an eligible OSM place."
     },
     "desktop/src/pages/leads/fusion-map.css": {
@@ -6677,14 +6698,14 @@
         "LEAD-FORMAL-ADMISSION",
         "LEAD-FOLLOWUP"
       ],
-      "signature": "383a0391badc3c4fdefcaf203cf4a0ffbf23c3b664f05155b6423a6b08fc4f05",
-      "note": "Reviewed OSS-01.5.5 scoped fusion or lead admission."
+      "signature": "a36fbfb772e09a7b2c7889bd0c989851ff70d178900d09db97280717a7de481f",
+      "note": "沿用正式准入接口，并提供 Owner 补证预览。"
     },
     "src/verdantrock_leads/api/fusion_routes.py": {
       "features": [
         "LEAD-FUSION"
       ],
-      "signature": "b4b916091f1fac748a73a93405b570e36e233a0741a51cc54eb28c74ef300076",
+      "signature": "a4819ba47c35f0f1b15cd09041686ca902a3917b1b04f128600b85370969327a",
       "note": "Reviewed OSS-01.5.5 scoped fusion or lead admission."
     },
     "src/verdantrock_leads/enrichment/fusion.py": {
@@ -6692,7 +6713,7 @@
         "LEAD-FUSION",
         "ENRICH-FIELD-REVIEW"
       ],
-      "signature": "fada89826f93ba96cfb959b3a6bbcd1d9fb27d63b43f7981a2ecb34d35250860",
+      "signature": "5cf92d84e1ee4a861779adfc2626bc50800440872128f6cc134d5a0b0ff75f66",
       "note": "Validate scoped website URLs and resolve permitted stable Enterprise ID evidence."
     },
     "src/verdantrock_leads/lead_collection/formal_leads.py": {
@@ -6700,17 +6721,18 @@
         "LEAD-FORMAL-ADMISSION",
         "CRM-LEAD-LINK",
         "HOME-SUMMARY",
-        "LEAD-FOLLOWUP"
+        "LEAD-FOLLOWUP",
+        "COLLECT-MANUAL-TARGET"
       ],
-      "signature": "fc66ebfe572ea80fa71db6e513d02cf33c01dc887e2aa604be64f290910401fb",
-      "note": "Reviewed OSS-01.5.5 scoped fusion or lead admission."
+      "signature": "eb1329bab3c7c69ecafb5df27cd626b88ef965d38e9b3f636c8b547fcfbde6cb",
+      "note": "隔离启用四项门槛。原回执继续按原范围读取。CRM 按全部现行数据集的共同获准字段投影。"
     },
     "src/verdantrock_leads/lead_collection/fusion.py": {
       "features": [
         "LEAD-FUSION",
         "LEAD-FORMAL-ADMISSION"
       ],
-      "signature": "29cc89cf28536c60f3535f1afd80856f36c523ae181036e29613ade9f7553bd8",
+      "signature": "8a22449a6d5ab35be6fb88b1846c9ef4f40c23be9a9e8dc2cb2da7fd9c4729e6",
       "note": "Rights-filtered website evidence keyed by stable Enterprise ID."
     },
     "src/verdantrock_leads/lead_collection/fusion_scoring.py": {
@@ -6740,7 +6762,7 @@
       "features": [
         "LEAD-FORMAL-ADMISSION"
       ],
-      "signature": "9131e3897107e214f239d2033188c58d5ec32003732ef4777cae920f9b12ec0a",
+      "signature": "c16e23577e1bbef4f003f792397f9acd75b64bff018a2e1019e64e4c892ef4e4",
       "note": "Reviewed Singapore operations or evidence."
     },
     "src/verdantrock_leads/api/preconditions.py": {
@@ -6862,15 +6884,15 @@
         "SOURCE-OVERTURE",
         "OVERTURE-FINITE-CAMPAIGN"
       ],
-      "note": "核对固定资产、绑定 Owner 并生成单次原生审阅回执。",
-      "signature": "b0c5a5c4549e921f2a13698f86092a84cee8ea745da99b586e5c535de0b145e4"
+      "note": "核对固定资产、绑定 Owner 并生成单次原生审阅回执。 尾部读取未决记录只核对，不自动释放或重发。",
+      "signature": "286fff58f28673aad03ed098c239518c2c03b136214e18fb4a3deb42a1ae80a0"
     },
     "src/verdantrock_leads/enrichment/fusion_authority.py": {
       "features": [
         "LEAD-FUSION"
       ],
       "note": "仅投影授权仍有效且有审计回执的网站字段。",
-      "signature": "4c2e41aa1c03dd1fa074c715ac233905dc21117dba8c7d7712639cc8a20ecf5d"
+      "signature": "9e34d9bb5ba80ea53eaaaadd87630994c13babc798c4b14d4c09b58d80c037b0"
     },
     "src/verdantrock_leads/worker/acra_wide_projection.py": {
       "features": [
@@ -6886,8 +6908,8 @@
         "SOURCE-OVERTURE",
         "OVERTURE-FINITE-CAMPAIGN"
       ],
-      "note": "授权、发送检查点、预算、版本和接收结果。",
-      "signature": "a0327114e85c3c4dc54332f1524104bf566638f8b13ba3caef9e277b50706ff1"
+      "note": "授权、发送检查点、预算、版本和接收结果。 保留历史签署决定核验，读取历史不签发执行权。",
+      "signature": "4c649732732b716c823a125f6c42fce6016adbc25a9880afa4b52039c81b0467"
     },
     "scripts/dev_acra_wide_review.py": {
       "features": [
@@ -6933,10 +6955,11 @@
     },
     "src/verdantrock_leads/lead_collection/sg_bca.py": {
       "features": [
-        "SOURCE-CATALOG"
+        "SOURCE-CATALOG",
+        "COLLECT-MANUAL-TARGET"
       ],
-      "signature": "56b1c46f6116963f3808d1fb9d627263d76976ea9a1154a9c6648f8b154c7fd2",
-      "note": "Bounded BCA UEN query and response projection, isolated only. Source admission remains disabled."
+      "signature": "9056a83f86fecb5fd1f902dcad5e04465013a7a1c680ee5971c652f826fce222",
+      "note": "受限投影共用响应外层校验，单 UEN 四字段范围不变。"
     },
     "src/verdantrock_leads/worker/acra_wide_background.py": {
       "features": [
@@ -6949,10 +6972,11 @@
     "src/verdantrock_leads/worker/sg_bca.py": {
       "features": [
         "SOURCE-CATALOG",
-        "WORKER-RUNTIME"
+        "WORKER-RUNTIME",
+        "COLLECT-MANUAL-TARGET"
       ],
-      "signature": "bc73b5a178449f5370ecb2ec53c36fa5945241f52e3c39f0b02f923be6bd0e2f",
-      "note": "Native one-use approval, original UsageLedger and rights-scoped historical observations; CRM is excluded."
+      "signature": "420e86ec0bf8cebf1b877966e99859baee6eee43ecfe50182057f85c272aca2c",
+      "note": "单 UEN 与批量分别绑定用途和解析器，共用定向执行、账本和响应指纹。"
     },
     "desktop/src/api/WebsiteEnrichmentPanel.tsx": {
       "features": [
@@ -6967,7 +6991,7 @@
         "ENRICH-FIELD-REVIEW",
         "WORKER-RUNTIME"
       ],
-      "signature": "0063c8fb38ddc06762872f5da8b51b3afa5005631b5e71357f940009d2b32fdc",
+      "signature": "9d255dd91d2bb0de08c8a2821b4bc146979a9b4d24f654aaf06cdbad13df359d",
       "note": "Binds one existing audited Singapore website scope to native Owner confirmation and the existing Worker ledger."
     },
     "scripts/dev_sg_bca_review.py": {
@@ -7008,9 +7032,226 @@
       ],
       "note": "Reviewed against R18 scope and targeted bootstrap or contract evidence.",
       "signature": "3504f003f591eb6dc87a03b203089f2d1bf09c361a3c781c8a72211d063e00a9"
+    },
+    "src/verdantrock_leads/multi_source/overture_controlled/duckdb_local.py": {
+      "features": [
+        "SOURCE-OVERTURE"
+      ],
+      "signature": "e68a696f23ec576b3a073b38f3031ef92cd4bbced7b3e7221ff1d0a4cc57294b",
+      "note": "仅显式合成实验，单文件 Locator 授权下的 DuckDB 投影及筛选；无公开 API 或生产接线。"
+    },
+    "src/verdantrock_leads/enrichment/attribution.py": {
+      "features": [
+        "ENRICH-EXTRACT",
+        "ENRICH-FIELD-REVIEW",
+        "LEAD-EVIDENCE"
+      ],
+      "signature": "21086d2557af8827b2ded5f61b7ae1719d4a2d70d119626079493df5ad7fd8e7",
+      "note": "现有网站补全入口的内部声明归属；不创建新的业务关联或提权。"
+    },
+    "src/verdantrock_leads/lead_collection/sg_bca_bulk.py": {
+      "features": [
+        "SOURCE-CATALOG",
+        "COLLECT-MANUAL-TARGET"
+      ],
+      "signature": "731b2424c8a1eb08fe07c03551abdc947b1dea9f180bbe879d58ec22d01109bc",
+      "note": "CR10B 筛选、投影、电话规范化、缺失基线与样本计数。"
+    },
+    "src/verdantrock_leads/worker/sg_bca_bulk.py": {
+      "features": [
+        "SOURCE-CATALOG",
+        "WORKER-RUNTIME"
+      ],
+      "signature": "19b78de0787371d0433fce47741dced4853a58def0a9f2c6121447df916027f7",
+      "note": "DEV_LOCAL 单批次审阅绑定、源使用范围和原 Worker 执行。"
+    },
+    "scripts/dev_sg_contact_access.py": {
+      "features": [
+        "SOURCE-CATALOG",
+        "WORKER-RUNTIME",
+        "WORKER-OSM-PACKAGE",
+        "SOURCE-OVERTURE",
+        "COLLECT-MANUAL-TARGET"
+      ],
+      "signature": "f27ca68ead144d057d66c6e40380838ef6e32e125aa4e05fe98f70bdaac6c63a",
+      "note": "既有联系方式试验入口，新增 BCA 独立原生审阅、撤权、执行及原回执读取。"
+    },
+    "src/verdantrock_leads/lead_collection/sg_bca_leads.py": {
+      "features": [
+        "SOURCE-CATALOG",
+        "LEAD-FORMAL-ADMISSION",
+        "COLLECT-MANUAL-TARGET"
+      ],
+      "note": "BCA 企业去重和四字段准入证据",
+      "signature": "3a7c603cb3f226f7c62c2b65b7a0b7562d593ac4b8e372a7070470fde1022a6b"
+    },
+    "src/verdantrock_leads/worker/sg_bca_leads.py": {
+      "features": [
+        "SOURCE-CATALOG",
+        "WORKER-RUNTIME",
+        "COLLECT-MANUAL-TARGET",
+        "LEAD-FORMAL-ADMISSION"
+      ],
+      "note": "常设授权、分页、DPAPI 和到期清理",
+      "signature": "8bdf05230952cb198bfcddf1f0bea0624bf8029c9d1d3d1d715215f58a64bf7f"
+    },
+    "scripts/dev_sg_bca_leads.py": {
+      "features": [
+        "SOURCE-CATALOG",
+        "LEAD-FORMAL-ADMISSION",
+        "WORKER-RUNTIME",
+        "COLLECT-MANUAL-TARGET"
+      ],
+      "note": "原生产品与本批去向权限、加密读回、正式入库",
+      "signature": "3dd55e1904f161d7100df5c76efecd7a2a2f9e9c7dd7ebf23badf0d2a3a75787"
+    },
+    "scripts/dev_sg_bca_oneclick.py": {
+      "features": [
+        "COLLECT-MANUAL-TARGET"
+      ],
+      "note": "BCA 定向任务、核验和补证。",
+      "signature": "aa1e9e6de9fc29f7dada4997a8ac70726f0a38d745e7df520eb53bd459692a9b"
+    },
+    "desktop/src/api/BcaCollection.tsx": {
+      "features": [
+        "COLLECT-MANUAL-TARGET"
+      ],
+      "note": "BCA 定向任务、核验和补证。",
+      "signature": "e33fc9c5999b45f6590cf35ab41fb3be739c7b73542f3683110ee5f48085e534"
+    },
+    "desktop/scripts/verify-bca-oneclick.mjs": {
+      "features": [
+        "COLLECT-MANUAL-TARGET",
+        "LEAD-FOLLOWUP",
+        "WORKER-RUNTIME",
+        "WORKER-BUDGET"
+      ],
+      "note": "BCA 定向任务、核验和补证。 r28 临时库桌面交互。无真实来源或系统设置变更。",
+      "signature": "3c79c22d9ad2c4e95c61a640cf1500068b1b88d13260b5a40375785e6f6f0e26"
+    },
+    "scripts/dev_sg_bca_scale.py": {
+      "features": [
+        "COLLECT-MANUAL-TARGET"
+      ],
+      "note": "新加坡定向 BCA 规模采集、复用和权限边界。",
+      "signature": "c7d0a4ee394306a7dc4db4f7592e793b3db6f333e05677a2e617be66bbe6a032"
+    },
+    "src/verdantrock_leads/lead_collection/sg_bca_scale.py": {
+      "features": [
+        "COLLECT-MANUAL-TARGET"
+      ],
+      "note": "新加坡定向 BCA 规模采集、复用和权限边界。",
+      "signature": "ccdc7ac2f26075f2a3147c4eebbf1dce8ba43bcee9d1714e8269cbfedc978a8a"
+    },
+    "scripts/dev_sg_multisource.py": {
+      "features": [
+        "SOURCE-CATALOG",
+        "LEAD-FORMAL-ADMISSION"
+      ],
+      "note": "BCA 关键词与原企业补证",
+      "signature": "7f07ec2b14e7962adce632fd5dfe31ed3316c23884bc0989cc2c6585b4a47e3f"
+    },
+    "src/verdantrock_leads/lead_collection/sg_multisource.py": {
+      "features": [
+        "SOURCE-CATALOG",
+        "LEAD-FORMAL-ADMISSION"
+      ],
+      "note": "BCA 关键词与原企业补证",
+      "signature": "b18bd52fec0f5ac27988bea35a29acd2f6f56cb1cf29e920ef8a495daccd860a"
+    },
+    "desktop/src/api/LeadOperations.tsx": {
+      "features": [
+        "COLLECT-MANUAL-TARGET"
+      ],
+      "note": "r26 局部原生实测，操作及限制见 SG-LEAD-FINAL-ACCEPTANCE-01_ACCEPTANCE_REPORT.md",
+      "signature": "55eb411d3a66adc069177ffde576b4b6341d8803fcbade9f6dd007ad82d8d596"
+    },
+    "desktop/src/api/lead-operations.css": {
+      "features": [
+        "COLLECT-MANUAL-TARGET"
+      ],
+      "note": "r26 局部原生实测，操作及限制见 SG-LEAD-FINAL-ACCEPTANCE-01_ACCEPTANCE_REPORT.md",
+      "signature": "f53b643043942f84efb8f0bf81e0e1764cdd654d39b081c8450c3150f1ae5a4d"
+    },
+    "scripts/dev_lead_operations.py": {
+      "features": [
+        "COLLECT-MANUAL-TARGET"
+      ],
+      "note": "r26 局部原生实测，操作及限制见 SG-LEAD-FINAL-ACCEPTANCE-01_ACCEPTANCE_REPORT.md",
+      "signature": "129457269c49ce96f3eda44d9488074e24d2449138eabdc34d59836cea684032"
+    },
+    "src/verdantrock_leads/lead_collection/osm_coverage.py": {
+      "features": [
+        "SOURCE-OSM-LOCAL",
+        "QUALITY-REPORT"
+      ],
+      "signature": "967efedb27505716457d9c645b7cf0b5cd14c285022482c23f606c1fa58d5be9",
+      "note": " 本地 PBF 分层观察及抽样。覆盖统计独立于正式入库。"
+    },
+    "src/verdantrock_leads/worker/dev_standing.py": {
+      "features": [
+        "COLLECT-STANDING-DELEGATION",
+        "WORKER-RETAINED-INGRESS"
+      ],
+      "signature": "5e5051af53079c8887bea11ecacb8e91d635f86f61e86048ca983867cd307c63",
+      "note": " BBBike 本地常设委派、缓存和额度，仅登记代码边界。"
+    },
+    "src/verdantrock_leads/worker/sg_contact_email.py": {
+      "features": [
+        "SOURCE-OSM",
+        "ENRICH-EXTRACT"
+      ],
+      "signature": "369276d4e526bcf9a65c75379fc8fe7f7bc7ee2ad0750f920ff14695de49d3ec",
+      "note": " 新加坡邮箱试验查询、响应解析及原范围核验，不计为正式线索。"
+    },
+    "src/verdantrock_leads/worker/sg_contact_footer.py": {
+      "features": [
+        "SOURCE-OVERTURE"
+      ],
+      "signature": "b8990602f92589fce7aed0d5be61656086b09991683884721907d15a9a3f4f16",
+      "note": " 只读 Parquet 尾部结构探测，不包含数据页。"
+    },
+    "src/verdantrock_leads/worker/sg_pbf_contacts.py": {
+      "features": [
+        "WORKER-OSM-PACKAGE",
+        "ENRICH-EXTRACT"
+      ],
+      "signature": "ad5f8ec0ea9f0c81db87af71cf7a6dccc59b63eabdd4733a62e62c3770d50240",
+      "note": " 区域 PBF 解析及联系试验权利审阅。"
+    },
+    "tests/test_dev_standing.py": {
+      "features": [
+        "COLLECT-STANDING-DELEGATION"
+      ],
+      "signature": "eed98bb1009f1bda6b0e7d51f464eecf0d3ef39d380a20db7b1c812e02f975eb",
+      "note": " 本地覆盖范围、未决计费和生产身份拒绝反例。"
     }
   },
   "requirements": {
+    "docs/acceptance/lead-collection/SG-LEAD-MULTISOURCE-CLOSURE-01_ACCEPTANCE_REPORT.md": {
+      "features": [
+        "LEAD-FORMAL-ADMISSION",
+        "LEAD-FUSION",
+        "CRM-LEAD-LINK",
+        "CRM-FOLLOW"
+      ],
+      "signature": "d4cafe001a535b80bb1083f08176200abce03980efe471157dbf4d68714ba537",
+      "note": "阶段验收记录及暂停边界。真实业务 NOT RUN。"
+    },
+    "docs/acceptance/lead-collection/SG-ACRA-QUALITY-PILOT-01_ACCEPTANCE_REPORT.md": {
+      "features": [
+        "SOURCE-ACRA",
+        "SOURCE-OSM-LOCAL",
+        "SOURCE-OVERTURE",
+        "SOURCE-COMPARE",
+        "ENRICH-EXTRACT",
+        "LEAD-FUSION",
+        "LEAD-EVIDENCE",
+        "QUALITY-PROFILE"
+      ],
+      "signature": "3d966adf47662725d499085376915a60e73f14d70930523b8f8636c2f47d7285",
+      "note": "准备度与权限审计，真实质量、来源启用和业务状态无晋级。"
+    },
     "desktop/README.md": {
       "features": [
         "SOURCE-SG-OSM-TRIAL",
@@ -7066,10 +7307,11 @@
         "COVERAGE-GOVERNANCE",
         "WORKER-AUTHORITY",
         "WORKER-RUNTIME",
-        "ACRA-BATCH"
+        "ACRA-BATCH",
+        "COLLECT-STANDING-DELEGATION"
       ],
-      "signature": "ca6a8f017f081579f9f17d4b6184cfe05a9892d09ccf2f2cd6ebb0f39db6d849",
-      "note": "2026-10-24 explicitly reviewed product/architecture/roadmap supplement only; preserve accepted ADR bodies and historical evidence; new daily operation capabilities remain missing and unverified; D16 authorization unchanged."
+      "signature": "851cedffcb68c38ad99d833e9efc5484cef40fb8186afa02ba17e9e98c726dbd",
+      "note": "2026-10-24 explicitly reviewed product/architecture/roadmap supplement only; preserve accepted ADR bodies and historical evidence; new daily operation capabilities remain missing and unverified; D16 authorization unchanged. ADR-0003 与 ADR-0009 有界委派和审计关联。"
     },
     "docs/architecture/ARCHITECTURE_BASELINE.md": {
       "features": [
@@ -7107,25 +7349,31 @@
         "ROUTER-PLAN",
         "QUALITY-PROFILE"
       ],
-      "signature": "7f3ab4f1fc514d22bd2074193391a4924c73fdf8e494a22253428bcc31267219",
+      "signature": "d1d2c6d2a9e00390d7c9781db2b180372b7b8fe7fa9f927201337e72375b45b0",
       "note": "历史需求/实施/验收参考索引；不是当前通过或新授权凭证。以真实源码和独立证据为准。"
     },
     "docs/architecture/CONTRACTS.md": {
       "features": [
         "QUALITY-PROFILE",
-        "ACRA-C-ISOLATED-REVIEW"
+        "ACRA-C-ISOLATED-REVIEW",
+        "ENRICH-EXTRACT",
+        "ENRICH-FIELD-REVIEW",
+        "COLLECT-STANDING-DELEGATION"
       ],
-      "signature": "663dc939f8036d3aa87afa7b4ea53971fa565b1ee24b46fcd46985c48ee38426",
-      "note": "历史需求/实施/验收参考索引；不是当前通过或新授权凭证。以真实源码和独立证据为准。"
+      "signature": "219d57c90a5fbc9047021dac6298d0048d296832ee5a8841cf42d001110a7a6d",
+      "note": "历史需求/实施/验收参考索引；不是当前通过或新授权凭证。以真实源码和独立证据为准。 离线解析、企业归属、缓存与常设边界。"
     },
     "docs/architecture/DATA_GOVERNANCE.md": {
       "features": [
         "DATA-RETENTION",
         "SOURCE-COMMERCIAL",
-        "ACRA-C-ISOLATED-REVIEW"
+        "ACRA-C-ISOLATED-REVIEW",
+        "QUALITY-PROFILE",
+        "SOURCE-CATALOG",
+        "LEAD-FORMAL-ADMISSION"
       ],
-      "signature": "525435dd89197da1b8777a18388ca0e1a0edb07c15b91838682c2ea190791712",
-      "note": "历史需求/实施/验收参考索引；不是当前通过或新授权凭证。以真实源码和独立证据为准。"
+      "signature": "2fad22c7fb487357ff0481a886a8534f22d45f2c76e80500ae42752dfd0c24d5",
+      "note": "历史需求/实施/验收参考索引；不是当前通过或新授权凭证。以真实源码和独立证据为准。 LEAD-QUALITY-GOVERNANCE-01 同步治理及选型口径，历史业务或生产验收状态保持原证据。"
     },
     "docs/architecture/README.md": {
       "features": [
@@ -7254,10 +7502,13 @@
         "COLLECT-STANDING-DELEGATION",
         "SOURCE-ACRA-CSV",
         "WORKSPACE-DEVELOPMENT",
-        "GOVERNANCE-SINGLE-OWNER"
+        "GOVERNANCE-SINGLE-OWNER",
+        "SOURCE-CATALOG",
+        "LEAD-FORMAL-ADMISSION",
+        "WORKER-BUDGET"
       ],
-      "signature": "c2df7c9f040972f442de4d806bd9ed80e9eae1c6d7dc384ce0bfaa98e7981cde",
-      "note": "公开产品说明。功能状态按实际记录维护，开发说明仍在现行开发文档。"
+      "signature": "0fa828577c5124a95ca10588f7565e20aaa6abbc04a217f88ee6435d6bc27c86",
+      "note": "公开产品说明。功能状态按实际记录维护，开发说明仍在现行开发文档。 采集日常使用入口和验收限制。"
     },
     "docs/development/WINDOWS_DEVELOPMENT_POLICY.md": {
       "features": [
@@ -7315,7 +7566,7 @@
         "WORKER-EMERGENCY-STOP",
         "COLLECT-STANDING-DELEGATION"
       ],
-      "signature": "dea8c457420cfd9481687ed03d192e42eceffc1f3b85a2f11c11b6fa4c519180",
+      "signature": "608873fea6d317613c91c1ad28abd8fe545077afb96854d7cbed089ac63ac719",
       "note": "D18 current offline implementation/native scope and future permissions separately recorded; historical D15/D17 request and Accepted ADR bodies unchanged."
     },
     "docs/d22/GOVERNANCE_POLICY.md": {
@@ -7335,12 +7586,12 @@
       "note": "D22经确认制度、实施边界及真实计数；技术/原生/业务/生产状态分别记录。"
     },
     "docs/acceptance/README.md": {
-      "signature": "834d23b8d72ff024204a2d22de350d76939df9c19dc9bc0c8b18fb6254e27c17",
+      "signature": "a25c9d184430dcf359b9e24ae758235ddca8032226da409efe238419fa9dd8e7",
       "features": [
         "WORKSPACE-DEVELOPMENT",
         "COVERAGE-GOVERNANCE"
       ],
-      "note": "DOC-ARCHIVE-01活动文档仅新增分类入口与长期规范；历史报告原件、业务和授权不变。"
+      "note": "DOC-ARCHIVE-01活动文档仅新增分类入口与长期规范；历史报告原件、业务和授权不变。 阶段分类、唯一正文及归档规则。"
     },
     "docs/oss/evidence/oss_01_2_r1/licenses/numpy/numpy/random/LICENSE.md": {
       "signature": "b4bc2f4fa1c95778f1ed3dd8f14706bece399475b978f9f34b5d3cd72521b48a",
@@ -8751,11 +9002,14 @@
       "note": "DOC-ARCHIVE-01逐份审阅的历史归档副本；原件SHA匹配历史清单，仅适配登记URL；沿用原文功能映射，不改变任何业务实现、原生验收或授权状态。原件：docs/d26/D26_BASELINE_AUDIT.md"
     },
     "docs/acceptance/INDEX.md": {
-      "signature": "d4fb44400dabc81e6e9442fa842575ed7a32dcc0e15219b975e7bd9faf2d78dc",
+      "signature": "b3552e20298cef3cf545eff7738a8a82d2f36b9eaf1b8e0076013d0243230e14",
       "features": [
-        "COVERAGE-GOVERNANCE"
+        "COVERAGE-GOVERNANCE",
+        "SOURCE-CATALOG",
+        "LEAD-FORMAL-ADMISSION",
+        "COLLECT-MANUAL-TARGET"
       ],
-      "note": "DOC-ARCHIVE-01中央归档索引／验收；不是业务实现或来源准入证据。"
+      "note": "DOC-ARCHIVE-01中央归档索引／验收；不是业务实现或来源准入证据。 线索全面验收唯一正文索引。"
     },
     "docs/acceptance/platform/DOC-ARCHIVE-01_ACCEPTANCE_REPORT.md": {
       "signature": "9d77adacb33e9eabc850062169c606b10e79c461f919cecfe3537faa204da2cc",
@@ -9755,7 +10009,7 @@
       "note": "DOC-ARCHIVE-01经报告角色审查迁移任务资料；原始内容仅链接适配。原逻辑路径：docs/architecture/AUDIT.md"
     },
     "docs/acceptance/platform/architecture/EVOLUTION_PLAN.md": {
-      "signature": "d3b5b07aabb10d3682cd9813e3a44c2bc2fa4e652bc259c621b3a6a6395cf339",
+      "signature": "1b890e72ba5e8ac5ae329b1505c965bf2d021aedad8c98510b632960e39ef981",
       "features": [
         "MASTER-ENTITY",
         "SOURCE-CN",
@@ -9764,9 +10018,11 @@
         "DATA-EVOLUTION",
         "WORKER-AUTHORITY",
         "WORKER-RUNTIME",
-        "WORKER-EMERGENCY-STOP"
+        "WORKER-EMERGENCY-STOP",
+        "QUALITY-PROFILE",
+        "SOURCE-COMMERCIAL"
       ],
-      "note": "DOC-ARCHIVE-01经报告角色审查迁移任务资料；原始内容仅链接适配。原逻辑路径：docs/architecture/EVOLUTION_PLAN.md"
+      "note": "DOC-ARCHIVE-01经报告角色审查迁移任务资料；原始内容仅链接适配。原逻辑路径：docs/architecture/EVOLUTION_PLAN.md LEAD-QUALITY-GOVERNANCE-01 同步治理及选型口径，历史业务或生产验收状态保持原证据。"
     },
     "docs/acceptance/platform/architecture/VALIDATION.md": {
       "signature": "3396317dfc2602e47c60ba63f0b0b2e7beee92947c87a8e282c5e99755d99979",
@@ -10421,12 +10677,14 @@
       "note": "当前策略与规划文档；不是组件接管、原生/生产验收或真实授权。历史商业分发BLOCKED原文保留。"
     },
     "docs/acceptance/oss/OSS_OPEN_SOURCE_REUSE_POLICY.md": {
-      "signature": "b7bc702ce5ea2c60e652536488c64c65b8a302d746986b6775d48565722dbd2f",
+      "signature": "708695fba4eb740565d01a18a5a0004f9345d7256bfc54f3529aa909519526d5",
       "features": [
         "SOURCE-OVERTURE",
-        "WORKSPACE-DEVELOPMENT"
+        "WORKSPACE-DEVELOPMENT",
+        "QUALITY-PROFILE",
+        "SOURCE-COMMERCIAL"
       ],
-      "note": "当前策略与规划文档；不是组件接管、原生/生产验收或真实授权。历史商业分发BLOCKED原文保留。"
+      "note": "当前策略与规划文档；不是组件接管、原生/生产验收或真实授权。历史商业分发BLOCKED原文保留。 LEAD-QUALITY-GOVERNANCE-01 同步治理及选型口径，历史业务或生产验收状态保持原证据。"
     },
     "docs/acceptance/oss/OSS-01_IMPLEMENTATION_PLAN.md": {
       "signature": "c21a9560cfbf3b56cafd21fa40e9961bc7f2b2a8c4d6c1223fe49e7cbd7c8cba",
@@ -10614,11 +10872,14 @@
       "note": "D22-05 original CONDITIONAL retrospectively archived from actual conversation tool outputs; no fresh native/business acceptance, deployment, identity or rebind"
     },
     "VERDANTROCK_PROJECT_MASTER_PLAN.md": {
-      "signature": "2e5b18f937db492da6722302af0ab4d61423ed678d5d4d0aa030604018e472cd",
+      "signature": "5ccdb14455874e5112409d4abb2c8c29d884122da89462deda388f4b3c930491",
       "features": [
-        "COVERAGE-GOVERNANCE"
+        "COVERAGE-GOVERNANCE",
+        "QUALITY-PROFILE",
+        "SOURCE-COMMERCIAL",
+        "ENRICH-FIELD-REVIEW"
       ],
-      "note": "现用项目治理基线，汇总既有产品与验收证据。"
+      "note": "现用项目治理基线，汇总既有产品与验收证据。 LEAD-QUALITY-GOVERNANCE-01 同步治理及选型口径，历史业务或生产验收状态保持原证据。 阶段验收与企业字段规则。"
     },
     "docs/acceptance/platform/M0_PROJECT_BASELINE_INTEGRATION_REPORT.md": {
       "signature": "9d8bb1cc0b53d223ff83d25feda28e7173a2643c20ff0a787e4f66b4db28c6ab",
@@ -11125,10 +11386,14 @@
     },
     "docs/HANDOVER.md": {
       "features": [
-        "COVERAGE-GOVERNANCE"
+        "COVERAGE-GOVERNANCE",
+        "SOURCE-CATALOG",
+        "LEAD-FORMAL-ADMISSION",
+        "COLLECT-MANUAL-TARGET",
+        "WORKER-RUNTIME"
       ],
-      "signature": "46386b3a274d485f8fbc9ffcc260e17b1412ee352a42f1f089b59ed76466fa3b",
-      "note": "Current cross-account checkpoint and recovery references. Independent acceptance remains in the formal report."
+      "signature": "d6beafa00872ca6daf1a4e920d1fc09d2f6f136ed39469da87d84130fa52eb80",
+      "note": "Current cross-account checkpoint and recovery references. Independent acceptance remains in the formal report. r28 交接及未决执行保护。"
     },
     "docs/acceptance/oss/OSS-01.5.6-LIVE_ACCEPTANCE_REPORT.md": {
       "features": [
@@ -11209,6 +11474,262 @@
       ],
       "note": "路线裁决及开源复用补充，仅评估；源码许可、数据权利及执行授权分开，无产品状态提升。",
       "signature": "57bff11ef7b1777b9e978edfe35c0f1c7298135d2ec8fa599375a34417f36a21"
+    },
+    "docs/acceptance/oss/OSS-P0-01_ACCEPTANCE_REPORT.md": {
+      "features": [
+        "ENRICH-EXTRACT",
+        "QUALITY-DEDUPE",
+        "SOURCE-OVERTURE"
+      ],
+      "note": "候选技术报告。仅现有 HTML 基线和 DuckDB 1.5.6 合成对照；两目标版本 BLOCKED。",
+      "signature": "07bf634fc3a4ec1c7c39b02956f78a9b0613f1d986ee94381f568fbb46c13051"
+    },
+    "docs/acceptance/oss/OSS-P0-02_ACCEPTANCE_REPORT.md": {
+      "features": [
+        "ENRICH-EXTRACT",
+        "QUALITY-DEDUPE",
+        "SOURCE-OVERTURE"
+      ],
+      "note": "目标版本隔离候选证据；DuckDB 合成复验 PASS，Trafilatura 原生风险阻塞整合；无正式功能验收提升。",
+      "signature": "9bf1117937509f01771736c122434407b4dcf2011b0cf97844508fe6da8937c9"
+    },
+    "docs/acceptance/oss/OSS-P0-03_ACCEPTANCE_REPORT.md": {
+      "features": [
+        "SOURCE-OVERTURE",
+        "QUALITY-DEDUPE"
+      ],
+      "signature": "a40a210907ea6a693101f706782b2101ad99dece58aa90767cbb122b40b755c9",
+      "note": "区域合成隔离整合与历史对账；50 万区域整合门槛未验，无生产接入或业务验收提升。"
+    },
+    "docs/acceptance/lead-collection/LEAD-QUALITY-GOVERNANCE-01_ACCEPTANCE_REPORT.md": {
+      "features": [
+        "QUALITY-PROFILE",
+        "SOURCE-COMMERCIAL",
+        "COVERAGE-GOVERNANCE"
+      ],
+      "signature": "556abaa740be51e299fdf053b07b25ece34717f6821bfc12f2d741d8e31028e1",
+      "note": "正式治理决议及文档一致性验收。无实际来源启用、功能实现或产品状态提升。"
+    },
+    "docs/acceptance/lead-collection/LEAD-SOURCE-STRATEGY-01_ACCEPTANCE_REPORT.md": {
+      "features": [
+        "QUALITY-PROFILE",
+        "SOURCE-COMMERCIAL",
+        "SOURCE-CN",
+        "SOURCE-CATALOG",
+        "SOURCE-COMPARE",
+        "SOURCE-ACRA",
+        "SOURCE-OSM",
+        "SOURCE-OVERTURE",
+        "SOURCE-GOOGLE",
+        "COVERAGE-GOVERNANCE"
+      ],
+      "signature": "e745b0aa64e37ea0c8be7b05c26447d7b7fc09ac20d55bd2b203a0a718581c62",
+      "note": "全球国家与数据源审计，价格与合同分列，未来真实质量 NOT RUN。以研究与设计追溯登记，保留功能明细原主验收证据，既有状态和权限不升级。"
+    },
+    "docs/acceptance/lead-collection/SG-SAC-RMC-EVIDENCE-01_ACCEPTANCE_REPORT.md": {
+      "features": [
+        "SOURCE-CATALOG",
+        "SOURCE-COMPARE",
+        "SOURCE-ACRA",
+        "LEAD-EVIDENCE",
+        "LEAD-FUSION",
+        "QUALITY-PROFILE",
+        "COVERAGE-GOVERNANCE"
+      ],
+      "signature": "19f4550525ecd00e0ae85965c451f118d8bb20cd373dff171320bb482d15b298",
+      "note": "公开认证证据结构、许可与未来试验研究；现有业务验收依据、授权及状态不变，站点实测 NOT RUN。"
+    },
+    "docs/acceptance/lead-collection/LEAD-ZERO-COST-STRATEGY-01_ACCEPTANCE_REPORT.md": {
+      "features": [
+        "SOURCE-CATALOG",
+        "SOURCE-COMPARE",
+        "QUALITY-PROFILE",
+        "SOURCE-COMMERCIAL",
+        "LEAD-EVIDENCE",
+        "ENRICH-EXTRACT",
+        "COVERAGE-GOVERNANCE"
+      ],
+      "signature": "94e626b9e6d5ea58d0e3768b1d5a0f30f3a0854c81715be83e3538c9a0fe45ce",
+      "note": "正式落地零采购成本优先与 SG-ZERO-COST-SOURCE-01 预案；源许可、实际样本质量及费用综合按原治理。真实试验、启用与写入未授权。 仅作需求追溯，不替换原验收依据。"
+    },
+    "docs/acceptance/oss/OSS-P0-03-ZCF-01_ACCEPTANCE_REPORT.md": {
+      "features": [
+        "SOURCE-OVERTURE",
+        "QUALITY-DEDUPE",
+        "SOURCE-COMPARE"
+      ],
+      "signature": "8e2a4430863bdf536ba90a2d3e8c6c10e9274c9490737297c76bdd83829982e4",
+      "note": "现行 Locator 10,000 行合成边界补测。保持旧 PyArrow、生产依赖和原正式验收。无真实输入及生产采用证据。 仅作需求追溯，不替换原验收依据。"
+    },
+    "docs/acceptance/lead-collection/SG-ZERO-COST-SOURCE-02_ACCEPTANCE_REPORT.md": {
+      "features": [
+        "SOURCE-CATALOG",
+        "SOURCE-COMPARE",
+        "SOURCE-ACRA-CSV",
+        "SOURCE-OSM-LOCAL",
+        "SOURCE-OVERTURE",
+        "LEAD-FUSION",
+        "LEAD-EVIDENCE",
+        "COVERAGE-GOVERNANCE"
+      ],
+      "signature": "21593ba07b260907952a00f14631cb64915ec6ccf1859a095433ec0bef08bba9",
+      "note": "审计新加坡免费来源与现有模块，合成验证 BCA 四列和 GeBIZ 七列，复用已有权利、身份与证据控制；未授权真实数据、启用或新业务接线。 仅作需求追溯，原验收状态不变。"
+    },
+    "docs/acceptance/lead-collection/LEAD-INTELLIGENCE-STRATEGY-01_ACCEPTANCE_REPORT.md": {
+      "features": [
+        "SOURCE-CATALOG",
+        "SOURCE-COMPARE",
+        "SOURCE-COMMERCIAL",
+        "QUALITY-PROFILE",
+        "LEAD-FUSION",
+        "LEAD-EVIDENCE",
+        "ENRICH-EXTRACT",
+        "COVERAGE-GOVERNANCE"
+      ],
+      "signature": "e786b49f200e9a29afcf124bac06adad8ef3b51b55c7fc92aa2b70d4878a6f93",
+      "note": "线索质量及企业信息完整度优先，采用成熟开源减少自研，落实 Zero-Cost-First 和增量开发。使用既有质量档案及证据门禁，未授权真实采集或提升功能状态。 仅作需求追溯。"
+    },
+    "docs/acceptance/lead-collection/LEAD-INTELLIGENCE-RESEARCH-02_ACCEPTANCE_REPORT.md": {
+      "features": [
+        "ENRICH-DISCOVER",
+        "ENRICH-PERMIT",
+        "ENRICH-EXTRACT",
+        "ENRICH-FIELD-REVIEW",
+        "LEAD-EVIDENCE",
+        "LEAD-FUSION",
+        "SOURCE-COMPARE",
+        "QUALITY-PROFILE"
+      ],
+      "signature": "8f57ee912af929f4d6363aef0bd283f04ce833ec231d00a838bdecb90f64cd97",
+      "note": "定向审计企业信息补全与同页多主体归属，冻结获权单页后比较既有流程与一个 OSS；BA 输入/授权阻塞，三项指标未执行，合成证据和历史盲测独立。 仅作需求追溯。"
+    },
+    "docs/acceptance/lead-collection/LEAD-ENTITY-ATTRIBUTION-01_ACCEPTANCE_REPORT.md": {
+      "features": [
+        "ENRICH-EXTRACT",
+        "ENRICH-FIELD-REVIEW",
+        "LEAD-EVIDENCE",
+        "LEAD-FUSION"
+      ],
+      "signature": "e9b1108ed3987c665c6afce2451bd6ad866ae814fd3f37df08c38c86ca9cf2b8",
+      "note": "同页主体归属正式离线验收和需求追溯；不改变已有业务、权限和正式运行状态。"
+    },
+    "docs/acceptance/platform/GIT-PARALLEL-DEV-PREPARATION_ACCEPTANCE_REPORT.md": {
+      "features": [
+        "COVERAGE-GOVERNANCE"
+      ],
+      "signature": "1f103dbac1364f5430836b5d601f261f26a4cd2652d89b19e2b1e7a4a99e3a43",
+      "note": "版本治理准备验收及迁移计划，非业务验收、部署或分支迁移证据。"
+    },
+    "docs/acceptance/platform/GIT-PARALLEL-DEV-MIGRATION_ACCEPTANCE_REPORT.md": {
+      "features": [
+        "COVERAGE-GOVERNANCE"
+      ],
+      "signature": "54301aa2205bb4bae92b7f66e7ac6c0d40cae4fe4f9e26c84630237bc92bf287",
+      "note": "实际双工作树迁移记录；范围仅限 Git 环境与 GitHub Desktop。"
+    },
+    "docs/acceptance/lead-collection/SG-ZERO-COST-SOURCE-01_PREPARATION_REPORT.md": {
+      "features": [
+        "SOURCE-ACRA",
+        "SOURCE-OSM-LOCAL",
+        "SOURCE-OVERTURE",
+        "SOURCE-COMPARE",
+        "LEAD-EVIDENCE",
+        "QUALITY-PROFILE"
+      ],
+      "signature": "6758187bbcb2f9269b79e85488690158e7631d164c8ff7329cdaa7732a6d60ce",
+      "note": "试点准备、单人审核方法及有限接收权利核验；实际收件 BLOCKED，真实质量和业务接线状态不变。"
+    },
+    "docs/acceptance/lead-collection/SG-ZERO-COST-SOURCE-01-SINGLE-OWNER_ACCEPTANCE_REPORT.md": {
+      "features": [
+        "SOURCE-ACRA",
+        "SOURCE-OSM-LOCAL",
+        "SOURCE-OVERTURE",
+        "SOURCE-COMPARE",
+        "LEAD-EVIDENCE",
+        "QUALITY-PROFILE"
+      ],
+      "signature": "e9d09b63f8526c93abe050132d815ee9454b3b83d38c5df121ae2d1244274d23",
+      "note": "同一 SG 试点的审核治理修订；原试点名单、质量指标、来源门禁和真实状态不变。"
+    },
+    "docs/acceptance/lead-collection/SG-BCA-BULK-CONTACT-01_ACCEPTANCE_REPORT.md": {
+      "features": [
+        "SOURCE-CATALOG",
+        "WORKER-RUNTIME"
+      ],
+      "signature": "98554c020eaafdff67d1bead9e9a0a41ef46e5d52b40f0cbb69f379985ac248c",
+      "note": "CR10B 十家真实样本，单次签发及脱敏回执。"
+    },
+    "docs/acceptance/lead-collection/SG-BCA-BULK-LEAD-02_ACCEPTANCE_REPORT.md": {
+      "features": [
+        "SOURCE-CATALOG",
+        "LEAD-FORMAL-ADMISSION"
+      ],
+      "note": "新加坡 BCA 产品范围及验收",
+      "signature": "cddda12bd78bea5968618e3b4f655dca2788ded3cf1ff42df2a9e6e6ba30fdab"
+    },
+    "docs/acceptance/lead-collection/SG-LEAD-ONECLICK-01_ACCEPTANCE_REPORT.md": {
+      "features": [
+        "COLLECT-MANUAL-TARGET"
+      ],
+      "note": "BCA 定向任务、核验和补证。",
+      "signature": "c5c812022e8e46a3e2e87a4710f2b822d3117089bf7d74c5111171221cd12c84"
+    },
+    "docs/acceptance/lead-collection/SG-LEAD-SCALE-01_ACCEPTANCE_REPORT.md": {
+      "features": [
+        "COLLECT-MANUAL-TARGET"
+      ],
+      "note": "新加坡定向 BCA 规模采集、复用和权限边界。",
+      "signature": "18204574d71815970cab6fced5429d4bcdb0e32ae75bc0cb51c7d4aae978321c"
+    },
+    "docs/acceptance/lead-collection/SG-LEAD-MULTISOURCE-CLOSURE-02_ACCEPTANCE_REPORT.md": {
+      "features": [
+        "SOURCE-CATALOG",
+        "LEAD-FORMAL-ADMISSION"
+      ],
+      "note": "BCA 关键词与原企业补证",
+      "signature": "9b0a56cbb9aa12eee07b40ba84579a4ad9bb79968a2c66c40a76098d3a573a15"
+    },
+    "docs/acceptance/lead-collection/SG-LEAD-FINAL-ACCEPTANCE-01_ACCEPTANCE_REPORT.md": {
+      "features": [
+        "COLLECT-MANUAL-TARGET",
+        "WORKER-RUN-PAUSE",
+        "WORKER-LOGS",
+        "WORKER-BUDGET",
+        "WORKER-HISTORY",
+        "WORKER-PLANS",
+        "LEAD-LIST",
+        "LEAD-DETAIL",
+        "LEAD-FOLLOWUP",
+        "LEAD-FORMAL-ADMISSION",
+        "LEAD-FUSION",
+        "MAP-QUERY",
+        "MAP-DISPLAY",
+        "QUALITY-DEDUPE",
+        "HOME-SUMMARY",
+        "SETTINGS-GLOBAL",
+        "SOURCE-USAGE",
+        "COLLECT-JOINT-SCHEDULE",
+        "CONFIG-BATCH",
+        "LEAD-EVIDENCE",
+        "LEAD-REVIEW-READ",
+        "LEAD-ADVANCED-FILTER",
+        "LEAD-GLOBAL-REVIEWS",
+        "RELATION-DETAIL",
+        "WORKER-CHECKPOINT",
+        "WORKER-HEALTH",
+        "WORKER-RUNTIME",
+        "WORKER-CANCEL",
+        "WORKER-RESUME",
+        "CONFIG-EXECUTION_POLICY",
+        "SOURCE-CATALOG",
+        "SOURCE-DIAGNOSTICS",
+        "ENRICH-FIELD-REVIEW",
+        "DATA-RETENTION",
+        "ACRA-C-ISOLATED-REVIEW",
+        "CRM-LEAD-LINK"
+      ],
+      "signature": "d28b87153df21ff3f35103bcdf5a08624b2725e9febac8aa07f2c65900b451dd",
+      "note": "r26 局部原生实测，操作及限制见 SG-LEAD-FINAL-ACCEPTANCE-01_ACCEPTANCE_REPORT.md r28 界面、接口与业务证据分开登记。"
     }
   },
   "symbols": {
@@ -11389,42 +11910,42 @@
       },
       {
         "name": "link",
-        "line": 281,
+        "line": 287,
         "kind": "FunctionDef"
       },
       {
         "name": "active_lead_customer",
-        "line": 322,
+        "line": 329,
         "kind": "FunctionDef"
       },
       {
         "name": "links",
-        "line": 334,
+        "line": 341,
         "kind": "FunctionDef"
       },
       {
         "name": "unlink",
-        "line": 350,
+        "line": 357,
         "kind": "FunctionDef"
       },
       {
         "name": "create_export",
-        "line": 371,
+        "line": 378,
         "kind": "FunctionDef"
       },
       {
         "name": "exports",
-        "line": 395,
+        "line": 402,
         "kind": "FunctionDef"
       },
       {
         "name": "get_export",
-        "line": 401,
+        "line": 408,
         "kind": "FunctionDef"
       },
       {
         "name": "download_export",
-        "line": 405,
+        "line": 412,
         "kind": "FunctionDef"
       },
       {
@@ -11444,22 +11965,22 @@
       },
       {
         "name": "work",
-        "line": 283,
+        "line": 289,
         "kind": "FunctionDef"
       },
       {
         "name": "work",
-        "line": 352,
+        "line": 359,
         "kind": "FunctionDef"
       },
       {
         "name": "work",
-        "line": 373,
+        "line": 380,
         "kind": "FunctionDef"
       },
       {
         "name": "cell",
-        "line": 384,
+        "line": 391,
         "kind": "FunctionDef"
       }
     ],
@@ -11693,173 +12214,178 @@
         "kind": "FunctionDef"
       },
       {
-        "name": "page",
+        "name": "visible_relations",
         "line": 362,
         "kind": "FunctionDef"
       },
       {
+        "name": "page",
+        "line": 382,
+        "kind": "FunctionDef"
+      },
+      {
         "name": "scoped_worker_rows",
-        "line": 366,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "health",
-        "line": 380,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "docs",
         "line": 386,
         "kind": "FunctionDef"
       },
       {
+        "name": "health",
+        "line": 400,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "docs",
+        "line": 406,
+        "kind": "FunctionDef"
+      },
+      {
         "name": "session",
-        "line": 390,
+        "line": 410,
         "kind": "FunctionDef"
       },
       {
         "name": "leads",
-        "line": 394,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "lead_detail",
-        "line": 409,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "lead_evidence",
         "line": 414,
         "kind": "FunctionDef"
       },
       {
-        "name": "map_place",
-        "line": 423,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "places",
+        "name": "lead_detail",
         "line": 429,
         "kind": "FunctionDef"
       },
       {
+        "name": "lead_evidence",
+        "line": 434,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "map_place",
+        "line": 443,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "places",
+        "line": 449,
+        "kind": "FunctionDef"
+      },
+      {
         "name": "linked_places",
-        "line": 461,
+        "line": 481,
         "kind": "FunctionDef"
       },
       {
         "name": "reviews",
-        "line": 471,
+        "line": 491,
         "kind": "FunctionDef"
       },
       {
         "name": "registration_history",
-        "line": 492,
+        "line": 512,
         "kind": "FunctionDef"
       },
       {
         "name": "relations",
-        "line": 497,
+        "line": 517,
         "kind": "FunctionDef"
       },
       {
         "name": "relationship_detail",
-        "line": 506,
+        "line": 523,
         "kind": "FunctionDef"
       },
       {
         "name": "relationship_history",
-        "line": 511,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "suggestions",
-        "line": 516,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "registration_capabilities",
         "line": 528,
         "kind": "FunctionDef"
       },
       {
+        "name": "suggestions",
+        "line": 533,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "registration_capabilities",
+        "line": 545,
+        "kind": "FunctionDef"
+      },
+      {
         "name": "registration_operation",
-        "line": 536,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "registration_review",
-        "line": 541,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "relationship_review",
         "line": 553,
         "kind": "FunctionDef"
       },
       {
-        "name": "plans",
-        "line": 561,
+        "name": "registration_review",
+        "line": 558,
         "kind": "FunctionDef"
       },
       {
-        "name": "plan_detail",
-        "line": 566,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "worker_command",
+        "name": "relationship_review",
         "line": 570,
         "kind": "FunctionDef"
       },
       {
+        "name": "plans",
+        "line": 578,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "plan_detail",
+        "line": 583,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "worker_command",
+        "line": 587,
+        "kind": "FunctionDef"
+      },
+      {
         "name": "create_plan",
-        "line": 590,
+        "line": 607,
         "kind": "FunctionDef"
       },
       {
         "name": "update_plan",
-        "line": 596,
+        "line": 613,
         "kind": "FunctionDef"
       },
       {
         "name": "plan_action",
-        "line": 602,
+        "line": 619,
         "kind": "FunctionDef"
       },
       {
         "name": "run_detail",
-        "line": 616,
+        "line": 633,
         "kind": "FunctionDef"
       },
       {
         "name": "run_action",
-        "line": 620,
+        "line": 637,
         "kind": "FunctionDef"
       },
       {
         "name": "history",
-        "line": 631,
+        "line": 648,
         "kind": "FunctionDef"
       },
       {
         "name": "logs",
-        "line": 638,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "budget",
         "line": 655,
         "kind": "FunctionDef"
       },
       {
+        "name": "budget",
+        "line": 675,
+        "kind": "FunctionDef"
+      },
+      {
         "name": "authorization",
-        "line": 669,
+        "line": 689,
         "kind": "FunctionDef"
       },
       {
         "name": "documented_openapi",
-        "line": 732,
+        "line": 752,
         "kind": "FunctionDef"
       },
       {
@@ -11869,22 +12395,22 @@
       },
       {
         "name": "endpoint",
-        "line": 603,
+        "line": 620,
         "kind": "FunctionDef"
       },
       {
         "name": "endpoint",
-        "line": 621,
+        "line": 638,
         "kind": "FunctionDef"
       },
       {
         "name": "within",
-        "line": 451,
+        "line": 471,
         "kind": "FunctionDef"
       },
       {
         "name": "lead_projection",
-        "line": 722,
+        "line": 742,
         "kind": "FunctionDef"
       }
     ],
@@ -12221,22 +12747,22 @@
     "src/verdantrock_leads/api/desktop_governance_routes.py": [
       {
         "name": "install",
-        "line": 98,
+        "line": 105,
         "kind": "FunctionDef"
       },
       {
         "name": "owner_status",
-        "line": 103,
+        "line": 110,
         "kind": "FunctionDef"
       },
       {
         "name": "budget",
-        "line": 116,
+        "line": 123,
         "kind": "FunctionDef"
       },
       {
         "name": "run_evidence",
-        "line": 131,
+        "line": 139,
         "kind": "FunctionDef"
       }
     ],
@@ -12419,219 +12945,219 @@
     "src/verdantrock_leads/api/formal_lead_routes.py": [
       {
         "name": "FormalAdmissionCommand",
-        "line": 17,
+        "line": 19,
         "kind": "ClassDef"
       },
       {
         "name": "install",
-        "line": 21,
+        "line": 23,
         "kind": "FunctionDef"
       },
       {
         "name": "binding",
-        "line": 26,
+        "line": 28,
         "kind": "FunctionDef"
       },
       {
         "name": "versioned",
-        "line": 31,
+        "line": 33,
         "kind": "FunctionDef"
       },
       {
         "name": "committed",
-        "line": 36,
+        "line": 38,
         "kind": "FunctionDef"
       },
       {
         "name": "run_batch",
-        "line": 43,
+        "line": 45,
         "kind": "FunctionDef"
       },
       {
         "name": "formal_leads",
-        "line": 54,
+        "line": 56,
         "kind": "FunctionDef"
       },
       {
         "name": "destination_status",
-        "line": 62,
+        "line": 64,
         "kind": "FunctionDef"
       },
       {
         "name": "formal_batch_admission_preview",
-        "line": 68,
+        "line": 70,
         "kind": "FunctionDef"
       },
       {
         "name": "formal_batch_admit",
-        "line": 73,
+        "line": 75,
         "kind": "FunctionDef"
       },
       {
         "name": "formal_batch_admission_operation",
-        "line": 81,
+        "line": 83,
         "kind": "FunctionDef"
       },
       {
         "name": "formal_admission_operation",
-        "line": 85,
+        "line": 87,
         "kind": "FunctionDef"
       },
       {
         "name": "formal_followup_operation",
-        "line": 89,
+        "line": 91,
         "kind": "FunctionDef"
       },
       {
         "name": "formal_followups",
-        "line": 93,
+        "line": 95,
         "kind": "FunctionDef"
       },
       {
         "name": "formal_follow_up",
-        "line": 100,
+        "line": 102,
         "kind": "FunctionDef"
       },
       {
         "name": "formal_admission_preview",
-        "line": 112,
+        "line": 114,
         "kind": "FunctionDef"
       },
       {
         "name": "formal_lead",
-        "line": 117,
+        "line": 154,
         "kind": "FunctionDef"
       },
       {
         "name": "formal_admit",
-        "line": 122,
+        "line": 159,
         "kind": "FunctionDef"
       }
     ],
     "src/verdantrock_leads/api/fusion_routes.py": [
       {
         "name": "FusionRelationshipCommand",
-        "line": 25,
+        "line": 28,
         "kind": "ClassDef"
       },
       {
         "name": "candidate_observations",
-        "line": 40,
+        "line": 43,
         "kind": "FunctionDef"
       },
       {
         "name": "map_observations",
-        "line": 62,
+        "line": 70,
         "kind": "FunctionDef"
       },
       {
         "name": "install",
-        "line": 81,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "reviewed_reference",
-        "line": 31,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "service",
-        "line": 86,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "perform",
-        "line": 96,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "relationship_service",
-        "line": 107,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "relationship_sources",
-        "line": 114,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "relationship_result",
-        "line": 121,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "relationship_preview",
-        "line": 132,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "relationship_review",
-        "line": 138,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "relationship_operation",
-        "line": 147,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "fusion_list",
-        "line": 153,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "require_scoring",
-        "line": 167,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "scoring_read",
-        "line": 173,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "scoring_save",
-        "line": 177,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "scoring_operation",
-        "line": 184,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "scoring_recompute",
-        "line": 188,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "scoring_recompute_operation",
-        "line": 197,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "scoring_history",
-        "line": 201,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "fusion_detail",
-        "line": 205,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "fusion_no_cache",
-        "line": 218,
-        "kind": "AsyncFunctionDef"
-      },
-      {
-        "name": "registry",
         "line": 89,
         "kind": "FunctionDef"
       },
       {
-        "name": "detail",
+        "name": "reviewed_reference",
+        "line": 34,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "service",
+        "line": 95,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "perform",
+        "line": 105,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "relationship_service",
+        "line": 116,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "relationship_sources",
+        "line": 123,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "relationship_result",
+        "line": 130,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "relationship_preview",
+        "line": 141,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "relationship_review",
+        "line": 147,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "relationship_operation",
+        "line": 156,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "fusion_list",
+        "line": 162,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "require_scoring",
+        "line": 176,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "scoring_read",
+        "line": 182,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "scoring_save",
+        "line": 186,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "scoring_operation",
+        "line": 193,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "scoring_recompute",
+        "line": 197,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "scoring_recompute_operation",
         "line": 206,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "scoring_history",
+        "line": 210,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "fusion_detail",
+        "line": 214,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "fusion_no_cache",
+        "line": 227,
+        "kind": "AsyncFunctionDef"
+      },
+      {
+        "name": "registry",
+        "line": 98,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "detail",
+        "line": 215,
         "kind": "FunctionDef"
       }
     ],
@@ -12648,217 +13174,217 @@
       },
       {
         "name": "result",
-        "line": 29,
+        "line": 30,
         "kind": "FunctionDef"
       },
       {
         "name": "system_result",
-        "line": 33,
+        "line": 34,
         "kind": "FunctionDef"
       },
       {
         "name": "owned_request",
-        "line": 39,
+        "line": 40,
         "kind": "FunctionDef"
       },
       {
         "name": "login",
-        "line": 47,
+        "line": 48,
         "kind": "FunctionDef"
       },
       {
         "name": "callback",
-        "line": 53,
+        "line": 54,
         "kind": "FunctionDef"
       },
       {
         "name": "logout",
-        "line": 59,
+        "line": 60,
         "kind": "FunctionDef"
       },
       {
         "name": "revoke_sessions",
-        "line": 64,
+        "line": 65,
         "kind": "FunctionDef"
       },
       {
         "name": "me",
-        "line": 69,
+        "line": 70,
         "kind": "FunctionDef"
       },
       {
         "name": "profile",
-        "line": 74,
+        "line": 75,
         "kind": "FunctionDef"
       },
       {
         "name": "system_operation",
-        "line": 81,
+        "line": 82,
         "kind": "FunctionDef"
       },
       {
         "name": "employees",
-        "line": 85,
+        "line": 86,
         "kind": "FunctionDef"
       },
       {
         "name": "employee_create",
-        "line": 89,
+        "line": 90,
         "kind": "FunctionDef"
       },
       {
         "name": "employee_detail",
-        "line": 95,
+        "line": 96,
         "kind": "FunctionDef"
       },
       {
         "name": "employee_update",
-        "line": 101,
+        "line": 102,
         "kind": "FunctionDef"
       },
       {
         "name": "roles",
-        "line": 107,
+        "line": 108,
         "kind": "FunctionDef"
       },
       {
         "name": "employee_revoke",
-        "line": 112,
+        "line": 113,
         "kind": "FunctionDef"
       },
       {
         "name": "employee_history",
-        "line": 117,
+        "line": 118,
         "kind": "FunctionDef"
       },
       {
         "name": "config_schema",
-        "line": 123,
+        "line": 124,
         "kind": "FunctionDef"
       },
       {
         "name": "config_create",
-        "line": 128,
+        "line": 129,
         "kind": "FunctionDef"
       },
       {
         "name": "config_batch",
-        "line": 133,
+        "line": 134,
         "kind": "FunctionDef"
       },
       {
         "name": "configs",
-        "line": 138,
+        "line": 139,
         "kind": "FunctionDef"
       },
       {
         "name": "config_operation",
-        "line": 144,
+        "line": 145,
         "kind": "FunctionDef"
       },
       {
         "name": "config_detail",
-        "line": 148,
+        "line": 149,
         "kind": "FunctionDef"
       },
       {
         "name": "config_update",
-        "line": 154,
+        "line": 155,
         "kind": "FunctionDef"
       },
       {
         "name": "config_history",
-        "line": 159,
+        "line": 160,
         "kind": "FunctionDef"
       },
       {
         "name": "config_activation",
-        "line": 165,
+        "line": 166,
         "kind": "FunctionDef"
       },
       {
         "name": "approval_create",
-        "line": 182,
+        "line": 183,
         "kind": "FunctionDef"
       },
       {
         "name": "approvals",
-        "line": 187,
+        "line": 188,
         "kind": "FunctionDef"
       },
       {
         "name": "approval_detail",
-        "line": 195,
+        "line": 196,
         "kind": "FunctionDef"
       },
       {
         "name": "approval_decision",
-        "line": 199,
+        "line": 200,
         "kind": "FunctionDef"
       },
       {
         "name": "approval_history",
-        "line": 207,
+        "line": 208,
         "kind": "FunctionDef"
       },
       {
         "name": "effective_authorizations",
-        "line": 212,
+        "line": 213,
         "kind": "FunctionDef"
       },
       {
         "name": "export_create",
-        "line": 223,
+        "line": 224,
         "kind": "FunctionDef"
       },
       {
         "name": "exports",
-        "line": 228,
+        "line": 229,
         "kind": "FunctionDef"
       },
       {
         "name": "export_capabilities",
-        "line": 232,
+        "line": 233,
         "kind": "FunctionDef"
       },
       {
         "name": "export_history",
-        "line": 242,
+        "line": 243,
         "kind": "FunctionDef"
       },
       {
         "name": "export_operation",
-        "line": 246,
+        "line": 247,
         "kind": "FunctionDef"
       },
       {
         "name": "export_detail",
-        "line": 250,
+        "line": 251,
         "kind": "FunctionDef"
       },
       {
         "name": "export_audit",
-        "line": 254,
+        "line": 255,
         "kind": "FunctionDef"
       },
       {
         "name": "export_download",
-        "line": 259,
+        "line": 260,
         "kind": "FunctionDef"
       },
       {
         "name": "notifications",
-        "line": 267,
+        "line": 268,
         "kind": "FunctionDef"
       },
       {
         "name": "notification_read",
-        "line": 271,
+        "line": 272,
         "kind": "FunctionDef"
       },
       {
         "name": "audit",
-        "line": 278,
+        "line": 279,
         "kind": "FunctionDef"
       }
     ],
@@ -14443,22 +14969,22 @@
       },
       {
         "name": "detail",
-        "line": 555,
+        "line": 565,
         "kind": "FunctionDef"
       },
       {
         "name": "review",
-        "line": 582,
+        "line": 592,
         "kind": "FunctionDef"
       },
       {
         "name": "review_receipt",
-        "line": 623,
+        "line": 633,
         "kind": "FunctionDef"
       },
       {
         "name": "cleanup",
-        "line": 635,
+        "line": 645,
         "kind": "FunctionDef"
       },
       {
@@ -15408,6 +15934,28 @@
       }
     ],
     "src/verdantrock_leads/enrichment/__init__.py": [],
+    "src/verdantrock_leads/enrichment/attribution.py": [
+      {
+        "name": "Claim",
+        "line": 43,
+        "kind": "ClassDef"
+      },
+      {
+        "name": "Attribution",
+        "line": 56,
+        "kind": "ClassDef"
+      },
+      {
+        "name": "attribute_page",
+        "line": 204,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "add",
+        "line": 211,
+        "kind": "FunctionDef"
+      }
+    ],
     "src/verdantrock_leads/enrichment/cli.py": [
       {
         "name": "add_commands",
@@ -15439,18 +15987,43 @@
     ],
     "src/verdantrock_leads/enrichment/contacts.py": [
       {
+        "name": "ContactParse",
+        "line": 27,
+        "kind": "ClassDef"
+      },
+      {
+        "name": "parse_email",
+        "line": 65,
+        "kind": "FunctionDef"
+      },
+      {
         "name": "valid_email",
-        "line": 9,
+        "line": 93,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "parse_phone",
+        "line": 97,
         "kind": "FunctionDef"
       },
       {
         "name": "normalize_phone",
-        "line": 15,
+        "line": 152,
         "kind": "FunctionDef"
       },
       {
         "name": "extract_contacts",
-        "line": 25,
+        "line": 188,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "candidate",
+        "line": 49,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "invalid",
+        "line": 99,
         "kind": "FunctionDef"
       }
     ],
@@ -15503,28 +16076,33 @@
         "kind": "ClassDef"
       },
       {
+        "name": "validate_email_value",
+        "line": 27,
+        "kind": "FunctionDef"
+      },
+      {
         "name": "propose",
-        "line": 84,
+        "line": 89,
         "kind": "FunctionDef"
       },
       {
         "name": "submit",
-        "line": 97,
+        "line": 102,
         "kind": "FunctionDef"
       },
       {
         "name": "decide",
-        "line": 144,
+        "line": 149,
         "kind": "FunctionDef"
       },
       {
         "name": "undo",
-        "line": 165,
+        "line": 170,
         "kind": "FunctionDef"
       },
       {
         "name": "facts",
-        "line": 175,
+        "line": 180,
         "kind": "FunctionDef"
       }
     ],
@@ -15558,124 +16136,134 @@
     "src/verdantrock_leads/enrichment/fusion.py": [
       {
         "name": "WebsiteAdmissionProposal",
-        "line": 37,
+        "line": 38,
         "kind": "ClassDef"
       },
       {
         "name": "WebsiteProjectionPermission",
-        "line": 72,
+        "line": 82,
         "kind": "ClassDef"
       },
       {
         "name": "WebsiteCollectionScope",
-        "line": 79,
+        "line": 89,
         "kind": "ClassDef"
       },
       {
         "name": "WebsiteFieldObservation",
-        "line": 106,
+        "line": 122,
         "kind": "ClassDef"
       },
       {
         "name": "project_website_evidence",
-        "line": 165,
+        "line": 181,
         "kind": "FunctionDef"
       },
       {
         "name": "review_basis",
-        "line": 66,
+        "line": 73,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "collection_allowed",
+        "line": 106,
         "kind": "FunctionDef"
       },
       {
         "name": "request_urls",
-        "line": 96,
+        "line": 110,
         "kind": "FunctionDef"
       },
       {
         "name": "check",
-        "line": 99,
+        "line": 115,
         "kind": "FunctionDef"
       }
     ],
     "src/verdantrock_leads/enrichment/fusion_authority.py": [
       {
         "name": "current_formal_website_name",
-        "line": 31,
+        "line": 33,
         "kind": "FunctionDef"
       },
       {
         "name": "WebsiteEvidenceAccess",
-        "line": 39,
+        "line": 41,
         "kind": "ClassDef"
       },
       {
         "name": "formal_database",
-        "line": 51,
+        "line": 55,
         "kind": "FunctionDef"
       },
       {
         "name": "database_for",
-        "line": 58,
+        "line": 62,
         "kind": "FunctionDef"
       },
       {
         "name": "sweep_formal_retention",
-        "line": 129,
+        "line": 138,
         "kind": "FunctionDef"
       },
       {
         "name": "admission_subject",
-        "line": 149,
+        "line": 158,
         "kind": "FunctionDef"
       },
       {
         "name": "admit_reviewed_site",
-        "line": 170,
+        "line": 180,
         "kind": "FunctionDef"
       },
       {
         "name": "collection_preview",
-        "line": 300,
+        "line": 312,
         "kind": "FunctionDef"
       },
       {
         "name": "collection_cohort",
-        "line": 324,
+        "line": 336,
         "kind": "FunctionDef"
       },
       {
         "name": "collection_receipt",
-        "line": 341,
+        "line": 353,
         "kind": "FunctionDef"
       },
       {
         "name": "review_collection",
-        "line": 368,
+        "line": 380,
         "kind": "FunctionDef"
       },
       {
         "name": "verify_collection",
-        "line": 404,
+        "line": 416,
         "kind": "FunctionDef"
       },
       {
         "name": "review_projection",
-        "line": 437,
+        "line": 449,
         "kind": "FunctionDef"
       },
       {
         "name": "project",
-        "line": 480,
+        "line": 492,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "admission_fields",
+        "line": 495,
         "kind": "FunctionDef"
       },
       {
         "name": "work",
-        "line": 382,
+        "line": 394,
         "kind": "FunctionDef"
       },
       {
         "name": "work",
-        "line": 454,
+        "line": 466,
         "kind": "FunctionDef"
       }
     ],
@@ -15772,48 +16360,68 @@
     ],
     "src/verdantrock_leads/enrichment/offline_html.py": [
       {
+        "name": "TextBlock",
+        "line": 38,
+        "kind": "ClassDef"
+      },
+      {
+        "name": "TableRow",
+        "line": 49,
+        "kind": "ClassDef"
+      },
+      {
+        "name": "StructuredProduct",
+        "line": 57,
+        "kind": "ClassDef"
+      },
+      {
         "name": "Observation",
-        "line": 34,
+        "line": 64,
         "kind": "ClassDef"
       },
       {
         "name": "OfflineResult",
-        "line": 52,
+        "line": 83,
         "kind": "ClassDef"
       },
       {
         "name": "parse_offline_html",
-        "line": 292,
+        "line": 449,
         "kind": "FunctionDef"
       },
       {
         "name": "proposal_notes",
-        "line": 45,
+        "line": 76,
         "kind": "FunctionDef"
       },
       {
         "name": "field_status",
-        "line": 59,
+        "line": 97,
         "kind": "FunctionDef"
       },
       {
         "name": "handle_starttag",
-        "line": 136,
+        "line": 267,
         "kind": "FunctionDef"
       },
       {
         "name": "handle_data",
-        "line": 165,
+        "line": 300,
         "kind": "FunctionDef"
       },
       {
         "name": "handle_endtag",
-        "line": 169,
+        "line": 307,
         "kind": "FunctionDef"
       },
       {
         "name": "finish",
-        "line": 263,
+        "line": 419,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "remember",
+        "line": 255,
         "kind": "FunctionDef"
       }
     ],
@@ -15839,7 +16447,7 @@
       },
       {
         "name": "resolve_candidate",
-        "line": 27,
+        "line": 31,
         "kind": "FunctionDef"
       }
     ],
@@ -15890,82 +16498,87 @@
     "src/verdantrock_leads/enrichment/service.py": [
       {
         "name": "EnrichmentService",
-        "line": 47,
+        "line": 48,
         "kind": "ClassDef"
       },
       {
         "name": "company",
-        "line": 53,
+        "line": 54,
         "kind": "FunctionDef"
       },
       {
         "name": "list_companies",
-        "line": 70,
+        "line": 71,
         "kind": "FunctionDef"
       },
       {
         "name": "detail",
-        "line": 83,
+        "line": 84,
         "kind": "FunctionDef"
       },
       {
         "name": "add_website",
-        "line": 96,
+        "line": 97,
         "kind": "FunctionDef"
       },
       {
         "name": "verify_website",
-        "line": 108,
+        "line": 109,
         "kind": "FunctionDef"
       },
       {
         "name": "permit",
-        "line": 126,
+        "line": 127,
         "kind": "FunctionDef"
       },
       {
         "name": "discover",
-        "line": 136,
+        "line": 137,
         "kind": "FunctionDef"
       },
       {
         "name": "backfill_existing",
-        "line": 141,
+        "line": 142,
         "kind": "FunctionDef"
       },
       {
         "name": "verify_company",
-        "line": 178,
+        "line": 179,
         "kind": "FunctionDef"
       },
       {
         "name": "run",
-        "line": 199,
+        "line": 200,
         "kind": "FunctionDef"
       },
       {
         "name": "sales_rows",
-        "line": 402,
+        "line": 453,
         "kind": "FunctionDef"
       },
       {
         "name": "export",
-        "line": 424,
+        "line": 475,
         "kind": "FunctionDef"
       },
       {
         "name": "add",
-        "line": 294,
+        "line": 297,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "observe",
+        "line": 313,
         "kind": "FunctionDef"
       },
       {
         "name": "scoped_wire",
-        "line": 219,
+        "line": 220,
         "kind": "FunctionDef"
       },
       {
-        "name": "add_business",
-        "line": 340,
+        "name": "record_contact",
+        "line": 405,
         "kind": "FunctionDef"
       }
     ],
@@ -16558,112 +17171,112 @@
     "src/verdantrock_leads/lead_collection/contracts.py": [
       {
         "name": "stable_id",
-        "line": 19,
+        "line": 20,
         "kind": "FunctionDef"
       },
       {
         "name": "fingerprint",
-        "line": 23,
+        "line": 24,
         "kind": "FunctionDef"
       },
       {
         "name": "LeadQuery",
-        "line": 27,
+        "line": 28,
         "kind": "ClassDef"
       },
       {
         "name": "LeadView",
-        "line": 49,
+        "line": 50,
         "kind": "ClassDef"
       },
       {
         "name": "QueryPage",
-        "line": 78,
+        "line": 79,
         "kind": "ClassDef"
       },
       {
         "name": "CollectionScope",
-        "line": 87,
+        "line": 88,
         "kind": "ClassDef"
       },
       {
         "name": "PlanLimits",
-        "line": 102,
+        "line": 103,
         "kind": "ClassDef"
       },
       {
         "name": "SourceTask",
-        "line": 109,
+        "line": 110,
         "kind": "ClassDef"
       },
       {
         "name": "PlanSnapshot",
-        "line": 127,
+        "line": 128,
         "kind": "ClassDef"
       },
       {
         "name": "AcraPinnedReceiptDetail",
-        "line": 141,
+        "line": 142,
         "kind": "ClassDef"
       },
       {
         "name": "ExecutionReceipt",
-        "line": 152,
+        "line": 153,
         "kind": "ClassDef"
       },
       {
         "name": "RelationshipPermission",
-        "line": 168,
+        "line": 169,
         "kind": "ClassDef"
       },
       {
         "name": "RelationshipEvidence",
-        "line": 187,
+        "line": 188,
         "kind": "ClassDef"
       },
       {
         "name": "RelationshipCommand",
-        "line": 209,
+        "line": 210,
         "kind": "ClassDef"
       },
       {
         "name": "RegistrationReviewCommand",
-        "line": 226,
+        "line": 227,
         "kind": "ClassDef"
       },
       {
         "name": "bounds",
-        "line": 41,
+        "line": 42,
         "kind": "FunctionDef"
       },
       {
         "name": "unique",
-        "line": 95,
+        "line": 96,
         "kind": "FunctionDef"
       },
       {
         "name": "safe_url",
-        "line": 183,
+        "line": 184,
         "kind": "FunctionDef"
       },
       {
         "name": "independent_origin",
-        "line": 199,
+        "line": 200,
         "kind": "FunctionDef"
       },
       {
         "name": "meaningful_text",
-        "line": 220,
+        "line": 221,
         "kind": "FunctionDef"
       },
       {
         "name": "independent_url",
-        "line": 240,
+        "line": 241,
         "kind": "FunctionDef"
       },
       {
         "name": "audit_text",
-        "line": 245,
+        "line": 246,
         "kind": "FunctionDef"
       }
     ],
@@ -16699,199 +17312,259 @@
     "src/verdantrock_leads/lead_collection/formal_leads.py": [
       {
         "name": "FollowUpCommand",
-        "line": 37,
+        "line": 40,
         "kind": "ClassDef"
       },
       {
         "name": "DestinationReview",
-        "line": 46,
+        "line": 49,
+        "kind": "ClassDef"
+      },
+      {
+        "name": "AdmissionField",
+        "line": 59,
+        "kind": "ClassDef"
+      },
+      {
+        "name": "ProfileDestinationReview",
+        "line": 86,
         "kind": "ClassDef"
       },
       {
         "name": "AdmissionEvidence",
-        "line": 56,
+        "line": 107,
         "kind": "ClassDef"
       },
       {
         "name": "FormalLeadService",
-        "line": 70,
+        "line": 125,
         "kind": "ClassDef"
       },
       {
+        "name": "revision",
+        "line": 73,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "ready_for_review",
+        "line": 76,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "apply_address_type",
+        "line": 97,
+        "kind": "FunctionDef"
+      },
+      {
         "name": "review_destination",
-        "line": 95,
+        "line": 151,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "review_profile_destination",
+        "line": 172,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "profile_destination_confirmation",
+        "line": 211,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "profile_destination_receipt",
+        "line": 217,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "website_candidate_name",
+        "line": 360,
         "kind": "FunctionDef"
       },
       {
         "name": "preview",
-        "line": 191,
+        "line": 370,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "completion_plan",
+        "line": 378,
         "kind": "FunctionDef"
       },
       {
         "name": "admit",
-        "line": 198,
+        "line": 414,
         "kind": "FunctionDef"
       },
       {
         "name": "batch_preview",
-        "line": 254,
+        "line": 475,
         "kind": "FunctionDef"
       },
       {
         "name": "admit_batch",
-        "line": 258,
+        "line": 479,
         "kind": "FunctionDef"
       },
       {
         "name": "batch_operation",
-        "line": 280,
+        "line": 501,
         "kind": "FunctionDef"
       },
       {
         "name": "operation",
-        "line": 303,
+        "line": 524,
         "kind": "FunctionDef"
       },
       {
         "name": "followups",
-        "line": 339,
+        "line": 560,
         "kind": "FunctionDef"
       },
       {
         "name": "follow_up",
-        "line": 350,
+        "line": 571,
         "kind": "FunctionDef"
       },
       {
         "name": "followup_operation",
-        "line": 373,
+        "line": 594,
         "kind": "FunctionDef"
       },
       {
         "name": "projection",
-        "line": 388,
+        "line": 609,
         "kind": "FunctionDef"
       },
       {
         "name": "get",
-        "line": 427,
+        "line": 662,
         "kind": "FunctionDef"
       },
       {
         "name": "workbench_counts",
-        "line": 435,
+        "line": 680,
         "kind": "FunctionDef"
       },
       {
         "name": "list",
-        "line": 451,
+        "line": 696,
         "kind": "FunctionDef"
       },
       {
         "name": "work",
-        "line": 105,
+        "line": 162,
         "kind": "FunctionDef"
       },
       {
         "name": "work",
-        "line": 207,
+        "line": 178,
         "kind": "FunctionDef"
       },
       {
         "name": "work",
-        "line": 264,
+        "line": 423,
         "kind": "FunctionDef"
       },
       {
         "name": "work",
-        "line": 357,
+        "line": 485,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "work",
+        "line": 578,
         "kind": "FunctionDef"
       }
     ],
     "src/verdantrock_leads/lead_collection/fusion.py": [
       {
         "name": "FusionQuery",
-        "line": 26,
+        "line": 27,
         "kind": "ClassDef"
       },
       {
         "name": "RegistryObservation",
-        "line": 46,
+        "line": 47,
         "kind": "ClassDef"
       },
       {
         "name": "permitted_place",
-        "line": 73,
+        "line": 74,
         "kind": "FunctionDef"
       },
       {
         "name": "reviewable_osm_pair",
-        "line": 172,
+        "line": 173,
         "kind": "FunctionDef"
       },
       {
         "name": "FusionService",
-        "line": 184,
+        "line": 185,
         "kind": "ClassDef"
       },
       {
         "name": "validate_bounds",
-        "line": 41,
+        "line": 42,
         "kind": "FunctionDef"
       },
       {
         "name": "enterprise_id",
-        "line": 63,
+        "line": 64,
         "kind": "FunctionDef"
       },
       {
         "name": "view",
-        "line": 66,
+        "line": 67,
         "kind": "FunctionDef"
       },
       {
         "name": "query",
-        "line": 412,
+        "line": 430,
         "kind": "FunctionDef"
       },
       {
         "name": "detail",
-        "line": 420,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "scoring_batch",
-        "line": 427,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "scoring_source",
-        "line": 432,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "source",
         "line": 438,
         "kind": "FunctionDef"
       },
       {
+        "name": "scoring_batch",
+        "line": 445,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "scoring_source",
+        "line": 450,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "source",
+        "line": 456,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "identity_source",
+        "line": 460,
+        "kind": "FunctionDef"
+      },
+      {
         "name": "sources",
-        "line": 442,
+        "line": 477,
         "kind": "FunctionDef"
       },
       {
         "name": "admission_cohort",
-        "line": 449,
+        "line": 484,
         "kind": "FunctionDef"
       },
       {
         "name": "score",
-        "line": 346,
+        "line": 364,
         "kind": "FunctionDef"
       },
       {
         "name": "accepts",
-        "line": 401,
+        "line": 419,
         "kind": "FunctionDef"
       }
     ],
@@ -16974,6 +17647,33 @@
         "kind": "FunctionDef"
       }
     ],
+    "src/verdantrock_leads/lead_collection/osm_coverage.py": [
+      {
+        "name": "parsed_contacts",
+        "line": 11,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "Coverage",
+        "line": 26,
+        "kind": "ClassDef"
+      },
+      {
+        "name": "observe",
+        "line": 33,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "sample",
+        "line": 61,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "summary",
+        "line": 64,
+        "kind": "FunctionDef"
+      }
+    ],
     "src/verdantrock_leads/lead_collection/osm_ingress.py": [
       {
         "name": "OsmIngress",
@@ -17023,63 +17723,68 @@
     ],
     "src/verdantrock_leads/lead_collection/osm_package.py": [
       {
+        "name": "contact_tags",
+        "line": 22,
+        "kind": "FunctionDef"
+      },
+      {
         "name": "trial_scope",
-        "line": 26,
+        "line": 35,
         "kind": "FunctionDef"
       },
       {
         "name": "singapore_pbf_review_scope",
-        "line": 42,
+        "line": 51,
         "kind": "FunctionDef"
       },
       {
         "name": "trial_proposal",
-        "line": 49,
+        "line": 58,
         "kind": "FunctionDef"
       },
       {
         "name": "OsmPackagePolicy",
-        "line": 68,
+        "line": 77,
         "kind": "ClassDef"
       },
       {
         "name": "checked_file",
-        "line": 105,
+        "line": 114,
         "kind": "FunctionDef"
       },
       {
         "name": "date",
-        "line": 111,
+        "line": 120,
         "kind": "FunctionDef"
       },
       {
         "name": "project_wire",
-        "line": 118,
+        "line": 127,
         "kind": "FunctionDef"
       },
       {
         "name": "OsmPackage",
-        "line": 141,
+        "line": 150,
         "kind": "ClassDef"
       },
       {
         "name": "bounded",
-        "line": 85,
+        "line": 94,
         "kind": "FunctionDef"
       },
       {
         "name": "check",
-        "line": 156,
+        "line": 165,
         "kind": "FunctionDef"
       },
       {
         "name": "batch",
-        "line": 164,
+        "line": 173,
         "kind": "FunctionDef"
       },
       {
         "name": "verify",
-        "line": 246,
+        "line": 255,
         "kind": "FunctionDef"
       }
     ],
@@ -17362,42 +18067,47 @@
     "src/verdantrock_leads/lead_collection/router.py": [
       {
         "name": "RegionScope",
-        "line": 22,
+        "line": 23,
         "kind": "ClassDef"
       },
       {
         "name": "Route",
-        "line": 33,
+        "line": 34,
         "kind": "ClassDef"
       },
       {
         "name": "RoutingConfig",
-        "line": 44,
+        "line": 45,
         "kind": "ClassDef"
       },
       {
         "name": "CountrySourceRouter",
-        "line": 59,
+        "line": 60,
         "kind": "ClassDef"
       },
       {
         "name": "known_capabilities",
-        "line": 50,
+        "line": 51,
         "kind": "FunctionDef"
       },
       {
         "name": "plan_acra_batch",
-        "line": 70,
+        "line": 71,
         "kind": "FunctionDef"
       },
       {
         "name": "plan_fusion",
-        "line": 76,
+        "line": 77,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "plan_missing_company_fields",
+        "line": 95,
         "kind": "FunctionDef"
       },
       {
         "name": "plan",
-        "line": 89,
+        "line": 129,
         "kind": "FunctionDef"
       }
     ],
@@ -17567,8 +18277,181 @@
         "kind": "FunctionDef"
       },
       {
-        "name": "validate_response",
+        "name": "directory_result",
         "line": 100,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "validate_response",
+        "line": 123,
+        "kind": "FunctionDef"
+      }
+    ],
+    "src/verdantrock_leads/lead_collection/sg_bca_bulk.py": [
+      {
+        "name": "request_plan",
+        "line": 18,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "Observation",
+        "line": 27,
+        "kind": "ClassDef"
+      },
+      {
+        "name": "Sample",
+        "line": 37,
+        "kind": "ClassDef"
+      },
+      {
+        "name": "parse",
+        "line": 96,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "project",
+        "line": 100,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "metrics",
+        "line": 112,
+        "kind": "FunctionDef"
+      }
+    ],
+    "src/verdantrock_leads/lead_collection/sg_bca_leads.py": [
+      {
+        "name": "plan",
+        "line": 18,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "parse",
+        "line": 26,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "enterprise_id",
+        "line": 37,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "grouped",
+        "line": 41,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "stats",
+        "line": 59,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "admission",
+        "line": 89,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "add",
+        "line": 95,
+        "kind": "FunctionDef"
+      }
+    ],
+    "src/verdantrock_leads/lead_collection/sg_bca_scale.py": [
+      {
+        "name": "eligible",
+        "line": 28,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "parts",
+        "line": 37,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "plan",
+        "line": 50,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "parse",
+        "line": 59,
+        "kind": "FunctionDef"
+      }
+    ],
+    "src/verdantrock_leads/lead_collection/sg_multisource.py": [
+      {
+        "name": "age",
+        "line": 22,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "query_key",
+        "line": 26,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "parts",
+        "line": 44,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "plan",
+        "line": 57,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "parse",
+        "line": 71,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "DirectoryFact",
+        "line": 111,
+        "kind": "ClassDef"
+      },
+      {
+        "name": "parse_directory",
+        "line": 166,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "canonical",
+        "line": 208,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "add_registration",
+        "line": 212,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "correlate",
+        "line": 232,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "osm_links",
+        "line": 251,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "flush",
+        "line": 126,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "handle_starttag",
+        "line": 132,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "handle_endtag",
+        "line": 142,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "handle_data",
+        "line": 153,
         "kind": "FunctionDef"
       }
     ],
@@ -18273,172 +19156,167 @@
       },
       {
         "name": "create",
-        "line": 72,
+        "line": 73,
         "kind": "FunctionDef"
       },
       {
         "name": "connect",
-        "line": 88,
+        "line": 89,
         "kind": "FunctionDef"
       },
       {
         "name": "get",
-        "line": 112,
+        "line": 119,
         "kind": "FunctionDef"
       },
       {
         "name": "list",
-        "line": 117,
+        "line": 124,
         "kind": "FunctionDef"
       },
       {
         "name": "install_standing_revision_guards",
-        "line": 144,
+        "line": 151,
         "kind": "FunctionDef"
       },
       {
         "name": "system_operation",
-        "line": 204,
+        "line": 211,
         "kind": "FunctionDef"
       },
       {
         "name": "bootstrap_employee",
-        "line": 218,
+        "line": 225,
         "kind": "FunctionDef"
       },
       {
         "name": "employee_write",
-        "line": 226,
+        "line": 233,
         "kind": "FunctionDef"
       },
       {
         "name": "revoke_employee_sessions",
-        "line": 254,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "challenge",
         "line": 261,
         "kind": "FunctionDef"
       },
       {
+        "name": "challenge",
+        "line": 268,
+        "kind": "FunctionDef"
+      },
+      {
         "name": "login",
-        "line": 269,
+        "line": 276,
         "kind": "FunctionDef"
       },
       {
         "name": "verified_session",
-        "line": 283,
+        "line": 290,
         "kind": "FunctionDef"
       },
       {
         "name": "authenticate",
-        "line": 301,
+        "line": 308,
         "kind": "FunctionDef"
       },
       {
         "name": "wecom_identity",
-        "line": 310,
+        "line": 317,
         "kind": "FunctionDef"
       },
       {
         "name": "wecom_verified_session",
-        "line": 325,
+        "line": 332,
         "kind": "FunctionDef"
       },
       {
         "name": "identity_http_audit",
-        "line": 328,
+        "line": 335,
         "kind": "FunctionDef"
       },
       {
         "name": "logout",
-        "line": 344,
+        "line": 351,
         "kind": "FunctionDef"
       },
       {
         "name": "profile",
-        "line": 353,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "configuration",
         "line": 360,
         "kind": "FunctionDef"
       },
       {
+        "name": "configuration",
+        "line": 367,
+        "kind": "FunctionDef"
+      },
+      {
         "name": "configuration_operation",
-        "line": 388,
+        "line": 395,
         "kind": "FunctionDef"
       },
       {
         "name": "request_authorization",
-        "line": 400,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "decision",
         "line": 407,
         "kind": "FunctionDef"
       },
       {
+        "name": "decision",
+        "line": 414,
+        "kind": "FunctionDef"
+      },
+      {
         "name": "owned",
-        "line": 421,
+        "line": 428,
         "kind": "FunctionDef"
       },
       {
         "name": "export",
-        "line": 426,
+        "line": 433,
         "kind": "FunctionDef"
       },
       {
         "name": "export_operation",
-        "line": 458,
+        "line": 465,
         "kind": "FunctionDef"
       },
       {
         "name": "export_history",
-        "line": 469,
+        "line": 476,
         "kind": "FunctionDef"
       },
       {
         "name": "download",
-        "line": 492,
+        "line": 499,
         "kind": "FunctionDef"
       },
       {
         "name": "audit",
-        "line": 513,
+        "line": 520,
         "kind": "FunctionDef"
       },
       {
         "name": "notify",
-        "line": 521,
+        "line": 528,
         "kind": "FunctionDef"
       },
       {
         "name": "read_notification",
-        "line": 535,
+        "line": 542,
         "kind": "FunctionDef"
       },
       {
         "name": "work",
-        "line": 227,
+        "line": 234,
         "kind": "FunctionDef"
       },
       {
         "name": "work",
-        "line": 255,
+        "line": 262,
         "kind": "FunctionDef"
       },
       {
         "name": "work",
-        "line": 345,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "work",
-        "line": 354,
+        "line": 352,
         "kind": "FunctionDef"
       },
       {
@@ -18448,27 +19326,32 @@
       },
       {
         "name": "work",
-        "line": 402,
+        "line": 368,
         "kind": "FunctionDef"
       },
       {
         "name": "work",
-        "line": 408,
+        "line": 409,
         "kind": "FunctionDef"
       },
       {
         "name": "work",
-        "line": 436,
+        "line": 415,
         "kind": "FunctionDef"
       },
       {
         "name": "work",
-        "line": 536,
+        "line": 443,
         "kind": "FunctionDef"
       },
       {
         "name": "work",
-        "line": 504,
+        "line": 543,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "work",
+        "line": 511,
         "kind": "FunctionDef"
       }
     ],
@@ -19248,18 +20131,23 @@
         "kind": "FunctionDef"
       },
       {
-        "name": "adapt_osm",
+        "name": "sg_coverage_levels",
         "line": 58,
         "kind": "FunctionDef"
       },
       {
+        "name": "adapt_osm",
+        "line": 76,
+        "kind": "FunctionDef"
+      },
+      {
         "name": "OSMSource",
-        "line": 83,
+        "line": 101,
         "kind": "ClassDef"
       },
       {
         "name": "search",
-        "line": 87,
+        "line": 105,
         "kind": "FunctionDef"
       }
     ],
@@ -19290,33 +20178,38 @@
         "kind": "ClassDef"
       },
       {
+        "name": "RegionalContactLimits",
+        "line": 81,
+        "kind": "ClassDef"
+      },
+      {
         "name": "require_singapore_extract",
-        "line": 77,
+        "line": 88,
         "kind": "FunctionDef"
       },
       {
         "name": "preflight",
-        "line": 91,
+        "line": 102,
         "kind": "FunctionDef"
       },
       {
         "name": "LocalOSMSource",
-        "line": 231,
+        "line": 284,
         "kind": "ClassDef"
       },
       {
         "name": "supervised_pbf",
-        "line": 262,
+        "line": 325,
         "kind": "FunctionDef"
       },
       {
         "name": "backup_local_database",
-        "line": 294,
+        "line": 357,
         "kind": "FunctionDef"
       },
       {
         "name": "import_local",
-        "line": 304,
+        "line": 367,
         "kind": "FunctionDef"
       },
       {
@@ -19326,7 +20219,7 @@
       },
       {
         "name": "search",
-        "line": 248,
+        "line": 311,
         "kind": "FunctionDef"
       }
     ],
@@ -19456,6 +20349,28 @@
         "kind": "FunctionDef"
       }
     ],
+    "src/verdantrock_leads/multi_source/overture_controlled/duckdb_local.py": [
+      {
+        "name": "LocalDuckDBPolicyError",
+        "line": 16,
+        "kind": "ClassDef"
+      },
+      {
+        "name": "LocalDuckDBScanError",
+        "line": 20,
+        "kind": "ClassDef"
+      },
+      {
+        "name": "ExperimentalSelection",
+        "line": 25,
+        "kind": "ClassDef"
+      },
+      {
+        "name": "select_experimental_records",
+        "line": 135,
+        "kind": "FunctionDef"
+      }
+    ],
     "src/verdantrock_leads/multi_source/overture_controlled/http.py": [
       {
         "name": "BodyDeadlineExceeded",
@@ -19526,27 +20441,27 @@
     "src/verdantrock_leads/multi_source/overture_controlled/local_locator.py": [
       {
         "name": "LocatorError",
-        "line": 21,
+        "line": 22,
         "kind": "ClassDef"
       },
       {
         "name": "official_places_url",
-        "line": 31,
+        "line": 32,
         "kind": "FunctionDef"
       },
       {
         "name": "VerifiedRegionalParquet",
-        "line": 47,
+        "line": 48,
         "kind": "ClassDef"
       },
       {
         "name": "select_local_records",
-        "line": 65,
+        "line": 135,
         "kind": "FunctionDef"
       },
       {
         "name": "scope",
-        "line": 58,
+        "line": 59,
         "kind": "FunctionDef"
       }
     ],
@@ -20304,132 +21219,132 @@
     "src/verdantrock_leads/search_planning/catalog.py": [
       {
         "name": "normal",
-        "line": 15,
+        "line": 16,
         "kind": "FunctionDef"
       },
       {
         "name": "stable_id",
-        "line": 19,
+        "line": 20,
         "kind": "FunctionDef"
       },
       {
         "name": "Validated",
-        "line": 23,
+        "line": 24,
         "kind": "ClassDef"
       },
       {
         "name": "Country",
-        "line": 27,
+        "line": 28,
         "kind": "ClassDef"
       },
       {
         "name": "BoundaryMetadata",
-        "line": 46,
+        "line": 47,
         "kind": "ClassDef"
       },
       {
         "name": "Area",
-        "line": 63,
+        "line": 64,
         "kind": "ClassDef"
       },
       {
         "name": "Industry",
-        "line": 94,
+        "line": 95,
         "kind": "ClassDef"
       },
       {
         "name": "Keyword",
-        "line": 109,
+        "line": 110,
         "kind": "ClassDef"
       },
       {
         "name": "PlanningSettings",
-        "line": 121,
+        "line": 122,
         "kind": "ClassDef"
       },
       {
         "name": "Catalog",
-        "line": 137,
+        "line": 138,
         "kind": "ClassDef"
       },
       {
         "name": "load_catalog",
-        "line": 214,
+        "line": 220,
         "kind": "FunctionDef"
       },
       {
         "name": "CatalogStore",
-        "line": 218,
+        "line": 227,
         "kind": "ClassDef"
       },
       {
         "name": "identity",
-        "line": 39,
+        "line": 40,
         "kind": "FunctionDef"
       },
       {
         "name": "identity",
-        "line": 84,
+        "line": 85,
         "kind": "FunctionDef"
       },
       {
         "name": "references",
-        "line": 146,
+        "line": 147,
         "kind": "FunctionDef"
       },
       {
         "name": "country",
-        "line": 181,
+        "line": 182,
         "kind": "FunctionDef"
       },
       {
         "name": "area",
-        "line": 186,
+        "line": 187,
         "kind": "FunctionDef"
       },
       {
         "name": "industry",
-        "line": 192,
+        "line": 193,
         "kind": "FunctionDef"
       },
       {
         "name": "words",
-        "line": 197,
+        "line": 198,
         "kind": "FunctionDef"
       },
       {
         "name": "load",
-        "line": 221,
+        "line": 230,
         "kind": "FunctionDef"
       },
       {
         "name": "save",
-        "line": 222,
+        "line": 231,
         "kind": "FunctionDef"
       },
       {
         "name": "upsert",
-        "line": 236,
+        "line": 245,
         "kind": "FunctionDef"
       },
       {
         "name": "delete",
-        "line": 244,
+        "line": 253,
         "kind": "FunctionDef"
       },
       {
         "name": "batch_areas",
-        "line": 257,
+        "line": 266,
         "kind": "FunctionDef"
       },
       {
         "name": "import_areas",
-        "line": 265,
+        "line": 274,
         "kind": "FunctionDef"
       },
       {
         "name": "keyword",
-        "line": 276,
+        "line": 285,
         "kind": "FunctionDef"
       }
     ],
@@ -21775,112 +22690,142 @@
     "src/verdantrock_leads/worker/contracts.py": [
       {
         "name": "WorkerError",
-        "line": 39,
+        "line": 40,
         "kind": "ClassDef"
       },
       {
         "name": "DailySchedule",
-        "line": 45,
+        "line": 46,
         "kind": "ClassDef"
       },
       {
         "name": "OvertureRangeLimits",
-        "line": 83,
+        "line": 84,
         "kind": "ClassDef"
       },
       {
         "name": "AcraWideProjectionLimits",
-        "line": 100,
+        "line": 101,
+        "kind": "ClassDef"
+      },
+      {
+        "name": "SgPbfLimits",
+        "line": 109,
         "kind": "ClassDef"
       },
       {
         "name": "TaskSpec",
-        "line": 108,
+        "line": 124,
         "kind": "ClassDef"
       },
       {
         "name": "StandingAuthorization",
-        "line": 173,
+        "line": 211,
         "kind": "ClassDef"
       },
       {
         "name": "DevWebsiteAuthorization",
-        "line": 199,
+        "line": 237,
         "kind": "ClassDef"
       },
       {
         "name": "SgWebsiteAuthorization",
-        "line": 209,
+        "line": 247,
+        "kind": "ClassDef"
+      },
+      {
+        "name": "DevPbfDelegation",
+        "line": 251,
+        "kind": "ClassDef"
+      },
+      {
+        "name": "SgPbfAuthorization",
+        "line": 262,
+        "kind": "ClassDef"
+      },
+      {
+        "name": "OsmEmailAuthorization",
+        "line": 272,
         "kind": "ClassDef"
       },
       {
         "name": "BcaLookupAuthorization",
-        "line": 213,
+        "line": 289,
         "kind": "ClassDef"
       },
       {
         "name": "AcraCDownloadAuthorization",
-        "line": 223,
+        "line": 299,
         "kind": "ClassDef"
       },
       {
         "name": "AcraCObservedAuthorization",
-        "line": 234,
+        "line": 310,
         "kind": "ClassDef"
       },
       {
         "name": "AcraCollectionAuthorization",
-        "line": 239,
+        "line": 315,
         "kind": "ClassDef"
       },
       {
         "name": "AcraIdentityAuthorization",
-        "line": 244,
+        "line": 320,
         "kind": "ClassDef"
       },
       {
         "name": "AcraWideProjectionAuthorization",
-        "line": 255,
+        "line": 331,
         "kind": "ClassDef"
       },
       {
         "name": "OvertureRangeAuthorization",
-        "line": 260,
+        "line": 336,
         "kind": "ClassDef"
       },
       {
         "name": "task_hash",
-        "line": 273,
+        "line": 349,
         "kind": "FunctionDef"
       },
       {
         "name": "known_zone",
-        "line": 56,
+        "line": 57,
         "kind": "FunctionDef"
       },
       {
         "name": "valid_time",
-        "line": 63,
+        "line": 64,
         "kind": "FunctionDef"
       },
       {
         "name": "valid_times",
-        "line": 70,
+        "line": 71,
         "kind": "FunctionDef"
       },
       {
         "name": "validate_profile_ceiling",
-        "line": 93,
+        "line": 94,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "fixed_file_bounds",
+        "line": 117,
         "kind": "FunctionDef"
       },
       {
         "name": "exact_provider",
-        "line": 128,
+        "line": 146,
         "kind": "FunctionDef"
       },
       {
         "name": "expiration",
-        "line": 193,
+        "line": 231,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "exact_mail_budget",
+        "line": 282,
         "kind": "FunctionDef"
       }
     ],
@@ -21915,6 +22860,98 @@
       {
         "name": "compose_csv",
         "line": 17,
+        "kind": "FunctionDef"
+      }
+    ],
+    "src/verdantrock_leads/worker/dev_standing.py": [
+      {
+        "name": "policy",
+        "line": 32,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "allowed",
+        "line": 54,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "retention_end",
+        "line": 78,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "binding_for",
+        "line": 83,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "latest",
+        "line": 102,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "can_claim",
+        "line": 115,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "budget",
+        "line": 124,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "check_product_conflict",
+        "line": 137,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "StandingPbfRun",
+        "line": 146,
+        "kind": "ClassDef"
+      },
+      {
+        "name": "cache_directory",
+        "line": 239,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "manifest_for",
+        "line": 256,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "retained",
+        "line": 267,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "scan",
+        "line": 320,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "analyze",
+        "line": 344,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "command",
+        "line": 360,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "verify",
+        "line": 176,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "stage",
+        "line": 184,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "execute",
+        "line": 209,
         "kind": "FunctionDef"
       }
     ],
@@ -22435,177 +23472,182 @@
     "src/verdantrock_leads/worker/overture_range.py": [
       {
         "name": "OvertureSealedPlan",
-        "line": 46,
+        "line": 48,
         "kind": "ClassDef"
       },
       {
         "name": "RangeDecision",
-        "line": 55,
+        "line": 57,
         "kind": "ClassDef"
       },
       {
+        "name": "verified_range_history",
+        "line": 94,
+        "kind": "FunctionDef"
+      },
+      {
         "name": "NativeRangeApproval",
-        "line": 91,
+        "line": 127,
         "kind": "ClassDef"
       },
       {
         "name": "OvertureRangeRegistry",
-        "line": 140,
+        "line": 163,
         "kind": "ClassDef"
       },
       {
         "name": "OvertureRangeProvider",
-        "line": 149,
+        "line": 172,
         "kind": "ClassDef"
       },
       {
         "name": "stage_range_review",
-        "line": 267,
+        "line": 298,
         "kind": "FunctionDef"
       },
       {
         "name": "recover_batch_dispatch",
-        "line": 317,
+        "line": 348,
         "kind": "FunctionDef"
       },
       {
         "name": "WorkerRangeCampaign",
-        "line": 335,
+        "line": 366,
         "kind": "ClassDef"
       },
       {
         "name": "review_payload",
-        "line": 82,
+        "line": 85,
         "kind": "FunctionDef"
       },
       {
         "name": "previous_decision",
-        "line": 121,
+        "line": 158,
         "kind": "FunctionDef"
       },
       {
         "name": "validate",
-        "line": 144,
+        "line": 167,
         "kind": "FunctionDef"
       },
       {
         "name": "verify",
-        "line": 204,
+        "line": 230,
         "kind": "FunctionDef"
       },
       {
         "name": "verify_run",
-        "line": 218,
+        "line": 244,
         "kind": "FunctionDef"
       },
       {
         "name": "execute",
-        "line": 224,
+        "line": 250,
         "kind": "FunctionDef"
       },
       {
         "name": "check",
-        "line": 361,
+        "line": 392,
         "kind": "FunctionDef"
       },
       {
         "name": "check_approval",
-        "line": 366,
+        "line": 397,
         "kind": "FunctionDef"
       },
       {
         "name": "snapshot",
-        "line": 378,
+        "line": 409,
         "kind": "FunctionDef"
       },
       {
         "name": "reserve",
-        "line": 390,
+        "line": 421,
         "kind": "FunctionDef"
       },
       {
         "name": "allow_head",
-        "line": 426,
+        "line": 460,
         "kind": "FunctionDef"
       },
       {
         "name": "authorize_send",
-        "line": 442,
+        "line": 476,
         "kind": "FunctionDef"
       },
       {
         "name": "record",
-        "line": 455,
+        "line": 489,
         "kind": "FunctionDef"
       },
       {
         "name": "record_failure",
-        "line": 484,
+        "line": 518,
         "kind": "FunctionDef"
       },
       {
         "name": "checkpoint_footer",
-        "line": 496,
+        "line": 530,
         "kind": "FunctionDef"
       },
       {
         "name": "checkpoint_etag",
-        "line": 503,
+        "line": 537,
         "kind": "FunctionDef"
       },
       {
         "name": "checkpoint_structure",
-        "line": 507,
+        "line": 541,
         "kind": "FunctionDef"
       },
       {
         "name": "checkpoint_group_limit",
-        "line": 511,
+        "line": 545,
         "kind": "FunctionDef"
       },
       {
         "name": "checkpoint_group_plan",
-        "line": 515,
+        "line": 549,
         "kind": "FunctionDef"
       },
       {
         "name": "checkpoint_committed_group",
-        "line": 522,
+        "line": 556,
         "kind": "FunctionDef"
       },
       {
         "name": "load_group_checkpoint",
-        "line": 528,
+        "line": 562,
         "kind": "FunctionDef"
       },
       {
         "name": "save_group_checkpoint",
-        "line": 568,
+        "line": 602,
         "kind": "FunctionDef"
       },
       {
         "name": "fits_group_budget",
-        "line": 573,
+        "line": 607,
         "kind": "FunctionDef"
       },
       {
         "name": "result",
-        "line": 593,
+        "line": 627,
         "kind": "FunctionDef"
       },
       {
         "name": "rejection",
-        "line": 596,
+        "line": 630,
         "kind": "FunctionDef"
       },
       {
         "name": "commit_fence",
-        "line": 600,
+        "line": 634,
         "kind": "FunctionDef"
       },
       {
         "name": "recorder",
-        "line": 400,
+        "line": 431,
         "kind": "FunctionDef"
       }
     ],
@@ -22923,344 +23965,709 @@
     "src/verdantrock_leads/worker/service.py": [
       {
         "name": "encoded",
-        "line": 21,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "stamp",
         "line": 22,
         "kind": "FunctionDef"
       },
       {
+        "name": "stamp",
+        "line": 23,
+        "kind": "FunctionDef"
+      },
+      {
         "name": "WorkerService",
-        "line": 25,
+        "line": 26,
         "kind": "ClassDef"
       },
       {
         "name": "provider_status",
-        "line": 106,
+        "line": 119,
         "kind": "FunctionDef"
       },
       {
         "name": "management_command",
-        "line": 110,
+        "line": 123,
         "kind": "FunctionDef"
       },
       {
         "name": "publication_gate",
-        "line": 116,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "application_receipt",
-        "line": 120,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "publication_authority_command",
-        "line": 124,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "create",
         "line": 129,
         "kind": "FunctionDef"
       },
       {
+        "name": "application_receipt",
+        "line": 133,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "publication_authority_command",
+        "line": 137,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "create",
+        "line": 142,
+        "kind": "FunctionDef"
+      },
+      {
         "name": "emergency_state",
-        "line": 149,
+        "line": 162,
         "kind": "FunctionDef"
       },
       {
         "name": "control_emergency",
-        "line": 163,
+        "line": 176,
         "kind": "FunctionDef"
       },
       {
         "name": "create_plan",
-        "line": 187,
+        "line": 200,
         "kind": "FunctionDef"
       },
       {
         "name": "stage_acra_c_readiness",
-        "line": 197,
+        "line": 210,
         "kind": "FunctionDef"
       },
       {
         "name": "stage_pinned_acra_download",
-        "line": 216,
+        "line": 229,
         "kind": "FunctionDef"
       },
       {
         "name": "plan",
-        "line": 251,
+        "line": 264,
         "kind": "FunctionDef"
       },
       {
         "name": "plans",
-        "line": 256,
+        "line": 269,
         "kind": "FunctionDef"
       },
       {
         "name": "update_plan",
-        "line": 261,
+        "line": 274,
         "kind": "FunctionDef"
       },
       {
         "name": "set_enabled",
-        "line": 276,
+        "line": 289,
         "kind": "FunctionDef"
       },
       {
         "name": "install_authorization",
-        "line": 287,
+        "line": 300,
         "kind": "FunctionDef"
       },
       {
         "name": "authorization",
-        "line": 301,
+        "line": 314,
         "kind": "FunctionDef"
       },
       {
         "name": "authorizations",
-        "line": 307,
+        "line": 320,
         "kind": "FunctionDef"
       },
       {
         "name": "bind_authorization",
-        "line": 315,
+        "line": 328,
         "kind": "FunctionDef"
       },
       {
         "name": "revoke_authorization",
-        "line": 324,
+        "line": 337,
         "kind": "FunctionDef"
       },
       {
         "name": "set_source_policy",
-        "line": 329,
+        "line": 342,
         "kind": "FunctionDef"
       },
       {
         "name": "trigger",
-        "line": 369,
+        "line": 382,
         "kind": "FunctionDef"
       },
       {
         "name": "tick",
-        "line": 379,
+        "line": 392,
         "kind": "FunctionDef"
       },
       {
         "name": "automatic_gate",
-        "line": 412,
+        "line": 425,
         "kind": "FunctionDef"
       },
       {
         "name": "check",
-        "line": 532,
+        "line": 548,
         "kind": "FunctionDef"
       },
       {
         "name": "compiled_result",
-        "line": 535,
+        "line": 551,
         "kind": "FunctionDef"
       },
       {
         "name": "claim",
-        "line": 596,
+        "line": 612,
         "kind": "FunctionDef"
       },
       {
         "name": "heartbeat",
-        "line": 660,
+        "line": 686,
         "kind": "FunctionDef"
       },
       {
         "name": "commit_step",
-        "line": 665,
+        "line": 691,
         "kind": "FunctionDef"
       },
       {
         "name": "effects",
-        "line": 682,
+        "line": 708,
         "kind": "FunctionDef"
       },
       {
         "name": "lock_version",
-        "line": 685,
+        "line": 711,
         "kind": "FunctionDef"
       },
       {
         "name": "ledger",
-        "line": 694,
+        "line": 720,
         "kind": "FunctionDef"
       },
       {
         "name": "request_limits",
-        "line": 732,
+        "line": 767,
         "kind": "FunctionDef"
       },
       {
         "name": "acknowledge_request",
-        "line": 738,
+        "line": 773,
         "kind": "FunctionDef"
       },
       {
         "name": "finish",
-        "line": 812,
+        "line": 856,
         "kind": "FunctionDef"
       },
       {
         "name": "pause_run",
-        "line": 832,
+        "line": 876,
         "kind": "FunctionDef"
       },
       {
         "name": "continue_run",
-        "line": 846,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "release",
-        "line": 860,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "recover",
-        "line": 867,
-        "kind": "FunctionDef"
-      },
-      {
-        "name": "cancel",
         "line": 890,
         "kind": "FunctionDef"
       },
       {
+        "name": "release",
+        "line": 904,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "recover",
+        "line": 911,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "cancel",
+        "line": 934,
+        "kind": "FunctionDef"
+      },
+      {
         "name": "resume",
-        "line": 902,
+        "line": 946,
         "kind": "FunctionDef"
       },
       {
         "name": "run",
-        "line": 916,
+        "line": 960,
         "kind": "FunctionDef"
       },
       {
         "name": "prior_version",
-        "line": 923,
+        "line": 967,
         "kind": "FunctionDef"
       },
       {
         "name": "history",
-        "line": 928,
+        "line": 972,
         "kind": "FunctionDef"
       },
       {
         "name": "logs",
-        "line": 935,
+        "line": 979,
         "kind": "FunctionDef"
       },
       {
         "name": "budget",
-        "line": 941,
+        "line": 985,
         "kind": "FunctionDef"
       },
       {
         "name": "guard",
-        "line": 695,
+        "line": 721,
         "kind": "FunctionDef"
       }
     ],
     "src/verdantrock_leads/worker/sg_bca.py": [
       {
         "name": "lookup_execution_id",
-        "line": 49,
+        "line": 52,
         "kind": "FunctionDef"
       },
       {
         "name": "verified_directory_evidence",
-        "line": 53,
+        "line": 56,
         "kind": "FunctionDef"
       },
       {
         "name": "BcaLookupDecision",
-        "line": 74,
+        "line": 77,
         "kind": "ClassDef"
       },
       {
         "name": "NativeBcaApproval",
-        "line": 106,
+        "line": 109,
         "kind": "ClassDef"
       },
       {
         "name": "BcaLookupRegistry",
-        "line": 189,
+        "line": 192,
         "kind": "ClassDef"
       },
       {
         "name": "ResponseTooLarge",
-        "line": 198,
+        "line": 203,
         "kind": "ClassDef"
       },
       {
         "name": "BcaLookup",
-        "line": 222,
+        "line": 227,
         "kind": "ClassDef"
       },
       {
         "name": "require_lookup_available",
-        "line": 340,
+        "line": 365,
         "kind": "FunctionDef"
       },
       {
         "name": "stage_lookup",
-        "line": 349,
+        "line": 374,
         "kind": "FunctionDef"
       },
       {
         "name": "scoped_lookup",
-        "line": 86,
+        "line": 89,
         "kind": "FunctionDef"
       },
       {
         "name": "review_payload",
-        "line": 97,
+        "line": 100,
         "kind": "FunctionDef"
       },
       {
         "name": "require_evidence_subject",
-        "line": 135,
+        "line": 138,
         "kind": "FunctionDef"
       },
       {
         "name": "retain",
-        "line": 146,
+        "line": 149,
         "kind": "FunctionDef"
       },
       {
         "name": "validate",
-        "line": 193,
+        "line": 196,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "query",
+        "line": 262,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "decode",
+        "line": 265,
         "kind": "FunctionDef"
       },
       {
         "name": "verify",
-        "line": 247,
+        "line": 268,
         "kind": "FunctionDef"
       },
       {
         "name": "verify_run",
-        "line": 255,
+        "line": 276,
         "kind": "FunctionDef"
       },
       {
         "name": "execute",
-        "line": 261,
+        "line": 282,
         "kind": "FunctionDef"
       },
       {
         "name": "save",
-        "line": 177,
+        "line": 180,
+        "kind": "FunctionDef"
+      }
+    ],
+    "src/verdantrock_leads/worker/sg_bca_bulk.py": [
+      {
+        "name": "supplement",
+        "line": 22,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "latest",
+        "line": 43,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "Ticket",
+        "line": 58,
+        "kind": "ClassDef"
+      },
+      {
+        "name": "BulkLookup",
+        "line": 68,
+        "kind": "ClassDef"
+      },
+      {
+        "name": "verify",
+        "line": 88,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "stage",
+        "line": 101,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "query",
+        "line": 110,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "decode",
+        "line": 113,
+        "kind": "FunctionDef"
+      }
+    ],
+    "src/verdantrock_leads/worker/sg_bca_leads.py": [
+      {
+        "name": "policy",
+        "line": 37,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "scale_policy",
+        "line": 55,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "current_scale",
+        "line": 69,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "multi_policy",
+        "line": 84,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "current_multi",
+        "line": 101,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "projection",
+        "line": 116,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "current",
+        "line": 126,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "cycle",
+        "line": 145,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "operation",
+        "line": 154,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "check_budget",
+        "line": 158,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "check_scale_page",
+        "line": 171,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "cleanup",
+        "line": 183,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "read_page",
+        "line": 242,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "permission",
+        "line": 297,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "Page",
+        "line": 302,
+        "kind": "ClassDef"
+      },
+      {
+        "name": "verify",
+        "line": 334,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "stage",
+        "line": 342,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "query",
+        "line": 364,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "decode",
+        "line": 367,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "execute",
+        "line": 371,
+        "kind": "FunctionDef"
+      }
+    ],
+    "src/verdantrock_leads/worker/sg_contact_email.py": [
+      {
+        "name": "query",
+        "line": 39,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "parse",
+        "line": 51,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "summarize",
+        "line": 74,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "check_remaining",
+        "line": 126,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "projection",
+        "line": 144,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "MailRegistry",
+        "line": 202,
+        "kind": "ClassDef"
+      },
+      {
+        "name": "MailTrial",
+        "line": 211,
+        "kind": "ClassDef"
+      },
+      {
+        "name": "validate",
+        "line": 206,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "verify",
+        "line": 249,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "verify_run",
+        "line": 266,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "stage",
+        "line": 272,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "execute",
+        "line": 298,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "lookup",
+        "line": 353,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "baseline",
+        "line": 356,
+        "kind": "FunctionDef"
+      }
+    ],
+    "src/verdantrock_leads/worker/sg_contact_footer.py": [
+      {
+        "name": "validate_decision",
+        "line": 26,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "check_range",
+        "line": 40,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "validate_history",
+        "line": 45,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "verify_pending_range",
+        "line": 62,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "describe",
+        "line": 110,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "inspect_footer",
+        "line": 141,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "ranges",
+        "line": 122,
+        "kind": "FunctionDef"
+      }
+    ],
+    "src/verdantrock_leads/worker/sg_pbf_contacts.py": [
+      {
+        "name": "bb_cache_root",
+        "line": 42,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "bb_limits",
+        "line": 46,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "bb_proposal",
+        "line": 54,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "checksum_entry",
+        "line": 66,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "prior_facts",
+        "line": 81,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "proposal",
+        "line": 111,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "close_prior",
+        "line": 128,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "PbfRegistry",
+        "line": 152,
+        "kind": "ClassDef"
+      },
+      {
+        "name": "ContactRun",
+        "line": 162,
+        "kind": "ClassDef"
+      },
+      {
+        "name": "project_contacts",
+        "line": 362,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "process_file",
+        "line": 441,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "validate",
+        "line": 156,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "verify_run",
+        "line": 204,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "verify",
+        "line": 210,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "stage",
+        "line": 220,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "receive",
+        "line": 251,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "execute",
+        "line": 345,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "read",
+        "line": 460,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "lookup",
+        "line": 464,
+        "kind": "FunctionDef"
+      },
+      {
+        "name": "baseline",
+        "line": 466,
         "kind": "FunctionDef"
       }
     ],

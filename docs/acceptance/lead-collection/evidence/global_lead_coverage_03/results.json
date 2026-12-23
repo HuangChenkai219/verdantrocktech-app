@@ -1,0 +1,660 @@
+{
+  "baseline": {
+    "SG": {
+      "count": 66,
+      "partial": false,
+      "digest": "5f7036879af5a09707f76177a69fba733eab257969e8eeab82b9ab9a739a7cb4",
+      "segments": {
+        "mix": 11,
+        "precast": 51
+      },
+      "stored": 68,
+      "id_set": "f259a466ab95f41550db7d630396808c5623d6b54839d0f83e4b7412ff75b68f",
+      "prior_ids": "f259a466ab95f41550db7d630396808c5623d6b54839d0f83e4b7412ff75b68f"
+    },
+    "MY": {
+      "count": 338,
+      "digest": "819c15a4757839934e5e337776703542cb24c267acc1f4439fd5cb05c9d639f6",
+      "segments": {
+        "mix": 261,
+        "spun": 7,
+        "precast": 79,
+        "mortar": 5,
+        "cement": 15
+      },
+      "four": 338,
+      "stored": 339,
+      "id_set": "e86dd69fc647b01dc5ff97e65bde8e2ba4f648bd4dec1599a535224d4feb75e2",
+      "prior_ids": "e86dd69fc647b01dc5ff97e65bde8e2ba4f648bd4dec1599a535224d4feb75e2"
+    },
+    "version": "41b503875d155133919881769a1b51a93a4b8003b61eed57dd510495b095dcfb",
+    "history": [
+      0,
+      "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    ],
+    "until": {
+      "$.cidb_ref.until": [
+        "2027-01-14T15:13:21.389518+00:00",
+        "2027-01-14T15:13:21.389518+00:00"
+      ],
+      "$.until": [
+        "2027-01-14T11:21:15.125678+00:00",
+        "2027-01-14T17:36:00.521997+00:00"
+      ],
+      "$.cream_ref.until": [
+        "2027-01-14T17:06:22.692590+00:00",
+        "2027-01-14T17:06:22.692590+00:00"
+      ]
+    },
+    "pending": [
+      [
+        1,
+        "fixture",
+        "reserved"
+      ],
+      [
+        53,
+        "overture",
+        "UNKNOWN"
+      ],
+      [
+        73,
+        "overture",
+        "UNKNOWN"
+      ],
+      [
+        77,
+        "sg_acra",
+        "UNKNOWN"
+      ],
+      [
+        93,
+        "sg_acra",
+        "UNKNOWN"
+      ],
+      [
+        143,
+        "sg_acra",
+        "UNKNOWN"
+      ],
+      [
+        233,
+        "overture",
+        "UNKNOWN"
+      ],
+      [
+        435,
+        "sg_acra",
+        "UNKNOWN"
+      ],
+      [
+        521,
+        "sg_acra",
+        "UNKNOWN"
+      ],
+      [
+        529,
+        "overture",
+        "UNKNOWN"
+      ],
+      [
+        532,
+        "osm",
+        "UNKNOWN"
+      ],
+      [
+        565,
+        "sg_bca",
+        "UNKNOWN"
+      ],
+      [
+        723,
+        "myhijau",
+        "reserved"
+      ]
+    ],
+    "ledger": 723,
+    "sgpending": 4,
+    "mh_day": 142,
+    "limits": {
+      "mh": [
+        180,
+        "2027-03-15T10:18:15.323557+00:00"
+      ],
+      "cidb": "2027-03-15T15:05:50.170741+00:00",
+      "cream": "2027-03-15T17:03:52.771605+00:00"
+    }
+  },
+  "first": {
+    "SG": {
+      "count": 70,
+      "partial": false,
+      "digest": "a62865c51ee77340f1adf4143a34d31a75f72fcc823cce0beaf15f87cb11e427",
+      "segments": {
+        "mix": 14,
+        "precast": 51
+      },
+      "stored": 72,
+      "id_set": "b8f3c5de30a9aecc76c8af3e47f9332d4e14e10daad053728b77a24deff0d9c8",
+      "prior_ids": "f259a466ab95f41550db7d630396808c5623d6b54839d0f83e4b7412ff75b68f"
+    },
+    "MY": {
+      "count": 352,
+      "digest": "b53707574682adcb06fd6eba556a9200d3323004f6a5596d8ac339e8e17748d4",
+      "segments": {
+        "mortar": 11,
+        "precast": 83,
+        "mix": 262,
+        "spun": 7,
+        "cement": 15,
+        "project": 3
+      },
+      "four": 352,
+      "stored": 353,
+      "id_set": "661180e1a0a3ed909fe0ba65021e517f2e1e76023be8522342042c4b551a6676",
+      "prior_ids": "e86dd69fc647b01dc5ff97e65bde8e2ba4f648bd4dec1599a535224d4feb75e2"
+    },
+    "version": "14e97a3f924fad55757f68df70df33bd2e99d202f14cb2b6c5c6cbd4315560ea",
+    "history": [
+      0,
+      "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    ],
+    "until": {
+      "$.cidb_ref.until": [
+        "2027-01-14T15:13:21.389518+00:00",
+        "2027-01-14T15:13:21.389518+00:00"
+      ],
+      "$.until": [
+        "2027-01-14T11:21:15.125678+00:00",
+        "2027-01-14T18:22:38.375158+00:00"
+      ],
+      "$.cream_ref.until": [
+        "2027-01-14T17:06:22.692590+00:00",
+        "2027-01-14T18:31:31.441116+00:00"
+      ]
+    },
+    "pending": [
+      [
+        1,
+        "fixture",
+        "reserved"
+      ],
+      [
+        53,
+        "overture",
+        "UNKNOWN"
+      ],
+      [
+        73,
+        "overture",
+        "UNKNOWN"
+      ],
+      [
+        77,
+        "sg_acra",
+        "UNKNOWN"
+      ],
+      [
+        93,
+        "sg_acra",
+        "UNKNOWN"
+      ],
+      [
+        143,
+        "sg_acra",
+        "UNKNOWN"
+      ],
+      [
+        233,
+        "overture",
+        "UNKNOWN"
+      ],
+      [
+        435,
+        "sg_acra",
+        "UNKNOWN"
+      ],
+      [
+        521,
+        "sg_acra",
+        "UNKNOWN"
+      ],
+      [
+        529,
+        "overture",
+        "UNKNOWN"
+      ],
+      [
+        532,
+        "osm",
+        "UNKNOWN"
+      ],
+      [
+        565,
+        "sg_bca",
+        "UNKNOWN"
+      ],
+      [
+        723,
+        "myhijau",
+        "reserved"
+      ],
+      [
+        737,
+        "cream",
+        "reserved"
+      ],
+      [
+        738,
+        "cream",
+        "reserved"
+      ]
+    ],
+    "ledger": 763,
+    "sgpending": 4,
+    "mh_day": 162,
+    "limits": {
+      "mh": [
+        180,
+        "2027-03-15T10:18:15.323557+00:00"
+      ],
+      "cidb": "2027-03-15T15:05:50.170741+00:00",
+      "cream": "2027-03-15T17:03:52.771605+00:00"
+    },
+    "bca": {
+      "operation_id": "e0110d39-f016-4c77-a054-554278832ed3",
+      "state": "completed",
+      "rows": 117,
+      "result": {
+        "added": 4,
+        "enriched": 0,
+        "existing": 22,
+        "pending": 0,
+        "requests": 0,
+        "companies": 110,
+        "cached": 117,
+        "expired": 42,
+        "outside": 89,
+        "complete": 26,
+        "failed_pages": 0,
+        "workheads": {
+          "SY01B": 14,
+          "CR10A": 7,
+          "SY01C": 96
+        },
+        "renewed": 0
+      },
+      "error": null,
+      "synthetic": false
+    },
+    "tasks": {
+      "task": {
+        "operation_id": "c327f07b-778c-4203-82f5-3e5c69624ef5",
+        "state": "completed",
+        "rows": 31,
+        "result": {
+          "id": "bce6f395-538d-45b9-ab6c-796e8a48a1d0",
+          "added": 6,
+          "enriched": 0,
+          "existing": 25,
+          "pending": 0,
+          "requests": 0,
+          "cached": 105,
+          "entries": 69,
+          "visited": 69,
+          "products": 403,
+          "companies": 66,
+          "targets": 31,
+          "categories": {
+            "水泥": 2,
+            "低碳混凝土": 3,
+            "商品混凝土": 5,
+            "预制混凝土": 11,
+            "管桩": 2,
+            "砂浆与水泥基建材": 8
+          },
+          "by_group": {
+            "79": {
+              "entries": 10,
+              "visited": 10,
+              "products": 43,
+              "targets": 1
+            },
+            "208": {
+              "entries": 16,
+              "visited": 16,
+              "products": 156,
+              "targets": 9
+            },
+            "209": {
+              "entries": 17,
+              "visited": 17,
+              "products": 70,
+              "targets": 12
+            },
+            "211": {
+              "entries": 16,
+              "visited": 16,
+              "products": 35,
+              "targets": 0
+            },
+            "218": {
+              "entries": 10,
+              "visited": 10,
+              "products": 99,
+              "targets": 0
+            }
+          },
+          "remaining": 0,
+          "partial": false,
+          "rejected": 0,
+          "cache_hits": 105,
+          "list_projection": {
+            "listed": 13,
+            "qualified": 10,
+            "missing_contact": 2,
+            "unrelated": 1,
+            "pending_lists": 0
+          },
+          "list_only": true
+        },
+        "error": null,
+        "synthetic": false
+      },
+      "cidb_task": {
+        "operation_id": null,
+        "state": "idle",
+        "rows": 0,
+        "result": null,
+        "error": null,
+        "synthetic": false
+      },
+      "cream_task": {
+        "operation_id": "55b73e58-ae38-40b2-ae9e-ffd977fa9027",
+        "state": "completed",
+        "rows": 92,
+        "result": {
+          "id": "f43e4ecc-3d35-443d-bcc0-f0ab6fd7f9bf",
+          "added": 8,
+          "enriched": 0,
+          "existing": 84,
+          "requests": 0,
+          "entries": 234,
+          "matched": 82,
+          "unmatched": 19,
+          "websites": 15,
+          "evidence_writes": 15,
+          "failures": []
+        },
+        "error": null,
+        "synthetic": false
+      }
+    },
+    "mh_contacts": {
+      "count": 31,
+      "digest": "8054a6728acaeea586f35fcf74c2933232a6315d59f46f4044a5b88e9d9456e4",
+      "segments": {
+        "mortar": 8,
+        "precast": 11,
+        "mix": 8,
+        "spun": 2,
+        "cement": 2
+      },
+      "four": 31
+    },
+    "extra_count": 92,
+    "cream_linked": 82,
+    "phone": 346,
+    "email": 343,
+    "newMY": {
+      "count": 14,
+      "digest": "f11deb7ba90f4fc53111821b875d86dced8d97c242b297d8805d706b6d4cae84",
+      "segments": {
+        "mortar": 6,
+        "precast": 4,
+        "mix": 1,
+        "project": 3
+      },
+      "four": 14
+    },
+    "newSG": {
+      "count": 4,
+      "workheads": {
+        "SY01C": 1,
+        "SY01B": 3
+      },
+      "four": 4
+    },
+    "commits": [
+      [
+        "cream_formal_admit",
+        8,
+        0,
+        84
+      ],
+      [
+        "myhijau_formal_admit",
+        6,
+        0,
+        25
+      ],
+      [
+        "myhijau_formal_admit",
+        0,
+        0,
+        21
+      ],
+      [
+        "cream_formal_admit",
+        1,
+        0,
+        82
+      ]
+    ],
+    "usage": [
+      [
+        "cream",
+        "http_error",
+        3,
+        0
+      ],
+      [
+        "cream",
+        "network_error",
+        1,
+        0
+      ],
+      [
+        "cream",
+        "ok",
+        14,
+        0
+      ],
+      [
+        "cream",
+        "reserved",
+        2,
+        0
+      ],
+      [
+        "myhijau",
+        "ok",
+        20,
+        0
+      ]
+    ],
+    "unresolved": [
+      [
+        723,
+        "product_detail",
+        "reserved"
+      ],
+      [
+        737,
+        "gdb",
+        "reserved"
+      ],
+      [
+        738,
+        "gdb_contact",
+        "reserved"
+      ]
+    ]
+  },
+  "repeat": {
+    "bca": {
+      "operation_id": "111aff24-3693-4a8f-b94b-a5a468f4de81",
+      "state": "completed",
+      "rows": 117,
+      "result": {
+        "added": 0,
+        "enriched": 0,
+        "existing": 26,
+        "pending": 0,
+        "requests": 0,
+        "companies": 110,
+        "cached": 117,
+        "expired": 42,
+        "outside": 89,
+        "complete": 26,
+        "failed_pages": 0,
+        "workheads": {
+          "SY01B": 14,
+          "CR10A": 7,
+          "SY01C": 96
+        },
+        "renewed": 0
+      },
+      "error": null,
+      "synthetic": false
+    },
+    "my": {
+      "operation_id": "0346d68f-23fb-4691-b89e-4dba30823089",
+      "state": "completed",
+      "rows": 31,
+      "result": {
+        "id": "4478b2e3-2599-4a65-a07b-6298899a1396",
+        "added": 0,
+        "enriched": 0,
+        "existing": 31,
+        "pending": 0,
+        "requests": 0,
+        "cached": 105,
+        "entries": 69,
+        "visited": 69,
+        "products": 403,
+        "companies": 66,
+        "targets": 31,
+        "categories": {
+          "水泥": 2,
+          "低碳混凝土": 3,
+          "商品混凝土": 5,
+          "预制混凝土": 11,
+          "管桩": 2,
+          "砂浆与水泥基建材": 8
+        },
+        "by_group": {
+          "79": {
+            "entries": 10,
+            "visited": 10,
+            "products": 43,
+            "targets": 1
+          },
+          "208": {
+            "entries": 16,
+            "visited": 16,
+            "products": 156,
+            "targets": 9
+          },
+          "209": {
+            "entries": 17,
+            "visited": 17,
+            "products": 70,
+            "targets": 12
+          },
+          "211": {
+            "entries": 16,
+            "visited": 16,
+            "products": 35,
+            "targets": 0
+          },
+          "218": {
+            "entries": 10,
+            "visited": 10,
+            "products": 99,
+            "targets": 0
+          }
+        },
+        "remaining": 0,
+        "partial": false,
+        "rejected": 0,
+        "cache_hits": 105,
+        "list_projection": {
+          "listed": 13,
+          "qualified": 10,
+          "missing_contact": 2,
+          "unrelated": 1,
+          "pending_lists": 0
+        },
+        "list_only": true
+      },
+      "error": null,
+      "synthetic": false
+    },
+    "cream": {
+      "operation_id": "1d4592ae-7c73-4021-a5c9-64fdb529ea42",
+      "state": "completed",
+      "rows": 92,
+      "result": {
+        "id": "ce6bc003-fb55-4cf1-a3ad-fce51baa3ed7",
+        "added": 0,
+        "enriched": 0,
+        "existing": 92,
+        "requests": 0,
+        "entries": 234,
+        "matched": 82,
+        "unmatched": 19,
+        "websites": 15,
+        "evidence_writes": 0,
+        "failures": []
+      },
+      "error": null,
+      "synthetic": false
+    },
+    "sg": {
+      "count": 70,
+      "partial": false,
+      "digest": "a62865c51ee77340f1adf4143a34d31a75f72fcc823cce0beaf15f87cb11e427",
+      "segments": {
+        "mix": 14,
+        "precast": 51
+      },
+      "stored": 72,
+      "id_set": "b8f3c5de30a9aecc76c8af3e47f9332d4e14e10daad053728b77a24deff0d9c8",
+      "prior_ids": "f259a466ab95f41550db7d630396808c5623d6b54839d0f83e4b7412ff75b68f"
+    },
+    "malaysia": {
+      "count": 352,
+      "digest": "b53707574682adcb06fd6eba556a9200d3323004f6a5596d8ac339e8e17748d4",
+      "segments": {
+        "mortar": 11,
+        "precast": 83,
+        "mix": 262,
+        "spun": 7,
+        "cement": 15,
+        "project": 3
+      },
+      "four": 352,
+      "stored": 353,
+      "id_set": "661180e1a0a3ed909fe0ba65021e517f2e1e76023be8522342042c4b551a6676",
+      "prior_ids": "e86dd69fc647b01dc5ff97e65bde8e2ba4f648bd4dec1599a535224d4feb75e2"
+    }
+  },
+  "windows": {
+    "total": 422,
+    "top_mix": 1,
+    "geo_sepakat": 1,
+    "phone_verified": true
+  },
+  "tests": 109
+}

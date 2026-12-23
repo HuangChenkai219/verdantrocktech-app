@@ -1,8 +1,110 @@
 # 开发交接
 
-更新于 2026-12-08（北京时间）。本文件记录最新可恢复检查点。接手必读 [全软件功能总台账](coverage/FEATURE_REGISTER.md)。历史实施、长期规划和正式验收分别查阅 [项目总基线](../VERDANTROCK_PROJECT_MASTER_PLAN.md)、[项目规则](../AGENTS.md) 和 [正式验收索引](acceptance/INDEX.md)。
+更新于 2026-12-23（北京时间）。本文件记录最新可恢复检查点。接管时先查当前任务，涉及功能范围时再定位[总台账](coverage/FEATURE_REGISTER.md)对应条目。历史实施、长期规划和正式验收分别查阅 [项目总基线](../VERDANTROCK_PROJECT_MASTER_PLAN.md)、[项目规则](../AGENTS.md) 和 [正式验收索引](acceptance/INDEX.md)。
 
 ## 当前任务
+
+2026-12-23 · [CN-LEAD-03 广东六城](acceptance/lead-collection/CN-LEAD-03_ACCEPTANCE_REPORT.md)。Windows 正常工作区 r74 已启用，保留 r73。六城净增 62 家、补全本轮原有企业 53 家，现有 317 家。两次实际写入的回执及零写入复跑分别见[汇总](acceptance/lead-collection/evidence/cn_lead_03/results.json)。全球 955 家，广东 395 家。全库道路级及以上 388 家，其中广东 115 家。两次复跑都未请求外部资料或写入正式记录。
+
+六城第一阶段建议收尾，进入有人复核的日常维护。优先在 2027-01-20（UTC）前核对临期材料，禁止重置历史观察日期。协会 2115、深圳查询和其他受限入口未恢复，不重试受阻请求。云浮 915、919 保持原预留。下一阶段可开始客户管理设计与开发，不自动转客，不扩省，不恢复越南采集。以下按时间保留旧检查点。
+
+2026-12-23 · [LEAD-MAP-05 企业拜访导航](acceptance/lead-collection/LEAD-MAP-05_ACCEPTANCE_REPORT.md)。Windows r72 国内双码与海外 Google Maps 已按真实目的地回读。珠海酒店到企业、手动选点和新加坡企业到企业均实测算路成功。Google Maps 手机扫码由用户实测通过，国内两码待手机实扫。r73 已启动并保留 r72 回退。用户允许后真实定位仍超时，仅仿真成功。超时后同页改搜酒店、双码解码、路线和清空输入已在 r73 复验，停留在企业地图。继续暂停补点、扩量和 CRM。
+
+2026-12-23 · [采集配置与运行日志](product/LEAD_COLLECTION_DAILY_OPERATIONS.md)。r71 已由统一入口启动并在 Windows 正常窗口核对四国线描，保留 r70 回退版本。沿用 r70 页面与后台，重新核对记录数量及采集参数一致。任务、配置、来源、日志变化需同轮同步至页面并回读，见项目规则。r70 正常工作区实测 4 国 12 组 28 个来源、101 项已登记计划、103 条变更与 9 条通用配置。日志显示 112 条业务执行及 10 条隔离演练、966 条请求、1,917 条过程事件。各项按当前可见范围独立统计。只读核验历史记录，未修改正常库采集参数或定时状态。隔离测试覆盖保存、冲突和重启回读。保留 r69 回退版本。
+
+2026-12-23 · [LEAD-MAP-04](acceptance/lead-collection/LEAD-MAP-04_ACCEPTANCE_REPORT.md)。r69 已由统一入口启动并完成原生窗口实测，工作台与地图回读 893 家，364 家达到道路级及以上，较 r68 净增 51 家。广州全程底图空白已修复。真实企业只验证选点、纠正、取消和回读，保存、重启和同址去重通过独立合成库原生实测。保留 r68 回退版本和独立加密缓存。建议转入日常增量维护，保留原权限、历史未决请求、暂停扩量与 CRM 的边界。以下为历史检查点。
+
+2026-12-22 · **[LEAD-MAP-03 已完成桌面验收](acceptance/lead-collection/LEAD-MAP-03_ACCEPTANCE_REPORT.md)**。正常入口已切至 r68，保留 r67。可靠道路、门牌、明确关联建筑或已核实场所满足定位标准。313 / 893 家达标，较 r67 净增 41，另有 93 家只有粗略位置，487 家无点位。已安装广东、马新、越南本机路网和别名索引，正常启动按需加载。不可把道路附近视作实际入口。手机扫码及实地行驶未验证。沿用已有地图、二维码和历史请求边界，不启用外部自动定位，不重发天地图未决请求。继续暂停扩量与客户管理开发。以下为历史检查点。
+
+2026-12-22 · **LEAD-MAP-02 优先于客户管理。** 正常入口 r67，保留 r63 基线。893 家中 378 家有位置，477 家仅能按区域查看，38 家区域待核实。没有独立核实的车辆入口或生产基地。使用正式详情或标记的「地图与导航」，普通海外门牌按含单元号的地址预览路线。不要回退到按共享楼宇坐标推定公司的方式。Geoapify 3 条试验均未达到可采信门牌标准，天地图广东站 1 条回执不明，保留原预留，不重发。丰图仍缺 AK。三家测试授权与单家跳转分开，执行前按原策略、使用权和期限检查。年度第三方服务目标 500 元以内，未购买。暂停扩量、CRM 及零散离线名录收集。[阶段证据](acceptance/lead-collection/LEAD-MAP-02_ACCEPTANCE_REPORT.md)
+
+2026-12-21 r59 · 采集总览沿用工作台统计栏和既有采集目录。正常版增加只读汇总 `/v1/experience/lead-overview`，与工作台共用正式线索可见范围，按首次正式入库日期显示 7 天和 30 天新增趋势。地址分组遵循原有地区授权，任务及来源链接仅打开页面。保留 r58 作为回退版本。
+
+2026-12-21 r58 · 采集页面已统一到日常采集、定时采集和已有计划，来源详情可进入关联任务。后续任务和数据源按 [AGENTS.md](../AGENTS.md#采集页面新增与维护) 与 [采集目录](../desktop/src/api/collection-catalog.ts) 维护。中文省市筛选为地址显示归组，保留原文。工作台与三模块总览共用统计栏，r57 为回退版本。此次变更未扩大采集权限。
+
+2026-12-21 r57 · [CN-LEAD-02 广东六城](acceptance/lead-collection/CN-LEAD-02_ACCEPTANCE_REPORT.md)。正常工作区直连 2 页成功，公开索引另有 49 个来源网址。六城新增 255 家，本轮补全 1 家，已含在新增数内。原湛江 78 家未改，中国可见 333 家，全库 893 家。末次写入任务 `a2b027a6-5eaa-48ce-a0b0-64c1aea9fb47`，复跑 0 请求、0 写入。云浮 915、919 仍为 reserved。省协会 2115 证书校验未通过，行业目录与深圳住建直连 403。先核对原回执及资料有效期，未经重新核实不重发。暂停其他地区扩量，未写 CRM，不自动扩省。
+
+[CN-LEAD-01](acceptance/lead-collection/CN-LEAD-01_ACCEPTANCE_REPORT.md) · 2026-12-20 r49。中国大陆线索采集优先，暂停 VN-LEAD-EXPANSION-07。中国首批湛江 77 家四字段正式线索，复跑无新增、无写入、无请求。云浮 915 原预留不能重发。保留越南 r46 和其他国家成果与进度。中国采集和必要收尾后再完善客户管理。
+
+[VN-LEAD-PROVINCIAL-06](acceptance/lead-collection/VN-LEAD-PROVINCIAL-06_ACCEPTANCE_REPORT.md) · 2026-12-20 r46。越南 141 个身份，138 家可见，3 家暂缓。山罗省在线 27、依赖本地样本 2、同奈公告 1，共新增 30 家。复跑零请求、零写入。山罗省生产名录旧地址 404，待核原 4、5 页。补查时桌面曾短暂断连，重连后按原回执核对，勿重复发起。黄页进度及 792 预留未动。
+
+[VN-LEAD-YELLOWPAGES-05](acceptance/lead-collection/VN-LEAD-YELLOWPAGES-05_ACCEPTANCE_REPORT.md) · 2026-12-18 r45。越南 111 个身份、108 家可见。黄页三分类首页均 403，保留 846–848，未验证线上分页。已获权本地样本净增 11 家，复跑零写入。
+
+[VN-LEAD-DIRECTORY-03](acceptance/lead-collection/VN-LEAD-DIRECTORY-03_ACCEPTANCE_REPORT.md) · 2026-12-17 r44。越南可见 97 家。工贸部 14 类 59 页已核对，原 30 个缺页对应账本 816–845。末次复用 59 页，0 请求、0 写入。第 792 笔仍保留原预留。
+
+[VN-LEAD-COVERAGE-02](acceptance/lead-collection/VN-LEAD-COVERAGE-02_ACCEPTANCE_REPORT.md) · r42 越南正式 54 家，新增 23 家，14 家补电话。原任务 217a4bd7-5aeb-421a-83f9-9a3638649ecd 已完成，复跑零写入。第 792 笔尚未确认，不换键重发。SG、MY 原记录与历史未决不动。
+
+[GLOBAL-LEAD-COVERAGE-03](acceptance/lead-collection/GLOBAL-LEAD-COVERAGE-03_ACCEPTANCE_REPORT.md) · 2026-12-16 r40。SG 70、MY 352 家可见。原 723 产品详情与本轮 737、738 两个官网请求待核，保持原账本和执行键，不重发。手动刷新受来源许可和证据期限约束。
+
+[MY-LEAD-COVERAGE-02](acceptance/lead-collection/MY-LEAD-COVERAGE-02_ACCEPTANCE_REPORT.md) · 2026-12-16 r39 已实测。MY 存储 339 家、六类可见 338 家。SG 存储 68 家、可见 66 家。MyHIJAU 第 723 笔未确认，原执行键 3114cc42-651e-4878-aa1e-2ae3dac9e54f，保留预留和回执，不换键重发。已接收详情已在本机重读，无重复企业。其他原有未决 4 笔未动。
+
+[MY-LEAD-CIDB-01](acceptance/lead-collection/MY-LEAD-CIDB-01_ACCEPTANCE_REPORT.md) · 2026-12-16。r38 在 r37 的 MY 21 家基础上新增 21 家，实际 42 家，SG 68 家身份集不变。CIDB 账本 706–711，入库回执 554d7b41-5a01-41e6-9755-196739c65add，重复执行无写入。在线认证查询连接受限，新增企业证书将于 12 月 17–30 日陆续到期。
+
+[MY-LEAD-MYHIJAU-02](acceptance/lead-collection/MY-LEAD-MYHIJAU-02_ACCEPTANCE_REPORT.md) · 2026-12-15。马来西亚正式 10 家，重跑已有 10 家。回执 1eb72144-4c06-4273-9e9e-dfd45ea1fb5f，使用 566–596。SG 原有 68 家及未决原键保留。当前数据库从 BusinessLeads 进入，构建前运行路由回归，MY 未开放定时及 CRM。
+
+[SG-LEAD-FINAL-ACCEPTANCE-01](acceptance/lead-collection/SG-LEAD-FINAL-ACCEPTANCE-01_ACCEPTANCE_REPORT.md) · 2026-12-14 PARTIAL。r28 已启动，正式 68 家身份集不变，67 家四字段，另 1 家历史准入，3 家双证。临时库首轮新增 1、补全 1，重跑 2 家已有，外部请求 0。真实每日计划关闭，未决 4 笔保留原键。复核与关联列表已从 404 恢复为部分可读。按正文继续工作台超时、原生调度、长列表及维护验收。
+
+[SG-LEAD-MULTISOURCE-CLOSURE-02](acceptance/lead-collection/SG-LEAD-MULTISOURCE-CLOSURE-02_ACCEPTANCE_REPORT.md) · 正式库 68 家不变，3 家已追加 CR10A 并回读。562–564 已保留 62 行。565 桩类 UNKNOWN，原执行 e21dfdf0-a6e5-5a3b-93c1-1e5904149f0a，禁止换键重发。8 家 ACRA 仍缺可靠联系方式。运行中旧宿主未重启。
+
+[SG-LEAD-SCALE-01](acceptance/lead-collection/SG-LEAD-SCALE-01_ACCEPTANCE_REPORT.md) · 2026-12-13。正式库 68 家，保留原 51，净增 17。544–547 已结算，正式操作 `8ea44fd9-214a-5309-a614-7ecd7d59f76f` 已提交。重复点击复用 117 条，无新请求。r24 已启动。扩展投影最迟 2027-01-12 19:15:28 到期，原 CR10B 期限不变。只按明确生产或供应画像计入，排除普通施工。保留历史待对账，不重发。
+
+r21 实机一键采集操作 `f3459c36-b2fc-4470-b6fe-451743d72c59` 已完成。读取 50，已有 50，未发新请求，点击前后正式身份及 539–543 号留存摘要一致。详见 [SG-LEAD-ONECLICK-01 后续验证](acceptance/lead-collection/SG-LEAD-ONECLICK-01_ACCEPTANCE_REPORT.md)。
+
+2026-12-13 · r21 正常窗口已原位接回新版后台，BCA 任务接口恢复，旧版后台复用增加构建摘要及接口检查。原 Owner 另签 10 家候选补全入库，原操作 `2321aa0e-5f9b-5b3a-8347-e50bccf759c6` 已提交。与前批 40 家无重叠，50 家 BCA 四字段均已读回，正式库共 51 家（50 家待开发、1 家已转化）。BCA 字段最迟北京时间 2027-01-12 10:53:49 到期。没有新增外部请求或 CRM 写入。账本仍截至 543，历史 1、521、529 三个待对账执行保留原状，不得换键重发。
+
+[SG-LEAD-ONECLICK-01](acceptance/lead-collection/SG-LEAD-ONECLICK-01_ACCEPTANCE_REPORT.md) · 2026-12-13。DEV_LOCAL 已指向 r21，保留 r20。隔离 Tauri 首次新增 1、补全 1，第二次均为 0。真实 10 家候选均可补地址与电话，本轮真实写入及新增外部请求为 0。旧窗口正常重开后使用新版，正式入库仍须核对批次审阅。
+
+[SG-BCA-BULK-LEAD-02](acceptance/lead-collection/SG-BCA-BULK-LEAD-02_ACCEPTANCE_REPORT.md) · 2026-12-13。539–543 均已结算，50 家加密留存，10 家匹配候选池，40 家正式提交。原操作 `a077f72a-e12c-5a2e-9ff8-1335fa2d9ecc`，禁止重发。新版宿主装配读回 40 家 prospect、1 家 converted，旧进程须正常重开。字段最迟 2027-01-12 10:53:49 到期，正式身份与回执保留，CRM 未扩权。验收统计用入库前基线，后续状态对比已含本批的正式库。
+
+[SG-BCA-BULK-CONTACT-01](acceptance/lead-collection/SG-BCA-BULK-CONTACT-01_ACCEPTANCE_REPORT.md) · 2026-12-13。BCA CR10B 两次单独签发均已结算，537 投影拒绝，538 成功，响应指纹相同。原执行 d075fa19-d40f-5b85-bd99-fa3a632e50b8 只读复查，无需重发。10 家均有登记电话，6 家目录到期日未过且资料齐备，唯一正式线索待复核，净新增未知，未确认实际生产或新增正式线索。仅保留汇总及审计，未获持续采集或明细留存权。
+
+DEV-AUTHORIZATION-SIMPLIFICATION-01-IMPLEMENT · 2026-12-12。原 Owner 已一次签发 DEV_LOCAL_STANDING_V1，至 2027-03-12 22:42:51（北京时间）。BBBike 535、536 成功，39,112,694 字节。Worker 未调用交互会话校验，未注销真实 Owner。原件和获权投影最迟 2027-01-11 22:46:24 到期，撤权或来源更早限制优先。下载子票据结束后同文件离线复读成功。A 严格 3 个对象、B 宽工业 785 个、C 综合 8 个，加关键词后 C 为 9 个。B 有联系方式的名称 15 个，A 和 C 均为 0。66 项几何未解析，非全国覆盖率。未核实净新增法人，不计为正式线索。529、532、534 历史摘要不变。BCA、Overture、Overpass、Geofabrik 及官网专项尚未迁移。
+
+入口见 [开发常设策略与缓存](architecture/CONTRACTS.md#52-开发常设策略与缓存)。分支 dev/lead-collection，起点 158076c，工作区未提交。旧审批保持原状。
+
+**SG-LEAD-CANDIDATE-ENRICH-01 · 本机单候选核验 PASS，真实补全 BLOCKED。** 原 Owner 会话已恢复，`adf5cb36` 在前序诊断中一次零外部请求补证预览通过。本轮通过只读接口核对 ACRA 主体、名称和本机证据，可信字段维持 1/4。OSM 已复核关系及另一条名称提示均无地址。Overture 地图权限当前有效，本候选无可见关联。缺带类型地址、实际业务和公开业务联系方式，目标下无官网权利审阅记录。外部请求 0，正式准入、CRM 和人工复核 NOT RUN。下一步需该企业获权原文或适用的精确页面及字段授权。 [单候选验收](acceptance/lead-collection/SG-LEAD-CANDIDATE-ENRICH-01_ACCEPTANCE_REPORT.md)
+
+**SG-LEAD-MULTISOURCE-CLOSURE-01 · 负责人已暂停 Goal，阶段验收 PARTIAL。** 暂停时的源码、隔离测试、存量盘点及真实阻塞已归档。未签发真实用途决定。 [阶段验收报告](acceptance/lead-collection/SG-LEAD-MULTISOURCE-CLOSURE-01_ACCEPTANCE_REPORT.md)
+
+**SG-LEAD-MULTISOURCE-CLOSURE-01 · 存量只读盘点完成，真实业务闭环 NOT RUN。** 2026-12-12 00:57（北京时间），ACRA 原八个快照仍在期 4,195 家。当前获准读取的 4,200 条观察按登记身份去重为 4,199 家。535 家的登记名称具备正式线索及 CRM 字段去向权，3 家通过身份复核，两项同时满足为 1 家。名称可补齐／待复核／UNKNOWN 为 1／4,198／0。带类型地址为 0／1／4,198，待复核项仅有 OSM 名称匹配建议。实际业务类型和公开业务联系方式均为 0／0／4,199。3 个 OSM 地点可见，唯一现行关联未带地址。当前 Owner 会话不可用，Overture 和已审官网资料继续按原访问门槛。三类登记候选共 67 家。10 家已尝试现有只读补证预览，均返回 `owner_session_required`。RMC 和预制构件的地区规划可单独生成零请求参考，现有地区无粉磨规划范围。当前可证四项齐备及其中 CRM 可用均为 0/4,199。没有外部请求及业务写入。
+
+官网带类型地址的离线适配已验证。地址须来自获权、现行、属于该企业的地点证据。零请求补证现有逐字段 Windows Owner 用途复核入口，关联证据版本、观察时间、地址类型、用权依据及有效期。复核可批准适用用途、撤销和只读重查回执。当前 DEV_LOCAL_NORMAL 新增单条和批量准入沿用四项门槛，历史线索按入库规则读取。身份及名称用途已核准的登记候选可通过原隔离库处理经审阅的第三方官网证据。官网原文可以没有 UEN，仍须与现有独立身份锚点一致。当前 Owner 会话不可用，十条本机补证预览仍为 BLOCKED。恢复任务时优先重跑 `adf5cb36`。无既有身份锚点的主体、隔离库日常证据复核入口、真实准入及 CRM、Windows 实机重启均待完成。
+
+**SG-RMC-EVIDENCE-02 · 只读核对已结束。** Top-Mix Jurong Port 缺精确站点、运营主体和当前生产证明，来源本机留存及关联权限 BLOCKED，EvidenceManager 和真实质量试点均未运行。前序验收见 [SG-SAC-RMC-EVIDENCE-01](acceptance/lead-collection/SG-SAC-RMC-EVIDENCE-01_ACCEPTANCE_REPORT.md)，下一步仍需获权文件和覆盖相应用途的依据。
+
+**SG-ACRA-QUALITY-PILOT-01 · 准备审计完成，真实试点 No-Go／NOT RUN。** 既有 ACRA 八片有 4,195 个在期隔离候选键，32 条定向结构抽查通过。原 36 单元没有获权独立真值，入样 0/36。BCA BLOCKED，GeBIZ NOT RUN。下一步优先核对获权 RMC 当期站点与运营主体/UEN，再由 Single Owner 冻结真值。 [验收报告](acceptance/lead-collection/SG-ACRA-QUALITY-PILOT-01_ACCEPTANCE_REPORT.md)
+
+**SG-ZERO-COST-SOURCE-01-RECEIPT-01 · 本机投影结构复核 PASS。** 负责人确认两份获权实物和静态交付凭证均未到位。现行 BCA BLOCKED、GeBIZ NOT RUN。ACRA 8 个分片 32 条、OSM 2 个原包 3 条、Overture 10 个行组回执对应 5 条存量地点已在原许可下通过结构核验。未重下原始数据，未改历史样本、正式线索或 CRM。 [现场复核](acceptance/lead-collection/SG-ZERO-COST-SOURCE-01_PREPARATION_REPORT.md#七负责人确认与既有投影结构复核)
+
+**SG-ZERO-COST-SOURCE-01-RECEIPT-01 · 负责人有限接收审批已登记，真实文件 BLOCKED。** BCA 仅获准接收官方独立四列，当前目录为十二列。MOF GeBIZ 年度目录七列已核对，仍缺零 API 官方静态交付及精确产品 RightsGrant 绑定。没有接收新文件。ACRA 八个分片、OSM 两项分库包和 Overture 十个行组通过历史权利与版本只读核验。36 单元真实试点、文件结构和清理实测为 NOT RUN。离线回归复测 106 项通过。 [正式报告](acceptance/lead-collection/SG-ZERO-COST-SOURCE-01_PREPARATION_REPORT.md#六首批文件有限接收与实际权限核验) · [机器证据](acceptance/lead-collection/evidence/sg_zero_cost_source_01/receipt_01_results.json)
+
+**SG-ZERO-COST-SOURCE-01 · APPROVAL_READY，真实试点与单人证据审查 NOT RUN。** 负责人确认公司始终只有一位真实 Single Owner。原 36 单元及标准保留，改为先独立取证并冻结真值、后对照系统结果。第二位人工审核人 `NOT_APPLICABLE`，真实质量仍 `BLOCKED`。BCA 和 GeBIZ 候选、各来源接收和关联权、预算、留存及 CRM、正式线索、跨境门禁继续沿用；真实执行待原权限批准。前轮 106 项离线回归作为原证据保留，本轮只修订治理。 [准备报告](acceptance/lead-collection/SG-ZERO-COST-SOURCE-01_PREPARATION_REPORT.md) · [单人审核修订验收](acceptance/lead-collection/SG-ZERO-COST-SOURCE-01-SINGLE-OWNER_ACCEPTANCE_REPORT.md)
+
+**GIT-PARALLEL-DEV-MIGRATION · Git 迁移与隔离 PASS。** 原目录现在位于 `dev/lead-collection`。WorkBuddy 在 `D:/Thoma/Codex files/GitWorktrees/verdantrock-tech-app/research-development` 使用 `dev/research-development`，初始工作树干净。两侧及 main 都在 `8c975e08563566ea1cca2be83e52034feecbec00`。原 13 项改动和 353 个未跟踪文件经逐路径验证保留。GitHub Desktop 已实际识别两个工作区。两分支均未发布，正式业务及 RD-00 未启动。 [迁移验收](acceptance/platform/GIT-PARALLEL-DEV-MIGRATION_ACCEPTANCE_REPORT.md)
+
+**GIT-PARALLEL-DEV-PREPARATION · 准备 PASS，迁移待批准。** 已验证本机恢复点、忽略 116 个桌面缓存，并在既有 Obsidian 文档归档 Codex 负责线索、WorkBuddy 负责实验研发的双工作树决策。当前仍在原目录，最终核验本地和远端 `main@8c975e0` 一致，推荐该提交作为研发起点。远端在本轮期间自行快进，本任务未推送。Git 分支和 Worktree 尚未创建，原业务环境未运行或改动。 [正式验收](acceptance/platform/GIT-PARALLEL-DEV-PREPARATION_ACCEPTANCE_REPORT.md)
+
+**LEAD-ENTITY-ATTRIBUTION-01 · 离线实现及合成回归 PASS。** 现有网页补全已按明确主体归属角色、产品、联系方式及可定位证据，第三方和含糊声明不提交为发布企业事实。106 项定向回归通过，1 项连接正式 OSM 库的 CLI 用例排除。Obsidian 规则及检查点已同步。原生运行和真实业务质量 NOT RUN，BA Contracts 仍沿用原权利阻塞。三份正式库及上一阶段 BA 对照证据摘要一致。下个真实验证阶段须具备匹配该用途的获权输入。 [正式验收](acceptance/lead-collection/LEAD-ENTITY-ATTRIBUTION-01_ACCEPTANCE_REPORT.md)
+
+**LEAD-INTELLIGENCE-RESEARCH-02 · PARTIAL。** 源码和合成回归确认同页多主体归属是优先缺口。60 项严格隔离复测通过。BA Contracts 已获负责人有条件批准。站方本机留存及离线分析权未确认，三项指标 NOT RUN。GLiNER-relex 是唯一对照候选，41 项依赖及 Windows 3.14.5 本机导入、配置分派和 CPU 运算已隔离通过。实际固定权重也已通过 BF16/autocast CPU 合成推理。BA 对照仍未运行。Goal 规则已同步现有 AGENTS 与 Obsidian。 [正式验收](acceptance/lead-collection/LEAD-INTELLIGENCE-RESEARCH-02_ACCEPTANCE_REPORT.md)
+
+**LEAD-INTELLIGENCE-STRATEGY-01 · 长期治理。** 以可证实的企业信息完整度和合格线索衡量业务结果。开源研究优先发现企业、补全业务、识别设施，再比较研发与维护收益。Zero-Cost-First、既有证据和执行权限继续适用。下一阶段先审获权真实样本与实际缺口。来源启用、采集和真实质量验证 NOT RUN。 [正式验收](acceptance/lead-collection/LEAD-INTELLIGENCE-STRATEGY-01_ACCEPTANCE_REPORT.md)
+
+**SG-ZERO-COST-SOURCE-02 · 现有能力审计与合成验证 PASS。** 复用 ACRA、OSM、Overture、企业身份、证据和权限。BCA 历史四列和 GeBIZ 七列的 16 项新增合成测试、127 项定向回归复测通过。静态 BCA 权利及收件、GeBIZ 专用复核和两个产品的到期撤回待独立验证。真实数据、接线及合格线索质量 NOT RUN。 [正式验收](acceptance/lead-collection/SG-ZERO-COST-SOURCE-02_ACCEPTANCE_REPORT.md)
+
+**LEAD-ZERO-COST-STRATEGY-01 · Zero-Cost-First 生效。** 优先免费获权资料、成熟开源和本机处理，只有实测重大覆盖或质量缺口才提交付费补充。真实 SG-ZERO-COST-SOURCE-01 只完成设计，首选获权 ACRA 保留投影、BCA 历史及正确的 GeBIZ 年度文件；厂址、运营、设备另证，执行待批。OSS-P0-03 补测原 Locator 上限内 10,000 行，较宽窗口 DuckDB 热中位数较 Arrow 降 72.5%，稀疏窗口则增加 85.5%，默认保持 Arrow。前序原始验收及业务路径未改。 [治理与试验设计](acceptance/lead-collection/LEAD-ZERO-COST-STRATEGY-01_ACCEPTANCE_REPORT.md) · [DuckDB 边界实测](acceptance/oss/OSS-P0-03-ZCF-01_ACCEPTANCE_REPORT.md)
+
+**SG-SAC-RMC-EVIDENCE-01 · PARTIAL，真实站点核验 NOT RUN。** SAC 认可机构，获认可的签发机构核证具体站点与产品范围。已核 CAST 和 SOCOTEC 的公开目录结构，SG 当期完整证书、实际运营与 UEN 样本及本机商用权仍缺。CAST 网站默认限个人非商业，后续只优先评估单一签发方书面直供，最多 20 站点、1 文件，先审 SG 现场状态与两侧关联权。没有来源启用、采购、正式线索或 CRM 变更。 [正式报告及机器证据](acceptance/lead-collection/SG-SAC-RMC-EVIDENCE-01_ACCEPTANCE_REPORT.md)
+
+**LEAD-SOURCE-STRATEGY-01 · PARTIAL，真实质量对照 NOT RUN。** 完成 14 个配置国与 3 个研究国、55 个来源产品、公开价和逐用途权利的审计。新加坡的重点是获权 SAC RMC 认证生产证据，首个商业对照建议 Kompass EasyBusiness；随后用 SSM/CIDB 补齐马来西亚预制工厂身份。企查查等中国来源仍需书面本地存储、CRM 和跨境审查。没有新合同、真实采集、试用、来源启用或业务变更。共用登记保留前序未提交变更。 [正式验收与机器矩阵](acceptance/lead-collection/LEAD-SOURCE-STRATEGY-01_ACCEPTANCE_REPORT.md)
+
+**LEAD-QUALITY-GOVERNANCE-01 · 线索质量优先原则已生效。** 相关开发先读根目录 [项目级原则](../AGENTS.md#线索质量优先的技术治理原则)，再按 [质量与计数口径](architecture/DATA_GOVERNANCE.md#41-多来源质量评价的证据与使用权限)、[开源与商业候选选型](acceptance/oss/OSS_OPEN_SOURCE_REUSE_POLICY.md#1-使用场景与优先级)及[技术演进目标](acceptance/platform/architecture/EVOLUTION_PLAN.md#全球线索采集的长期演进目标)执行。成熟开源与商业服务按授权真实样本对照，以实际质量和单条合格线索综合成本决策。优先安排有实质质量优势且满足准入条件的候选。本次为治理更新，后续实际采购、开通及真实采集仍按既有授权。下方各 OSS 阶段结论按其原证据保留。 [正式验收](acceptance/lead-collection/LEAD-QUALITY-GOVERNANCE-01_ACCEPTANCE_REPORT.md)
+
+**OSS-P0-03 · PARTIAL。** DuckDB 2.0.1 仅通过显式入口试验现有 Overture 区域 Locator。原 8,000 行文件返回 250 条，记录摘要一致，热运行中位数缩短 23.9%。白名单和回退已验证。10 万及 50 万防回归对照保持一致，但 50 万超出原区域 Locator 合同，整合采用门槛未验。继续使用默认 PyArrow，保留历史工作树及业务控制。 [阶段验收](acceptance/oss/OSS-P0-03_ACCEPTANCE_REPORT.md)
+
+**OSS-P0-02 · PARTIAL。** 两个目标版本和完整运行闭包均已取得，三个 Windows CPython 3.14.5 隔离 venv 均离线安装通过。DuckDB 2.0.1 的 10 万/50 万行及 bbox 同输出，本地文件限制通过，仅建议单独安排下一阶段整合评估。Trafilatura 2.4.0 合成宏 F1 0.944、Recall 1.000；实际 libxml2 2.11.9 命中 OSV-2021-777（HIGH），整合准入 BLOCKED，真实 HTML 质量 NOT RUN。56 项既有回归通过，临时环境已撤除，受保护文件摘要及回退后原 HTML 输出一致。运行现场与原业务授权沿用历史检查点，本轮未验证正式宿主。共用登记保留 P0-01 既有工作区改动。 [阶段验收](acceptance/oss/OSS-P0-02_ACCEPTANCE_REPORT.md)
+
+**OSS-P0-01 · PARTIAL。** Windows CPython 3.14.5 已完成离线对照。DuckDB 1.5.6 与 PyArrow 23.0.1 的 CSV/Parquet 批量筛选、JOIN、去重及历史 bbox 合成对照一致。Trafilatura 2.4.0 和 DuckDB 2.0.1 均缺本地离线包，目标版本验证 BLOCKED；网页只取得现有解析基线。56 项针对性旧路径回归通过，两个临时环境已撤除，保留原 Windows DEV_LOCAL、业务代码、运行环境和历史数据。进入源码整合前需补齐固定离线包与真实代表性权利样本。本轮起始本地 `main@4604c45`，只提交新增验收/证据与隔离脚本。 [阶段验收](acceptance/oss/OSS-P0-01_ACCEPTANCE_REPORT.md)
 
 **LEAD-ACCELERATION-01 · 开源选型补充完成。** 保留 Windows DEV_LOCAL 和现有后台，优先归入本仓的精确源码复用；公司 Fork、自托管、受控外部服务顺序见现行规范。首批离线验证 Trafilatura 正文和 DuckDB 本地文件原型，继续复用 PyArrow、pyosmium 与 RapidFuzz；域名、电话和概率关联按缺口验证。SG 业务顺序仍为获准 BCA、GeBIZ、认证和官网补证、现有 ACRA UEN 复核及 CRM 准入。整套迁云不在当前任务范围，原共享部署成本比较仅供独立评估。当前仅更新文档，未接入依赖、下载业务数据或启动来源；真实用途、范围和留存仍须有权审批。补充评估起始本地 `main@de28ba0`。 [正式报告](acceptance/lead-collection/LEAD-ACCELERATION-01_ACCEPTANCE_REPORT.md) · [长期开源复用原则](acceptance/oss/OSS_OPEN_SOURCE_REUSE_POLICY.md)
 
@@ -50,6 +152,8 @@ R12 当时按同一权利快照读回 1,698 个可见融合项目，已核对第
 R13 初始部署接通企业详情定向读取和官网原生状态、单次审阅、执行与回执查询。该部署初检早于自有官网和 BCA 的真实执行。原初检、后续回执及 Overture 历史限制分别列入正式验收报告，当前状态以顶部证据为准。
 
 ## 接管顺序
+
+只接续本轮相关工作。按 [项目规则](../AGENTS.md) 核对实际工作树和未完成事项，涉及在途执行才核对对应租约、账本、授权和保留期。以下是历史专项检查点，不能作为今日执行授权或通用必做步骤。
 
 Overture 有限期批次每个行组重新核验同一资产、强 ETag、页脚 SHA-256、权利修订及持久回执。当前队列已签发，正常场景按原授权自动接续。遇到 UNKNOWN 时保留原账本并停止领取新组。排查时先查实际回执和队列，不再用单次入口重复启动同一行组。原文件分段不留存。
 

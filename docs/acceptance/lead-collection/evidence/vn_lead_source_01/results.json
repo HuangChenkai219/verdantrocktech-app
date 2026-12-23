@@ -1,0 +1,309 @@
+{
+  "first": {
+    "build": "0366eede4b617ca735a52357bfe5c9cb83a533c6c6fefabb7192602e7677e4b2",
+    "task": {
+      "operation_id": "fc688376-2cd7-41d9-a79d-afc1ef1765e9",
+      "state": "completed",
+      "rows": 31,
+      "result": {
+        "id": "de934247-3bc4-4004-a0c6-da350556e5a7",
+        "added": 31,
+        "existing": 0,
+        "enriched": 0,
+        "requests": 0,
+        "failures": 3,
+        "sources": {
+          "asem": {
+            "records": 10,
+            "unrelated_or_trade": 5,
+            "incomplete": 2,
+            "usage": 764,
+            "eligible": 3,
+            "url": "https://asemconnectvietnam.gov.vn/Business.aspx?ID1=1&ZID1=0&nhomnganh_id=104"
+          },
+          "institute": {
+            "links": 3,
+            "usage": 766,
+            "eligible": 0,
+            "url": "https://kinhtexaydung.gov.vn/"
+          },
+          "prices": {
+            "links": 0,
+            "usage": 768,
+            "eligible": 0,
+            "url": "https://kinhtexaydung.gov.vn/chuyen-muc-thong-tin-cong-bo/gia-vat-lieu-thi-truong/"
+          },
+          "camau": {
+            "records": 1,
+            "pages": 58,
+            "usage": 780,
+            "eligible": 1,
+            "url": "https://kinhtexaydung.gov.vn/wp-content/uploads/2026/01/CV_Cong-bo-gia-VLXD-thang-12.signed.signed.639036490705759837-da-gop-1.pdf"
+          },
+          "asem_105_1": {
+            "records": 10,
+            "incomplete": 1,
+            "unrelated_or_trade": 1,
+            "usage": 769,
+            "eligible": 8,
+            "url": "https://asemconnectvietnam.gov.vn/Business.aspx?nhomnganh_id=105&ID1=1&ZID1=0"
+          },
+          "asem_104_2": {
+            "records": 10,
+            "unrelated_or_trade": 7,
+            "usage": 770,
+            "eligible": 3,
+            "url": "https://asemconnectvietnam.gov.vn/Business.aspx?ZID1=0&ID1=1&pagenum=2&Nhomnganh_id=104&DropDownLstBo_ID=0&DropDown_TCT_ID=0&DropDownLHDN_ID=0&DropDownHHoi_ID=0&tinhtp=0&key="
+          },
+          "asem_104_3": {
+            "records": 10,
+            "unrelated_or_trade": 2,
+            "usage": 771,
+            "eligible": 8,
+            "url": "https://asemconnectvietnam.gov.vn/Business.aspx?ZID1=0&ID1=1&pagenum=3&Nhomnganh_id=104&DropDownLstBo_ID=0&DropDown_TCT_ID=0&DropDownLHDN_ID=0&DropDownHHoi_ID=0&tinhtp=0&key="
+          },
+          "asem_104_4": {
+            "records": 1,
+            "incomplete": 1,
+            "usage": 772,
+            "eligible": 0,
+            "url": "https://asemconnectvietnam.gov.vn/Business.aspx?ZID1=0&ID1=1&pagenum=4&Nhomnganh_id=104&DropDownLstBo_ID=0&DropDown_TCT_ID=0&DropDownLHDN_ID=0&DropDownHHoi_ID=0&tinhtp=0&key="
+          },
+          "notice_dbf1a5aaff2f3fc6697b6211": {
+            "links": 7,
+            "usage": 774,
+            "eligible": 0,
+            "url": "https://kinhtexaydung.gov.vn/thong-tin-cong-bo/cong-bo-gia-vlxd-bac-ninh-thang-11-2026/"
+          },
+          "notice_3d061b97326ef3f432c679b9": {
+            "links": 7,
+            "usage": 775,
+            "eligible": 0,
+            "url": "https://kinhtexaydung.gov.vn/thong-tin-cong-bo/cong-bo-gia-vlxd-bac-giang-tu-10-01-2024/"
+          },
+          "notice_45e9eb712e6635dbf41ebeba": {
+            "links": 7,
+            "usage": 776,
+            "eligible": 0,
+            "url": "https://kinhtexaydung.gov.vn/thong-tin-cong-bo/gia-vat-lieu-xay-dung-tinh-ha-tinh-quy-2-nam-2024/"
+          },
+          "asem_105_2": {
+            "records": 10,
+            "unrelated_or_trade": 1,
+            "incomplete": 1,
+            "usage": 773,
+            "eligible": 8,
+            "url": "https://asemconnectvietnam.gov.vn/Business.aspx?ZID1=0&ID1=1&pagenum=2&Nhomnganh_id=105&DropDownLstBo_ID=0&DropDown_TCT_ID=0&DropDownLHDN_ID=0&DropDownHHoi_ID=0&tinhtp=0&key="
+          },
+          "pdf_ed3576cbfa987f59afa48218": {
+            "records": 0,
+            "pages": 21,
+            "image_pages": 21,
+            "usage": 777,
+            "eligible": 0,
+            "url": "https://kinhtexaydung.gov.vn/wp-content/uploads/2026/12/Cong-bo-thong-tin-gia-VLXD-thang-11-2026.pdf"
+          },
+          "pdf_c48e49ad509dadfa73eaa7ff": {
+            "records": 0,
+            "pages": 150,
+            "usage": 778,
+            "eligible": 0,
+            "url": "https://kinhtexaydung.gov.vn/wp-content/uploads/2024/01/120240112094538.pdf"
+          },
+          "pdf_90505fd9ec8b06721da65c5b": {
+            "records": 0,
+            "pages": 18,
+            "usage": 779,
+            "eligible": 0,
+            "url": "https://kinhtexaydung.gov.vn/wp-content/uploads/2024/08/CBG-VLXD-Ha-Tinh-quy-II.2024.pdf"
+          }
+        },
+        "unavailable": {
+          "angiang": "previous_attempt",
+          "ag_index": "previous_attempt",
+          "pdf_ed3576cbfa987f59afa48218": "image_only"
+        },
+        "targets": 31,
+        "writes": 31
+      },
+      "error": null,
+      "synthetic": false
+    },
+    "count": 31,
+    "unique": 31,
+    "four": 31,
+    "phone_only": 3,
+    "email_only": 15,
+    "both": 13,
+    "industry": {
+      "水泥": 15,
+      "预制混凝土": 9,
+      "管桩与离心制品": 1,
+      "商品混凝土": 6
+    },
+    "segments": {
+      "cement": 16,
+      "precast": 9,
+      "spun": 1,
+      "mix": 7
+    },
+    "ids": "bb9f5feee78c15d2cfc61bb7c1d50ab811ed467b3573a42e3c752b9100c7f2aa",
+    "readback": true
+  },
+  "repeat": {
+    "build": "0366eede4b617ca735a52357bfe5c9cb83a533c6c6fefabb7192602e7677e4b2",
+    "task": {
+      "operation_id": "dfff49b7-8b19-4745-9e2a-7119426e8c80",
+      "state": "completed",
+      "rows": 0,
+      "result": {
+        "id": "1315c235-2dab-4ead-b754-05b73273b971",
+        "added": 0,
+        "existing": 31,
+        "enriched": 0,
+        "requests": 0,
+        "failures": 3,
+        "sources": {
+          "asem": {
+            "records": 10,
+            "unrelated_or_trade": 5,
+            "incomplete": 2,
+            "usage": 764,
+            "eligible": 3,
+            "url": "https://asemconnectvietnam.gov.vn/Business.aspx?ID1=1&ZID1=0&nhomnganh_id=104"
+          },
+          "institute": {
+            "links": 3,
+            "usage": 766,
+            "eligible": 0,
+            "url": "https://kinhtexaydung.gov.vn/"
+          },
+          "prices": {
+            "links": 0,
+            "usage": 768,
+            "eligible": 0,
+            "url": "https://kinhtexaydung.gov.vn/chuyen-muc-thong-tin-cong-bo/gia-vat-lieu-thi-truong/"
+          },
+          "camau": {
+            "records": 1,
+            "pages": 58,
+            "usage": 780,
+            "eligible": 1,
+            "url": "https://kinhtexaydung.gov.vn/wp-content/uploads/2026/01/CV_Cong-bo-gia-VLXD-thang-12.signed.signed.639036490705759837-da-gop-1.pdf"
+          },
+          "asem_105_1": {
+            "records": 10,
+            "incomplete": 1,
+            "unrelated_or_trade": 1,
+            "usage": 769,
+            "eligible": 8,
+            "url": "https://asemconnectvietnam.gov.vn/Business.aspx?nhomnganh_id=105&ID1=1&ZID1=0"
+          },
+          "asem_104_2": {
+            "records": 10,
+            "unrelated_or_trade": 7,
+            "usage": 770,
+            "eligible": 3,
+            "url": "https://asemconnectvietnam.gov.vn/Business.aspx?ZID1=0&ID1=1&pagenum=2&Nhomnganh_id=104&DropDownLstBo_ID=0&DropDown_TCT_ID=0&DropDownLHDN_ID=0&DropDownHHoi_ID=0&tinhtp=0&key="
+          },
+          "asem_104_3": {
+            "records": 10,
+            "unrelated_or_trade": 2,
+            "usage": 771,
+            "eligible": 8,
+            "url": "https://asemconnectvietnam.gov.vn/Business.aspx?ZID1=0&ID1=1&pagenum=3&Nhomnganh_id=104&DropDownLstBo_ID=0&DropDown_TCT_ID=0&DropDownLHDN_ID=0&DropDownHHoi_ID=0&tinhtp=0&key="
+          },
+          "asem_104_4": {
+            "records": 1,
+            "incomplete": 1,
+            "usage": 772,
+            "eligible": 0,
+            "url": "https://asemconnectvietnam.gov.vn/Business.aspx?ZID1=0&ID1=1&pagenum=4&Nhomnganh_id=104&DropDownLstBo_ID=0&DropDown_TCT_ID=0&DropDownLHDN_ID=0&DropDownHHoi_ID=0&tinhtp=0&key="
+          },
+          "notice_dbf1a5aaff2f3fc6697b6211": {
+            "links": 7,
+            "usage": 774,
+            "eligible": 0,
+            "url": "https://kinhtexaydung.gov.vn/thong-tin-cong-bo/cong-bo-gia-vlxd-bac-ninh-thang-11-2026/"
+          },
+          "notice_3d061b97326ef3f432c679b9": {
+            "links": 7,
+            "usage": 775,
+            "eligible": 0,
+            "url": "https://kinhtexaydung.gov.vn/thong-tin-cong-bo/cong-bo-gia-vlxd-bac-giang-tu-10-01-2024/"
+          },
+          "notice_45e9eb712e6635dbf41ebeba": {
+            "links": 7,
+            "usage": 776,
+            "eligible": 0,
+            "url": "https://kinhtexaydung.gov.vn/thong-tin-cong-bo/gia-vat-lieu-xay-dung-tinh-ha-tinh-quy-2-nam-2024/"
+          },
+          "asem_105_2": {
+            "records": 10,
+            "unrelated_or_trade": 1,
+            "incomplete": 1,
+            "usage": 773,
+            "eligible": 8,
+            "url": "https://asemconnectvietnam.gov.vn/Business.aspx?ZID1=0&ID1=1&pagenum=2&Nhomnganh_id=105&DropDownLstBo_ID=0&DropDown_TCT_ID=0&DropDownLHDN_ID=0&DropDownHHoi_ID=0&tinhtp=0&key="
+          },
+          "pdf_ed3576cbfa987f59afa48218": {
+            "records": 0,
+            "pages": 21,
+            "image_pages": 21,
+            "usage": 777,
+            "eligible": 0,
+            "url": "https://kinhtexaydung.gov.vn/wp-content/uploads/2026/12/Cong-bo-thong-tin-gia-VLXD-thang-11-2026.pdf"
+          },
+          "pdf_c48e49ad509dadfa73eaa7ff": {
+            "records": 0,
+            "pages": 150,
+            "usage": 778,
+            "eligible": 0,
+            "url": "https://kinhtexaydung.gov.vn/wp-content/uploads/2024/01/120240112094538.pdf"
+          },
+          "pdf_90505fd9ec8b06721da65c5b": {
+            "records": 0,
+            "pages": 18,
+            "usage": 779,
+            "eligible": 0,
+            "url": "https://kinhtexaydung.gov.vn/wp-content/uploads/2024/08/CBG-VLXD-Ha-Tinh-quy-II.2024.pdf"
+          }
+        },
+        "unavailable": {
+          "angiang": "previous_attempt",
+          "ag_index": "previous_attempt",
+          "pdf_ed3576cbfa987f59afa48218": "image_only"
+        },
+        "targets": 31,
+        "writes": 0
+      },
+      "error": null,
+      "synthetic": false
+    },
+    "count": 31,
+    "unique": 31,
+    "four": 31,
+    "phone_only": 3,
+    "email_only": 15,
+    "both": 13,
+    "industry": {
+      "水泥": 15,
+      "预制混凝土": 9,
+      "管桩与离心制品": 1,
+      "商品混凝土": 6
+    },
+    "segments": {
+      "cement": 16,
+      "precast": 9,
+      "spun": 1,
+      "mix": 7
+    },
+    "ids": "bb9f5feee78c15d2cfc61bb7c1d50ab811ed467b3573a42e3c752b9100c7f2aa",
+    "readback": true
+  },
+  "ui": {
+    "vn": 31,
+    "spun": 1,
+    "detail": true
+  }
+}

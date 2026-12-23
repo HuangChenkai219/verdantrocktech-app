@@ -1,0 +1,58 @@
+{
+  "task": "SG-BCA-BULK-CONTACT-01",
+  "date_sg": "2026-12-13",
+  "source": "https://data.gov.sg/datasets/d_dcda79be4aded5f9e769b8e23ff69b47/view",
+  "licence": "https://data.gov.sg/open-data-licence",
+  "source_title": "BCA Listing of Registered Contractors",
+  "catalogue_through": "2026-01-12",
+  "workhead": "CR10B",
+  "offset": 0,
+  "limit": 10,
+  "synthetic": false,
+  "requests": [
+    {
+      "usage": 537,
+      "execution": "2662dae1-8f66-565c-8fef-b8d3a8dc174a",
+      "http": 200,
+      "parser": "sg_bca_bulk.v1",
+      "status": "format_error",
+      "code": "bca_response_scope",
+      "external_pending": false
+    },
+    {
+      "usage": 538,
+      "execution": "d075fa19-d40f-5b85-bd99-fa3a632e50b8",
+      "http": 200,
+      "parser": "sg_bca_bulk.v2",
+      "status": "ok",
+      "run": "partial",
+      "external_pending": false
+    }
+  ],
+  "both_bodies": {
+    "bytes": 3110,
+    "sha256": "745663e7a99ffa871e65ba04ec72c0e5b2c0f0445a9cb62fff0fab6f8e85d50e"
+  },
+  "summary_538": {
+    "actual_business_verified": false,
+    "baseline_formal_companies": null,
+    "companies": 10,
+    "contactable": 10,
+    "directory_profiles": 6,
+    "filter_shape": "json_scalar",
+    "net_new_contactable_candidates": null,
+    "phone_coverage_pct": 100,
+    "possibly_truncated": true,
+    "rows": 10,
+    "unexpired_contactable": 6,
+    "verified_four_field_leads": 0
+  },
+  "formal_baseline": {
+    "total": 1,
+    "needs_recheck": 1
+  },
+  "readback_new_requests": 0,
+  "raw_retained": false,
+  "business_writes": 0,
+  "cost_microusd": 0
+}

@@ -1,0 +1,255 @@
+{
+  "hash": "8b8700690b336c8baf2172761b465f070f3e373a190b544b07fc796b6fd61c4b",
+  "mode": "isolated-local-api",
+  "pages": [
+    {
+      "route": "/workbench",
+      "length": 520,
+      "errors": [],
+      "overflow": 0,
+      "titles": [],
+      "reload": true
+    },
+    {
+      "route": "/customers/analysis",
+      "length": 531,
+      "errors": [],
+      "overflow": 0,
+      "titles": [
+        "客户分析"
+      ],
+      "reload": true
+    },
+    {
+      "route": "/customers/database",
+      "length": 420,
+      "errors": [],
+      "overflow": 0,
+      "titles": [
+        "客户档案"
+      ],
+      "reload": true
+    },
+    {
+      "route": "/customers/follow",
+      "length": 301,
+      "errors": [],
+      "overflow": 0,
+      "titles": [
+        "客户跟进"
+      ],
+      "reload": true
+    },
+    {
+      "route": "/customers/opps",
+      "length": 234,
+      "errors": [],
+      "overflow": 0,
+      "titles": [
+        "商机管理"
+      ],
+      "reload": true
+    },
+    {
+      "route": "/customers/overview",
+      "length": 348,
+      "errors": [],
+      "overflow": 0,
+      "titles": [
+        "客户总览"
+      ],
+      "reload": true
+    },
+    {
+      "route": "/leads/config",
+      "length": 524,
+      "errors": [],
+      "overflow": 0,
+      "titles": [
+        "采集配置"
+      ],
+      "reload": true
+    },
+    {
+      "route": "/leads/database",
+      "length": 344,
+      "errors": [],
+      "overflow": 0,
+      "titles": [
+        "线索数据库"
+      ],
+      "reload": true
+    },
+    {
+      "route": "/leads/logs",
+      "length": 759,
+      "errors": [],
+      "overflow": 0,
+      "titles": [
+        "运行日志"
+      ],
+      "reload": true
+    },
+    {
+      "route": "/leads/map",
+      "length": 555,
+      "errors": [],
+      "overflow": 0,
+      "titles": [
+        "企业地图"
+      ],
+      "reload": true
+    },
+    {
+      "route": "/leads/overview",
+      "length": 399,
+      "errors": [],
+      "overflow": 0,
+      "titles": [
+        "采集总览"
+      ],
+      "reload": true
+    },
+    {
+      "route": "/leads/sources",
+      "length": 184,
+      "errors": [],
+      "overflow": 0,
+      "titles": [
+        "数据源管理"
+      ],
+      "reload": true
+    },
+    {
+      "route": "/leads/tasks",
+      "length": 994,
+      "errors": [],
+      "overflow": 0,
+      "titles": [
+        "自主采集控制",
+        "采集任务"
+      ],
+      "reload": true
+    },
+    {
+      "route": "/material/experiments",
+      "length": 219,
+      "errors": [],
+      "overflow": 0,
+      "titles": [
+        "试验记录"
+      ],
+      "reload": true
+    },
+    {
+      "route": "/material/files",
+      "length": 334,
+      "errors": [],
+      "overflow": 0,
+      "titles": [
+        "研发文件库"
+      ],
+      "reload": true
+    },
+    {
+      "route": "/material/overview",
+      "length": 385,
+      "errors": [],
+      "overflow": 0,
+      "titles": [
+        "研发总览"
+      ],
+      "reload": true
+    },
+    {
+      "route": "/material/plan",
+      "length": 248,
+      "errors": [],
+      "overflow": 0,
+      "titles": [
+        "研发计划"
+      ],
+      "reload": true
+    },
+    {
+      "route": "/material/products",
+      "length": 240,
+      "errors": [],
+      "overflow": 0,
+      "titles": [
+        "产品与项目"
+      ],
+      "reload": true
+    },
+    {
+      "route": "/material/results",
+      "length": 185,
+      "errors": [],
+      "overflow": 0,
+      "titles": [
+        "研发成果"
+      ],
+      "reload": true
+    },
+    {
+      "route": "/settings/account",
+      "length": 3519,
+      "errors": [
+        "owner_host_unavailable"
+      ],
+      "overflow": 0,
+      "titles": [
+        "账户与安全"
+      ],
+      "reload": true
+    },
+    {
+      "route": "/settings/appearance",
+      "length": 359,
+      "errors": [],
+      "overflow": 0,
+      "titles": [
+        "外观设置"
+      ],
+      "reload": true
+    },
+    {
+      "route": "/settings/module/leads",
+      "length": 1830,
+      "errors": [
+        "acra_rights_safe_start_required",
+        "invalid_input",
+        "invalid_input",
+        "invalid_input",
+        "api_disconnected"
+      ],
+      "overflow": 0,
+      "titles": [
+        "线索采集设置",
+        "ACRA C 数据使用权",
+        "ACRA 常设授权与自动采集",
+        "新加坡地图来源",
+        "新加坡 Overture Places"
+      ],
+      "reload": true
+    },
+    {
+      "route": "/settings/notifications",
+      "length": 779,
+      "errors": [],
+      "overflow": 0,
+      "titles": [
+        "通知设置"
+      ],
+      "reload": true
+    }
+  ],
+  "errors": [],
+  "checks": {
+    "crmSaveReload": true,
+    "productSaveReload": true,
+    "fold": true,
+    "direct": 23,
+    "filtersAndHistory": true
+  }
+}

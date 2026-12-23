@@ -1,0 +1,119 @@
+{
+  "task": "SG-LEAD-FINAL-ACCEPTANCE-01",
+  "verdict": "PARTIAL",
+  "desktop": "r28",
+  "desktop_sha256": "18869a6dfbe88dd0bde03bed1c223a46a97000e2250b20fe8266a7e1a5a44835",
+  "date": "2026-12-14",
+  "formal": {
+    "count": 68,
+    "distinct": 68,
+    "converted": 1,
+    "prospect": 67,
+    "complete": 67,
+    "business_contact": 67,
+    "legacy": 1,
+    "dual_cr10a_cr10b": 3,
+    "identity_sha256": "9d194d9549c7ee07ba9ce0db30372bd1066b72c5630e6535a362b94497b97c28"
+  },
+  "ledger": {
+    "before": 565,
+    "after": 565,
+    "pending": 4,
+    "SG_visible": 564,
+    "SG_BCA_visible": 32,
+    "retained_pages": 17,
+    "retained_rows": 229
+  },
+  "synthetic": {
+    "added": 1,
+    "enriched": 1,
+    "repeat_added": 0,
+    "repeat_enriched": 0,
+    "repeat_existing": 2,
+    "external_requests": 0,
+    "followup_count": 1,
+    "schedule_draft": true,
+    "scheduled_dispatch_verified": false
+  },
+  "real_schedule_enabled": false,
+  "controls": {
+    "NOT RUN": 1333,
+    "PARTIAL": 50,
+    "PASS": 48,
+    "BLOCKED": 11
+  },
+  "features": {
+    "PARTIAL": 33,
+    "NOT RUN": 131,
+    "BLOCKED": 2
+  },
+  "tests": {
+    "rust_passed": 63,
+    "python_first_passed": 71,
+    "python_targeted_recheck_passed": 3,
+    "overlap": true,
+    "coverage_and_formal_passed": 35
+  },
+  "screenshots": {
+    "budget.png": "788b6f39d4beb2a072419d05b6143452d02ad20b58d32b00e1a05691322155d0",
+    "click-1.png": "131f6c21a17f76cdce0f3f1f044bcc728f7517755a90f528eed0be52ac088158",
+    "click-2.png": "b64722611ff4b5a7eb7d4bfedea65ca7c3e813f8339dc927adf839cfead38989",
+    "enriched.png": "a65a552f5e5fe4fca0b5564798d02856cf6c4449d3f9e1beec2f79ebfe370d89",
+    "followup.png": "b747181d5877840bd288b070be095cd72f35ab6c4abd1940c23944c1e820dd2a",
+    "formal-filter.png": "cd9d5e8d9000d58d8a502a21bd9359a650cec70299774ee6583e32813db00bd4",
+    "parameters.png": "a08d00e66a89a54e96c1f340322218ce11e0e227631ae2657aecb74a78b28743",
+    "paused.png": "410f3776a689d489f3bcda30f5c226a8918daf43ea00afc5d5fbe71157e415f2",
+    "progress.png": "50ab5794163bb124b19a232f305746a465244b60890bee73fa7c871e7e917b7a",
+    "schedule-draft.png": "978d1130c1825562c87c7c778633f6b772ee9432cf5d9d451dd413841f97da92",
+    "stopped.png": "c90bdee2994808aa4fb21ed6773449c5a658da4f6d3e9c01dafc70d9e98a16f9"
+  },
+  "bookkeeping": {
+    "passed": true,
+    "scope": "static only",
+    "api_operations": 247,
+    "desktop_and_template_controls": 2087,
+    "errors": 0
+  },
+  "workbench_recheck": {
+    "scope": "r28 local concurrent read only",
+    "leads_summary": {
+      "status": 200,
+      "seconds": 6.2
+    },
+    "notifications_status": 200,
+    "crm_status": 200,
+    "material_status": 404,
+    "initial_window_timeout_resolved": false
+  },
+  "desktop_controls_checked_for_unique_ids": 1442,
+  "all_screenshot_digests_match": true,
+  "review_lists": {
+    "reviews": {
+      "status": 200,
+      "partial": true
+    },
+    "relationships": {
+      "status": 200,
+      "partial": true
+    }
+  },
+  "r28_read_only_recheck": {
+    "history_distinct": 101,
+    "last_run_logs": 1,
+    "has_more": false,
+    "enabled_schedule": false,
+    "external_pending": 4,
+    "ui_retest": false
+  },
+  "manual_checks": {
+    "path": "manual-checks.csv",
+    "scope": "unverified or partial definitions in relevant files, including offline and legacy branches",
+    "distinct_controls": 700
+  },
+  "matrices_sha256": {
+    "control-matrix.csv": "044f7376c6284afc21f918373170db8975b9cd2e413928c57d8c79b5d2476311",
+    "feature-matrix.csv": "b811fcd03c174d4155a09ad76c47dc98aebf56b7ec9751da78fc4f357bf2ce59",
+    "manual-checks.csv": "af1e25e046004cfc24e7bca0d94cff7cf0a8047cf5ca2f2b6a4667aa3d3335fe"
+  },
+  "r29": "../sg_lead_final_closure_02/scenarios.csv"
+}

@@ -1,0 +1,120 @@
+{
+  "task": "MY-LEAD-MYHIJAU-02",
+  "date": "2026-12-15",
+  "desktop": "r35",
+  "sha256": "254e561bbd50a3810edf4f62ab86d891a2ad755b228710feba8aa00abaa40410",
+  "scope": {
+    "country": "MY",
+    "product": "myhijau",
+    "mode": "manual",
+    "term_days": 90,
+    "valid_until": "2027-03-15T10:18:15.323557+00:00",
+    "daily_requests": 60,
+    "min_seconds": 3,
+    "encrypted_local_days_max": 30,
+    "crm": false,
+    "export": false,
+    "marketing": false,
+    "scheduling": false
+  },
+  "owner_signatures_committed": 1,
+  "initial_approval_rollback": true,
+  "company_directory_counts": {
+    "208": 16,
+    "209": 17
+  },
+  "discovery": {
+    "categories": 2,
+    "fixed_company_ids": false,
+    "fixed_product_ids": false,
+    "previous_research_sample": 16,
+    "overlap_by_name": 3,
+    "outside_by_name": 7,
+    "distinct_company_ids": 10,
+    "distinct_product_urls": 10,
+    "prior_legacy_matches_by_name": 0
+  },
+  "live": {
+    "batch": "1eb72144-4c06-4273-9e9e-dfd45ea1fb5f",
+    "observed_qualified_unique": 10,
+    "complete": 10,
+    "phones": 10,
+    "emails": 10,
+    "portal_phones": 0,
+    "added": 10,
+    "enriched": 0,
+    "admitted": 10,
+    "admission_audits": 1,
+    "encrypted_projections": 10,
+    "retained_receipts": 31,
+    "requests": {
+      "structure_checks": 6,
+      "first_click": 25,
+      "second_click": 0,
+      "usage_id_range": [
+        566,
+        596
+      ],
+      "minimum_scheduled_interval_seconds": 3,
+      "http_200": 31,
+      "cost": 0
+    },
+    "product_groups": {
+      "商品混凝土": 1,
+      "低碳混凝土": 2,
+      "预制混凝土": 4,
+      "水泥": 2,
+      "胶凝材料": 1,
+      "管桩": 0
+    }
+  },
+  "repeat": {
+    "added": 0,
+    "enriched": 0,
+    "existing": 10,
+    "requests": 0
+  },
+  "sg": {
+    "unchanged_count": 68,
+    "eligible_visible": 67,
+    "enterprise_set_sha256": "9d194d9549c7ee07ba9ce0db30372bd1066b72c5630e6535a362b94497b97c28",
+    "other_usage_rows": 565,
+    "unresolved_executions": 4
+  },
+  "isolation": {
+    "cross_source": {
+      "new": 1,
+      "enriched": 2,
+      "duplicate_product": 1,
+      "repeated": 3
+    },
+    "native": {
+      "first": 1,
+      "repeated": 1,
+      "actual_links": true,
+      "reload": true,
+      "search": true,
+      "detail": true
+    }
+  },
+  "phone_delivery_verified": false,
+  "first_capture_build": "r34",
+  "first_capture_sha256": "5973a6bdd5d2efe13c6099b6d3174086d99d036229e549c3b5ef98d76c064f58",
+  "restart": {
+    "version": "r35",
+    "existing": 10,
+    "added": 0,
+    "enriched": 0,
+    "requests": 0,
+    "app_route": "/leads/database?scope=my",
+    "rows": 10,
+    "same_signed_projection": true
+  },
+  "verification": {
+    "prebuild_route_test": true,
+    "negative_route_rejected": true,
+    "isolated_cases_latest": 14,
+    "global_bookkeeping_passed": false,
+    "global_bookkeeping_note": "Other desktop and historical feature-register changes remain unreviewed; no blanket approval."
+  }
+}

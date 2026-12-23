@@ -1,0 +1,167 @@
+﻿功能,模块,名称,页面,入口,登记接线,结果,证据或缺口
+LEAD-LIST,线索查询,隔离候选列表、名称查询、分页,/leads/database,查询、Enter、上一页/下一页、刷新,wired,PARTIAL,r25 登记候选筛选、清空、前后页。r27 正式列表 30+30+8。旧来源组合未穷尽
+LEAD-DETAIL,线索查询,候选详情与真实空值,/leads/database,点击线索行 → 基本资料,wired,PARTIAL,r25 核对登记详情。r28 隔离正式资料和原电话回读
+LEAD-EVIDENCE,线索查询,来源、证据、许可、blocked_fields,/leads/database,详情 → 来源与凭证,wired,PARTIAL,r26 地图点位刷新。r28 隔离正式资料读回，旧证据分支待测
+LEAD-RELATION-READ,线索查询,关系建议与关系状态读取,/leads/database,详情→去重记录→多来源交叉核验→许可地点详情；原关联申请/复核继续保留,wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+LEAD-REVIEW-READ,线索查询,登记复核历史与完整审计,/leads/database,详情 → 审核记录 → 点击记录,wired,PARTIAL,r25 读取复核历史。r28 接口过滤不可见引用并声明部分结果，未逐项操作
+LEAD-PLACE-READ,线索查询,关联地点数量与许可字段投影,/leads/database,详情→地图位置→真实地点投影Table,partial,NOT RUN,本轮未逐项验证或不属线索采集范围
+LEAD-ADVANCED-FILTER,线索查询,多条件与服务端排序,/leads/database,数据库：名称/国家/地区/行业/复核状态 + 服务端id/name升降序 → 查询,partial,PARTIAL,SSIC 23951 匹配 11。隔离正式跟进状态与优先级筛选通过
+LEAD-GLOBAL-REVIEWS,线索查询,跨候选待复核汇总,/leads/database,数据库复核汇总Drawer / 总览汇总Table，分页及候选深链,wired,PARTIAL,r28 只读接口从 404 恢复至 200 partial，未验完整界面
+MAP-QUERY,地图,独立地点查询与位置详情,/leads/database,数据来源→诊断国家→已存地点与质量 / 线索关联地点,wired,PARTIAL,r26 地图查询、查看全区域通过，未穷尽筛选
+MAP-DISPLAY,地图,真实底图及地图服务,/leads/database,来源地点/线索地点Tab→许可坐标SVG点选,partial,PARTIAL,r26 本机坐标图和视野操作通过。未接入外部底图
+RELATION-DETAIL,人工复核,关系详情与审计,/leads/database,详情→去重记录→关系行→详情/审计Drawer,wired,PARTIAL,r28 只读列表返回 200 partial，未证明单项详情
+RELATION-PROPOSE,人工复核,提出有独立证据的企业地点关系,/leads/database,去重记录→申请地点关联Modal（后台既有同地点许可引用）,wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+RELATION-REVIEW,人工复核,关系确认、拒绝、暂缓与撤销,/leads/database,关系Drawer→确认/拒绝/暂缓/撤销→理由/独立证据Modal及原key回执,wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+REVIEW-CONFIRM,人工复核,确认独立维度,/leads/database,审核记录 → 确认独立维度 → 理由/证据/许可表单 → 提交后台复核,wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+REVIEW-REJECT,人工复核,标记不符,/leads/database,审核记录 → 标记不符 → 理由/证据/许可表单 → 提交后台复核,wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+REVIEW-DEFER,人工复核,保留待核实,/leads/database,审核记录 → 保留待核实 → 理由/证据/许可表单 → 提交后台复核,wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+REVIEW-UNDO,人工复核,撤销后端允许的最近决定,/leads/database,审核记录 → 撤销后端允许的最近决定 → 理由/证据/许可表单 → 提交后台复核,wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+REVIEW-RECEIPT,人工复核,幂等回执、并发冲突与中断恢复,/leads/database,待确认提示 → 查询提交结果；后台真实回执后刷新,wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+REVIEW-SALES,人工复核,销售资格独立审批,/leads/database,现有批量确认禁用；销售资格未接入,blocked,NOT RUN,本轮未逐项验证或不属线索采集范围
+WORKER-PLANS,Worker,计划列表及配置详情,/leads/tasks；/leads/logs；/settings/module/leads,计划列表 → 详情 → 配置,wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+WORKER-HISTORY,Worker,执行历史与运行详情,/leads/tasks；/leads/logs,运行历史 / 日志页 → 运行详情,wired,PARTIAL,r26 共 101 次执行，100+1 翻页返回，单击打开执行
+WORKER-LOGS,Worker,有界运行日志,/leads/tasks；/leads/logs,运行详情 → 历史日志 / 异常信息,wired,PARTIAL,r26 有界日志页往返。末页空翻已修，r28 接口回归通过，最新窗口待复验
+WORKER-BUDGET,Worker,配额、预算和阻断原因,/leads/tasks；/leads/logs,任务页预算区、异常信息,wired,PARTIAL,r28 隔离预算维度、范围键、刷新通过。真实旧账本不提供剩余额度
+WORKER-CHECKPOINT,Worker,检查点、租约心跳与对账状态,/leads/tasks；/leads/logs,详情 → 实时进度（服务端快照，非伪造进度）,wired,PARTIAL,r26 真实历史页签读取 heartbeat_at 和 checkpoint，展开待对账原执行
+WORKER-CREATE,Worker,新建任务,/leads/tasks,新建采集任务 → 保存暂停计划,wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+WORKER-UPDATE,Worker,修改任务及时间设置,/leads/tasks,计划Drawer → 编辑计划 → 保存/重读,wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+WORKER-ENABLE,Worker,启用计划,/leads/tasks,计划Drawer → 启用计划 → 确认,wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+WORKER-PAUSE,Worker,暂停计划,/leads/tasks,计划Drawer → 暂停计划 → 确认,wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+WORKER-TRIGGER,Worker,手动触发已有计划,/leads/tasks,计划Drawer → 手动触发 → 确认 → 运行历史,wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+WORKER-CANCEL,Worker,停止已有运行,/leads/tasks,运行Drawer → 取消执行 → 确认,wired,PARTIAL,r28 在安全检查点停止 BCA，未对在途请求执行取消
+WORKER-RESUME,Worker,安全恢复及人工对账,/leads/tasks,运行Drawer → 安全恢复 → 确认,wired,PARTIAL,r28 同进程恢复 BCA，未知请求不重发
+WORKER-AUTHORITY,Worker,执行授权安装、绑定、撤销及来源政策,/leads/sources,来源授权Drawer权威目录；发布详情execution_gate/预算；任务详情→执行授权Tab,wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+WORKER-RUNTIME,Worker,独立Worker、调度tick、租约与请求核算,无直接业务按钮,独立受控进程/内部操作，不暴露任意执行,not_applicable,PARTIAL,r29 隔离时钟和离线响应下保存、到点、关闭和重启通过
+WORKER-HEALTH,Worker,全局Worker进程存活监控,/leads/tasks,采集任务/运行日志→刷新所属进程,wired,PARTIAL,r26 刷新所属进程，无法推断所有 Worker 业务健康
+CONFIG-COUNTRY,配置管理,国家,/leads/config,国家配置 → 新增/编辑/保存草稿Modal → 后台重读,wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+CONFIG-REGION,配置管理,多层地区,/leads/config,地区配置/同国父地区选择 → 新增/编辑/保存草稿Modal → 后台重读,wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+CONFIG-INDUSTRY,配置管理,行业优先级,/leads/config,行业优先级 → 新增/编辑/保存草稿Modal → 后台重读,wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+CONFIG-KEYWORD,配置管理,多语言关键词与排除词,/leads/config,关键词配置/多语言terms与exclusions → 新增/编辑/保存草稿Modal → 后台重读,wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+CONFIG-SEARCH_RULE,配置管理,组合搜索规则,/leads/config,搜索规则/明确来源组合 → 新增/编辑/保存草稿Modal → 后台重读,wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+CONFIG-PROVIDER,配置管理,Provider用途与优先级,/leads/config,Provider配置/用途与优先级 → 新增/编辑/保存草稿Modal → 后台重读,wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+CONFIG-EXECUTION_POLICY,配置管理,时区调度、频率与预算策略,/leads/config；/settings/module/leads,运行计划/拟议时区频率及预算 → 新增/编辑/保存草稿Modal → 后台重读,wired,PARTIAL,隔离每日计划草稿，未发布
+CONFIG-BATCH,配置管理,配置批量创建,/leads/config,配置工具栏 → 批量新增 → 同类1–20项表单 → 原子保存,wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+CONFIG-REVISION,配置管理,版本历史与激活状态,/leads/config,配置行 → Drawer详情/版本审计/激活状态；编辑冲突后主动重读,wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+CONFIG-DELETE,配置管理,删除配置,/leads/config,真实配置Table删除按钮禁用；旧删除Modal仅未渲染legacy,blocked,NOT RUN,本轮未逐项验证或不属线索采集范围
+AUTH-REQUEST,授权与发布,创建及查看授权申请,/leads/config；/leads/sources,数据来源 → 来源授权与审批 → 申请来源授权,wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+AUTH-DECIDE,授权与发布,批准、拒绝、撤销与历史,/leads/config；/leads/sources,授权申请Drawer → 双人批准/拒绝/撤销,wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+AUTH-DRAFT,授权与发布,发布草稿、差异及历史,/leads/config；/leads/sources,采集配置 → 配置发布与交接 → 新建发布草稿,wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+AUTH-VALIDATE,授权与发布,发布前依赖/授权验证,/leads/config；/leads/sources,发布详情 → 发布前校验 → 不可变快照,wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+AUTH-DECISION,授权与发布,发布批准与拒绝,/leads/config；/leads/sources,发布详情 → 另一管理员批准/拒绝及理由,wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+AUTH-PUBLISH,授权与发布,发布、对账和Worker交接,/leads/config；/leads/sources,发布详情 → 发布暂停计划 / 隔离授权交接 / 本地回执对账,wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+EXPORT-REVIEW,合规导出,Review合规CSV申请,/leads/database,线索数据库 → 合规导出Modal → Review范围表单 → 申请后台导出,wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+EXPORT-SALES,合规导出,Sales独立资格/字段/使用权门禁,/leads/database,合规导出Modal → Sales独立准入 → 真实失败回执/禁止保存,wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+EXPORT-HISTORY,合规导出,导出列表、状态、失败及审计,/leads/database,合规导出Modal → 本人作业Table/分页 → 行详情、审计、本人尝试/刷新,wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+EXPORT-RECEIPT,合规导出,导出不确定操作回执,/leads/database,结果待确认提示 → 查询导出操作结果；renderer重载恢复pending,wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+EXPORT-DOWNLOAD,合规导出,有效期内重新校验许可并下载,/leads/database,真实completed作业 → 选择位置并保存 → 服务端当前许可复验/受控下载,wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+EXPORT-SAVE,合规导出,用户主动选择路径的受控本机保存,/leads/database,选择位置并保存CSV → Windows原生新建文件对话框 → 校验写盘/取消,wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+EXPORT-FILTERS,合规导出,地区、来源与复核条件的真实范围,/leads/database,合规导出Modal → 国家/固定ACRA来源/名称/地区/精确复核状态/最多100条,wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+IDENTITY-PROFILE,身份与权限,个人资料读写,/settings/account,当前员工资料卡 → 编辑资料Modal → 完整ProfileWrite → 独立原操作回执/后台重读,wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+IDENTITY-EMPLOYEES,身份与权限,员工列表、创建、启停与角色国家范围,/settings/account,当前/me确认admin后员工目录Table、服务端分页；新增/邀请/权限/启停入口关闭,partial,NOT RUN,本轮未逐项验证或不属线索采集范围
+IDENTITY-SESSIONS,身份与权限,本人及员工会话撤销,/settings/account,退出登录/撤销本人全部会话 → 确认Modal → 后台规范回执后退出界面；未知仅查原回执,partial,NOT RUN,本轮未逐项验证或不属线索采集范围
+IDENTITY-AUDIT,身份与权限,员工变更审计,/settings/account,员工独立history接口尚无桌面入口；统一审计另见AUDIT-GLOBAL,not_wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+IDENTITY-DEVELOPMENT,身份与权限,受控隔离开发身份与API会话,全局连接提示,原生进程环境内存身份 → 服务端会话；与模板登录分离,wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+IDENTITY-LOGIN,身份与权限,管理身份挑战与回调,/settings/account,建议正式登录入口，保留Mock隔离演示,blocked,NOT RUN,本轮未逐项验证或不属线索采集范围
+IDENTITY-OIDC,身份与权限,OIDC身份适配,全局登录,未开放的外部身份入口,blocked,NOT RUN,本轮未逐项验证或不属线索采集范围
+IDENTITY-WECOM,身份与权限,正式企业微信SSO,全局登录,现有登录页未来受控入口,blocked,NOT RUN,本轮未逐项验证或不属线索采集范围
+IDENTITY-PASSWORD,身份与权限,模板密码、双重验证与邀请邮件,/settings/account；登录,账户页密码/MFA/邀请等不支持能力禁用并解释；本机演示进入页不构成认证,blocked,NOT RUN,本轮未逐项验证或不属线索采集范围
+IDENTITY-DEPARTMENTS,身份与权限,部门组织与部门数据分配,/settings/account,建议组织设置表单,not_wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+NOTIFY-INBOX,通知审计,通知查询与已读,/settings/notifications；/workbench,本人通知Table/分页/已读标记及独立回执；工作台仅展示当前批次通知并链接列表,wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+AUDIT-GLOBAL,通知审计,管理员统一审计查询,/settings/account,账户与安全 → 当前admin后台审计Table、刷新/上一批/下一批,wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+NOTIFY-PREFS,通知审计,通知偏好、频率与推送渠道,/settings/notifications,原通知项保留明确未知/未接线禁用状态，不模拟自动保存或强制企业策略,not_wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+HOME-SUMMARY,工作台,真实跨模块KPI、待办与动态,/workbench；/leads/overview,保留品牌/业务入口/四指标卡/待办/动态；独立并行读取当前授权国家线索/CRM及权限内研发/本人通知,partial,PARTIAL,r27 刷新见登记 4296、正式 68，r28 初次工作台出现超时，模块未定位
+SOURCE-ACRA,数据源,ACRA目录发现、metadata/schema诊断,/leads/sources,真实来源卡→已有诊断；在线metadata/schema发现未开放,partial,NOT RUN,本轮未逐项验证或不属线索采集范围
+ACRA-FILTERED,数据源,ACRA有界过滤下载与版本校验,/leads/tasks,建议任务范围/下载安全预检,not_wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+ACRA-BATCH,数据源,ACRA分批规划、执行与请求账本,/leads/tasks,采集任务 → 采集规划与配置预览 → ACRA 分片范围,wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+ACRA-VERSION,数据源,ACRA固定版本绑定与变更复核,/leads/sources,建议来源版本Tab,not_wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+ACRA-PROMOTE,线索质量,ACRA登记晋升、交接与历史复核,/leads/database,建议真实准入详情；原有批量确认保持禁用,not_wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+SOURCE-OSM,数据源,OSM在线搜索、端点与ODbL分库,/leads/sources,真实来源卡→已有诊断/账本；连接测试禁用,not_wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+SOURCE-OSM-LOCAL,数据源,本地OSM抽取导入与备份,/leads/sources,建议受控离线导入Drawer,not_wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+SOURCE-OVERTURE,数据源,Overture文件适配与受控抽样,/leads/sources,现有主窗口原生单次审阅，经 Worker 分组读取与隔离地图验证,partial,NOT RUN,本轮未逐项验证或不属线索采集范围
+OVERTURE-ADMISSION,数据源,Overture发行目录、STAC、metadata准入,/leads/sources,建议版本/技术准入Drawer,not_wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+SOURCE-GOOGLE,数据源,Google Places字段掩码、预算与外链,/leads/sources,真实来源卡→配置能力/阻断；联网测试禁用,not_wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+SOURCE-CATALOG,数据源,企业供应商能力、评分与连接预检,/leads/sources,DEV_LOCAL 原生审阅、手动分页与加密候选，正式线索服务独立准入,partial,PARTIAL,r27 数据源管理及首个来源诊断，未逐一检查全部来源
+SOURCE-COMPARE,线索质量,多来源重叠率与质量对照,/leads/sources,建议质量Tab/报告入口,not_wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+SOURCE-RELIABILITY,数据源,端点故障诊断与恢复建议,/leads/sources；/leads/logs,建议异常Drawer → 诊断原因,not_wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+SOURCE-USAGE,数据源,Provider请求/费用账本及预算预览,/leads/sources,真实来源卡→诊断→历史使用账本；Worker预算独立显示,partial,PARTIAL,r27 展开今日、累计和估算费用。r28 账本筛选隔离验证
+PLAN-CATALOG,采集规划,国家/行政区/行业/关键词目录编辑,/leads/config,配置Tabs/批量导入表单,not_wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+PLAN-GEOGRAPHY,采集规划,行政区、边界下载与绑定,/leads/config,建议地区详情 → 边界/导入预检,not_wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+PLAN-RULES,采集规划,规则生成、复制、依赖、启停及删除,/leads/config,规则Table/编辑Modal,not_wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+PLAN-EXECUTE,采集规划,搜索任务规划、preview与历史依赖,/leads/tasks,既有授权申请/双人审批/配置发布/Worker交接/手动触发→日志→编译执行结果,partial,NOT RUN,本轮未逐项验证或不属线索采集范围
+PLAN-STATS,采集规划,区域统计与扫描覆盖,/leads/overview,建议统计卡 → 有界统计详情,not_wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+SCAN-TILES,采集规划,分块扫描、断点与覆盖率,/leads/tasks,建议扫描计划/覆盖Drawer,not_wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+QUALITY-DEDUPE,线索质量,名称/身份标准化及可追踪去重,/leads/database,详情→质量与补全：许可允许的已存评分、去重依据及净化补全结果,partial,PARTIAL,r28 同一身份补全、第二轮无重复，未实测跨源冲突裁决
+QUALITY-CLASSIFY,线索质量,行业/角色规则分类、评分与样本评估,/leads/database,详情→质量与补全：许可允许的已存评分、去重依据及净化补全结果,partial,NOT RUN,本轮未逐项验证或不属线索采集范围
+QUALITY-REPORT,线索质量,来源质量报告、许可与可售字段检查,/leads/database,详情→质量与补全：许可允许的已存评分、去重依据及净化补全结果,partial,NOT RUN,本轮未逐项验证或不属线索采集范围
+ENRICH-DISCOVER,信息补全,候选官网发现、添加与身份验证,/leads/database,建议证据Tab增加官网候选工作区,not_wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+ENRICH-PERMIT,信息补全,网站访问许可与受控补全运行,/leads/database,现有主窗口附属自有官网技术审阅,not_wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+ENRICH-EXTRACT,信息补全,行业证据与联系方式提取,/leads/database,质量与补全→重新联网补全禁用；已有结果读取属QUALITY-READ,not_wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+ENRICH-FIELD-REVIEW,信息补全,字段证据提议、复核与撤销,/leads/database,详情→质量与补全→字段提议/所属地点/接纳/拒绝/撤销/历史/原回执,wired,PARTIAL,BCA 隔离补全并核对业务电话，未修改真实字段授权
+ENRICH-SALES-ROWS,信息补全,独立销售可用字段投影与质量报告,/leads/database,建议导出前资格说明,not_wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+LEGACY-REVIEW,线索质量,旧线索复核CSV导入导出,/leads/database,受控迁移入口待评审,not_wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+DATA-BACKUP,数据管理,隔离管理库初始化、备份与恢复演练,/settings/module/leads,建议管理员维护向导；开发CLI继续独立,not_wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+MAP-SAMPLE-IMPORT,地图,有manifest与许可的地点样本导入,/leads/sources,建议受控导入预检Modal,not_wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+ROUTER-PLAN,采集规划,国家地区用途路由与统一规划,/leads/tasks,来源/任务→规划→引用保存ID与revision→编译多语言规则,wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+QUALITY-PROFILE,线索质量,完整ProviderQualityProfile与多维优先级,/leads/sources,来源诊断→质量样本与口径→刷新质量档案,wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+CRM-CUSTOMER,客户管理,客户主档、联系人、负责人及可靠标识去重,/customers/database,客户档案查询/Table/客户详情Drawer → 新增或编辑CustomerForm → 保存客户 → 重查,wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+CRM-FOLLOW,客户管理,追加客户跟进、待办批次与附件缺口,/customers/follow,跟进页 → 新增跟进Drawer → 保存跟进；刷新/客户筛选/当前批次日历,partial,NOT RUN,本轮未逐项验证或不属线索采集范围
+CRM-OPPS,客户管理,商机创建编辑、阶段推进与关闭理由,/customers/opps,商机看板/列表 → 详情/新增商机Drawer → 编辑商机与阶段 → 保存商机,wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+CRM-ANALYSIS,客户管理,真实客户/跟进/商机统计与时间分析缺口,/customers/overview；/customers/analysis,客户总览/客户分析 → 国家切换、刷新；服务端统计与标注的当前批次分布,partial,NOT RUN,本轮未逐项验证或不属线索采集范围
+CRM-EXPORT,客户管理,CRM受控CSV生成、历史与原生保存,/customers/database,客户/跟进/商机页 → 导出 → ExportPanel生成/刷新/详情历史/保存CRM CSV,partial,NOT RUN,本轮未逐项验证或不属线索采集范围
+MATERIAL-PRODUCT,材料研发,产品、项目、版本及阶段,/material/products,产品工作区/Tabs/新建/编辑/阶段/暂停/评论,wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+MATERIAL-EXPERIMENT,材料研发,试验记录、模板、计算与判定,/material/experiments,新建/编辑Drawer/公式计算/单位换算/判定,partial,NOT RUN,本轮未逐项验证或不属线索采集范围
+MATERIAL-EXPERIMENT-EXPORT,材料研发,试验PDF与批量导出,/material/experiments,PDF/批量导出按钮,blocked,NOT RUN,本轮未逐项验证或不属线索采集范围
+MATERIAL-FILES,材料研发,文件上传、下载、预览与全文搜索,/material/files,目录/列表/网格/预览/搜索/右键菜单,partial,NOT RUN,本轮未逐项验证或不属线索采集范围
+MATERIAL-FILE-MANAGE,材料研发,文件版本、复制、移动、改名、删除与新目录,/material/files,右键/版本Drawer/移动改名删除Modal,partial,NOT RUN,本轮未逐项验证或不属线索采集范围
+MATERIAL-PLAN,材料研发,研发计划、依赖、排期与提醒,/material/plan,看板/甘特/日历/新建Drawer/拖动/保存,partial,NOT RUN,本轮未逐项验证或不属线索采集范围
+MATERIAL-RESULTS,材料研发,研发成果、版本与审核回滚,/material/results,成果详情/审核Modal/比较/回滚/导出,partial,NOT RUN,本轮未逐项验证或不属线索采集范围
+MATERIAL-SUMMARY,材料研发,研发指标、项目进度与动态,/material/overview,Mock指标、项目卡/待办跳转,partial,NOT RUN,本轮未逐项验证或不属线索采集范围
+ETEAMS-SYNC,外部集成,E-teams泛微同步,/leads/database,线索详情底部→E-teams字段映射与准入预览,partial,NOT RUN,本轮未逐项验证或不属线索采集范围
+SETTINGS-GLOBAL,系统设置,全局自动采集、全停/保护/同步策略,/settings/module/leads,只读实际Worker计划/来源预算/管理员执行策略草稿；链接既有任务/来源/配置，未接线全局自动采集/同步/全停明确禁用,partial,PARTIAL,系统设置、线索参数与预算联动通过，未修改 Windows 启动
+DATA-RETENTION,数据管理,统一保留期、删除与跨库数据生命周期,无完整页面,建议管理员数据管理Drawer,not_wired,PARTIAL,r26 在期 BCA 17 页 229 条，核对未决 4 个。未执行破坏性清理
+RELEASE,本地外壳,正式安装、签名、自动更新与macOS实机,现有22页保持,无需新增业务按钮,not_applicable,NOT RUN,本轮未逐项验证或不属线索采集范围
+SHELL-NAV,本地外壳,五主导航、22路由、Tabs/Modal/Drawer本地交互,全部22页,上方四业务导航，系统设置固定左下角；无独立主题快捷按钮。其他子菜单/共享本地组件保持。,not_applicable,NOT RUN,本轮未逐项验证或不属线索采集范围
+SHELL-APPEARANCE,本地外壳,主题、密度、字号、缩放与减少动效,/settings/appearance,系统设置→外观设置统一调整浅色/深色/跟随系统；密度/字号等既有本地设置保持。,not_applicable,NOT RUN,本轮未逐项验证或不属线索采集范围
+SHELL-CONNECTION,本地外壳,健康/版本、断连/重连、超时/权限反馈,全局连接条,重新连接、真实错误提示与启动诊断,wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+SHELL-ERROR,本地外壳,启动/渲染错误恢复,全局,重新加载/返回工作台,not_applicable,NOT RUN,本轮未逐项验证或不属线索采集范围
+SHELL-LEGACY,本地外壳,未渲染旧Demo组件与Mock数据定义,不在当前22路由执行路径,DemoDatabase/Tasks/Logs、旧MaterialPage等仅保留代码,not_applicable,NOT RUN,本轮未逐项验证或不属线索采集范围
+COVERAGE-GOVERNANCE,覆盖治理,契约、需求、内部支持模块与同步门禁,开发工作流,功能目录/变更审查/证据断言/生成报告,not_applicable,NOT RUN,本轮未逐项验证或不属线索采集范围
+LEGACY-COLLECT,采集规划,原Python采集入口与标准化入库,/leads/tasks,建议统一受控Worker计划入口，不暴露任意CLI,not_wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+LEGACY-EXPORT,数据管理,原Python结果查询和受许可CSV导出,/leads/database,合规导出入口统一交由M3，旧CLI仅运维参考,not_wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+LEGACY-LOGS,数据管理,原Python任务运行诊断,/leads/logs,建议区分legacy与M2运行记录,not_wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+MASTER-ENTITY,主数据,法人/集团/分支/多工厂与可撤销主数据合并,/leads/database；/customers/database,建议现有详情Drawer显示实体类型和来源关系,not_wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+SOURCE-COMMERCIAL,数据源,获合同授权的真实商业名录客户端,/leads/sources,建议供应商Drawer → 合同用途与能力,not_wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+SOURCE-CN,数据源,中国地图与登记来源能力核实,/leads/sources,未来复用来源卡与准入Drawer,blocked,NOT RUN,本轮未逐项验证或不属线索采集范围
+MARKET-ANALYSIS,后续模块,市场分析/营销业务模块,无现有独立页面,需要独立业务目标后复用导航/组件,not_wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+WORKFLOW,后续模块,公司审核步骤库与业务工作流,无现有独立页面,未来独立模块，沿用Table/Drawer和Worker接口,blocked,NOT RUN,本轮未逐项验证或不属线索采集范围
+DATA-EVOLUTION,数据管理,共享存储演进、最小缓存与跨模块数据接口,系统设置未来维护入口,架构能力无需为每个内部函数加按钮,not_applicable,NOT RUN,本轮未逐项验证或不属线索采集范围
+EXPORT-CLEANUP,数据管理,孤立临时导出文件受限清理,无员工业务页面,受控管理员维护/开发运维，无通用文件权限,not_applicable,NOT RUN,本轮未逐项验证或不属线索采集范围
+CONFIG-RECEIPT,配置管理,配置保存回执与不确定结果查询,/leads/config,待确认提示/Modal → 查询配置操作结果,wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+CONTROL-RECEIPT,任务与审批,任务/审批/发布的投递去重与原回执,/leads/tasks；/leads/config；/leads/sources,未知写入提示 → 仅查询原操作回执；根撤销待确认 → 显式修复,wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+SOURCE-DIAGNOSTICS,数据源,运行来源能力、许可阻断与Worker预算诊断,/leads/sources；/settings/module/leads,来源管理→真实多来源准备Tab→国家/准入诊断/限额提案；原来源运行/使用账本继续保留,wired,PARTIAL,r27 打开能力、运行、历史使用及质量口径，刷新质量样本
+QUALITY-READ,线索质量,许可约束的已存质量/补全结果查询,/leads/database,候选或有权限地点详情→质量与补全→结构化已存分类/去重理由/补全运行/字段证据状态,wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+CRM-LEAD-LINK,客户管理,来源准入预览、双向客户关联与解除,/leads/database；/customers/database,LeadCustomerPanel添加为客户/确认添加；客户详情 → 来源与关联线索 → 解除,wired,PARTIAL,回读已转化 1 家，未触发新转化
+CRM-HISTORY,客户管理,客户、商机及导出的版本历史与审计,/customers/database；/customers/opps；CRM导出面板,客户详情/商机详情 → 版本历史；导出生成与下载审计,wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+CRM-RECEIPT,客户管理,CRM幂等写入、版本冲突与未知回执锁定,CRM五页与线索客户关联面板,FlowNotice → 仅查询原CRM回执；错误与版本冲突反馈,wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+MATERIAL-RECEIPT,材料研发,研发写入回执、去重与审计恢复,/material/*,MaterialConnection仅查询原材料回执；所有真实表单/历史Modal，固定api_material枚举,wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+WORKSPACE-DEVELOPMENT,隔离开发工作区,持久化工作区创建、历史接纳、命名与所属服务管理,全局管理工作区Modal；无API身份启动时可用,管理工作区 → 实际本机目录Table → 创建/接纳/重命名/启动新窗口/查询/确认停止；未知仅查询原回执。日常开发启动器只打开或复用独立DEV_LOCAL，已实测冷启动、同API关窗重开和权限拒绝；独立Explorer发起和Medium Owner待验。,partial,NOT RUN,本轮未逐项验证或不属线索采集范围
+WORKER-TEST-INGRESS,采集执行,离线测试批次持久化与原回执,/leads/logs,编译执行结果→查看持久化候选；线索库来源筛选→详情→查看采集批次,wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+WORKER-RETAINED-INGRESS,采集执行,历史真实ACRA受控重放与业务候选入库,/leads/tasks,历史真实来源适配；现有来源审批/配置发布/手动触发；批次详情与持久化候选跳转,wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+SOURCE-SG-OSM-TRIAL,真实来源接入,新加坡OSM首次真实试运行持久回执,/leads/sources,来源管理→真实多来源准备→首次试运行回执→刷新/历史范围与回执校验；已消耗按钮disabled,wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+WORKER-OSM-PACKAGE,真实来源接入,受许可OSM包与既有Worker的ODbL事务,/leads/tasks,复用来源审批/配置发布/Worker触发/批次回执与线索列表；缺真实包及独立批准时保持关闭,partial,NOT RUN,本轮未逐项验证或不属线索采集范围
+SOURCE-SG-OSM-CAPTURE,真实来源接入,负责人一次性新加坡OSM有界捕获,/leads/sources,受控host脚本scripts/d10_trial_once.py；没有Renderer通用HTTP或执行入口,blocked,NOT RUN,本轮未逐项验证或不属线索采集范围
+SOURCE-ACRA-RECEPTION,真实来源接收,ACRA封存观察接收与原Worker衔接,/leads/sources；/leads/tasks；/leads/database；/leads/logs,来源管理→真实多来源准备→ACRA接收状态/回执；既有独立审批/发布/触发和候选跳转。封存仅可信宿主，无Renderer上传或真实HTTP执行入口。 D16专用封存为受控host服务，不开放Renderer原始正文/任意文件/执行入口；既有授权审批和查询入口复用。 仅CSV支持原生用户选文件到待审对象，文件证据与HTTP wire分开；原HTTP正文/URL上传仍不开放。,wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+SOURCE-ACRA-DATASTORE-CAPTURE,真实来源获取,ACRA Datastore单次执行宿主与待审结果,/leads/sources,来源管理→真实多来源准备→ACRA宿主已消耗/HTTP/字节/records/停止原因；固定宿主原请求已结束，普通UI不提供重试。,partial,NOT RUN,本轮未逐项验证或不属线索采集范围
+COLLECT-MANUAL-TARGET,采集任务,多国家一键采集与净新增有效目标,/leads/tasks；日志/配置/来源/设置打开同一面板,正常模式由新加坡 Owner 发起 BCA 分行业采集，按已有证据复用及去重。隔离控制沿用原配置。,wired,PARTIAL,r28 隔离一键 1 新增、1 补全，重复 2 已有；真实预览识别留存
+WORKER-RUN-PAUSE,Worker,运行中任务暂停与继续,/leads/tasks,统一采集控制→任务详情→暂停/继续→原检查点与同一运行ID；与暂停计划和旧安全恢复分开,wired,PARTIAL,r28 BCA 隔离窗口暂停、继续同一任务通过，未覆盖其他执行器
+WORKER-EMERGENCY-STOP,Worker,集中紧急停止与受控重新开放,/leads/tasks；/leads/sources；/settings/module/leads,统一采集控制→离线委托与门禁→全部/来源紧急停止或重开→理由与If-Match回执,wired,PARTIAL,r29 隔离急停与重启恢复通过，正式账号范围不足
+COLLECT-STANDING-DELEGATION,Worker,员工范围化常设离线执行委托,/leads/tasks；来源/配置/设置打开同一面板,离线委托与门禁→签发范围化离线委托/撤销→原Worker当前授权复核；普通员工范围内执行,wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+SOURCE-ACRA-CSV,真实来源接收,官方ACRA CSV流式接收与独立来源证据,/leads/sources → 真实多来源准备,接收官方CSV→选择CSV并验证→实际摘要/来源/身份展示→勾选→确认发送到隔离待审；取消/刷新/原回执/查看审查材料。,wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+GOVERNANCE-SINGLE-OWNER,治理与权限,单一负责人版本化治理与Windows本机身份,系统设置 / 账号管理,Single Owner治理面板：登记/续验、政策激活、材料、新Subject、来源/封存/Worker决定及执行、撤销、原回执查询,wired,NOT RUN,本轮未逐项验证或不属线索采集范围
+ACRA-C-ISOLATED-REVIEW,线索采集,ACRA C 隔离候选接收与独立复核,/leads/database,ACRA C 隔离候选,wired,PARTIAL,r25 登记审核历史、无理由禁用可见，写入未验
+LEAD-FUSION,lead-collection,地图、登记及官网融合,/leads/map,/leads/map,partial,PARTIAL,r26 地图优先、范围筛选、单点详情及刷新成功。未修改评分或关系
+LEAD-FORMAL-ADMISSION,lead-collection,正式销售线索准入,/leads/database?scope=formal,/leads/database?scope=formal,partial,PARTIAL,r28 隔离两家正式回读。正式库 68 家，67 家四字段，3 家双证
+DESKTOP-LOGIN-STARTUP,本地外壳,Windows 登录启动与整机恢复,,,not_applicable,NOT RUN,本轮未逐项验证或不属线索采集范围
+LEAD-FOLLOWUP,lead-collection,正式线索结构化跟进,/leads/database?scope=formal,跟进与历史,wired,PARTIAL,r28 隔离跟进记录保存、刷新后回读、条件检索通过，日期和历史分页未跑
+COLLECT-JOINT-SCHEDULE,采集任务,多来源联合定时采集,,,not_wired,BLOCKED,联合定时未接线。单源每日计划不替代联合调度
+OVERTURE-FINITE-CAMPAIGN,采集执行,Overture 有限期行组批量运行,/settings/leads,新加坡 Overture Places · 有限期批量授权,partial,NOT RUN,本轮未逐项验证或不属线索采集范围

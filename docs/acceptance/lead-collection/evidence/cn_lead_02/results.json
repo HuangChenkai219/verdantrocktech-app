@@ -1,0 +1,369 @@
+{
+  "task": "CN-LEAD-02",
+  "observed_date": "2026-12-21",
+  "profile": "DEV_LOCAL_NORMAL",
+  "revision": "r57",
+  "executable": "0ff377144a9929fe3df5103beb5bd1b02b7da606d43e4567b833b80930eaaeec",
+  "base_commit": "484c6f0",
+  "scope": "广东六城，手动执行，公开索引复用单列，无 CRM",
+  "before": {
+    "formal_lead_admission_cn": {
+      "count": 78,
+      "digest": "986783e87766d909eb682ade6556c1a1b48b78779ebb5391471752d49f2d359a"
+    },
+    "formal_lead_admission": {
+      "count": 72,
+      "digest": "b66554d1623db6cf9a62c059d58b30e0a3a671ac8aed1c3fde73e5820c294967"
+    },
+    "formal_lead_admission_vn": {
+      "count": 141,
+      "digest": "0adee42e8648d4385265ac77ba15b0faadcea57c2bc56dab14632388cdc0ffde"
+    },
+    "formal_lead_admission_my": {
+      "count": 353,
+      "digest": "5d42d1a6dea6aca65c1de9411067e6f3becf20f75c490ca65e505921a341e759"
+    }
+  },
+  "after": {
+    "formal_lead_admission_cn": {
+      "count": 78,
+      "digest": "986783e87766d909eb682ade6556c1a1b48b78779ebb5391471752d49f2d359a"
+    },
+    "new": {
+      "count": 255,
+      "digest": "68557d286b89211bbd0fbbdf469373bb652623b543926b9ce798e131282e86af"
+    },
+    "formal_lead_admission": {
+      "count": 72,
+      "digest": "b66554d1623db6cf9a62c059d58b30e0a3a671ac8aed1c3fde73e5820c294967"
+    },
+    "formal_lead_admission_vn": {
+      "count": 141,
+      "digest": "0adee42e8648d4385265ac77ba15b0faadcea57c2bc56dab14632388cdc0ffde"
+    },
+    "formal_lead_admission_my": {
+      "count": 353,
+      "digest": "5d42d1a6dea6aca65c1de9411067e6f3becf20f75c490ca65e505921a341e759"
+    }
+  },
+  "unchanged_reserved": [
+    915,
+    919
+  ],
+  "network": {
+    "source": "cn_gd_six",
+    "ledger_from": 921,
+    "ledger_to": 938,
+    "requests": 18,
+    "ok": 2,
+    "http_403": 10,
+    "network_error": 6,
+    "cost": 0
+  },
+  "prior_visible_CN": 78,
+  "visible_CN": 333,
+  "prior_visible_global": 638,
+  "visible_global": 893,
+  "rows": 698,
+  "companies": 550,
+  "admissions": 255,
+  "enriched": 1,
+  "cross_match": 22,
+  "published_results": [
+    {
+      "id": "22c6b07f-25a7-4ae8-82ac-644d269a19bc",
+      "records": 624,
+      "requests": 2,
+      "writes": 224,
+      "added": 224,
+      "enriched": 0,
+      "existing": 0,
+      "new_by_city": {
+        "珠海市": 25,
+        "深圳市": 46,
+        "广州市": 82,
+        "佛山市": 27,
+        "中山市": 38,
+        "阳江市": 6
+      }
+    },
+    {
+      "id": "c82a3f4b-154c-49ee-9287-286c2b47020b",
+      "records": 673,
+      "requests": 0,
+      "writes": 30,
+      "added": 21,
+      "enriched": 0,
+      "existing": 224,
+      "new_by_city": {
+        "珠海市": 0,
+        "深圳市": 8,
+        "广州市": 13,
+        "佛山市": 0,
+        "中山市": 0,
+        "阳江市": 0
+      }
+    },
+    {
+      "id": "a2b027a6-5eaa-48ce-a0b0-64c1aea9fb47",
+      "records": 698,
+      "requests": 0,
+      "writes": 11,
+      "added": 10,
+      "enriched": 1,
+      "existing": 244,
+      "new_by_city": {
+        "珠海市": 0,
+        "深圳市": 0,
+        "广州市": 1,
+        "佛山市": 2,
+        "中山市": 1,
+        "阳江市": 6
+      }
+    }
+  ],
+  "replay": [
+    {
+      "id": "f7a19d06-30ec-4f62-9cdd-427015a0040f",
+      "existing": 224,
+      "requests": 0,
+      "writes": 0
+    },
+    {
+      "id": "3e2aec5d-06e4-46a3-8a37-2c8d091b0c60",
+      "existing": 245,
+      "requests": 0,
+      "writes": 0
+    },
+    {
+      "id": "fe606595-5c86-424b-ace7-1e444011bfd3",
+      "existing": 255,
+      "requests": 0,
+      "writes": 0
+    }
+  ],
+  "latest_cities": {
+    "珠海市": {
+      "records": 40,
+      "companies": 40,
+      "matched": 0,
+      "complete": 25,
+      "review": 11,
+      "excluded": 4,
+      "phone": 25,
+      "email": 0,
+      "added": 25,
+      "enriched": 0,
+      "reasons": {
+        "排除非目标业务": 4,
+        "主体名称待核": 1,
+        "缺可核实联系方式": 8,
+        "平台或非企业电话": 1,
+        "业务证据不足": 1
+      },
+      "online_rows": 0,
+      "indexed_rows": 40,
+      "online_pages": 0,
+      "indexed_pages": 3,
+      "online_complete": 0
+    },
+    "深圳市": {
+      "records": 120,
+      "companies": 105,
+      "matched": 0,
+      "complete": 54,
+      "review": 41,
+      "excluded": 10,
+      "phone": 54,
+      "email": 1,
+      "added": 54,
+      "enriched": 0,
+      "reasons": {
+        "排除非目标业务": 10,
+        "业务证据不足": 18,
+        "平台或非企业电话": 17,
+        "多主体共用电话": 6
+      },
+      "online_rows": 1,
+      "indexed_rows": 119,
+      "online_pages": 1,
+      "indexed_pages": 11,
+      "online_complete": 1
+    },
+    "广州市": {
+      "records": 203,
+      "companies": 187,
+      "matched": 0,
+      "complete": 96,
+      "review": 41,
+      "excluded": 50,
+      "phone": 96,
+      "email": 0,
+      "added": 96,
+      "enriched": 0,
+      "reasons": {
+        "排除非目标业务": 50,
+        "业务证据不足": 22,
+        "缺可核实联系方式": 10,
+        "主体名称待核": 1,
+        "多主体共用电话": 6,
+        "地址或经营地待核": 1,
+        "平台或非企业电话": 1
+      },
+      "online_rows": 0,
+      "indexed_rows": 203,
+      "online_pages": 0,
+      "indexed_pages": 16,
+      "online_complete": 0
+    },
+    "佛山市": {
+      "records": 34,
+      "companies": 34,
+      "matched": 0,
+      "complete": 29,
+      "review": 3,
+      "excluded": 2,
+      "phone": 29,
+      "email": 0,
+      "added": 29,
+      "enriched": 0,
+      "reasons": {
+        "业务证据不足": 3,
+        "排除非目标业务": 2
+      },
+      "online_rows": 0,
+      "indexed_rows": 34,
+      "online_pages": 0,
+      "indexed_pages": 3,
+      "online_complete": 0
+    },
+    "中山市": {
+      "records": 252,
+      "companies": 142,
+      "matched": 22,
+      "complete": 39,
+      "review": 55,
+      "excluded": 48,
+      "phone": 39,
+      "email": 1,
+      "added": 39,
+      "enriched": 1,
+      "reasons": {
+        "排除非目标业务": 48,
+        "业务证据不足": 39,
+        "缺可核实联系方式": 9,
+        "主体名称待核": 3,
+        "多主体共用电话": 3,
+        "缺企业地址及电话": 1
+      },
+      "online_rows": 22,
+      "indexed_rows": 230,
+      "online_pages": 1,
+      "indexed_pages": 10,
+      "online_complete": 0
+    },
+    "阳江市": {
+      "records": 49,
+      "companies": 42,
+      "matched": 0,
+      "complete": 12,
+      "review": 23,
+      "excluded": 7,
+      "phone": 12,
+      "email": 0,
+      "added": 12,
+      "enriched": 0,
+      "reasons": {
+        "排除非目标业务": 7,
+        "业务证据不足": 19,
+        "缺可核实联系方式": 4
+      },
+      "online_rows": 0,
+      "indexed_rows": 49,
+      "online_pages": 0,
+      "indexed_pages": 6,
+      "online_complete": 0
+    }
+  },
+  "excluded": 121,
+  "review": 174,
+  "reasons": {
+    "业务证据不足": 102,
+    "排除非目标业务": 121,
+    "缺可核实联系方式": 31,
+    "主体名称待核": 5,
+    "多主体共用电话": 15,
+    "地址或经营地待核": 1,
+    "平台或非企业电话": 19,
+    "缺企业地址及电话": 1
+  },
+  "joint": 20,
+  "provenance": {
+    "online_only": 1,
+    "online_check_plus_index": 19,
+    "public_index_only": 235,
+    "phone": 255,
+    "email": 2,
+    "originator_company_list_imports": 0,
+    "labels": {
+      "mix": 235,
+      "precast": 11,
+      "spun": 5,
+      "mortar": 3,
+      "cement": 1
+    },
+    "address_types": {
+      "directory_contact": 245,
+      "registered": 7,
+      "corporate_contact": 3
+    },
+    "official_contact_supplement": 1,
+    "source_only_updates": 9
+  },
+  "ui": {
+    "r56_individual_city_filters": {
+      "珠海市": 25,
+      "深圳市": 46,
+      "广州市": 82,
+      "佛山市": 27,
+      "中山市": 38,
+      "阳江市": 6
+    },
+    "r56_joint_detail": [
+      "https://www.hunningtu.com/zhongshan.html?m858pageno=11",
+      "https://jsj.zs.gov.cn/zwgk/gggs/content/post_2467069.html"
+    ],
+    "r57_city_counts": {
+      "珠海市": 25,
+      "深圳市": 54,
+      "广州市": 96,
+      "佛山市": 29,
+      "中山市": 39,
+      "阳江市": 12
+    },
+    "r57_cn_visible": 333,
+    "r57_total_readback": 893
+  },
+  "original_7_links_in_accepted_contacts": {
+    "珠海市": 15,
+    "深圳市": 15,
+    "广州市": 22,
+    "佛山市": 11,
+    "中山市": 32,
+    "阳江市": 0
+  },
+  "readback": {
+    "unique_phones": 255,
+    "unique_names": 255,
+    "unique_new_ids": 255,
+    "formal_CN_before": 78,
+    "formal_CN_after": 333,
+    "duplicate_run_unchanged": true,
+    "r56_legacy_unchanged": true
+  },
+  "checks": {
+    "python": 67,
+    "desktop_cn": 3,
+    "desktop_route": 1
+  }
+}

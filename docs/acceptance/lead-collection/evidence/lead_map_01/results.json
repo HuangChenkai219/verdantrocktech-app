@@ -1,0 +1,199 @@
+{
+  "version": "r62",
+  "desktop_sha256": "dcd47df838a950b9fd134730bd36575849adb0e053043ce006219d85cbc245ff",
+  "profile": "DEV_LOCAL_NORMAL",
+  "crs": "WGS84",
+  "assets": [
+    "guangdong",
+    "malaysia",
+    "vietnam"
+  ],
+  "countries": {
+    "cn": {
+      "visible": 333,
+      "prior": 0,
+      "located": 107,
+      "house": 2,
+      "verified": 0,
+      "approx": 105,
+      "unlocated": 226,
+      "percent": 32.13
+    },
+    "my": {
+      "visible": 352,
+      "prior": 0,
+      "located": 88,
+      "house": 4,
+      "verified": 0,
+      "approx": 84,
+      "unlocated": 264,
+      "percent": 25.0
+    },
+    "vn": {
+      "visible": 138,
+      "prior": 0,
+      "located": 29,
+      "house": 5,
+      "verified": 0,
+      "approx": 24,
+      "unlocated": 109,
+      "percent": 21.01
+    },
+    "sg": {
+      "visible": 70,
+      "prior": 0,
+      "located": 65,
+      "house": 40,
+      "verified": 0,
+      "approx": 25,
+      "unlocated": 5,
+      "percent": 92.86
+    }
+  },
+  "cities": {
+    "中山市": {
+      "visible": 39,
+      "prior": 0,
+      "located": 18,
+      "house": 0,
+      "verified": 0,
+      "approx": 18,
+      "unlocated": 21,
+      "percent": 46.15
+    },
+    "佛山市": {
+      "visible": 29,
+      "prior": 0,
+      "located": 8,
+      "house": 0,
+      "verified": 0,
+      "approx": 8,
+      "unlocated": 21,
+      "percent": 27.59
+    },
+    "广州市": {
+      "visible": 96,
+      "prior": 0,
+      "located": 41,
+      "house": 1,
+      "verified": 0,
+      "approx": 40,
+      "unlocated": 55,
+      "percent": 42.71
+    },
+    "深圳市": {
+      "visible": 54,
+      "prior": 0,
+      "located": 18,
+      "house": 1,
+      "verified": 0,
+      "approx": 17,
+      "unlocated": 36,
+      "percent": 33.33
+    },
+    "湛江市": {
+      "visible": 78,
+      "prior": 0,
+      "located": 16,
+      "house": 0,
+      "verified": 0,
+      "approx": 16,
+      "unlocated": 62,
+      "percent": 20.51
+    },
+    "珠海市": {
+      "visible": 25,
+      "prior": 0,
+      "located": 5,
+      "house": 0,
+      "verified": 0,
+      "approx": 5,
+      "unlocated": 20,
+      "percent": 20.0
+    },
+    "阳江市": {
+      "visible": 12,
+      "prior": 0,
+      "located": 1,
+      "house": 0,
+      "verified": 0,
+      "approx": 1,
+      "unlocated": 11,
+      "percent": 8.33
+    }
+  },
+  "all": {
+    "visible": 893,
+    "prior": 0,
+    "located": 289,
+    "house": 51,
+    "verified": 0,
+    "approx": 238,
+    "unlocated": 604,
+    "percent": 32.36
+  },
+  "new_address_keys_after_restart": 0,
+  "identity_sets_unchanged": true,
+  "observations": {
+    "categories": {
+      "address": 51,
+      "street": 169,
+      "place": 20,
+      "locality": 49
+    },
+    "purposes": {
+      "registered": 71,
+      "contact": 218
+    },
+    "coincident_groups": 28,
+    "same_address_groups": 7,
+    "multi_aliases": [
+      [
+        2,
+        1
+      ]
+    ]
+  },
+  "requests": 17,
+  "cost_microusd": 0,
+  "map_bytes": 814978039,
+  "http_ok": 8,
+  "downloads_by_asset": {
+    "guangdong": 4,
+    "land": 1,
+    "malaysia": 4,
+    "names_CN": 1,
+    "names_MY": 1,
+    "names_SG": 1,
+    "names_VN": 1,
+    "vietnam": 4
+  },
+  "admissions_retained": {
+    "formal_lead_admission": 72,
+    "formal_lead_admission_cn": 333,
+    "formal_lead_admission_my": 353,
+    "formal_lead_admission_vn": 141
+  },
+  "checks": {
+    "normal_windows_read": true,
+    "normal_repeated_reads": true,
+    "external_company_requests": 0,
+    "crm_writes": 0,
+    "isolated_incremental_and_manual": true,
+    "independent_accuracy_verified": false,
+    "r62_windows_observations": {
+      "all_visible": 893,
+      "pages_checked": [1, 2],
+      "total_pages": 45,
+      "country_filter_counts": {"cn": 333, "sg": 70, "my": 352, "vn": 138},
+      "zhongshan_count": 39,
+      "zhongshan_spun": {"visible": 4, "pins": 3, "unlocated": 1},
+      "vn_house_filter": 5,
+      "cn_two_aliases_one_marker": true,
+      "sg_shared_address_distinct_detail_targets": true,
+      "marker_detail_return": ["sg", "cn"],
+      "manual_retry": {"before_missing": 604, "after_missing": 604, "new_requests": 0, "additional_positions": 0},
+      "formal_manual_confirmations": 0
+    }
+  }
+}

@@ -1,0 +1,140 @@
+{
+  "task": "SG-LEAD-SCALE-01",
+  "date": "2026-12-13",
+  "synthetic": false,
+  "final_readback": {
+    "build": "r24",
+    "sha256": "4018152c52359fbd2b391dac091804262f613e5cb60dcfc4918811d46008e266",
+    "workbench_api_formal": 68,
+    "workbench_api_partial": false,
+    "prospects": 67,
+    "converted": 1,
+    "distinct_phone_numbers_in_admitted": 14,
+    "admitted_current_and_complete": 17,
+    "sy01c_supplier_name_terms": {"CEMENT": 4, "CONCRETE PRODUCTS": 1},
+    "ledger_rows_after_repeat": 547
+  },
+  "baseline": 51,
+  "budget": {
+    "daily": 200,
+    "per_page": 100,
+    "per_task": 1000,
+    "minimum_interval_seconds": 3,
+    "cost_microusd": 0
+  },
+  "initial_review": {
+    "operation_id": "80458c55-a98c-4a35-acbc-b193e3083686",
+    "error": "handler_failed",
+    "requests": 0
+  },
+  "first": {
+    "operation_id": "364a3896-0754-45d7-b478-ed1eeab4c4aa",
+    "state": "completed",
+    "rows": 117,
+    "requests": 4,
+    "unique": 110,
+    "expired_or_missing_date": 42,
+    "insufficient_business_evidence": 53,
+    "qualified": 20,
+    "existing": 3,
+    "added": 14,
+    "enriched": 3
+  },
+  "verification": {
+    "groups": {
+      "SY01B": {
+        "rows": 14,
+        "phones": 14,
+        "in_date": 11,
+        "target": 11
+      },
+      "CR10A": {
+        "rows": 7,
+        "phones": 7,
+        "in_date": 4,
+        "target": 4
+      },
+      "SB(PC)": {
+        "rows": 0,
+        "phones": 0,
+        "in_date": 0,
+        "target": 0
+      },
+      "SY01C": {
+        "rows": 96,
+        "phones": 96,
+        "in_date": 60,
+        "target": 7
+      }
+    },
+    "formal_total": 68,
+    "prior_verified": 51,
+    "bca_readable": 67,
+    "admission": "8ea44fd9-214a-5309-a614-7ecd7d59f76f",
+    "committed": 17,
+    "four_fields": 17,
+    "pool_matches": 3,
+    "by_workhead": {
+      "SY01B": 11,
+      "CR10A": 1,
+      "SY01C": 5
+    },
+    "valid_until": "2027-03-12T14:42:51.555679+00:00",
+    "retain_until": "2027-01-12T11:15:28.110800+00:00",
+    "usage": [
+      [
+        544,
+        "ok",
+        0
+      ],
+      [
+        545,
+        "ok",
+        0
+      ],
+      [
+        546,
+        "ok",
+        0
+      ],
+      [
+        547,
+        "ok",
+        0
+      ]
+    ],
+    "min_slot_gap": 3.156179904937744,
+    "unresolved": 3,
+    "repeat": {
+      "operation_id": "ccdfed76-711b-4e91-92d9-bef0624cc079",
+      "state": "completed",
+      "rows": 117,
+      "result": {
+        "added": 0,
+        "enriched": 0,
+        "existing": 20,
+        "pending": 0,
+        "requests": 0,
+        "companies": 110,
+        "cached": 117,
+        "expired": 42,
+        "outside": 53,
+        "complete": 20,
+        "failed_pages": 0,
+        "workheads": {
+          "SY01B": 14,
+          "CR10A": 7,
+          "SY01C": 96
+        }
+      },
+      "error": null,
+      "synthetic": false
+    }
+  },
+  "isolated": {
+    "python": 113,
+    "rust": 62,
+    "node": 12,
+    "formal_chunk_test": 101
+  }
+}

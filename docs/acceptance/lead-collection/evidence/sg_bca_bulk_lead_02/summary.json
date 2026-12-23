@@ -1,0 +1,102 @@
+{
+  "task": "SG-BCA-BULK-LEAD-02",
+  "date": "2026-12-13",
+  "synthetic": false,
+  "provider": "sg_bca",
+  "workhead": "CR10B",
+  "source_grant_until": "2027-03-12T14:42:51.555679+00:00",
+  "requests": 5,
+  "http_200": 5,
+  "usage_ok": 5,
+  "cost_microusd": 0,
+  "external_pending": 0,
+  "pre_admission_readback": {
+    "state": "retained",
+    "pages": [
+      {
+        "offset": 0,
+        "execution": "2e520323-c8f0-5e92-853c-52cbcd6d485a",
+        "usage": 539,
+        "rows": 10,
+        "received": "2026-12-13T02:54:33.574171+00:00",
+        "response_sha256": "229a9ad5e4d228678b070f1ecfbf8ff0595be8471cb1172016d1ebf081147195"
+      },
+      {
+        "offset": 10,
+        "execution": "4e2401cd-a4b2-58c1-b595-91c1da45ab56",
+        "usage": 540,
+        "rows": 10,
+        "received": "2026-12-13T02:54:45.643964+00:00",
+        "response_sha256": "4d481966ed42b0fb847299027708cfddbc98c113f51efec0648b07b0092e57c9"
+      },
+      {
+        "offset": 20,
+        "execution": "9ad75038-7ac5-5a86-a0c8-f0e96a30c2f2",
+        "usage": 541,
+        "rows": 10,
+        "received": "2026-12-13T02:54:58.166597+00:00",
+        "response_sha256": "637a8aa1ce8e1d93fc876d35fa23b796b3667873a199eda195af8bbfcc1fa40a"
+      },
+      {
+        "offset": 30,
+        "execution": "30e86721-32ab-55b3-9667-46c581001f8f",
+        "usage": 542,
+        "rows": 10,
+        "received": "2026-12-13T02:55:09.871822+00:00",
+        "response_sha256": "decb27095e6473a60e4085139ba5553e34d01687fa0fb7d220ed46c63c5c11ea"
+      },
+      {
+        "offset": 40,
+        "execution": "dd7eb1a0-5699-599b-ad33-215059bf7b06",
+        "usage": 543,
+        "rows": 10,
+        "received": "2026-12-13T02:55:25.454126+00:00",
+        "response_sha256": "7de3df200cb89e609ca2b1fc74a1aa6fe42f8ca5fe36f8926716f551ccc11f56"
+      }
+    ],
+    "more": false,
+    "retained_until": "2027-01-12T02:53:49.543534+00:00",
+    "new_requests": 0,
+    "new_retained_rows": 0,
+    "cleaned": 0,
+    "attribution": "BCA Listing of Registered Contractors | https://data.gov.sg/datasets/d_dcda79be4aded5f9e769b8e23ff69b47/view | https://data.gov.sg/open-data-licence",
+    "summary": {
+      "rows": 50,
+      "companies": 50,
+      "contactable": 50,
+      "phone_coverage_pct": 100,
+      "four_fields": 50,
+      "unexpired_four_fields": 27,
+      "matched_existing": 10,
+      "ambiguous_contactable": 0,
+      "formal_matches": 0,
+      "pool_matches": 10,
+      "net_new_contactable": 40,
+      "net_new_four_fields": 40,
+      "net_new_unexpired_four_fields": 21,
+      "production_verified": false,
+      "phone_reachability_verified": false,
+      "formal_keys": 1,
+      "candidate_keys": 4296,
+      "map_names": 8,
+      "map_partial": false,
+      "retained_companies": 50,
+      "retained_rows": 50,
+      "formal_writes": 0,
+      "formal_preview": {
+        "lead_destination_rights_required": 50
+      },
+      "without_registration_id": 0
+    }
+  },
+  "formal": {
+    "operation": "a077f72a-e12c-5a2e-9ff8-1335fa2d9ecc",
+    "status": "committed",
+    "admitted": 40,
+    "total_before": 1,
+    "total_after": 41,
+    "verified_prospects": 40,
+    "verified_four_fields": 40,
+    "crm_eligible": 0
+  }
+}

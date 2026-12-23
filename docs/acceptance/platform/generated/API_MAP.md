@@ -248,6 +248,6 @@
 | GET /v1/formal-leads/followup-operations/{operation_id} | LEAD-FOLLOWUP |
 | GET /v1/formal-leads/{id}/followups | LEAD-FOLLOWUP |
 | POST /v1/formal-leads/{id}/followups | LEAD-FOLLOWUP |
-| GET /v1/formal-leads/{enterprise_id}/admission | LEAD-FORMAL-ADMISSION |
+| GET /v1/formal-leads/{enterprise_id}/admission | LEAD-FORMAL-ADMISSION, ROUTER-PLAN |
 | GET /v1/formal-leads/{id} | LEAD-FORMAL-ADMISSION |
 | POST /v1/formal-leads/{enterprise_id}/admit | LEAD-FORMAL-ADMISSION |

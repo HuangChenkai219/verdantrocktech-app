@@ -1,0 +1,72 @@
+{
+  "task": "SG-LEAD-ONECLICK-01",
+  "date": "2026-12-13",
+  "binary_sha256": "9fdb2e6ba303cee99bbaef475e44c3e17f946fe74f2babfffe33149bf0a2aa48",
+  "isolated": {
+    "native_tauri": true,
+    "synthetic": true,
+    "safe_start_no_task": true,
+    "progress": true,
+    "clicks": [
+      {
+        "added": 1,
+        "enriched": 1,
+        "existing": 0,
+        "requests": 0
+      },
+      {
+        "added": 0,
+        "enriched": 0,
+        "existing": 2,
+        "requests": 0
+      }
+    ],
+    "unique_enterprises": 2,
+    "formal": 2,
+    "original_identity": true,
+    "phone_in_detail": true,
+    "external_requests": 0
+  },
+  "real_read_only": {
+    "retained": 50,
+    "already_formal": 40,
+    "candidates_matched": 10,
+    "missing_address_and_phone": 10,
+    "can_enrich": 10,
+    "formal_total": 41,
+    "prospects": 40,
+    "converted": 1,
+    "unauthenticated_status": 401,
+    "external_requests": 0,
+    "writes": 0
+  },
+  "real_followup_2026_12_13": {
+    "supplement_operation": "2321aa0e-5f9b-5b3a-8347-e50bccf759c6",
+    "supplement_admitted": 10,
+    "supplement_api_detail_checks": 10,
+    "prior_batch_overlap": 0,
+    "formal_prospects": 50,
+    "formal_converted": 1,
+    "native_operation": "f3459c36-b2fc-4470-b6fe-451743d72c59",
+    "synthetic": false,
+    "state": "completed",
+    "rows": 50,
+    "added": 0,
+    "enriched": 0,
+    "existing": 50,
+    "pending": 0,
+    "requests": 0,
+    "retained_page_usage_ids": [539, 540, 541, 542, 543],
+    "before_after_equal": {
+      "ledger_rows": 543,
+      "unresolved_runs": 3,
+      "formal_identity_digest": "f1a585c98dd05d838ce4ba7cf435155d27e8d2f4e6ab512081021432a548ed18",
+      "sealed_manifest_digest": "e8763f939e5041a847b3ba250488f6320085f90708660af2db5be5031b93d317"
+    }
+  },
+  "tests": {
+    "python": 52,
+    "rust": 62,
+    "node": 12
+  }
+}

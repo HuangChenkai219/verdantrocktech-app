@@ -1,0 +1,203 @@
+{
+  "build": "r37",
+  "date": "2026-12-15",
+  "prior_MY": 10,
+  "first": {
+    "operation_id": "ebbf40e8-a961-4c89-bbc4-3ed337999224",
+    "state": "completed",
+    "rows": 21,
+    "result": {
+      "id": "46a489d0-ae95-404a-aa66-2ca85c5edff4",
+      "added": 11,
+      "enriched": 0,
+      "existing": 10,
+      "pending": 0,
+      "requests": 96,
+      "cached": 10,
+      "entries": 69,
+      "visited": 69,
+      "products": 403,
+      "companies": 66,
+      "targets": 21,
+      "categories": {
+        "水泥": 2,
+        "胶凝材料": 1,
+        "低碳混凝土": 3,
+        "商品混凝土": 3,
+        "预制混凝土": 10,
+        "管桩": 2
+      },
+      "by_group": {
+        "79": {
+          "entries": 10,
+          "visited": 10,
+          "products": 43,
+          "targets": 1
+        },
+        "208": {
+          "entries": 16,
+          "visited": 16,
+          "products": 156,
+          "targets": 9
+        },
+        "209": {
+          "entries": 17,
+          "visited": 17,
+          "products": 70,
+          "targets": 12
+        },
+        "211": {
+          "entries": 16,
+          "visited": 16,
+          "products": 35,
+          "targets": 0
+        },
+        "218": {
+          "entries": 10,
+          "visited": 10,
+          "products": 99,
+          "targets": 0
+        }
+      },
+      "remaining": 0,
+      "partial": false,
+      "rejected": 0,
+      "cache_hits": 10
+    },
+    "error": null,
+    "synthetic": false
+  },
+  "repeat": {
+    "operation_id": "16e10dbd-953c-40b0-b2dd-fd2aa82a1d12",
+    "state": "completed",
+    "rows": 21,
+    "result": {
+      "id": "98a99358-7624-41f8-9496-ad1f0f5eebf1",
+      "added": 0,
+      "enriched": 0,
+      "existing": 21,
+      "pending": 0,
+      "requests": 0,
+      "cached": 106,
+      "entries": 69,
+      "visited": 69,
+      "products": 403,
+      "companies": 66,
+      "targets": 21,
+      "categories": {
+        "水泥": 2,
+        "胶凝材料": 1,
+        "低碳混凝土": 3,
+        "商品混凝土": 3,
+        "预制混凝土": 10,
+        "管桩": 2
+      },
+      "by_group": {
+        "79": {
+          "entries": 10,
+          "visited": 10,
+          "products": 43,
+          "targets": 1
+        },
+        "208": {
+          "entries": 16,
+          "visited": 16,
+          "products": 156,
+          "targets": 9
+        },
+        "209": {
+          "entries": 17,
+          "visited": 17,
+          "products": 70,
+          "targets": 12
+        },
+        "211": {
+          "entries": 16,
+          "visited": 16,
+          "products": 35,
+          "targets": 0
+        },
+        "218": {
+          "entries": 10,
+          "visited": 10,
+          "products": 99,
+          "targets": 0
+        }
+      },
+      "remaining": 0,
+      "partial": false,
+      "rejected": 0,
+      "cache_hits": 106
+    },
+    "error": null,
+    "synthetic": false
+  },
+  "stats": {
+    "requests": [
+      [
+        "http_error",
+        1,
+        599,
+        599,
+        0
+      ],
+      [
+        "ok",
+        108,
+        597,
+        705,
+        0
+      ]
+    ],
+    "daily": 140,
+    "interval": 3,
+    "historical_pending": 4,
+    "sg_identity": "9d194d9549c7ee07ba9ce0db30372bd1066b72c5630e6535a362b94497b97c28",
+    "sg_count": 68,
+    "admission_commands": [
+      {
+        "added": 10,
+        "enriched": 0,
+        "existing": 0,
+        "requests": 25,
+        "visited": null,
+        "entries": null,
+        "products": null,
+        "partial": null
+      },
+      {
+        "added": 11,
+        "enriched": 0,
+        "existing": 10,
+        "requests": 96,
+        "visited": 69,
+        "entries": 69,
+        "products": 403,
+        "partial": false
+      }
+    ],
+    "authorized_daily": 180,
+    "active": 21,
+    "formal": 21,
+    "unique": 21,
+    "complete": 21,
+    "phone": 21,
+    "email": 21,
+    "sectors": {
+      "管桩": 2,
+      "预制混凝土": 10,
+      "低碳混凝土": 3,
+      "商品混凝土": 3,
+      "水泥": 2,
+      "胶凝材料": 1
+    },
+    "read_back": true,
+    "in_date": 21
+  },
+  "desktop_detail": "MY spun pile contact verified",
+  "isolated_only": {
+    "refresh_added": 1,
+    "refresh_enriched": 1,
+    "repeat_added": 0
+  }
+}
