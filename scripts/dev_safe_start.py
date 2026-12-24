@@ -356,9 +356,32 @@ def create_safe_api(directory, connection, *, candidate_stores=None, operational
         from verdantrock_crm.repository import CrmRepository
         from verdantrock_crm.service import CrmService
         from verdantrock_leads.api.crm_routes import install as install_crm
+        import dev_crm_access as crm_access
+
+        def crm_employee():
+            employee=owner.require_existing(connection)
+            return dict(employee,value=dict(employee['value'],countries=crm_access.countries(owner,employee)))
+
+        def require_crm(permission):
+            shared=require_owner(permission)
+            def current(request:Request):
+                principal=shared(request)
+                if request.scope['route'].name not in crm_access.DAILY_ROUTES:
+                    return principal
+                employee=crm_employee()
+                if employee['id']!=principal.employee_id:
+                    raise ApiError('owner_session_required',401)
+                return crm_access.DailyPrincipal(employee_id=principal.employee_id,role=principal.role,
+                    countries=employee['value']['countries'],shared_countries=principal.countries)
+            return current
+
+        def lead_projection(lead_id,actor,**options):
+            if isinstance(actor,crm_access.DailyPrincipal):
+                actor=Principal(employee_id=actor.employee_id,role=actor.role,countries=actor.shared_countries)
+            return formal.projection(lead_id,actor,**options)
 
         app.state.crm=CrmService(CrmRepository(directory/'crm.sqlite3',isolated_root=directory),
-            employee_directory=lambda _:[owner.require_existing(connection)],lead_projection=formal.projection,
+            employee_directory=lambda _:[crm_employee()],lead_projection=lead_projection,
             require_basis=True)
         warm_lock = threading.Lock()
 
@@ -415,7 +438,7 @@ def create_safe_api(directory, connection, *, candidate_stores=None, operational
         app.state.bca_view = DailyBcaProfiles(owner,directory_version,session_current)
         formal.enable_directory(directory_version, session_current,
             source_many=lambda ids:formal_sources(ids,app.state.bca_view.read))
-        install_crm(app,require=require_owner,ok=ok,key_revision=operation_preconditions,
+        install_crm(app,require=require_crm,ok=ok,key_revision=operation_preconditions,
                     write_actions=crm_routes.values())
         from verdantrock_leads.api.owner_workbench import install as install_owner_workbench
 
@@ -451,6 +474,7 @@ def create_safe_api(directory, connection, *, candidate_stores=None, operational
             return response(None, 'owner_session_required', 401)
         identity = dict(employee_id=employee['id'], role='admin', countries=employee['value']['countries'])
         if operational:
+            identity['crm_countries'] = crm_access.countries(owner,employee)
             identity['desktop_profile'] = public_profile(employee)
             identity['startup_counts'] = formal.directory.ready_counts(trusted_principal)
         return response(identity)

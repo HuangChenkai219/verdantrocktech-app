@@ -13,7 +13,7 @@ import {CrmConnection,CountrySelect,ExportPanel,Field,OwnerSelect,STAGES,label,l
 interface History {id:number;actor:string;action:string;revision:string;at:string}
 const blank=(customer:string):OpportunityValue=>({customer_id:customer,title:'',amount:'0',currency:'SGD',owner_id:'',stage:'prospecting',close_reason:'',notes:'',expected_close_at:null});
 export default function CustOppsPage(){const identity=useConnection().session?.employee_id;
- const [country,setCountry]=useCountry();
+ const [country,setCountry]=useCountry(true);
  const actions=useCrmActions(country);
  const [query,setQuery]=useSearchParams();
  const selectedQuery=query.get("opportunity");
@@ -57,7 +57,7 @@ export default function CustOppsPage(){const identity=useConnection().session?.e
    <ErrorNotice error={list.error||customers.error||employees.error}/>
    <section className="card biz-list crm-list">
      <div className="toolbar">
-       <CountrySelect country={country} onChange={c=>{setCountry(c);setOffset(0);setSelected(null);setForm(null);setQuery({country:c})}}/>
+       <CountrySelect sharedOnly country={country} onChange={c=>{setCountry(c);setOffset(0);setSelected(null);setForm(null);setQuery({country:c})}}/>
        <span className="toolbar__spacer"/>
        <button className="btn" onClick={()=>{list.refresh();customers.refresh()}} aria-label="刷新商机">刷新</button>
        {actions.has('create_export')&&<button className="btn" onClick={()=>setExporting(v=>!v)}>导出</button>}

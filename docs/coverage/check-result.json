@@ -4,8 +4,8 @@
   "features": 171,
   "controls": 1942,
   "api_operations": 249,
-  "source_files": 960,
-  "requirement_documents": 484,
+  "source_files": 962,
+  "requirement_documents": 485,
   "errors": [
     "WORKSPACE-DEVELOPMENT: invalid evidence {'path': 'desktop/evidence/ui03/final-normal.json'}: native claim needs JSON assertion",
     "LEAD-FUSION: invalid evidence {'path': 'desktop/evidence/ui03/final-normal.json'}: native claim needs JSON assertion",

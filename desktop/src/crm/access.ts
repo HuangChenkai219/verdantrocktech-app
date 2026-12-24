@@ -5,14 +5,21 @@ import type {CrmWrite} from './flow';
 type Action = CrmWrite['operation'] | 'lead_preview';
 export interface CrmSchema { countries:string[]; actions:Action[] }
 
+export function crmCountries(session:SessionDto|null){
+  return session?.crm_countries??session?.countries??[];
+}
+
 export function allowedCrmActions(
   connection:{session:SessionDto|null;health:HealthDto|null;error:unknown},
   country:string, schema:CrmSchema|null
 ):ReadonlySet<Action>{
   const {session,health,error}=connection;
   if(error || !health || health.startup_profile==='SAFE_START' || !session ||
-    !['sales','admin'].includes(session.role) || !session.countries.includes(country) ||
+    !['sales','admin'].includes(session.role) || !crmCountries(session).includes(country) ||
     !schema?.countries?.includes(country) || !Array.isArray(schema.actions)) return new Set();
+  if(!session.countries.includes(country)){
+    return new Set(schema.actions.filter(a=>['create_customer','update_customer','create_followup','change_followup'].includes(a)));
+  }
   return new Set(schema.actions);
 }
 

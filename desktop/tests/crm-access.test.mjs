@@ -36,6 +36,15 @@ test('CRM-01: route and authority use the current session and host',async()=>{
    assert.equal(preferredCountry(['SG','CN'],'SG'),'SG');
    assert.equal(preferredCountry([]),'');
    assert.deepEqual([...allowedCrmActions(context,'CN',grants)],[]);
+   const crmSession={...session,crm_countries:['CN','SG','MY','VN']};
+   const daily=allowedCrmActions({...context,session:crmSession},'CN',
+     {...grants,actions:[...grants.actions,'create_customer','update_opportunity','create_export','change_followup']});
+   assert.deepEqual([...daily].sort(),['change_followup','create_customer','create_followup']);
+   assert.deepEqual(session.countries,['SG']);
+   const scopedSelect=sharedOnly=>renderToStaticMarkup(h(TestContext.Provider,{value:{...context,session:crmSession}},
+     h(CountrySelect,{country:'SG',sharedOnly,onChange:()=>{}})));
+   assert.doesNotMatch(scopedSelect(false),/未授权/);
+   assert.match(scopedSelect(true),/中国大陆.*未授权/);
    assert.deepEqual([...allowedCrmActions(context,'SG',null)],[]);
    assert.deepEqual([...allowedCrmActions({...context,session:{...session,role:'readonly'}},'SG',grants)],[]);
    assert.deepEqual([...allowedCrmActions({...context,health:{startup_profile:'SAFE_START'}},'SG',grants)],[]);

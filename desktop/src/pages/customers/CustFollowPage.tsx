@@ -5,14 +5,14 @@ import {PageActions} from '../../layouts/PageActions'
 import {ErrorNotice,useConnection} from '../../api/connection'
 import {useCrmActions,useCrmFlow,useCrmRead,type CrmPage} from '../../crm/client'
 import {CrmConnection,countryNames,ExportPanel,type Customer} from '../../crm/components'
-import {preferredCountry} from '../../crm/access'
+import {crmCountries,preferredCountry} from '../../crm/access'
 import {ActivityCard,ActivityEditor,AgendaFooter,bucketNames,useAgenda,type Editor} from '../../crm/agenda'
 import type {Bucket} from '../../crm/flow'
 import {VisitActions} from '../../crm/VisitActions'
 
 export default function CustFollowPage(){
   const {session}=useConnection()
-  const allowed=session?.countries||[]
+  const allowed=crmCountries(session)
   const [params,setParams]=useSearchParams()
   const requested=params.get('country')
   const country=requested==='all'||(!requested&&allowed.length>1)?'':preferredCountry(allowed,requested)

@@ -1,7 +1,7 @@
 import {useEffect,useState,type ReactNode} from 'react';
 import {useSearchParams} from 'react-router-dom';
 import {countries as leadCountries,countryLabels} from '../api/lead-routes';
-import {preferredCountry} from './access';
+import {crmCountries,preferredCountry} from './access';
 import {ConnectionBar,ErrorNotice,useConnection} from '../api/connection';
 import {Table} from '../components/ui/Table';
 import {useCrmFlow,useCrmRead,type CrmPage,type CrmRecord} from './client';
@@ -34,9 +34,9 @@ export const label=(s:string)=>labels[s]||s;
 export function Field({title,children}:{title:string;children:ReactNode}){return <label className="field-grid__item"><span className="field-grid__label">{title}</span>{children}</label>;}
 export function JsonDetail({value}:{value:unknown}){return <pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{JSON.stringify(value,null,2)}</pre>;}
 export const countryNames:Record<string,string>=Object.fromEntries(leadCountries.map(cc=>[cc.toUpperCase(),countryLabels[cc]]));
-export function CountrySelect({country,onChange}:{country:string;onChange:(v:string)=>void}){
+export function CountrySelect({country,onChange,sharedOnly=false}:{country:string;onChange:(v:string)=>void;sharedOnly?:boolean}){
  const {session}=useConnection();
- const countries=session?.countries??[];
+ const countries=sharedOnly?(session?.countries??[]):crmCountries(session);
  return <select className="select" aria-label="CRM国家" value={country} disabled={!countries.length} onChange={e=>onChange(e.target.value)}>
    {!countries.length&&<option value="">暂无可用地区</option>}
    {countries.map(code=><option key={code} value={code}>{countryNames[code]||code}</option>)}
@@ -44,11 +44,11 @@ export function CountrySelect({country,onChange}:{country:string;onChange:(v:str
      <option key={code} disabled value={code}>{countryNames[code]}（未授权）</option>)}
  </select>;
 }
-export function useCountry(){
+export function useCountry(sharedOnly=false){
  const {session}=useConnection();
  const [params]=useSearchParams();
  const requested=params.get('country');
- const countries=session?.countries??[];
+ const countries=sharedOnly?(session?.countries??[]):crmCountries(session);
  const [selection,setSelection]=useState<string|null>(null);
  useEffect(()=>{setSelection(null)},[session?.employee_id,requested]);
  return [preferredCountry(countries,selection??requested),setSelection] as const;
@@ -59,7 +59,7 @@ export function CrmConnection(){
  const {session,health}=useConnection();
  return <><ConnectionBar crm/><FlowNotice/>
    {session&&health?.startup_profile==='DEV_LOCAL_NORMAL'&&<details className="crm-scope">
-     <summary>{session.countries.includes('CN')?'当前可用操作':'当前账号未获中国大陆客户权限'}<span>查看权限</span></summary>
+     <summary>{crmCountries(session).includes('CN')?'当前可用操作':'当前账号未获中国大陆客户权限'}<span>查看权限</span></summary>
      <p>仅在已授权地区管理客户。手动建档须使用独立取得且允许保存的资料。线索关联与地图导航另行核权。</p>
    </details>}
  </>;

@@ -20,7 +20,8 @@ import {CrmConnection,CountrySelect,CustomerForm,ExportPanel,countryNames,custom
 interface History {id:number;actor:string;action:string;revision:string;at:string}
 interface LinkValue {country_code:string;active:boolean;current_eligible:boolean;directory_visible:boolean;lead_id:string;customer_id:string;source_status?:string}
 export default function CustDatabasePage(){
- const identity=useConnection().session?.employee_id;
+ const {session}=useConnection();
+ const identity=session?.employee_id;
  const [country,setCountry]=useCountry();
  const actions=useCrmActions(country);
  const [query,setQuery]=useSearchParams();
@@ -44,7 +45,8 @@ export default function CustDatabasePage(){
  const history=useCrmRead<CrmPage<History>>(selected?{operation:'customer_history',id:selected}:null);
  const employees=useCrmRead<CrmPage<Employee>>({operation:'employees'});
  const links=useCrmRead<CrmPage<CrmRecord<LinkValue>>>(selected?{operation:'links',customer_id:selected}:null);
- const opps=useCrmRead<CrmPage<Opportunity>>(selected&&country?{operation:'opportunities',country_code:detail.data?.value.country_code||country,customer_id:selected}:null);
+ const showOpportunities=session?.countries.includes(detail.data?.value.country_code||country)
+ const opps=useCrmRead<CrmPage<Opportunity>>(selected&&country&&showOpportunities?{operation:'opportunities',country_code:detail.data?.value.country_code||country,customer_id:selected}:null);
 
  const refresh=()=>{list.refresh();
  detail.refresh();
@@ -156,7 +158,7 @@ export default function CustDatabasePage(){
          <span>{data.industry||'未分类'}</span><span>负责人 · {person(data.owner_id)}</span></div>
        {data.source_status&&<p role="status" className="notice notice--warning">{data.source_status==='unavailable'?'来源暂时无法核实':'部分来源资料已失效或发生变化'}，相关字段已隐藏。仍可查看原有业务记录。</p>}
        <Tabs items={[{key:'basic',label:'基本资料'},{key:'sites',label:'生产基地'},{key:'contacts',label:'联系人'},{key:'demands',label:'产品需求'},
-         {key:'follows',label:'跟进记录'},{key:'opps',label:'商机'},{key:'sources',label:'来源关联'},{key:'history',label:'历史'}]}
+         {key:'follows',label:'跟进记录'},...(showOpportunities?[{key:'opps',label:'商机'}]:[]),{key:'sources',label:'来源关联'},{key:'history',label:'历史'}]}
          activeKey={tab} onChange={setTab}/>
        {tab==='basic'&&<>
          <CustomerTimeline customer={active} edit={editActivity} canChange={actions.has('change_followup')&&!locked}/>

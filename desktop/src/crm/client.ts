@@ -10,7 +10,7 @@ export const crmApi={async execute<T=unknown>(request:CrmRead|CrmWrite):Promise<
 export function useCrmRead<T>(request:CrmRead|null){
  const c=useConnection();
  const key=JSON.stringify(request);
- const scope=JSON.stringify([key,c.session?.employee_id,c.session?.role,c.session?.countries,c.generation,c.health?.startup_profile,c.error?.code]);
+ const scope=JSON.stringify([key,c.session?.employee_id,c.session?.role,c.session?.countries,c.session?.crm_countries,c.generation,c.health?.startup_profile,c.error?.code]);
  const [tick,setTick]=useState(0);
  const [state,setState]=useState<{scope:string;data:T|null;error:ApiFault|null}|null>(null);
  useEffect(()=>{

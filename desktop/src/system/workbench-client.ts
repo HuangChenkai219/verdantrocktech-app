@@ -5,6 +5,7 @@ import {controlApi} from '../api/control-client';
 import {normalizeFault} from '../api/client';
 import type {Summary} from '../api/ExperiencePanels';
 import type {ApiPage} from '../api/contracts';
+import {crmCountries} from '../crm/access';
 import {crmApi} from '../crm/client';
 import type {Activity,Agenda} from '../crm/agenda';
 import type {Opportunity,Statistics} from '../crm/components';
@@ -19,9 +20,10 @@ export function useWorkbench(){
     const connection=useConnection(), identity=connectionIdentity(connection);
     // CRM has its own country grants. Directory approval alone must never grant CRM access.
     const countries=[...new Set(connection.session?.countries??[])];
+    const dailyCountries=[...new Set(crmCountries(connection.session))];
     const country=countries.includes('SG')?'SG':countries[0];
     const [tick,setTick]=useState(0);
-    const token=JSON.stringify([identity,connection.health?.startup_profile,tick]);
+    const token=JSON.stringify([identity,connection.health?.startup_profile,tick,dailyCountries]);
     const total=useLeadTotal(tick);
     const [state,setState]=useState<{token:string;data:Partial<Data>|null;loading:boolean}>({token:'',data:null,loading:true});
     useEffect(()=>{
@@ -40,7 +42,7 @@ export function useWorkbench(){
         void loadIndependent({
             leads:()=>data(controlApi.execute<Summary>({operation:'summary',country_code:country})),
             crm:async()=>{
-                const stats=await Promise.all(countries.map(country_code=>data(crmApi.execute<Statistics>({operation:'stats',country_code}))));
+                const stats=await Promise.all(dailyCountries.map(country_code=>data(crmApi.execute<Statistics>({operation:'stats',country_code}))));
                 return {customers:stats.reduce<number|null>((sum,r)=>sum==null||r.customers==null||!Number.isSafeInteger(r.customers)||r.customers<0?null:sum+r.customers,0)};
             },
             followups:()=>data(crmApi.execute<Agenda>({operation:'agenda',bucket:'history',limit:4})),

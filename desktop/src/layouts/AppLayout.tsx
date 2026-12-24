@@ -65,7 +65,7 @@ export function AppLayout({workspaceSlot}:{workspaceSlot?: (node:HTMLDivElement|
       <header className="shell-toolbar" aria-label="页面工具" data-tauri-drag-region="deep">
         {nav.mini&&<button className="icon-btn expand-rail" aria-label="展开导航" title="展开导航" onClick={()=>save({...nav,mini:false})}><RailIcon/></button>}
         <h1>{title}</h1>
-        {path!==LEAD_DATABASE&&!(['/workbench','/leads/overview','/leads/tasks','/leads/sources','/leads/map','/leads/config','/leads/logs'].includes(path)&&health?.startup_profile==='DEV_LOCAL_NORMAL'&&session?.role==='admin')&&
+        {!path.startsWith('/customers/')&&path!==LEAD_DATABASE&&!(['/workbench','/leads/overview','/leads/tasks','/leads/sources','/leads/map','/leads/config','/leads/logs'].includes(path)&&health?.startup_profile==='DEV_LOCAL_NORMAL'&&session?.role==='admin')&&
           session?.countries.length===1&&<span className="region">{session.countries[0]==='SG'?'新加坡':session.countries[0]}</span>}
         <div className="flexfill"/>
         <div className="page-actions" ref={setActions} data-tauri-drag-region="false"/>

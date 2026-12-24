@@ -71,6 +71,9 @@ class CrmService:
         self._role(actor)
         if row is None:raise ValueError('not_found')
         value=row['value'];self._country(actor,value['country_code'])
+        if (value['country_code'] not in getattr(actor,'shared_countries',actor.countries)
+                and row['kind'] not in {'customer','followup'}):
+            raise ValueError('scope_forbidden')
         if row['kind']=='lead_link':
             customer=self.repository.get(con,value['customer_id'])
             if not customer or actor.role=='sales' and customer['value']['owner_id']!=actor.employee_id:raise ValueError('not_found')
@@ -467,6 +470,10 @@ class CrmService:
         statuses = dict(prospect=0,active=0,inactive=0)
         with self.repository.connect() as con:
             for kind in ['customer','followup','opportunity']:
+                if kind=='opportunity' and country_code not in getattr(actor,'shared_countries',actor.countries):
+                    counts['opportunities']=None
+                    stages['won']=None
+                    continue
                 count=0
                 for row in self.repository.rows(con,kind):
                     v=row['value']

@@ -2829,6 +2829,18 @@
         }
       ],
       "archive_status": "唯一正文"
+    },
+    {
+      "task_id": "CRM-02-LIVE",
+      "category": "crm",
+      "reports": [
+        {
+          "path": "docs/acceptance/crm/CRM-02-LIVE_ACCEPTANCE_REPORT.md",
+          "status": "Windows 正常工作区启用及只读验收通过 · 首笔真实写入待验证",
+          "verdict_quote": "2026-12-24（北京时间）。**Windows 正常工作区启用及只读验收通过，真实客户写入待负责人首笔业务验证。**"
+        }
+      ],
+      "archive_status": "唯一正文"
     }
   ],
   "document_relocation": "docs/acceptance/platform/evidence/doc_archive_01/relocation-ledger.json",

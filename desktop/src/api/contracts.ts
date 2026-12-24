@@ -13,7 +13,7 @@ export interface EvidenceDto { id: string; fields: Record<string,string>; field_
 export interface HealthDto { status: string; api_version: string; lead_contract: string; worker_contract: string; mode: string; real_network_enabled: boolean;
   startup_profile?:"SAFE_START"|"DEV_LOCAL_NORMAL"; acra_scheduler_host?:boolean; local_business_writes?:boolean }
 export interface SessionDto {
-  employee_id: string; role: string; countries: string[]
+  employee_id: string; role: string; countries: string[]; crm_countries?: string[]
   desktop_profile?: unknown
   startup_counts?: {formal_leads:number;converted_leads:number}|null
 }

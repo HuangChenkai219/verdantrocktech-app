@@ -1,0 +1,187 @@
+{
+  "date": "2026-12-24",
+  "task": "CRM-02-LIVE",
+  "checkpoint": "b38963ae3db8b09a38ff2fd77c7fde23d7da7f56",
+  "readback": {
+    "profile": "DEV_LOCAL_NORMAL",
+    "desktop_sha256": "aa72f9c03c9c0d564766a122a52077b9dd0729949c2d3797b0081906446b554e",
+    "version": "r76",
+    "shared": [
+      "SG"
+    ],
+    "crm": [
+      "CN",
+      "SG",
+      "MY",
+      "VN"
+    ],
+    "actions": [
+      "change_followup",
+      "create_customer",
+      "create_followup",
+      "lead_preview",
+      "link_lead",
+      "unlink",
+      "update_customer"
+    ],
+    "bound_owner": true,
+    "by_region": {
+      "CN": {
+        "customers": 0,
+        "followups": 0,
+        "pending": 0
+      },
+      "SG": {
+        "customers": 1,
+        "followups": 0,
+        "pending": 0
+      },
+      "MY": {
+        "customers": 0,
+        "followups": 0,
+        "pending": 0
+      },
+      "VN": {
+        "customers": 0,
+        "followups": 0,
+        "pending": 0
+      }
+    },
+    "history": {
+      "details": true,
+      "events": 1,
+      "active_links": 1,
+      "original_allowed": true,
+      "directory_visible": false
+    },
+    "all_pending": {
+      "pending": 0,
+      "today": 0,
+      "upcoming": 0,
+      "overdue": 0,
+      "due": 0
+    },
+    "leads": {
+      "total": 955,
+      "countries": {
+        "sg": 70,
+        "my": 352,
+        "vn": 138,
+        "cn": 395
+      },
+      "partial": false
+    }
+  },
+  "desktop_reopened_same_readback": true,
+  "normal_host_reused": true,
+  "rollback": {
+    "version": "r75",
+    "desktop_sha256": "100e0401f7dfb87a622bcd6a2dfda9b4c5e8231ef215306a4336163a16955520",
+    "verified": true
+  },
+  "map": {
+    "total": 955,
+    "road_or_better": 388,
+    "one_navigation_read_per_region": {
+      "cn": {
+        "available": true,
+        "provider": "amap",
+        "choices": true
+      },
+      "sg": {
+        "available": true,
+        "provider": "google",
+        "choices": true
+      },
+      "my": {
+        "available": true,
+        "provider": "google",
+        "choices": true
+      },
+      "vn": {
+        "available": true,
+        "provider": "google",
+        "choices": true
+      }
+    }
+  },
+  "preservation": {
+    "backup_files_verified": 3,
+    "pointer_and_configuration_unchanged": true,
+    "unchanged": [
+      "crm.sqlite3",
+      "worker.sqlite3",
+      "leads.sqlite3",
+      "osm_leads.sqlite3",
+      "material.sqlite3",
+      "crm_counts",
+      "shared",
+      "leads",
+      "decisions",
+      "worker",
+      "usage"
+    ],
+    "management_delta_removed_added": {
+      "objects": [
+        0,
+        1
+      ],
+      "sessions": [
+        0,
+        0
+      ],
+      "challenges": [
+        0,
+        0
+      ],
+      "commands": [
+        0,
+        1
+      ],
+      "audit": [
+        0,
+        1
+      ],
+      "management_version": [
+        0,
+        0
+      ]
+    }
+  },
+  "native_observations": {
+    "pages": [
+      "overview",
+      "database",
+      "follow",
+      "opportunities",
+      "analysis"
+    ],
+    "new_customer_forms": [
+      "CN",
+      "SG",
+      "MY",
+      "VN"
+    ],
+    "history_link_visible": true,
+    "site_contact_demand_empty_inputs": true,
+    "follow_and_visit_forms": true,
+    "due_filter_empty": true,
+    "workbench_to_follow": true,
+    "local_route_panel": true
+  },
+  "isolated_api_regression": {
+    "four_markets_save_update_visit_reminder_reschedule": true,
+    "reopened_pending": 4,
+    "after_scope_revoke_visible": 1
+  },
+  "not_run_in_normal": [
+    "customer_save",
+    "followup_save",
+    "visit_save",
+    "reschedule",
+    "due_notification",
+    "navigation_delivery"
+  ],
+  "normal_crm_writes": 0,
+  "source_rights_expanded": false
+}

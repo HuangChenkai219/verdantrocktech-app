@@ -205,6 +205,7 @@
 | MY-LEAD-MYHIJAU-02 | lead-collection | 通过 · MY 首批手动采集 | [MY-LEAD-MYHIJAU-02_ACCEPTANCE_REPORT.md](<lead-collection/MY-LEAD-MYHIJAU-02_ACCEPTANCE_REPORT.md>) | 唯一正文 |
 | CRM-01 | crm | 隔离功能通过 · 全仓登记仍有差异 | [CRM-01_ACCEPTANCE_REPORT.md](<crm/CRM-01_ACCEPTANCE_REPORT.md>) | 唯一正文 |
 | CRM-02 | crm | Windows 原生隔离业务验收通过 · 真实四地使用待授权 | [CRM-02_ACCEPTANCE_REPORT.md](<crm/CRM-02_ACCEPTANCE_REPORT.md>) | 唯一正文 |
+| CRM-02-LIVE | crm | Windows 正常工作区启用及只读验收通过 · 首笔真实写入待验证 | [CRM-02-LIVE_ACCEPTANCE_REPORT.md](<crm/CRM-02-LIVE_ACCEPTANCE_REPORT.md>) | 唯一正文 |
 
 ## 任务报告与配套资料
 
