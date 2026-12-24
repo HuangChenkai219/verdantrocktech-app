@@ -3,13 +3,21 @@ import json
 from uuid import UUID
 from typing import Literal
 from fastapi import Depends, Query, Request, Response
-from verdantrock_crm.models import CustomerWrite, FollowupWrite, OpportunityWrite, ExportWrite, LeadLinkPreview, LeadLinkWrite, UnlinkWrite
+from verdantrock_crm.models import CustomerWrite, FollowupWrite, FollowupChange, OpportunityWrite, ExportWrite, LeadLinkPreview, LeadLinkWrite, UnlinkWrite
 from .auth import ApiError
 from .contracts import Envelope
 
 
-def install(app, *, require, ok, key_revision):
+CRM_ACTIONS = frozenset({'create_customer','update_customer','create_followup','change_followup','create_opportunity',
+                         'update_opportunity','create_export','save_export','lead_preview','link_lead','unlink'})
+
+
+def install(app, *, require, ok, key_revision, write_actions=CRM_ACTIONS):
     current=Depends(require('read'))
+
+    def action(name):
+        if name not in write_actions:
+            raise ApiError('crm_action_forbidden',403)
 
     def invoke(name,*args,**kwargs):
         service=getattr(app.state,'crm',None)
@@ -22,20 +30,31 @@ def install(app, *, require, ok, key_revision):
             code=str(error)
             if code=='not_found':status=404
             elif code=='revision_conflict':status=409
-            elif code in {'idempotency_conflict','lead_already_linked','link_inactive','terminal_stage','duplicate_customer','identity_conflict'}:status=409
+            elif code in {'idempotency_conflict','lead_already_linked','link_inactive','terminal_stage','duplicate_customer',
+                          'identity_conflict','same_name_review','terminal_plan','site_has_history'}:status=409
             elif code.endswith('_unavailable'):status=503
             elif 'forbidden' in code or 'rights' in code or code=='source_ineligible':status=403
             else:status=422
             raise ApiError(code,status) from error
 
     def result(request,response,row):
-        if row and 'revision' in row:response.headers['ETag']='"'+row['revision']+'"'
-        return ok(request,row)
+        reply=ok(request,row)
+        # DEV_LOCAL supplies an already-constructed JSONResponse.
+        target=reply if isinstance(reply,Response) else response
+        if row and 'revision' in row:target.headers['ETag']='"'+row['revision']+'"'
+        if isinstance(reply,Response) and request.scope['route'].status_code:
+            reply.status_code=request.scope['route'].status_code
+        return reply
 
     @app.get('/v1/crm/schema',response_model=Envelope[dict])
     def schema(request:Request,principal=current):
         invoke('_role',principal)
-        return ok(request,dict(models={model.__name__:model.model_json_schema() for model in [CustomerWrite,FollowupWrite,OpportunityWrite,ExportWrite,LeadLinkPreview,LeadLinkWrite,UnlinkWrite]},countries=principal.countries,stages=['prospecting','qualified','proposal','negotiation','won','lost'],disabled=['attachments','sync']))
+        actions = CRM_ACTIONS.intersection(write_actions) if principal.role in {'admin','sales'} else set()
+        return ok(request,dict(
+            models={model.__name__:model.model_json_schema() for model in
+                    [CustomerWrite,FollowupWrite,FollowupChange,OpportunityWrite,ExportWrite,LeadLinkPreview,LeadLinkWrite,UnlinkWrite]},
+            countries=principal.countries,actions=sorted(actions),
+            stages=['prospecting','qualified','proposal','negotiation','won','lost'],disabled=['attachments','sync']))
 
     @app.get('/v1/crm/employees',response_model=Envelope[dict])
     def employees(request:Request,principal=current):return ok(request,invoke('employees',principal))
@@ -46,6 +65,7 @@ def install(app, *, require, ok, key_revision):
 
     @app.post('/v1/crm/customers',response_model=Envelope[dict],status_code=201)
     def customer_create(body:CustomerWrite,request:Request,response:Response,principal=current):
+        action('create_customer')
         key,_=key_revision(request,needs_revision=False)
         return result(request,response,invoke('write_customer',principal,key,body))
 
@@ -54,6 +74,7 @@ def install(app, *, require, ok, key_revision):
 
     @app.put('/v1/crm/customers/{id}',response_model=Envelope[dict])
     def customer_update(id:UUID,body:CustomerWrite,request:Request,response:Response,principal=current):
+        action('update_customer')
         key,revision=key_revision(request)
         return result(request,response,invoke('write_customer',principal,key,body,str(id),revision))
 
@@ -68,8 +89,23 @@ def install(app, *, require, ok, key_revision):
 
     @app.post('/v1/crm/followups',response_model=Envelope[dict],status_code=201)
     def followup_create(body:FollowupWrite,request:Request,response:Response,principal=current):
+        action('create_followup')
         key,_=key_revision(request,needs_revision=False)
         return result(request,response,invoke('write_followup',principal,key,body))
+
+    @app.post('/v1/crm/followups/{id}/change',response_model=Envelope[dict],status_code=201)
+    def followup_change(id:UUID,body:FollowupChange,request:Request,response:Response,principal=current):
+        action('change_followup')
+        key,revision=key_revision(request)
+        return result(request,response,invoke('change_followup',principal,key,str(id),revision,body))
+
+    @app.get('/v1/crm/agenda',response_model=Envelope[dict])
+    def agenda(request:Request,country_code:str|None=Query(None,pattern=r'^[A-Z]{2}$'),
+               bucket:Literal['history','pending','today','upcoming','overdue','due']='pending',
+               customer_id:UUID|None=None,site_id:UUID|None=None,
+               offset:int=Query(default=0,ge=0,le=2147483647),limit:int=Query(default=50,ge=1,le=100),principal=current):
+        return ok(request,invoke('agenda',principal,country_code=country_code,customer_id=customer_id,
+                                 site_id=site_id,bucket=bucket,offset=offset,limit=limit))
 
     @app.get('/v1/crm/opportunities',response_model=Envelope[dict])
     def opportunities(request:Request,country_code:str=Query(pattern=r'^[A-Z]{2}$'),customer_id:UUID|None=None,offset:int=Query(default=0,ge=0,le=10000),limit:int=Query(default=50,ge=1,le=100),principal=current):
@@ -115,6 +151,9 @@ def install(app, *, require, ok, key_revision):
 
     @app.get('/v1/crm/exports/{id}/download')
     def export_download(id:UUID,request:Request,principal=current):
+        # Download is a GET but records an audit event and a receipt.
+        if 'save_export' not in write_actions:
+            raise ApiError('crm_export_forbidden',403)
         key,_=key_revision(request,needs_revision=False)
         row=invoke('get_export',principal,str(id));content=invoke('download_export',principal,str(id),key)
         return Response(content,media_type='text/csv; charset=utf-8',headers={'Content-Disposition':f'attachment; filename="crm-{id}.csv"','X-Export-Id':str(id),'X-Content-SHA256':row['value']['sha256'],'X-Operation-Id':key})

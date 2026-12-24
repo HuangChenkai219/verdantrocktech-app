@@ -203,6 +203,8 @@
 | LEAD-MAP-04 | lead-collection | 通过 · Windows r69 正常地图与隔离库人工纠正实测 | [LEAD-MAP-04_ACCEPTANCE_REPORT.md](<lead-collection/LEAD-MAP-04_ACCEPTANCE_REPORT.md>) | 唯一正文 |
 | LEAD-MAP-05 | lead-collection | 部分通过 · 路线与双码、Google Maps 手机实测通过，电脑定位超时 | [LEAD-MAP-05_ACCEPTANCE_REPORT.md](<lead-collection/LEAD-MAP-05_ACCEPTANCE_REPORT.md>) | 唯一正文 |
 | MY-LEAD-MYHIJAU-02 | lead-collection | 通过 · MY 首批手动采集 | [MY-LEAD-MYHIJAU-02_ACCEPTANCE_REPORT.md](<lead-collection/MY-LEAD-MYHIJAU-02_ACCEPTANCE_REPORT.md>) | 唯一正文 |
+| CRM-01 | crm | 隔离功能通过 · 全仓登记仍有差异 | [CRM-01_ACCEPTANCE_REPORT.md](<crm/CRM-01_ACCEPTANCE_REPORT.md>) | 唯一正文 |
+| CRM-02 | crm | Windows 原生隔离业务验收通过 · 真实四地使用待授权 | [CRM-02_ACCEPTANCE_REPORT.md](<crm/CRM-02_ACCEPTANCE_REPORT.md>) | 唯一正文 |
 
 ## 任务报告与配套资料
 
@@ -400,6 +402,7 @@
 | D22-03 | d-series | planning / not executed | [D22-03_TRUSTED_RUNTIME_PLAN.md](<d-series/D22-03_TRUSTED_RUNTIME_PLAN.md>) |
 | D22-03 | d-series | planning / not executed | [D22-03_STARTUP_WRITE_SCOPE.md](<d-series/D22-03_STARTUP_WRITE_SCOPE.md>) |
 | D22-BUILD-UNBLOCK | d-series | Medium native build recovery plan; no build acceptance | [D22_MEDIUM_BUILD_RECOVERY_PLAN.md](<d-series/D22_MEDIUM_BUILD_RECOVERY_PLAN.md>) |
+| CRM-00 | crm | 客户管理核查、规划与已确认首版范围 | [CRM-00.md](<crm/plans/CRM-00.md>) |
 
 ## 清单与维护
 

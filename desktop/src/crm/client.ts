@@ -1,13 +1,47 @@
 import {useEffect,useState,useSyncExternalStore} from 'react';
 import {fault,normalizeFault} from '../api/client';
+import {allowedCrmActions,type CrmSchema} from './access';
 import {useConnection} from '../api/connection';
 import type {ApiFault,Envelope} from '../api/contracts';
 import {crmFlow,isCrmRecord,type CrmRead,type CrmWrite} from './flow';
 export type {CrmRead,CrmWrite,CrmRecord} from './flow';
 export interface CrmPage<T>{items:T[];total:number|null;next_offset:number|null;partial:boolean;offset?:number;limit?:number}
-export const crmApi={async execute<T=unknown>(request:CrmRead|CrmWrite):Promise<Envelope<T>>{try{if(!window.__TAURI_INTERNALS__)throw fault('native_crm_required');const r=await window.__TAURI_INTERNALS__.invoke('api_crm',{request}) as Envelope<unknown>;if(!r||r.api_version!=='lead-http.v1'||typeof r.request_id!=='string'||!('data'in r))throw fault('invalid_api_response');if(['customers','followups','opportunities','exports','customer_history','opportunity_history','export_history','links','employees'].includes(request.operation)){const p=r.data as CrmPage<unknown>;if(!p||!Array.isArray(p.items)||typeof p.partial!=='boolean'||p.total!==null&&!Number.isInteger(p.total)||p.next_offset!==null&&(!Number.isInteger(p.next_offset)||p.next_offset<0||'offset'in request&&p.next_offset<=(request.offset||0)))throw fault('invalid_api_response');if(['customers','followups','opportunities','exports','links'].includes(request.operation)&&!p.items.every(isCrmRecord))throw fault('invalid_api_response');}if(['customer','opportunity','export'].includes(request.operation)&&!isCrmRecord(r.data))throw fault('invalid_api_response');return r as Envelope<T>;}catch(e){const error=normalizeFault(e);if(error.status===401)window.dispatchEvent(new CustomEvent('d13:identity-invalid',{detail:error}));throw error;}}};
-export function useCrmRead<T>(request:CrmRead|null){const c=useConnection();const key=JSON.stringify(request);const [tick,setTick]=useState(0);const [state,setState]=useState<{data:T|null;error:ApiFault|null;loading:boolean}>({data:null,error:null,loading:!!request});useEffect(()=>{let cancelled=false;setState({data:null,error:null,loading:!!request});if(!request)return;if(c.error){setState({data:null,error:c.error,loading:false});return;}if(!c.session)return;crmApi.execute<T>(request).then(r=>{if(!cancelled)setState({data:r.data,error:null,loading:false});}).catch(e=>{if(!cancelled)setState({data:null,error:normalizeFault(e),loading:false});});return()=>{cancelled=true;};
-// Serialized request and actor identify reads; discarded replies cannot restore data after an identity transition.
-// eslint-disable-next-line react-hooks/exhaustive-deps
-},[key,c.session?.employee_id,c.generation,c.error?.code,tick]);return {...state,refresh:()=>setTick(n=>n+1)};}
-export function useCrmFlow(){const c=useConnection();const flow=crmFlow(c.session?.employee_id||'disconnected',crmApi);const state=useSyncExternalStore(flow.subscribe,()=>flow.state);return {flow,state,locked:!c.session||!!c.error||state.busy||!!state.pending||state.error?.code==='crm_storage_unavailable'};}
+export const crmApi={async execute<T=unknown>(request:CrmRead|CrmWrite):Promise<Envelope<T>>{try{if(!window.__TAURI_INTERNALS__)throw fault('native_crm_required');const r=await window.__TAURI_INTERNALS__.invoke('api_crm',{request}) as Envelope<unknown>;if(!r||r.api_version!=='lead-http.v1'||typeof r.request_id!=='string'||!('data'in r))throw fault('invalid_api_response');if(['agenda','customers','followups','opportunities','exports','customer_history','opportunity_history','export_history','links','employees'].includes(request.operation)){const p=r.data as CrmPage<unknown>;if(!p||!Array.isArray(p.items)||typeof p.partial!=='boolean'||p.total!==null&&!Number.isInteger(p.total)||p.next_offset!==null&&(!Number.isInteger(p.next_offset)||p.next_offset<0||'offset'in request&&p.next_offset<=(request.offset||0)))throw fault('invalid_api_response');if(['agenda','customers','followups','opportunities','exports','links'].includes(request.operation)&&!p.items.every(isCrmRecord))throw fault('invalid_api_response');}if(['customer','opportunity','export'].includes(request.operation)&&!isCrmRecord(r.data))throw fault('invalid_api_response');return r as Envelope<T>;}catch(e){const error=normalizeFault(e);if(error.status===401)window.dispatchEvent(new CustomEvent('d13:identity-invalid',{detail:error}));throw error;}}};
+export function useCrmRead<T>(request:CrmRead|null){
+ const c=useConnection();
+ const key=JSON.stringify(request);
+ const scope=JSON.stringify([key,c.session?.employee_id,c.session?.role,c.session?.countries,c.generation,c.health?.startup_profile,c.error?.code]);
+ const [tick,setTick]=useState(0);
+ const [state,setState]=useState<{scope:string;data:T|null;error:ApiFault|null}|null>(null);
+ useEffect(()=>{
+   if(!request||!c.session||c.error)return;
+   let cancelled=false;
+   let timer:ReturnType<typeof setTimeout>|undefined;
+   async function read(current:CrmRead){
+     try{
+       const result=await crmApi.execute<T>(current);
+       if(!cancelled)setState({scope,data:result.data,error:null});
+     }catch(e){
+       if(!cancelled)setState({scope,data:null,error:normalizeFault(e)});
+     }
+     // A long-open drawer must recheck rights, including after a failed read.
+     if(!cancelled&&['agenda','customer','customers','links','schema','stats'].includes(current.operation)){
+       timer=setTimeout(()=>void read(current),current.operation==='agenda'?15000:30000);
+     }
+   }
+   void read(request);
+   return()=>{cancelled=true;clearTimeout(timer)};
+ // The serialized scope includes the entire request and authorization context.
+ // eslint-disable-next-line react-hooks/exhaustive-deps
+ },[scope,tick]);
+ const current=request&&c.session&&!c.error&&state?.scope===scope?state:null;
+ return {data:current?.data??null,error:c.error??current?.error??null,
+   loading:!!request&&!!c.session&&!c.error&&!current,refresh:()=>setTick(n=>n+1)};
+}
+
+export function useCrmActions(country:string){
+ const connection=useConnection();
+ const schema=useCrmRead<CrmSchema>(connection.health?.startup_profile==='SAFE_START'?null:{operation:'schema'});
+ return allowedCrmActions(connection,country,schema.data);
+}
+export function useCrmFlow(){const c=useConnection();const flow=crmFlow(c.session?.employee_id||'disconnected',crmApi);const state=useSyncExternalStore(flow.subscribe,()=>flow.state,()=>flow.state);return {flow,state,locked:!c.session||!!c.error||state.busy||!!state.pending||state.error?.code==='crm_storage_unavailable'};}

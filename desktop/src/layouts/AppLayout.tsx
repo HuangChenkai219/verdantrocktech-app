@@ -3,6 +3,7 @@ import {Link, Outlet, useLocation} from 'react-router-dom';
 import {Bell, CircleHelp, Pin, PinOff, RefreshCw} from 'lucide-react';
 import {Sidebar,RailIcon} from './Sidebar';
 import {ACCOUNT_PAGE} from '../pages/settings/SettingsLayout';
+import {CrmDueIndicator} from '../crm/agenda';
 import {PageActionHost} from './PageActions';
 import {NAV_ITEMS} from '../config/nav';
 import {useConnection} from '../api/connection';
@@ -68,6 +69,7 @@ export function AppLayout({workspaceSlot}:{workspaceSlot?: (node:HTMLDivElement|
           session?.countries.length===1&&<span className="region">{session.countries[0]==='SG'?'新加坡':session.countries[0]}</span>}
         <div className="flexfill"/>
         <div className="page-actions" ref={setActions} data-tauri-drag-region="false"/>
+        <CrmDueIndicator/>
         <div className="tool-icons" role="group" aria-label="通用操作">
           {canPin&&<button className="icon-btn pin-page" aria-label={pinLabel} title={pinLabel} aria-pressed={pinned} onClick={pinPage}>
             {pinned?<PinOff size={16}/>:<Pin size={16}/>}

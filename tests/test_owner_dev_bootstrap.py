@@ -627,6 +627,12 @@ def test_normal_host_unlinks_fixture_lead_with_version_and_receipt(workspace, mo
         profile = client.get(f'/v1/formal-leads/{lead}',headers=auth).json()['data']
         assert profile['complete_profile_admission'] and len(profile['profile_fields']) == 3
         sources[enterprise] = dict(fixture, identity_conflict=True)
+        redacted = client.get(f'/v1/crm/customers/{customer}',headers=auth).json()['data']['value']
+        assert redacted['source_status']=='restricted' and redacted['name'].startswith('待核客户')
+        assert not redacted['registration_id'] and not redacted['address']
+        assert client.get(receipts,headers=auth).json()['data']['result']==crm_receipt
+        assert client.get(crm_followups,headers=auth,params={'country_code':'SG'}).json()['data']['total']==1
+        assert client.get('/v1/crm/stats?country_code=SG',headers=auth).json()['data']['followups']==1
         denied = client.post(crm_followups, headers=versioned('"0"'), json=crm_note)
         assert denied.status_code == 403 and denied.json()['error']['code'] == 'source_ineligible'
 
@@ -1450,3 +1456,85 @@ def test_daily_grant_renews_expiry_but_respects_manual_revocation(workspace, mon
     service, _ = dev_collection.prepare(directory, renew_offline=True)
     grants = service.catalog(actor)['grants']
     assert len(grants) == 2 and grants[0]['revoked'] is True
+
+
+@pytest.mark.parametrize('cn_allowed', [False, True])
+def test_crm02_normal_permissions_follow_owner_scope_and_host_grant(workspace, monkeypatch, cn_allowed):
+    from fastapi.testclient import TestClient
+    from dev_safe_start import create_safe_api
+    from verdantrock_crm.repository import CrmRepository
+    from verdantrock_crm.models import CustomerWrite
+    from verdantrock_crm.service import CrmService
+    from verdantrock_leads.worker.service import WorkerService
+    from verdantrock_leads.api.auth import Principal
+
+    directory, service, employees, _ = workspace
+    # Only this isolated fixture is seeded with a CN employee and an independent customer.
+    employee = employees['admin']
+    if cn_allowed:
+        with service.connect(True) as db:
+            admin = service.get(employee, con=db)
+            service._update(db,admin,dict(admin['value'],countries=['SG','CN']))
+    owner = dev_owner(monkeypatch)(directory)
+    config = ws.read_json(directory/'desktop-connection.json')
+    config.update(owner.session(config))
+    worker = WorkerService.create(directory/'worker.sqlite3')
+    repo = CrmRepository.create(directory/'crm.sqlite3',isolated_root=directory)
+    if cn_allowed:
+        actor = Principal(employee_id=employee,role='admin',countries=['SG','CN'])
+        crm = CrmService(repo,employee_directory=lambda _: [owner.require_existing(config)])
+        crm.write_customer(actor,str(uuid4()),CustomerWrite(
+            country_code='CN',name='Isolated CN fixture',owner_id=employee))
+    for filename in ('leads.sqlite3','osm_leads.sqlite3'):
+        (directory/filename).touch()
+    rights = _bound_review_registry(directory,service,worker.authority_id)
+    app = create_safe_api(directory,config,candidate_stores={'rights_registry':rights},operational=True)
+    headers = {'Authorization':'Bearer '+config['token']}
+    with TestClient(app) as client:
+        schema = client.get('/v1/crm/schema',headers=headers).json()['data']
+        assert ('CN' in schema['countries']) is cn_allowed
+        assert set(schema['actions']) == {'lead_preview','link_lead','unlink','create_followup',
+                                          'create_customer','update_customer','change_followup'}
+        assert client.get('/v1/crm/schema').status_code == 401
+        cn = client.get('/v1/crm/customers?country_code=CN',headers=headers)
+        assert cn.status_code == (200 if cn_allowed else 403)
+        if cn_allowed:
+            assert cn.json()['data']['total'] == 1
+            assert client.get('/v1/crm/stats?country_code=CN',headers=headers).json()['data']['customers']==1
+        assert client.get('/v1/crm/stats?country_code=SG',headers=headers).json()['data']['customers']==0
+        for endpoint in ('opportunities','exports'):
+            assert client.post('/v1/crm/'+endpoint,headers=headers,json={}).status_code==403
+        assert client.put('/v1/crm/opportunities/'+str(uuid4()),headers=headers,json={}).status_code==403
+        download = client.get('/v1/crm/exports/'+str(uuid4())+'/download',headers=headers)
+        assert download.status_code==403 and download.json()['error']['code']=='crm_export_forbidden'
+        def command(revision=None):
+            extra={'Idempotency-Key':str(uuid4())}
+            if revision:extra['If-Match']='"'+revision+'"'
+            return headers | extra
+        body=dict(name='Isolated business',country_code='CN',owner_id=employee,independent_basis='customer statement')
+        response=client.post('/v1/crm/customers',headers=command(),json=body)
+        assert response.status_code==(201 if cn_allowed else 403)
+        if cn_allowed:
+            saved=response.json()['data']
+            blocked=client.post('/v1/crm/customers',headers=command(),json=dict(body,independent_basis=''))
+            assert blocked.status_code==422 and blocked.json()['error']['code']=='independent_basis_required'
+            edited=client.put('/v1/crm/customers/'+saved['id'],headers=command(saved['revision']),
+                              json=dict(body,status='active'))
+            assert edited.status_code==200 and edited.json()['data']['value']['status']=='active'
+            visit=client.post('/v1/crm/followups',headers=command(),json=dict(customer_id=saved['id'],
+                content='Isolated visit',due_at='2031-03-05T10:00:00+08:00',method='visit')).json()['data']
+            page=client.get('/v1/crm/agenda?bucket=pending',headers=headers).json()['data']
+            assert page['total']==page['counts']['pending']==1
+            url='/v1/crm/followups/'+visit['id']+'/change'
+            assert client.post(url,headers=command(),json={'action':'cancel'}).status_code==428
+            changed=client.post(url,headers=command(visit['revision']),json={'action':'cancel'})
+            assert changed.status_code==201
+            assert client.get('/v1/crm/agenda',headers=headers).json()['data']['total']==0
+        assert client.get('/v1/crm/agenda?country_code=CN',headers=headers).status_code==(200 if cn_allowed else 403)
+    locked=create_safe_api(directory,dict(config,crm_writes=False),candidate_stores={'rights_registry':rights},operational=True)
+    with TestClient(locked) as client:
+        assert client.get('/v1/crm/schema',headers=headers).json()['data']['actions']==[]
+        failed=client.post('/v1/crm/customers',headers=command(),json=body)
+        assert failed.status_code==403 and failed.json()['error']['code']=='dev_local_route_write_unavailable'
+        blocked=client.put('/v1/crm/customers/'+str(uuid4()),headers=command(),json=body)
+        assert blocked.status_code==403

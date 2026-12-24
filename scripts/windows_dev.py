@@ -195,6 +195,22 @@ def existing_dev_window(directory, executable=EXE):
     return existing[0] if existing else None
 
 
+def retire_after_launch(executable):
+    """The last build may have run before promotion. Rotate again once the new window is visible."""
+    if (PROFILE != ROOT/'config/windows_dev.json'
+            or Path(executable).parent.parent != ROOT/'desktop/artifacts/windows/dev-local'):
+        return
+    try:
+        cleanup = ROOT/'desktop/scripts/retain_windows_builds.py'
+        result = subprocess.run([sys.executable, '-I', '-B', str(cleanup), '--apply',
+                                 '--launched-exe', str(executable)], creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+        if result.returncode == 0:
+            return
+    except OSError:
+        pass
+    print('Windows package retention deferred. Check active and rollback builds.',file=sys.stderr)
+
+
 def show_window(directory, executable=EXE, *, safe_start=False, rights_enabled=True, follow_window=False):
     process = existing_dev_window(directory, executable)
     if process:
@@ -219,6 +235,7 @@ def show_window(directory, executable=EXE, *, safe_start=False, rights_enabled=T
                              creationflags=subprocess.CREATE_NO_WINDOW)
     wait_for_window(child, expected_title=MAIN_WINDOW)
     if follow_window:
+        retire_after_launch(executable)
         while child.poll() is None and main_window_open(child.pid):
             time.sleep(.25)
         if child.returncode not in (None, 0):
@@ -257,6 +274,7 @@ def window_launch(directory, executable, connection, *, normal):
         current = existing_dev_window(directory, executable)
         if current != window:
             raise LaunchError('dev_local_window_changed')
+        retire_after_launch(executable)
         return current.pid
     return attach
 

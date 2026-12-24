@@ -19,6 +19,8 @@
 
 日常只使用一个 DEV_LOCAL 主窗口。系统设置 → 线索采集提供来源权利与执行范围审阅，原生确认由 Windows 提供。历史 `launch-d*.ps1` 等脚本用于追溯或专项隔离验收。活动 EXE 由现有配置的路径与 SHA256 决定。新版通过安全启动验证后切换，上一版及其配置快照作为回退依据。
 
+Windows 每次更新后自动清理旧版。通常只保留已验证的当前版和清单指定的上一可回退版。过期的候选标记不再固定旧包。只在受管开发包目录内清理，保留正在验证的更高版本、运行中的程序及含未知文件的目录。校验失败先保留，不影响当前窗口和业务数据。 详见[桌面构建保留规则](../../desktop/README.md#windows-日常入口与构建保留)。
+
 双击 `desktop/scripts/launch-windows-dev.cmd`。启动器验证项目 Python、开发 EXE 的 SHA256、所属工作区和监听进程，再检查本机 API、lead/Worker 契约和 DEV_LOCAL Owner 管理会话。可见桌面窗口出现后结束启动检查。最后一次启动记录位于 `data/test_tmp/windows-dev-launch.json`，所属 API 和 Worker 日志继续由原工作区管理器保存。关闭窗口后后台可复用。仅调试后台时运行 `./.venv/Scripts/python.exe -I -X utf8 scripts/windows_dev.py --prepare-only`。
 
 正常模式仅在 Owner 已配置并取得执行授权时运行 ACRA 自动计划。后台运行和 Windows 登录启动由 Owner 明确启用。暂停、停止与未决请求恢复沿用原账本及任务围栏。正常启动不变更现有计划配置。

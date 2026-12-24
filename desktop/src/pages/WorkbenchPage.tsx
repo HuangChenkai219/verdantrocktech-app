@@ -1,4 +1,7 @@
 import {MetricStrip} from '../components/ui/MetricStrip'
+import {useAgenda} from '../crm/agenda'
+import {label} from '../crm/components'
+import {when} from '../crm/presentation'
 import {useWorkbench} from '../system/workbench-client';
 import {ConnectionBar,ErrorNotice} from '../api/connection';
 import { Link, useNavigate } from "react-router-dom";
@@ -57,8 +60,18 @@ interface TodoItem {
 export default function WorkbenchPage() {
   const navigate = useNavigate();const summary=useWorkbench();const data=summary.data;
   const STATS=[{name:'正式线索',countLoading:summary.countLoading,value:summary.formalLeads,module:'leads'},{name:'已转客户',value:data?.leads?.data?.converted_leads??summary.initial?.converted_leads,module:'leads'},{name:'客户总数',value:data?.crm?.data?.customers,module:'crm'},{name:'在研项目',value:data?.material?.data?.active_projects,module:'material'},{name:'待办研发计划',value:data?.material?.data?.open_plans,module:'material'}];
-  const TODOS:TodoItem[]=[...(data?.followups?.data?.items||[]).filter(r=>r.value.status==='planned').slice(0,4).map(r=>({id:'follow:'+r.id,title:r.value.content,sub:`客户 ${r.value.customer_id} · 跟进记录 ${r.id}`,status:'待跟进',tone:'warning' as const,time:r.value.due_at,path:'/customers/follow?customer='+encodeURIComponent(r.value.customer_id)})),...(data?.opportunities?.data?.items||[]).filter(r=>!['won','lost'].includes(r.value.stage)).slice(0,4).map(r=>({id:'opp:'+r.id,title:r.value.title,sub:`预计 ${r.value.amount} ${r.value.currency}`,status:r.value.stage,tone:'primary' as const,time:r.value.expected_close_at||'时间未定',path:'/customers/opps?opportunity='+encodeURIComponent(r.id)})),...(data?.plans?.data?.items||[]).filter(r=>!['completed','cancelled'].includes(String(r.value.status))).slice(0,4).map(r=>({id:'plan:'+r.id,title:String(r.value.name||r.id),sub:'研发计划 · '+r.id,status:String(r.value.status),tone:'neutral' as const,time:String(r.value.due_date||'时间未定'),path:'/material/plan?kind=plan&id='+encodeURIComponent(r.id)}))];
-  const ACTIVITIES:TodoItem[]=[...(data?.leads?.data?.recent_runs||[]).slice(0,4).map(r=>({id:'run:'+r.execution_id,title:`任务 ${r.plan_id.slice(0,8)}…`,sub:r.execution_id,status:r.status,tone:'neutral' as const,time:r.created_at,path:'/leads/logs'})),...(data?.followups?.data?.items||[]).slice(-4).map(r=>({id:'follow:'+r.id,title:r.value.content,sub:'客户跟进 · '+r.value.customer_id,status:r.value.status,tone:'neutral' as const,time:r.created_at,path:'/customers/follow?customer='+encodeURIComponent(r.value.customer_id)})),...(data?.projects?.data?.items||[]).slice(-4).map(r=>({id:'project:'+r.id,title:String(r.value.name||r.id),sub:'研发项目 · '+r.id,status:String(r.value.status||'未知'),tone:'neutral' as const,time:r.updated_at,path:'/material/products?kind=project&id='+encodeURIComponent(r.id)})),...(data?.notifications?.data?.items||[]).slice(-4).map(r=>({id:'notification:'+r.id,title:r.value.event,sub:'个人后台通知 · '+r.value.resource_id,status:r.value.read?'已读':'未读',tone:'neutral' as const,time:r.created_at,path:'/settings/notifications'}))].sort((a,b)=>b.time.localeCompare(a.time));
+  const tasks=useAgenda('pending',{},4)
+  const TODOS:TodoItem[]=[...(tasks.data?.items||[]).map(r=>({
+      id:'follow:'+r.id,title:r.value.content,sub:[r.customer_name,r.site_name,label(r.value.method)].filter(Boolean).join(' · '),
+      status:r.reminder_flags.includes('overdue')?'已逾期':r.value.method==='visit'?'待拜访':'待跟进',
+      tone:r.reminder_flags.includes('overdue')?'danger' as const:'warning' as const,time:when(r.value.due_at),
+      path:'/customers/follow?view=pending&country='+r.value.country_code+'&customer='+encodeURIComponent(r.value.customer_id)
+  })),...(data?.opportunities?.data?.items||[]).filter(r=>!['won','lost'].includes(r.value.stage)).slice(0,4).map(r=>({id:'opp:'+r.id,title:r.value.title,sub:`预计 ${r.value.amount} ${r.value.currency}`,status:r.value.stage,tone:'primary' as const,time:r.value.expected_close_at||'时间未定',path:'/customers/opps?opportunity='+encodeURIComponent(r.id)})),...(data?.plans?.data?.items||[]).filter(r=>!['completed','cancelled'].includes(String(r.value.status))).slice(0,4).map(r=>({id:'plan:'+r.id,title:String(r.value.name||r.id),sub:'研发计划 · '+r.id,status:String(r.value.status),tone:'neutral' as const,time:String(r.value.due_date||'时间未定'),path:'/material/plan?kind=plan&id='+encodeURIComponent(r.id)}))];
+  const ACTIVITIES:TodoItem[]=[...(data?.leads?.data?.recent_runs||[]).slice(0,4).map(r=>({id:'run:'+r.execution_id,title:`任务 ${r.plan_id.slice(0,8)}…`,sub:r.execution_id,status:r.status,tone:'neutral' as const,time:r.created_at,path:'/leads/logs'})),...(data?.followups?.data?.items||[]).map(r=>({
+      id:'follow:'+r.id,title:r.value.content,sub:[r.customer_name,r.site_name,label(r.value.method)].filter(Boolean).join(' · '),
+      status:r.is_current?label(r.value.status):'已更新',tone:'neutral' as const,time:r.created_at,
+      path:'/customers/follow?view=history&country='+r.value.country_code+'&customer='+encodeURIComponent(r.value.customer_id)
+  })),...(data?.projects?.data?.items||[]).slice(-4).map(r=>({id:'project:'+r.id,title:String(r.value.name||r.id),sub:'研发项目 · '+r.id,status:String(r.value.status||'未知'),tone:'neutral' as const,time:r.updated_at,path:'/material/products?kind=project&id='+encodeURIComponent(r.id)})),...(data?.notifications?.data?.items||[]).slice(-4).map(r=>({id:'notification:'+r.id,title:r.value.event,sub:'个人后台通知 · '+r.value.resource_id,status:r.value.read?'已读':'未读',tone:'neutral' as const,time:r.created_at,path:'/settings/notifications'}))].sort((a,b)=>b.time.localeCompare(a.time));
 
   return (
     <div className="wb">
@@ -89,10 +102,11 @@ export default function WorkbenchPage() {
           <div className="wb-panel">
             <div className="wb-panel__head">
               <span className="wb-panel__title">待办事项</span>
-              <button className="wb-panel__more" onClick={() => navigate("/customers/follow")}>
+              <button className="wb-panel__more" onClick={() => navigate("/customers/follow?view=pending&country=all")}>
                 客户跟进
               </button>
             </div>
+            {tasks.error&&<p className="crm-help">客户待办暂时无法核实。</p>}
             {TODOS.length > 0 ? (
               <div className="wb-list">
                 {TODOS.map((t) => (
@@ -110,7 +124,7 @@ export default function WorkbenchPage() {
               </div>
             ) : (
               <div className="empty">
-                <div className="empty__title">{summary.loading?'正在读取待办':'暂无待办事项'}</div>
+                <div className="empty__title">{summary.loading||tasks.loading?'正在读取待办':tasks.error?'暂无其他待办事项':'暂无待办事项'}</div>
               </div>
             )}
           </div>
@@ -132,7 +146,7 @@ export default function WorkbenchPage() {
                     </div>
                     <div className="wb-list__side">
                       <Tag tone={a.tone}>{a.status}</Tag>
-                      <span className="wb-list__time">{a.time}</span>
+                      <span className="wb-list__time">{a.id.startsWith('follow:')?when(a.time):a.time}</span>
                     </div>
                   </div>
                 ))}

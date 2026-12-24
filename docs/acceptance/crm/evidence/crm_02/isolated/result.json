@@ -1,0 +1,64 @@
+{
+  "synthetic": true,
+  "exe_sha256": "a78e3b901d080d52b408e52cb25e692a287ccd5ad07d73a80ebed473e491d262",
+  "checks": {
+    "create": {
+      "markets": {
+        "CN": 1,
+        "SG": 1,
+        "MY": 1,
+        "VN": 1
+      },
+      "cn_customers": 1,
+      "sites": 2,
+      "contacts": 2,
+      "demands": 2,
+      "cn_history": 4,
+      "visits_completed": 1,
+      "pending": 1,
+      "due": 0,
+      "other_site_activity": 0,
+      "sg_cancelled": 1,
+      "my_company_demand": true
+    },
+    "reopen": {
+      "markets": {
+        "CN": 1,
+        "SG": 1,
+        "MY": 1,
+        "VN": 1
+      },
+      "cn_customers": 1,
+      "sites": 2,
+      "contacts": 2,
+      "demands": 2,
+      "cn_history": 4,
+      "visits_completed": 1,
+      "pending": 1,
+      "due": 0,
+      "other_site_activity": 0,
+      "sg_cancelled": 1,
+      "my_company_demand": true
+    }
+  },
+  "provider_usage": 0,
+  "process_restarts": 1,
+  "api_restarts": 1,
+  "integrity": "ok",
+  "receipts": 10,
+  "separate_pagination": {
+    "seed_via_service": 36,
+    "windows_ui_writes": 0,
+    "pages": [
+      30,
+      7
+    ],
+    "counts": {
+      "pending": 37,
+      "today": 1,
+      "upcoming": 36,
+      "overdue": 1,
+      "due": 1
+    }
+  }
+}

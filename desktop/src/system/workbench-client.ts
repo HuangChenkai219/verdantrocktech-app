@@ -6,13 +6,14 @@ import {normalizeFault} from '../api/client';
 import type {Summary} from '../api/ExperiencePanels';
 import type {ApiPage} from '../api/contracts';
 import {crmApi} from '../crm/client';
-import type {Followup,Opportunity,Statistics} from '../crm/components';
+import type {Activity,Agenda} from '../crm/agenda';
+import type {Opportunity,Statistics} from '../crm/components';
 import {materialApi,type MaterialRecord} from '../material/client';
 import {connectionIdentity,systemApi} from './client';
 import {validateSystemResponse,type Notification} from './flow';
 import {loadIndependent,type ModuleSnapshot} from './workbench';
 export interface MaterialStats {counts:Record<string,number>;active_projects:number;open_plans:number;file_bytes:number}
-interface Data {leads:ModuleSnapshot<Summary>;crm:ModuleSnapshot<Pick<Statistics,'customers'>>;followups:ModuleSnapshot<{items:Followup[]}>;opportunities:ModuleSnapshot<{items:Opportunity[]}>;material:ModuleSnapshot<MaterialStats>;plans:ModuleSnapshot<ApiPage<MaterialRecord>>;projects:ModuleSnapshot<ApiPage<MaterialRecord>>;notifications:ModuleSnapshot<ApiPage<Notification>>}
+interface Data {leads:ModuleSnapshot<Summary>;crm:ModuleSnapshot<Pick<Statistics,'customers'>>;followups:ModuleSnapshot<{items:Activity[]}>;opportunities:ModuleSnapshot<{items:Opportunity[]}>;material:ModuleSnapshot<MaterialStats>;plans:ModuleSnapshot<ApiPage<MaterialRecord>>;projects:ModuleSnapshot<ApiPage<MaterialRecord>>;notifications:ModuleSnapshot<ApiPage<Notification>>}
 
 export function useWorkbench(){
     const connection=useConnection(), identity=connectionIdentity(connection);
@@ -30,7 +31,7 @@ export function useWorkbench(){
         if(!connection.session||connection.error||!country)return;
         const actor=connection.session.employee_id;
         const data=<T,>(p:Promise<{data:T}>)=>p.then(r=>r.data);
-        async function crmItems<T extends Followup|Opportunity>(operation:'followups'|'opportunities'){
+        async function crmItems<T extends Opportunity>(operation:'opportunities'){
             const batches=await Promise.all(countries.map(country_code=>data(crmApi.execute<ApiPage<T>>({operation,country_code}))));
             const items=batches.flatMap(batch=>batch.items);
             if(batches.length>1)items.sort((a,b)=>b.created_at.localeCompare(a.created_at));
@@ -42,7 +43,7 @@ export function useWorkbench(){
                 const stats=await Promise.all(countries.map(country_code=>data(crmApi.execute<Statistics>({operation:'stats',country_code}))));
                 return {customers:stats.reduce<number|null>((sum,r)=>sum==null||r.customers==null||!Number.isSafeInteger(r.customers)||r.customers<0?null:sum+r.customers,0)};
             },
-            followups:()=>crmItems<Followup>('followups'),
+            followups:()=>data(crmApi.execute<Agenda>({operation:'agenda',bucket:'history',limit:4})),
             opportunities:()=>crmItems<Opportunity>('opportunities'),
             material:()=>data(materialApi.execute<MaterialStats>({operation:'stats'})),
             plans:()=>data(materialApi.execute<ApiPage<MaterialRecord>>({operation:'list',kind:'plan'})),

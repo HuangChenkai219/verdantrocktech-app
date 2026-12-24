@@ -110,13 +110,18 @@ def test_link_preview_confirmation_uniqueness_unlink_and_stale_rights(env):
     with pytest.raises(ValueError,match='lead_already_linked'): service.link(user,str(uuid4()),LeadLinkWrite(lead_id=lead,confirmed=True,reason='review',owner_id=user.employee_id))
     assert service.get_customer(user,target)['value']['provenance']['kind']=='lead_projection'
     permissions['allowed']=False
-    with pytest.raises(ValueError,match='source_rights_denied'): service.get_customer(user,target)
+    with repo.connect() as db, pytest.raises(ValueError,match='source_rights_denied'):
+        service._get(db,user,target,'customer')
+    masked=service.get_customer(user,target)
+    assert 'Source company' not in str(masked) and '202600001A' not in str(masked)
     permissions['allowed']=True
     unlinked=service.unlink(user,str(uuid4()),row['id'],row['revision'],UnlinkWrite(reason='Incorrect account'))
     assert unlinked['value']['active'] is False
     assert service.links(user,lead_id=lead)['items'][0]['value']['active'] is False
     permissions['allowed']=False
-    with pytest.raises(ValueError,match='source_rights_denied'): service.get_customer(user,target)
+    with repo.connect() as db, pytest.raises(ValueError,match='source_rights_denied'):
+        service._get(db,user,target,'customer')
+    assert 'Source company' not in str(service.get_customer(user,target))
 
 
 def test_default_source_port_denied_and_names_never_automerge(env):
@@ -232,7 +237,10 @@ def test_narrowed_source_field_rights_block_existing_snapshots(env):
     service,repo,user,*_=env
     linked=service.link(user,str(uuid4()),LeadLinkWrite(lead_id=str(uuid4()),confirmed=True,reason='Reviewed',owner_id=user.employee_id));target=linked['value']['customer_id']
     service.lead_projection=lambda *args,**kwargs:dict(eligible=True,country_code='SG',prefills={'name':'Source company'},provenance={})
-    with pytest.raises(ValueError,match='source_fields_denied'):service.get_customer(user,target)
+    with repo.connect() as db, pytest.raises(ValueError,match='source_fields_denied'):
+        service._get(db,user,target,'customer')
+    projected=service.get_customer(user,target)
+    assert '202600001A' not in str(projected) and projected['value']['name']=='Source company'
 
 
 def test_download_receipt_is_idempotent_and_refuses_reused_key(env):
@@ -403,3 +411,66 @@ def test_existing_customer_link_cannot_bypass_a_different_reliable_match(env):
     assert service.get_customer(user,blank['id'])['revision']==blank['revision']
     linked=service.link(user,str(uuid4()),LeadLinkWrite(lead_id=lead,customer_id=matched['id'],confirmed=True,reason='Reliable match reviewed'))
     assert linked['value']['customer_id']==matched['id']
+
+
+def test_crm01_unavailable_and_changed_fields_never_leak_through_filters_or_history(env):
+    from verdantrock_crm.models import LeadLinkWrite, FollowupWrite, OpportunityWrite
+    from datetime import datetime, timezone
+    service, repo, user, _, readonly, other, _ = env
+    lead = str(uuid4())
+    origin = dict(name='Restricted fixture',registration_id='REG-FIXTURE',industry='Original mix',
+                  address='Hidden fixture street',website='https://fixture.invalid')
+    projection = dict(eligible=True,country_code='SG',enterprise_id=str(uuid4()),prefills=origin,
+                      provenance={'reference':'fixture-metadata'})
+    service.lead_projection = lambda *args, **kwargs: projection
+    linked = service.link(user,str(uuid4()),LeadLinkWrite(lead_id=lead,confirmed=True,reason='Fixture review'))
+    cid = linked['value']['customer_id']
+    independent = customer(env,industry='Independent')
+    service.write_followup(user,str(uuid4()),FollowupWrite(customer_id=cid,content='Independent call',
+                                                              due_at=datetime.now(timezone.utc)))
+    opp = service.write_opportunity(user,str(uuid4()),OpportunityWrite(customer_id=cid,title='Independent deal'))
+    projection['prefills'] = dict(name=origin['name'],industry='New mix')
+    restricted = service.get_customer(readonly,cid)['value']
+    assert restricted['name']==origin['name'] and restricted['industry']==restricted['website']==restricted['address']==''
+    assert service.customers(user,country_code='SG',industry='Original mix')['total']==0
+    assert set(service.stats(user,'SG')['classification_counts'])=={'资料待核','Independent'}
+    def outage(*args, **kwargs):
+        raise TimeoutError('temporary')
+    service.lead_projection = outage
+    safe = service.get_customer(user,cid)['value']
+    assert safe['source_status']=='unavailable'
+    records = service.customers(user,country_code='SG')
+    assert records['total']==2 and independent['value']['name'] in str(records)
+    assert not any(field in str(records) for field in origin.values())
+    assert service.stats(user,'SG')['followups']==1
+    assert service.history(user,opp['id'])['total']==1
+    assert service.followups(other,country_code='SG')['total']==0
+    assert service.opportunities(other,country_code='SG')['total']==0
+    with pytest.raises(ValueError,match='not_found'):
+        service.history(other,cid)
+    assert service.links(user,customer_id=cid)['items'][0]['value']['source_status']=='unavailable'
+    with repo.connect() as con:
+        assert repo.get(con,cid)['value']['name']==origin['name']
+
+
+def test_crm01_dashboard_counts_full_authorized_population_and_first_creation(env):
+    from datetime import datetime, timedelta
+    from verdantrock_crm.models import CustomerWrite
+    service, repo, user, sales, readonly, other, _ = env
+    first = customer(env,status='active')
+    customer(env,status='inactive')
+    service.write_customer(user,str(uuid4()),CustomerWrite(
+        name='Assigned fixture',country_code='SG',owner_id=sales.employee_id))
+    with repo.connect(True) as db:
+        db.execute('UPDATE crm_objects SET created_at=? WHERE id=?',
+                   ((datetime.now().astimezone()-timedelta(days=31)).isoformat(),first['id']))
+    total=service.stats(readonly,'SG')
+    assert total['status_counts']=={'prospect':1,'active':1,'inactive':1}
+    assert len(total['customer_days'])==30 and sum(day['count'] for day in total['customer_days'])==2
+    assert total['customer_days'][-1]['date']==datetime.now().astimezone().date().isoformat()
+    assert service.stats(sales,'SG')['status_counts']=={'prospect':1,'active':0,'inactive':0}
+    assert sum(day['count'] for day in service.stats(other,'SG')['customer_days'])==0
+    with repo.connect(True) as db:
+        db.execute('UPDATE crm_objects SET created_at=? WHERE id=?',('unknown',first['id']))
+    assert service.stats(user,'SG')['customer_days'] is None
+    assert service.stats(user,'SG')['customers']==3

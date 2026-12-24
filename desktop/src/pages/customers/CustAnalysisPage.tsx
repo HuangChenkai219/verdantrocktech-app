@@ -1,11 +1,49 @@
-import {PageActions} from '../../layouts/PageActions';
-import {ErrorNotice} from '../../api/connection';
-import {useCrmRead} from '../../crm/client';
-import {CountrySelect,CrmConnection,STAGES,label,useCountry,useReceiptRefresh,type Statistics} from '../../crm/components';
-function Distribution({rows}:{rows:{label:string;count:number}[]}){const max=Math.max(1,...rows.map(r=>r.count));return <div className="hbar">{rows.map(r=><div className="hbar__row" key={r.label}><span className="hbar__label" title={r.label}>{r.label}</span><span className="hbar__track"><span className="hbar__fill" style={{display:'block',width:`${r.count/max*100}%`}}/></span><span className="hbar__value">{r.count}</span></div>)}</div>;}
-export default function CustAnalysisPage(){const [country,setCountry]=useCountry();const stats=useCrmRead<Statistics>(country?{operation:'stats',country_code:country}:null);useReceiptRefresh(()=>{stats.refresh();});const data=stats.data;const max=Math.max(1,...Object.values(data?.stages||{}));return <div className="page" data-crm-page="analysis">
-  <PageActions>
-    <CountrySelect country={country} onChange={setCountry}/>
-    <button className="btn" onClick={()=>{stats.refresh();}}>刷新分析</button>
-  </PageActions>
-  <CrmConnection/><ErrorNotice error={stats.error}/><div className="stat-grid">{[['商机总数量',data?.opportunities],['成交商机数量',data?.stages.won],['客户总数量',data?.customers],['跟进记录总数量',data?.followups]].map(([title,value])=><div className="stat-card" key={String(title)}><span><div className="stat-card__name">{title}</div><div className="stat-card__value">{value??'未知'}</div></span></div>)}</div><div className="overview-grid"><div className="card"><div className="card__title">客户新增趋势 <small>未接线</small></div><div className="vbars"><span className="empty__desc">暂无可验证的按月统计，保持未知</span></div></div><div className="card"><div className="card__title">商机阶段分布 <small>后台统计</small></div>{data?<div className="funnel">{STAGES.map(stage=><div className="funnel__row" key={stage}><div className="funnel__bar" style={{width:`${Math.max(20,(data.stages[stage]||0)/max*85)}%`}}>{label(stage)}</div><span className="funnel__meta">{data.stages[stage]??'未知'} 个 · {Object.entries(data.stage_amounts_by_currency[stage]||{}).map(([currency,amount])=>amount+' '+currency).join(' / ')||'无金额记录'}</span></div>)}</div>:<p>正在读取或未取得统计</p>}</div><div className="card"><div className="card__title">客户类别分布 <small>后台统计</small></div>{data?<Distribution rows={Object.entries(data.classification_counts).map(([label,count])=>({label,count}))}/>:<p>未知</p>}</div><div className="card"><div className="card__title">客户负责人分布 <small>服务端员工ID · 后台统计</small></div>{data?<Distribution rows={Object.entries(data.owner_counts).map(([label,count])=>({label,count}))}/>:<p>未知</p>}</div><div className="card"><div className="card__title">商机预计金额 <small>不同币种不合计</small></div>{data?Object.entries(data.amounts_by_currency).map(([currency,amount])=><div className="field-grid__item" key={currency}><span className="field-grid__label">{currency}</span><span className="field-grid__value">{amount}</span></div>):<p>未知</p>}{data&&!Object.keys(data.amounts_by_currency).length&&<p>当前国家暂无商机金额记录</p>}<p className="analysis-note">未推算汇率、实际收入或成交转化率。</p></div><div className="card"><div className="card__title">产品需求与成交收入</div><p>产品需求明细、实际收入、按时间统计与导入分析未接线，暂无可验证统计。</p></div></div><p className="analysis-note">客户分类、负责人、商机阶段和金额均由后台按当前国家及员工权限计算；未接线指标保持未知。</p></div>;}
+import {PageActions} from '../../layouts/PageActions'
+import {ErrorNotice} from '../../api/connection'
+import {useCrmRead,type CrmPage} from '../../crm/client'
+import {CountrySelect,CrmConnection,STAGES,label,useCountry,useReceiptRefresh,type Employee,type Statistics} from '../../crm/components'
+import {Bars,CustomerMetrics,money,Panel} from '../../crm/presentation'
+
+export default function CustAnalysisPage(){
+  const [country,setCountry]=useCountry()
+  const stats=useCrmRead<Statistics>(country?{operation:'stats',country_code:country}:null)
+  const employees=useCrmRead<CrmPage<Employee>>({operation:'employees'})
+  function refresh(){stats.refresh();employees.refresh()}
+  useReceiptRefresh(refresh)
+  const data=stats.data
+  const industries=Object.entries(data?.classification_counts||{}).sort((a,b)=>b[1]-a[1])
+  const owners=Object.entries(data?.owner_counts||{}).sort((a,b)=>b[1]-a[1])
+  const amounts=Object.entries(data?.amounts_by_currency||{})
+  return <div className="page lead-overview crm-dashboard" data-crm-page="analysis">
+    <PageActions><CountrySelect country={country} onChange={setCountry}/>
+      <button className="btn" onClick={refresh}>刷新分析</button>
+    </PageActions>
+    <ErrorNotice error={stats.error||employees.error}/>
+    <CustomerMetrics data={data} loading={stats.loading}/>
+    <div className="lo-grid">
+      <Panel title="商机阶段分布" to={'/customers/opps?country='+country} action="查看商机">
+        <Bars total={data?.opportunities} items={STAGES.map(key=>({key,title:label(key),count:data?.stages[key]??0}))}/>
+      </Panel>
+      <Panel title="预计商机金额">
+        {!amounts.length?<p className="lo-empty">{!data?'暂未取得金额数据':'暂无商机金额'}</p>:
+          <div className="crm-amounts">{amounts.map(([currency,amount])=><div key={currency}>
+            <strong>{money(amount,currency)}</strong>
+            {STAGES.map(stage=>{
+              const value=data?.stage_amounts_by_currency[stage]?.[currency]
+              return value!=null&&<p key={stage}><span>{label(stage)}</span>{money(value,currency)}</p>
+            })}
+          </div>)}</div>}
+        <small>按币种分别统计，预计金额不代表实际收入。</small>
+      </Panel>
+      <Panel title="客户行业分布" to={'/customers/database?country='+country} action="查看档案">
+        <Bars total={data?.customers} items={industries.map(([key,count])=>({key,count,
+          title:key==='Unclassified'?'未分类':key}))}/>
+      </Panel>
+      <Panel title="负责人分布">
+        <Bars total={data?.customers} items={owners.map(([key,count],i)=>({key,count,
+          title:employees.data?.items.find(e=>e.id===key)?.display_name||'负责人 '+(i+1)+'（姓名待核）'}))}/>
+      </Panel>
+    </div>
+    <CrmConnection/>
+  </div>
+}

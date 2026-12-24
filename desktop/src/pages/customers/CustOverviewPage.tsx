@@ -1,19 +1,73 @@
-import {MetricStrip} from '../../components/ui/MetricStrip'
-import {PageActions} from '../../layouts/PageActions';
-import {Link} from 'react-router-dom';
-import {ErrorNotice} from '../../api/connection';
-import {Tag} from '../../components/ui/Tag';
-import {useCrmRead,type CrmPage} from '../../crm/client';
-import {CrmConnection,CountrySelect,label,useCountry,useReceiptRefresh,type Customer,type Followup,type Statistics} from '../../crm/components';
-export default function CustOverviewPage(){const [country,setCountry]=useCountry();const stats=useCrmRead<Statistics>(country?{operation:'stats',country_code:country}:null);const customers=useCrmRead<CrmPage<Customer>>(country?{operation:'customers',country_code:country}:null);const follows=useCrmRead<CrmPage<Followup>>(country?{operation:'followups',country_code:country}:null);const refresh=()=>{stats.refresh();customers.refresh();follows.refresh();};useReceiptRefresh(refresh);const data=stats.data;const counts=['prospect','active','inactive'].map(status=>({status,count:customers.data?.items.filter(c=>c.value.status===status).length??null}));const max=Math.max(1,...counts.map(c=>c.count||0));return <div className="page" data-crm-page="overview">
-  <PageActions>
-    <CountrySelect country={country} onChange={setCountry}/>
-    <button className="btn" onClick={refresh}>刷新总览</button>
-  </PageActions>
-  <CrmConnection/><ErrorNotice error={stats.error||customers.error||follows.error}/><MetricStrip label="客户统计" items={[
-    {name:'客户总数',value:data?.customers},
-    {name:'跟进记录',value:data?.followups},
-    {name:'商机总数',value:data?.opportunities},
-    {name:'已成交商机',value:data?.stages.won},
-  ]}/>
-  <div className="overview-grid"><div className="card"><div className="card__title">客户分布 <small>当前授权国家</small></div><div className="hbar"><div className="hbar__row"><span className="hbar__label">{country||'未连接'}</span><span className="hbar__track"><span className="hbar__fill" style={{width:data?.customers?'100%':'0%',display:'block'}}/></span><span className="hbar__value">{data?.customers??'未知'}</span></div></div><p className="analysis-note">统计由按国家权限计算；不把未查询国家补为零。</p></div><div className="card"><div className="card__title">客户关系状态 <small>当前已返回批次</small></div><div className="hbar">{counts.map(c=><div className="hbar__row" key={c.status}><span className="hbar__label">{label(c.status)}</span><span className="hbar__track"><span className="hbar__fill" style={{width:`${(c.count||0)/max*100}%`,display:'block'}}/></span><span className="hbar__value">{c.count??'未知'}</span></div>)}</div><Link className="btn btn--text" to="/customers/database">查看客户档案</Link></div><div className="card"><div className="card__title">近期跟进记录 <small>当前批次</small></div><div className="timeline">{follows.data?.items.slice(-8).reverse().map(r=><div className="timeline__item" key={r.id}><div className="timeline__time">{r.value.followed_at||r.created_at} · {label(r.value.method)}</div><div className="timeline__text">{r.value.content}</div><Tag>{label(r.value.status)}</Tag></div>)}{follows.data&&!follows.data.items.length&&<p>当前无跟进记录</p>}</div><Link className="btn btn--text" to="/customers/follow">查看跟进记录</Link></div><div className="card"><div className="card__title">常用操作</div><Link className="btn btn--text" to="/customers/database">新增独立手动客户</Link><Link className="btn btn--text" to="/customers/opps">查看商机</Link></div></div></div>;}
+import {useState} from 'react'
+import {Link} from 'react-router-dom'
+import {ArrowUpRight,Building2,ChartNoAxesCombined,ChevronRight,MessagesSquare,BriefcaseBusiness} from 'lucide-react'
+import {PageActions} from '../../layouts/PageActions'
+import {ErrorNotice} from '../../api/connection'
+import {LeadTrend} from '../../api/LeadTrend'
+import {useCrmRead,type CrmPage} from '../../crm/client'
+import {CrmConnection,CountrySelect,label,useCountry,useReceiptRefresh,type Customer,type Statistics} from '../../crm/components'
+import {useAgenda} from '../../crm/agenda'
+import {Bars,CustomerMetrics,Panel,RelStatus,when} from '../../crm/presentation'
+
+export default function CustOverviewPage(){
+  const [country,setCountry]=useCountry()
+  const [showFollow,toggle]=useState(false)
+  const stats=useCrmRead<Statistics>(country?{operation:'stats',country_code:country}:null)
+  const customers=useCrmRead<CrmPage<Customer>>(country?{operation:'customers',country_code:country}:null)
+  const follows=useAgenda('history',{country_code:country},5,!!country)
+  function refresh(){stats.refresh();customers.refresh();follows.refresh()}
+  useReceiptRefresh(refresh)
+  const data=stats.data
+  const path=(page:string)=>'/customers/'+page+'?country='+country
+  const page=showFollow?follows:customers
+  const entries=[
+    {path:'database',name:'客户档案',icon:Building2,value:data?.customers},
+    {path:'follow',name:'跟进管理',icon:MessagesSquare,value:data?.followups},
+    {path:'opps',name:'商机管理',icon:BriefcaseBusiness,value:data?.opportunities},
+    {path:'analysis',name:'客户分析',icon:ChartNoAxesCombined,value:'查看分布'},
+  ]
+  return <div className="page lead-overview crm-dashboard" data-crm-page="overview">
+    <PageActions><CountrySelect country={country} onChange={setCountry}/>
+      <button className="btn" onClick={refresh}>刷新总览</button>
+    </PageActions>
+    <ErrorNotice error={stats.error||customers.error||follows.error}/>
+    <CustomerMetrics data={data} loading={stats.loading}/>
+    <div className="lo-grid">
+      <LeadTrend subject="客户" days={data?.customer_days} loading={stats.loading}/>
+      <Panel title="客户状态" to={path('database')} action="查看档案">
+        <Bars total={data?.customers} items={data?.status_counts?['prospect','active','inactive'].map(key=>({
+          key,title:label(key),count:data.status_counts![key],to:path('database')+'&status='+key
+        })):[]}/>
+      </Panel>
+      <section className="lo-panel lo-activity">
+        <div className="lo-heading">
+          <div className="lo-tabs">
+            <button className="lo-tab" aria-pressed={!showFollow} onClick={()=>toggle(false)}>客户档案</button>
+            <button className="lo-tab" aria-pressed={showFollow} onClick={()=>toggle(true)}>跟进记录</button>
+          </div>
+          <Link className="lo-action" to={showFollow?path('follow')+'&view=history':path('database')}>查看全部<ArrowUpRight size={15}/></Link>
+        </div>
+        {!page.data?.items.length?<p className="lo-empty">{page.loading?'正在读取…':!page.data?'暂时无法读取':showFollow?'暂无跟进记录':'当前地区暂无客户'}</p>:
+        <div className="lo-table-wrap"><table><thead><tr><th>企业名称</th><th>{showFollow?'跟进方式':'客户状态'}</th>
+          <th>{showFollow?'跟进日期':'建档日期'}</th></tr></thead><tbody>
+          {showFollow?follows.data?.items.map(r=><tr key={r.id}>
+            <td><Link to={path('follow')+'&view=history&customer='+r.value.customer_id}>{r.customer_name}</Link></td>
+            <td>{label(r.value.method)}</td><td>{when(r.value.followed_at||r.created_at,false)}</td>
+          </tr>):customers.data?.items.slice(-5).reverse().map(r=><tr key={r.id}>
+            <td><Link to={path('database')+'&customer='+r.id} title={r.value.name}>{r.value.name}</Link></td>
+            <td><RelStatus value={r.value.status}/></td><td>{when(r.created_at,false)}</td>
+          </tr>)}
+        </tbody></table></div>}
+        {page.data?.next_offset!=null&&<small>{showFollow?'显示最近五条记录':'仅列出首批记录中的五条'}</small>}
+      </section>
+      <Panel title="常用入口">
+        <div className="lo-status">{entries.map(({icon:Icon,...item})=>
+          <Link key={item.path} className="lo-row" to={path(item.path)}>
+            <span className="lo-icon"><Icon size={17}/></span><span>{item.name}</span>
+            <span className="lo-value">{item.value??'未知'}</span><ChevronRight size={16}/>
+          </Link>)}</div>
+      </Panel>
+    </div>
+    <CrmConnection/>
+  </div>
+}

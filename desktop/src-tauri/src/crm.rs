@@ -9,6 +9,8 @@ pub enum CrmRequest {
  Schema{},Employees{},
  Customers{country_code:String,text:Option<String>,offset:Option<u32>,industry:Option<String>,status:Option<String>,owner_id:Option<String>},Customer{id:String},CustomerHistory{id:String},
  Followups{country_code:String,customer_id:Option<String>,offset:Option<u32>},
+ Agenda{country_code:Option<String>,customer_id:Option<String>,site_id:Option<String>,bucket:String,offset:Option<u32>,limit:Option<u8>},
+ ChangeFollowup{operation_id:String,id:String,expected_revision:String,body:Map<String,Value>},
  Opportunities{country_code:String,customer_id:Option<String>,offset:Option<u32>},Opportunity{id:String},OpportunityHistory{id:String},
  Stats{country_code:String},Exports{country_code:String,offset:Option<u32>},Export{id:String},ExportHistory{id:String},Receipt{operation_id:String},
  Links{lead_id:Option<String>,customer_id:Option<String>},LeadPreview{body:Map<String,Value>},
@@ -29,6 +31,28 @@ pub(crate) fn route(r:&CrmRequest)->Result<(String,Vec<(String,String)>,Delivery
   delivery=Some((key.clone(),revision.to_string(),json!(body)));Ok(())
  };
  let path=match r {
+  CrmRequest::Agenda{country_code,customer_id,site_id,bucket,offset,limit}=>{
+   let size=limit.unwrap_or(40);
+   let start=offset.unwrap_or(0);
+   if !matches!(bucket.as_str(),"pending"|"today"|"upcoming"|"overdue"|"due"|"history")
+     || !(1..=100).contains(&size) || start>i32::MAX as u32 {
+    return Err(fault("invalid_input",422));
+   }
+   if let Some(cc)=country_code {
+    if cc.len()!=2||!cc.bytes().all(|v|v.is_ascii_uppercase()){return Err(fault("invalid_input",422));}
+    query.push(("country_code".into(),cc.clone()));
+   }
+   for (key,id) in [("customer_id",customer_id),("site_id",site_id)] {
+    if let Some(id)=id {query.push((key.into(),identifier(id)?.into()));}
+   }
+   query.extend([("bucket".into(),bucket.clone()),("offset".into(),start.to_string()),("limit".into(),size.to_string())]);
+   "/v1/crm/agenda".into()
+  },
+  CrmRequest::ChangeFollowup{operation_id,id,expected_revision,body}=>{
+   identifier(id)?;identifier(expected_revision)?;
+   command(operation_id,expected_revision,body)?;
+   format!("/v1/crm/followups/{id}/change")
+  },
   CrmRequest::Schema{}=>"/v1/crm/schema".into(),CrmRequest::Employees{}=>"/v1/crm/employees".into(),
   CrmRequest::Customers{country_code,text,offset,industry,status,owner_id}=>{scope(&mut query,country_code,*offset)?;if let Some(t)=text{if t.chars().count()>200{return Err(fault("invalid_input",422));}query.push(("text".into(),t.clone()));}if let Some(v)=industry{if v.chars().count()>150{return Err(fault("invalid_input",422));}query.push(("industry".into(),v.clone()));}if let Some(v)=status{if !["prospect","active","inactive"].contains(&v.as_str()){return Err(fault("invalid_input",422));}query.push(("status".into(),v.clone()));}if let Some(v)=owner_id{query.push(("owner_id".into(),identifier(v)?.into()));}"/v1/crm/customers".into()},
   CrmRequest::Followups{country_code,customer_id,offset}|CrmRequest::Opportunities{country_code,customer_id,offset}=>{
@@ -86,5 +110,18 @@ pub async fn api_crm(request:CrmRequest,window:tauri::WebviewWindow,state:tauri:
  }
  #[test] fn crm_updates_only_named_resource_and_precondition(){
   let id="00000000-0000-4000-8000-000000000001".to_string();let r=CrmRequest::UpdateCustomer{operation_id:id.clone(),id:id.clone(),expected_revision:id.clone(),body:Map::new()};let (path,_,w)=route(&r).unwrap();assert_eq!(path,format!("/v1/crm/customers/{id}"));assert_eq!(w.unwrap().1,id);
+ }
+ #[test] fn crm_daily_routes_are_scoped_and_revision_bound(){
+  let id="00000000-0000-4000-8000-000000000001";
+  let read=|bucket:&str|serde_json::from_value::<CrmRequest>(json!({
+   "operation":"agenda","country_code":"CN","bucket":bucket,"customer_id":id,"site_id":id,"offset":120})).unwrap();
+  let (path,q,w)=route(&read("today")).unwrap();
+  assert_eq!(path,"/v1/crm/agenda");assert!(w.is_none());
+  assert!(q.contains(&("country_code".into(),"CN".into())) && q.contains(&("offset".into(),"120".into())));
+  assert!(route(&read("other")).is_err());
+  let write=serde_json::from_value::<CrmRequest>(json!({"operation":"change_followup","id":id,
+   "operation_id":id,"expected_revision":id,"body":{"action":"complete","result":"fixture"}})).unwrap();
+  let (path,_,pending)=route(&write).unwrap();
+  assert_eq!(path,format!("/v1/crm/followups/{id}/change"));assert_eq!(pending.unwrap().1,id);
  }
 }

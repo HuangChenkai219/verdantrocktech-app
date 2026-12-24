@@ -4,7 +4,7 @@ import {chartGeometry,type Day} from './overview-data'
 const shortDate=(date:string)=>date.slice(5).replace('-','/')
 const pointText=(point:Day)=>shortDate(point.date)+' 新增 '+point.count.toLocaleString('zh-CN')+' 家'
 
-function TrendPlot({days,range}:{days:Day[];range:7|30}){
+function TrendPlot({days,range,subject}:{days:Day[];range:7|30;subject:string}){
   const [hover,setHover]=useState<number|null>(null)
   const [keyboard,setKeyboard]=useState(false)
   const gradient=useId().replace(/:/g,'')
@@ -24,7 +24,7 @@ function TrendPlot({days,range}:{days:Day[];range:7|30}){
     setHover(Math.max(0,Math.min(last,at)))
   }
   return <div className="lo-plot" data-range={range}>
-    <div className="lo-plot__area" role="slider" aria-label="每日新增线索，左右方向键切换日期"
+    <div className="lo-plot__area" role="slider" aria-label={'每日新增'+subject+'，左右方向键切换日期'}
       tabIndex={0} aria-valuemin={1} aria-valuemax={points.length} aria-valuenow={index+1}
       aria-valuetext={pointText(selected)} onKeyDown={move}
       onFocus={()=>setKeyboard(true)} onBlur={()=>{setKeyboard(false);setHover(null)}}
@@ -55,17 +55,18 @@ function TrendPlot({days,range}:{days:Day[];range:7|30}){
   </div>
 }
 
-export function LeadTrend({days,loading}:{days?:Day[]|null;loading:boolean}){
+export function LeadTrend({days,loading,subject='线索'}:{days?:Day[]|null;loading:boolean;subject?:'线索'|'客户'}){
   const [range,setRange]=useState<7|30>(7)
-  return <section className="lo-panel lo-trend" aria-label="新增趋势">
+  const title=subject==='客户'?'客户新增趋势':'新增趋势'
+  return <section className="lo-panel lo-trend" aria-label={title}>
     <div className="lo-heading">
-      <h2 title="按当前可见企业的首次正式入库日期统计，资料补全不重复计入。">新增趋势</h2>
+      <h2 title={subject==='客户'?'按当前可见客户的首次建档日期统计。':'按当前可见企业的首次正式入库日期统计，资料补全不重复计入。'}>{title}</h2>
       <div className="lo-switch" role="group" aria-label="新增趋势周期">
         {([7,30] as const).map(n=><button type="button" key={n} className="lo-period"
           aria-pressed={range===n} onClick={()=>setRange(n)}>{n}天</button>)}
       </div>
     </div>
-    {days?<TrendPlot key={range} days={days} range={range}/>:<p className="lo-empty" role="status">
-      {loading?'正在统计新增线索…':'暂未取得完整入库日期'}</p>}
+    {days?.length===30?<TrendPlot key={range} days={days} range={range} subject={subject}/>:<p className="lo-empty" role="status">
+      {loading?'正在统计新增'+subject+'…':subject==='客户'?'暂未取得完整建档日期':'暂未取得完整入库日期'}</p>}
   </section>
 }

@@ -1,28 +1,99 @@
-import {PageActions} from '../../layouts/PageActions';
-import {useEffect,useState} from 'react';
-import {useSearchParams} from 'react-router-dom';
-import {Table,type Column} from '../../components/ui/Table';
-import {Drawer} from '../../components/ui/Drawer';
-import {Tag} from '../../components/ui/Tag';
-import {PlusIcon} from '../../components/ui/icons';
-import {ErrorNotice,useConnection} from '../../api/connection';
-import {useCrmFlow,useCrmRead,type CrmPage} from '../../crm/client';
-import {CrmConnection,CountrySelect,ExportPanel,Field,OwnerSelect,Paging,localDateInput,label,useCountry,useReceiptRefresh,type Customer,type Employee,type Followup,type FollowupValue} from '../../crm/components';
-const emptyFollow=(customer:string):FollowupValue=>({customer_id:customer,content:'',due_at:new Date().toISOString(),status:'planned',owner_id:'',followed_at:new Date().toISOString(),method:'phone',next_plan:'',next_due_at:null});
+import {useState} from 'react'
+import {useSearchParams} from 'react-router-dom'
+import {CalendarPlus,Plus,RefreshCw} from 'lucide-react'
+import {PageActions} from '../../layouts/PageActions'
+import {ErrorNotice,useConnection} from '../../api/connection'
+import {useCrmActions,useCrmFlow,useCrmRead,type CrmPage} from '../../crm/client'
+import {CrmConnection,countryNames,ExportPanel,type Customer} from '../../crm/components'
+import {preferredCountry} from '../../crm/access'
+import {ActivityCard,ActivityEditor,AgendaFooter,bucketNames,useAgenda,type Editor} from '../../crm/agenda'
+import type {Bucket} from '../../crm/flow'
+import {VisitActions} from '../../crm/VisitActions'
+
 export default function CustFollowPage(){
- const identity=useConnection().session?.employee_id;const [country,setCountry]=useCountry();const [query]=useSearchParams();const customerQuery=query.get("customer")||"";const [customer,setCustomer]=useState(query.get('customer')||'');const [offset,setOffset]=useState(0);const [view,setView]=useState('all');const [adding,setAdding]=useState(false);const [exporting,setExporting]=useState(false);const [form,setForm]=useState<FollowupValue>(()=>emptyFollow(customer));const {flow,locked}=useCrmFlow();useEffect(()=>{setCustomer(customerQuery);},[customerQuery]);useEffect(()=>{setAdding(false);setExporting(false);setForm(emptyFollow(""));},[identity]);const list=useCrmRead<CrmPage<Followup>>(country?{operation:'followups',country_code:country,...(customer?{customer_id:customer}:{}),offset}:null);const customers=useCrmRead<CrmPage<Customer>>(country?{operation:'customers',country_code:country}:null);const employees=useCrmRead<CrmPage<Employee>>({operation:'employees'});useReceiptRefresh(()=>{list.refresh();customers.refresh();});const name=(id:string)=>customers.data?.items.find(c=>c.id===id)?.value.name||id;
- const rows=(list.data?.items||[]).filter(r=>view!=='todo'||r.value.status==='planned');const columns:Column<Followup>[]=[{key:'customer',title:'客户名称',width:200,render:r=>name(r.value.customer_id)},{key:'owner',title:'负责人',render:r=>employees.data?.items.find(e=>e.id===r.value.owner_id)?.display_name||r.value.owner_id||'—'},{key:'method',title:'跟进方式',render:r=>label(r.value.method)},{key:'followed',title:'跟进时间',render:r=>r.value.followed_at||r.created_at},{key:'due',title:'计划时间',render:r=>r.value.due_at},{key:'status',title:'跟进状态',render:r=><Tag tone={r.value.status==='completed'?'success':'warning'}>{label(r.value.status)}</Tag>},{key:'content',title:'跟进内容',width:250,render:r=>r.value.content}];
- const save=async()=>{await flow.submit({operation:'create_followup',operation_id:crypto.randomUUID(),body:{...form}});if(!flow.state.error&&!flow.state.pending)setAdding(false);};
- const dateInput=(field:'due_at'|'followed_at'|'next_due_at',title:string)=><Field title={title}><input className="input" aria-label={title} type="datetime-local" value={localDateInput(form[field])} onChange={e=>setForm({...form,[field]:e.target.value?new Date(e.target.value).toISOString():null})}/></Field>;
- return <div className="page" data-crm-page="follow">
-  <PageActions>
-    <div className="chip-row" role="group" aria-label="跟进视图">
-      {[['all','全部记录'],['todo','待跟进'],['calendar','日历']].map(([key,title])=>
-        <button key={key} className={'chip'+(view===key?' chip--active':'')} aria-pressed={view===key} onClick={()=>setView(key)}>{title}</button>)}
-    </div>
-    <button className="btn" onClick={list.refresh} aria-label="刷新跟进">刷新</button>
-    <button className="btn" onClick={()=>setExporting(v=>!v)}>导出</button>
-    <button className="btn btn--primary" disabled={locked} onClick={()=>{setForm(emptyFollow(customer));setAdding(true);}}><PlusIcon size={14}/> 新增跟进</button>
-  </PageActions>
-  <CrmConnection/><div className="card"><div className="toolbar"><CountrySelect country={country} onChange={c=>{setCountry(c);setCustomer('');setOffset(0);}}/><select className="select" aria-label="跟进客户筛选" value={customer} onChange={e=>{setCustomer(e.target.value);setOffset(0);}}><option value="">全部客户</option>{customers.data?.items.map(c=><option key={c.id} value={c.id}>{c.value.name}</option>)}</select></div></div><ErrorNotice error={list.error||customers.error||employees.error}/><p className="analysis-note">客户选择为当前后台返回批次；“待跟进”和日历仅筛选本批，不代表全部待办。记录不可覆盖修改；完成或修正通过新记录留痕。</p>{view==='calendar'?<div className="card"><div className="timeline">{rows.map(r=><div className="timeline__item" key={r.id}><div className="timeline__time">{r.value.due_at} · {name(r.value.customer_id)} · {label(r.value.method)}</div><div className="timeline__text">{r.value.content}</div><div className="activity-item__sub">下一步：{r.value.next_plan||'—'} · {r.value.next_due_at||'未安排'}</div></div>)}{!rows.length&&<p>本批暂无计划</p>}</div></div>:<div className="card" style={{padding:0}}><Table columns={columns} data={rows} rowKey={r=>r.id} resizable emptyTitle="本批暂无跟进记录"/></div>}<Paging page={list.data} offset={offset} setOffset={setOffset}/>{exporting&&<ExportPanel country={country} kind="followups"/>}<Drawer open={adding} title="新增跟进" width={520} onClose={()=>{if(!flow.state.busy)setAdding(false);}} footer={<><button className="btn" disabled={flow.state.busy} onClick={()=>setAdding(false)}>取消</button><button className="btn btn--primary" disabled={locked||!form.customer_id||!form.content.trim()||!form.due_at||!form.followed_at||!form.owner_id} onClick={()=>void save()}>保存跟进</button></>}><p className="analysis-note">跟进负责人继承客户负责人；分配调整请在客户主档操作。</p><div className="field-grid"><Field title="客户 *"><select className="select" aria-label="跟进客户" value={form.customer_id} onChange={e=>setForm({...form,customer_id:e.target.value,owner_id:customers.data?.items.find(c=>c.id===e.target.value)?.value.owner_id||""})}><option value="">选择已建档客户</option>{customers.data?.items.map(c=><option key={c.id} value={c.id}>{c.value.name}</option>)}</select></Field><Field title="负责人（继承客户） *"><OwnerSelect value={form.owner_id||''} onChange={owner_id=>setForm({...form,owner_id})} employees={(employees.data?.items||[]).filter(e=>e.id===customers.data?.items.find(c=>c.id===form.customer_id)?.value.owner_id)} country={country}/></Field>{dateInput('followed_at','跟进时间')}{dateInput('due_at','计划时间')}<Field title="跟进方式"><select className="select" aria-label="跟进方式" value={form.method} onChange={e=>setForm({...form,method:e.target.value})}>{['phone','email','visit','meeting','other'].map(v=><option key={v} value={v}>{label(v)}</option>)}</select></Field><Field title="状态"><select className="select" aria-label="跟进状态" value={form.status} onChange={e=>setForm({...form,status:e.target.value})}>{['planned','completed'].map(v=><option key={v} value={v}>{label(v)}</option>)}</select></Field><Field title="跟进内容 *"><textarea className="input" aria-label="跟进内容" value={form.content} onChange={e=>setForm({...form,content:e.target.value})}/></Field><Field title="下一步计划"><textarea className="input" aria-label="下一步计划" value={form.next_plan} onChange={e=>setForm({...form,next_plan:e.target.value})}/></Field>{dateInput('next_due_at','下次跟进时间')}</div><ErrorNotice error={flow.state.error}/></Drawer></div>;
+  const {session}=useConnection()
+  const allowed=session?.countries||[]
+  const [params,setParams]=useSearchParams()
+  const requested=params.get('country')
+  const country=requested==='all'||(!requested&&allowed.length>1)?'':preferredCountry(allowed,requested)
+  const filter=params.get('customer')||undefined
+  const bucket=(Object.keys(bucketNames) as Bucket[]).find(k=>k===params.get('view'))||'pending'
+  const [editor,edit]=useState<Editor|null>(null)
+  const [exporting,setExporting]=useState(false)
+  const [term,search]=useState('')
+  const [offset,go]=useState(0)
+  const targetCountry=country||preferredCountry(allowed)
+  const actions=useCrmActions(targetCountry)
+  const {locked}=useCrmFlow()
+  const page=useAgenda(bucket,{country_code:country||undefined,customer_id:filter},30,!!allowed.length)
+  const customers=useCrmRead<CrmPage<Customer>>(country?{operation:'customers',country_code:country,text:term,offset}:null)
+  const pinned=useCrmRead<Customer>(filter?{operation:'customer',id:filter}:null)
+  const options=customers.data?.items.slice()||[]
+  if(pinned.data&&pinned.data.value.country_code===country&&!options.some(c=>c.id===filter))options.unshift(pinned.data)
+  function change(view:Bucket,cc=country,customer=filter||''){
+    setParams({view,country:cc||'all',...(cc&&customer?{customer}:{})})
+    setExporting(false)
+    edit(null)
+  }
+  function refresh(){page.first();customers.refresh();pinned.refresh()}
+  const counts=page.data?.counts
+  const canWrite=actions.has('create_followup')
+  return <div className="page crm-work" data-crm-page="follow">
+    <PageActions>
+      <button className="btn" onClick={refresh} aria-label="刷新跟进"><RefreshCw size={15}/>刷新</button>
+      {canWrite&&<>
+        <button className="btn" disabled={locked} onClick={()=>edit({action:'visit',customer:filter})}><CalendarPlus size={16}/>安排拜访</button>
+        <button className="btn btn--primary" disabled={locked} onClick={()=>edit({action:'note',customer:filter})}><Plus size={16}/>记录跟进</button>
+      </>}
+    </PageActions>
+    <ErrorNotice error={page.error||customers.error||pinned.error}/>
+    <section className="card crm-task-panel">
+      <div className="crm-buckets" role="group" aria-label="跟进视图">
+        {(['pending','today','upcoming','overdue','due','history'] as const).map(k=>
+          <button key={k} type="button" aria-pressed={bucket===k} data-bucket={k} onClick={()=>change(k)}>
+            {bucketNames[k]}{k!=='history'&&<span>{counts?.[k]??'—'}</span>}
+          </button>)}
+      </div>
+      <div className="toolbar">
+        <select className="select" aria-label="跟进地区" value={country} onChange={e=>{
+          change(bucket,e.target.value,'');search('');go(0)
+        }}>
+          <option value="">全部授权地区</option>
+          {allowed.map(c=><option key={c} value={c}>{countryNames[c]||c}</option>)}
+        </select>
+        {country&&<>
+          <select className="select" aria-label="跟进客户筛选" value={filter||''} onChange={e=>change(bucket,country,e.target.value)}>
+            <option value="">全部客户</option>
+            {options.map(c=><option key={c.id} value={c.id}>{c.value.name}</option>)}
+          </select>
+          {(term||offset>0||customers.data?.next_offset!=null)&&<>
+            <input className="input" aria-label="查找筛选客户" placeholder="查找客户" maxLength={200} value={term} onChange={e=>{search(e.target.value);go(0)}}/>
+            <button className="btn" disabled={offset===0} onClick={()=>go(Math.max(0,offset-100))}>上批客户</button>
+            <button className="btn" disabled={customers.data?.next_offset==null} onClick={()=>go(customers.data!.next_offset!)}>下批客户</button>
+          </>}
+        </>}
+        <span className="toolbar__spacer"/>
+        {canWrite&&<button className="btn btn--text" disabled={locked} onClick={()=>edit({action:'plan',customer:filter})}>安排跟进</button>}
+        {country&&actions.has('create_export')&&<button className="btn" onClick={()=>setExporting(v=>!v)}>导出</button>}
+      </div>
+      <p className="crm-legend">{bucket==='history'?'保留原计划、改期、完成和取消的历史记录。':
+        bucket==='due'?'已到提醒时间且尚未处理。改期、完成或取消后自动更新。':
+        bucket==='upcoming'?'明天起 7 个自然日内的待办，按本机日期计算。':
+        bucket==='today'?'包含今日尚未完成的计划，已过计划时间的同时列入逾期。':
+        bucket==='overdue'?'已过计划时间且尚未完成的待办。':'按计划时间排列，涵盖当前筛选范围内所有待办。'}
+      </p>
+      <div className="crm-task-scroll" role="region" aria-label={bucketNames[bucket]} tabIndex={0} key={page.offset+'-'+params}>
+        {page.data?.items.map(row=><div key={row.id}>
+          <ActivityCard row={row} edit={edit} canChange={actions.has('change_followup')&&!locked} showCustomer/>
+          {row.value.method==='visit'&&row.is_current&&row.value.status==='planned'&&
+            <VisitActions customerId={row.value.customer_id} siteId={row.value.site_id}/>}
+        </div>)}
+        {!page.data?.items.length&&<p className="lo-empty">{page.loading?'正在读取…':!page.data?'当前无法确认待办':'暂无'+bucketNames[bucket].replace('全部','')}</p>}
+      </div>
+      <AgendaFooter page={page}/>
+    </section>
+    {exporting&&country&&actions.has('create_export')&&<ExportPanel country={country} kind="followups"/>}
+    <CrmConnection/>
+    {editor&&<ActivityEditor key={session?.employee_id} editor={editor} country={targetCountry} close={()=>{edit(null);page.first()}}/>}
+  </div>
 }

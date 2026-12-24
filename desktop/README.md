@@ -2,7 +2,7 @@
 
 使用 `desktop/scripts/launch-windows-dev.cmd` 启动。当前版本由 `config/windows_dev.json` 指定，回退清单在当前版本目录的 `previous-windows-dev.json`。更新必须先验证新包，并把上一个稳定版清单写入新包目录再切换。回退前检查目标 EXE 与 SHA256 一致。
 
-`desktop/scripts/windows.ps1 build` 只在构建成功后清理受管目录中比当前版更旧的未固定版本，保留已验证的当前版、回退版及待验的候选版。清单缺失、摘要不符、目录内容未知时保留。可在仓库根目录用 `.venv/Scripts/python.exe -I -B desktop/scripts/retain_windows_builds.py` 预览，加 `--apply` 执行。清理不触碰业务工作区。
+Windows 每次更新后自动清理旧版。通常只保留已验证的当前版和清单指定的上一可回退版。过期的候选标记不再固定旧包。只在受管开发包目录内清理，保留正在验证的更高版本、运行中的程序及含未知文件的目录。校验失败先保留，不影响当前窗口和业务数据。 `desktop/scripts/windows.ps1 build` 成功后执行清理，统一启动器在正式选用的新程序窗口可见后再次执行，补清构建与切换之间产生的旧版。安全启动和候选预览不触发启动后清理。可在仓库根目录用 `.venv/Scripts/python.exe -I -B desktop/scripts/retain_windows_builds.py` 预览，加 `--apply` 执行。清理不触碰业务工作区。
 
 下方各阶段命令和版本号用于追溯历史。已归档的旧程序不再作为日常入口。D13 隔离测试复用校验过的当前程序，仍单独准备隔离数据。
 

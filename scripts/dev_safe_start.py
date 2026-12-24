@@ -129,6 +129,17 @@ def create_safe_api(directory, connection, *, candidate_stores=None, operational
             return None
         return employee if employee['id'] == expected else None
 
+    # Keep the desktop's advertised CRM capabilities tied to the actual host allowlist.
+    crm_routes = {
+        ('POST','/v1/crm/lead-links/preview'):'lead_preview',
+        ('POST','/v1/crm/lead-links'):'link_lead',
+        ('POST','/v1/crm/customers'):'create_customer',
+        ('PUT',r'/v1/crm/customers/[a-f0-9-]{36}'):'update_customer',
+        ('POST','/v1/crm/followups'):'create_followup',
+        ('POST',r'/v1/crm/followups/[a-f0-9-]{36}/change'):'change_followup',
+        ('POST',r'/v1/crm/lead-links/[a-f0-9-]{36}/unlink'):'unlink',
+    } if operational and connection.get('crm_writes') is True else {}
+
     @app.middleware('http')
     async def read_only(request, call_next):
         if request.method != 'GET':
@@ -136,14 +147,16 @@ def create_safe_api(directory, connection, *, candidate_stores=None, operational
                                                or request.url.path=='/v1/acra-candidates/retention/cleanup')
             if operational and request.method=='POST':
                 allowed=allowed or request.url.path in {'/v1/lead-fusion/scoring','/v1/lead-fusion/scoring/recompute',
-                    '/v1/formal-leads/batch-admission','/v1/crm/lead-links/preview','/v1/crm/lead-links','/v1/bca-collection','/v1/myhijau',
-                    '/v1/crm/followups','/v1/collection-control/emergency','/v1/cidb','/v1/cream','/v1/vietnam','/v1/china',
+                    '/v1/formal-leads/batch-admission','/v1/bca-collection','/v1/myhijau',
+                    '/v1/collection-control/emergency','/v1/cidb','/v1/cream','/v1/vietnam','/v1/china',
                     '/v1/enterprise-map','/v1/enterprise-map/route','/v1/enterprise-map/navigation',
                     '/v1/enterprise-map/navigation/review'} or bool(
                     re.fullmatch(r'/v1/formal-leads/[a-f0-9-]{36}/(?:admit|followups)'
-                                 r'|/v1/lead-fusion/relationships/[a-f0-9-]{36}/[a-f0-9-]{36}'
-                                 r'|/v1/crm/lead-links/[a-f0-9-]{36}/unlink',
+                                 r'|/v1/lead-fusion/relationships/[a-f0-9-]{36}/[a-f0-9-]{36}',
                                  request.url.path))
+            crm_allowed=any(method==request.method and re.fullmatch(pattern,request.url.path)
+                            for method,pattern in crm_routes)
+            allowed=allowed or crm_allowed
             if not allowed:
                 return response(None,'dev_local_route_write_unavailable' if operational else 'dev_local_safe_start_read_only',403)
             if existing_owner(request) is None:return response(None, 'owner_session_required',401)
@@ -152,7 +165,7 @@ def create_safe_api(directory, connection, *, candidate_stores=None, operational
             chunks=[]; size=0
             async for chunk in request.stream():
                 size+=len(chunk)
-                if size>8192:return response(None,'request_too_large',413)
+                if size>(65536 if crm_allowed else 8192):return response(None,'request_too_large',413)
                 chunks.append(chunk)
             request._body=b''.join(chunks)
         return await call_next(request)
@@ -345,7 +358,8 @@ def create_safe_api(directory, connection, *, candidate_stores=None, operational
         from verdantrock_leads.api.crm_routes import install as install_crm
 
         app.state.crm=CrmService(CrmRepository(directory/'crm.sqlite3',isolated_root=directory),
-            employee_directory=lambda _:[owner.require_existing(connection)],lead_projection=formal.projection)
+            employee_directory=lambda _:[owner.require_existing(connection)],lead_projection=formal.projection,
+            require_basis=True)
         warm_lock = threading.Lock()
 
         def warm_counts():
@@ -401,7 +415,8 @@ def create_safe_api(directory, connection, *, candidate_stores=None, operational
         app.state.bca_view = DailyBcaProfiles(owner,directory_version,session_current)
         formal.enable_directory(directory_version, session_current,
             source_many=lambda ids:formal_sources(ids,app.state.bca_view.read))
-        install_crm(app,require=require_owner,ok=ok,key_revision=operation_preconditions)
+        install_crm(app,require=require_owner,ok=ok,key_revision=operation_preconditions,
+                    write_actions=crm_routes.values())
         from verdantrock_leads.api.owner_workbench import install as install_owner_workbench
 
         install_owner_workbench(app,require=require_owner,ok=ok,candidates=candidates,formal=formal,

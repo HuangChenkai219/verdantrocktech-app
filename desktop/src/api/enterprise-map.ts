@@ -50,7 +50,7 @@ export const countryBounds:Record<Country,MapBounds>={
 }
 export const blankFilters={country:'',province:'',city:'',industry:'',status:'',text:'',stage:''}
 export type MapFilters=typeof blankFilters
-export const detailLink=(row:MappedLead)=>'/leads/database?scope='+row.country+'&focus='+encodeURIComponent(row.id)
+export const detailLink=(row:Pick<MappedLead,'country'|'id'>)=>'/leads/database?scope='+row.country+'&focus='+encodeURIComponent(row.id)
 export const mapLink=(id:string)=>'/leads/map?focus='+encodeURIComponent(id)
 export const plain=(v:string)=>v.normalize('NFKD').toLowerCase().replace(/\p{M}/gu,'').replace(/đ/g,'d').replace(/\s+/g,' ').trim()
 

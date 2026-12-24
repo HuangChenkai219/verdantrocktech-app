@@ -2,6 +2,9 @@ import {useEffect,useMemo,useRef,useState} from 'react'
 import {Link,useSearchParams} from 'react-router-dom'
 import {Car,ChevronLeft,ChevronRight,MapPin,PanelLeftClose,PanelLeftOpen,RefreshCw,Search,X} from 'lucide-react'
 import {PageActions} from '../layouts/PageActions'
+import {useCrmRead} from '../crm/client'
+import type {Customer} from '../crm/components'
+import {visitAddress} from '../crm/visit'
 import {Drawer} from '../components/ui/Drawer'
 import {ErrorNotice,useConnection} from './connection'
 import {api,normalizeFault} from './client'
@@ -155,8 +158,14 @@ export function GlobalEnterpriseMap(){
   const [params,setParams]=useSearchParams()
   const target=params.get('focus')
   const visit=params.get('visit')==='1'
+  const crm=params.get('crm')
+  const site=params.get('site')
+  const [destination,setDestination]=useState<{id:string;site:string|null}>()
+  const requested=crm||destination?.id
+  const account=useCrmRead<Customer>(requested?{operation:'customer',id:requested}:null)
+  const hint=account.data?visitAddress(account.data,crm?site:destination?.site):null
   const {rows,loading,fault,refresh,partial,packs,shapes,routing}=useMapDirectory()
-  const driver=useDriving(rows)
+  const driver=useDriving(rows,!!hint&&!fault&&!!routing.length)
   const driving=driver.view
   const [filters,setFilters]=useState<MapFilters>({...blankFilters})
   const [selection,select]=useState<Selected>()
@@ -169,6 +178,26 @@ export function GlobalEnterpriseMap(){
   const [picking,pick]=useState(false)
   const [retrying,retry]=useState(false)
   const [notice,note]=useState('')
+  useEffect(()=>{
+    if(!crm||loading||account.loading)return
+    if(!hint||fault||!routing.length){
+      note(!hint?'该客户或基地地址暂不可用。':'本机路线服务暂未就绪，请检查地图工作区。')
+    }else{
+      setDestination({id:crm,site})
+      setFilters({...blankFilters,country:hint.country})
+      driveTo()
+    }
+    setParams({},{replace:true})
+  },[crm,site,loading,account.loading,account.data,account.error,fault,routing.length,rows.length])
+  useEffect(()=>{
+    if(!destination)return
+    if(!driving)setDestination(undefined)
+    else if(!account.loading&&(!hint||fault||!routing.length)){
+      driver.close()
+      setDestination(undefined)
+      note('拜访地址已不可用，请返回客户档案重新核实。')
+    }
+  },[destination,driving,account.loading,hint?.address])
   const scroll=useRef<HTMLDivElement>(null)
   const subset=useMemo(()=>rows.filter(r=>r.country===filters.country),[rows,filters.country])
   const states=useMemo(()=>[...new Set(subset.map(regionOf))].sort((a,b)=>a.localeCompare(b,'zh-CN')),[subset])
@@ -284,7 +313,7 @@ export function GlobalEnterpriseMap(){
     {partial&&<small>新加坡已有场所关联暂未完整读取。</small>}
     {packs&&packs.length<3&&<small>部分离线区域包未就绪，缺失区域仍可查阅企业。</small>}
     <div className="geo-work" data-collapsed={!list&&!driving} data-driving={!!driving}>
-      {driving?<DrivingPanel driver={driver} networks={routing} market={filters.country as Country||'cn'}/>:list&&<aside className="geo-sidebar">
+      {driving?<DrivingPanel driver={driver} networks={routing} market={filters.country as Country||'cn'} visitAddress={destination?hint?.address:undefined}/>:list&&<aside className="geo-sidebar">
         <div className="geo-head"><span>企业列表 <small>{loading||fault?'…':matches.length+' 家'}</small></span>
           <button className="icon-btn" aria-label="收起企业列表" onClick={()=>toggle(false)}><PanelLeftClose size={16}/></button></div>
         <div className="geo-counts" aria-label="按定位状态筛选">

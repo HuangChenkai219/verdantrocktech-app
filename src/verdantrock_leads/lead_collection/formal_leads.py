@@ -667,6 +667,7 @@ class FormalLeadService:
                     provenance.setdefault('profile_reviews', {})[key] = dict(
                         review_id=review_id,evidence_id=field.evidence_id,address_type=field.address_type)
             return dict(eligible=True,country_code='SG',enterprise_id=enterprise_id,
+                        directory_visible=row['value'].get('complete_profile_admission') is True,
                         prefills=prefills,provenance=provenance)
 
     def _view(self, con, principal, row, evidence, *, decision=None, followup=None):

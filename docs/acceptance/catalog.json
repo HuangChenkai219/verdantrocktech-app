@@ -2805,6 +2805,30 @@
         }
       ],
       "archive_status": "唯一正文"
+    },
+    {
+      "task_id": "CRM-01",
+      "category": "crm",
+      "reports": [
+        {
+          "path": "docs/acceptance/crm/CRM-01_ACCEPTANCE_REPORT.md",
+          "status": "隔离功能通过 · 全仓登记仍有差异",
+          "verdict_quote": "2026-12-23 · CRM-01 隔离功能验证通过。全仓覆盖登记仍有历史差异，正常工作区与生产均未开放本版。"
+        }
+      ],
+      "archive_status": "唯一正文"
+    },
+    {
+      "task_id": "CRM-02",
+      "category": "crm",
+      "reports": [
+        {
+          "path": "docs/acceptance/crm/CRM-02_ACCEPTANCE_REPORT.md",
+          "status": "Windows 原生隔离业务验收通过 · 真实四地使用待授权",
+          "verdict_quote": "2026-12-24（北京时间）。**Windows 原生隔离业务验收通过。** 四个采集地区均已实际操作合成客户建档，正常工作区未切换版本、未扩权、未写入测试客户。全仓历史覆盖差异单列。"
+        }
+      ],
+      "archive_status": "唯一正文"
     }
   ],
   "document_relocation": "docs/acceptance/platform/evidence/doc_archive_01/relocation-ledger.json",
@@ -4308,6 +4332,12 @@
       "category": "d-series",
       "type": "Medium native build recovery plan; no build acceptance",
       "path": "docs/acceptance/d-series/D22_MEDIUM_BUILD_RECOVERY_PLAN.md"
+    },
+    {
+      "task_id": "CRM-00",
+      "category": "crm",
+      "type": "客户管理核查、规划与已确认首版范围",
+      "path": "docs/acceptance/crm/plans/CRM-00.md"
     }
   ],
   "retained_non_report_documents": [

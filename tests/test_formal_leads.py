@@ -107,6 +107,7 @@ def test_formal_conversion_and_restart_have_one_enterprise_and_one_customer(work
     assert reopened_crm.operation(employee,transfer)['result']==link
     assert reopened_crm.customers(employee,country_code='SG')['total']==1
     assert reopened_crm.get_customer(employee,customer)['value']['provenance']['enterprise_id']==entity
+    assert reopened_crm.links(employee,customer_id=customer)['items'][0]['value']['directory_visible'] is False
     with formal.management.connect() as con:
         data=con.execute("SELECT value FROM objects WHERE kind='formal_lead_admission'").fetchone()[0]
     assert 'Fixture Concrete' not in data and '202600001A' not in data
@@ -121,8 +122,11 @@ def test_revocation_expiry_and_material_change_remove_destination_access(workflo
     customer=link['value']['customer_id']
     observations['name']='Fixture New Name Pte Ltd'
     observations['source_revision']='fixture-2'
-    with pytest.raises(ValueError,match='source_fields_denied'):
-        crm.get_customer(employee,customer)
+    with crm.repository.connect() as db, pytest.raises(ValueError,match='source_fields_denied'):
+        crm._get(db,employee,customer,'customer')
+    masked = crm.get_customer(employee,customer)
+    assert masked['value']['source_status'] == 'restricted'
+    assert 'Fixture Concrete' not in str(masked) and 'Fixture New Name' not in str(masked)
     assert formal.get(employee,lead)['name']=='Fixture New Name Pte Ltd'
     now[0]=review.expires_at
     assert formal.get(employee,lead)['state']=='needs_recheck'
@@ -133,7 +137,9 @@ def test_revocation_expiry_and_material_change_remove_destination_access(workflo
     formal.review_destination(employee,key(),renewed)
     formal.review_destination(employee,key(),renewed,revoke=True)
     assert formal.projection(lead,employee)['prefills']=={}
-    assert crm.customers(employee,country_code='SG')['total']==0
+    directory = crm.customers(employee,country_code='SG')
+    assert directory['total']==1 and directory['items'][0]['id']==customer
+    assert 'Fixture Concrete' not in str(directory) and observations['uen'] not in str(directory)
 
 
 def test_crm_omits_optional_uen_when_one_current_destination_review_is_name_only(workflow):
@@ -248,6 +254,7 @@ def test_new_singapore_admission_requires_four_current_approved_fields(workflow)
     linked = crm.link(employee,key(),LeadLinkWrite(lead_id=lead,confirmed=True,reason='Isolated profile conversion'))
     customer = crm.get_customer(employee,linked['value']['customer_id'])['value']
     assert customer['address'] == address['fact']['value'] and customer['contacts'] == [] and customer['industry'] == ''
+    assert crm.links(employee,customer_id=linked['value']['customer_id'])['items'][0]['value']['directory_visible'] is True
 
     company_type['fact']['value'] = 'Different company type'
     assert formal.preview(employee, entity)['missing_required_fields'] == ['company_type']
@@ -614,3 +621,75 @@ def test_formal_http_route_uses_etag_owner_and_exact_write_envelope(workflow,all
         assert latest['next_offset']==1 and latest['items'][0]['stage']=='new'
         assert previous['next_offset'] is None and previous['items'][0]['next_followup_on']=='2026-12-02'
         assert previous['items'][0]['priority']=='high' and previous['items'][0]['outcome']=='internal_review'
+
+
+def test_crm01_expired_source_preserves_business_history_without_disclosing_fields(workflow, tmp_path):
+    from verdantrock_crm.models import FollowupWrite, OpportunityWrite, ExportWrite
+    actor, entity, now, obs, formal, review, crm, _, reopen = workflow
+    review = review.model_copy(update={'crm_fields': ['name', 'registration_id']})
+    formal.review_destination(actor, key(), review)
+    lead = admit(formal, actor, entity)['id']
+    link_key = key()
+    link = crm.link(actor, link_key, LeadLinkWrite(lead_id=lead, confirmed=True, reason='isolated'))
+    ident = link['value']['customer_id']
+    manual = crm.write_customer(actor, key(), CustomerWrite(
+        name='Independent fixture', country_code='SG', owner_id=actor.employee_id))
+    follow_key = key()
+    follow = crm.write_followup(actor, follow_key, FollowupWrite(
+        customer_id=ident, content='Independent meeting', due_at=now[0]))
+    opp = crm.write_opportunity(actor, key(), OpportunityWrite(
+        customer_id=ident, title='Independent quotation', amount='21.30'))
+    now[0] = review.expires_at
+    crm = reopen(formal, CrmRepository(crm.repository.path, isolated_root=tmp_path))
+    visible = crm.get_customer(actor, ident)
+    assert visible['value']['source_status'] == 'restricted'
+    assert obs['name'] not in str(visible) and obs['uen'] not in str(visible)
+    assert 'evidence' not in visible['value']['provenance']
+    assert crm.customers(actor, country_code='SG', text=obs['name'])['total'] == 0
+    assert crm.customers(actor, country_code='SG', text=obs['uen'])['total'] == 0
+    assert crm.customers(actor, country_code='SG')['total'] == 2
+    assert crm.get_customer(actor, manual['id'])['value']['name'] == 'Independent fixture'
+    assert crm.history(actor, ident)['total'] == 1
+    assert crm.followups(actor, country_code='SG')['items'][0]['value'] == follow['value']
+    assert crm.operation(actor, follow_key)['result'] == follow
+    assert crm.opportunities(actor, country_code='SG')['items'][0]['id'] == opp['id']
+    assert crm.get_opportunity(actor, opp['id'])['value'] == opp['value']
+    assert crm.stats(actor, 'SG')['amounts_by_currency'] == {'SGD':'21.30'}
+    assert crm.stats(actor, 'SG')['customers'] == 2
+    assert crm.active_lead_customer(actor, lead) == ident
+    assert not crm.links(actor, customer_id=ident)['items'][0]['value']['current_eligible']
+    with pytest.raises(ValueError, match='source_ineligible'):
+        crm.operation(actor, link_key)
+    with pytest.raises(ValueError, match='source_ineligible'):
+        crm.create_export(actor, key(), ExportWrite(kind='followups', country_code='SG'))
+    crm.unlink(actor, key(), link['id'], link['revision'], UnlinkWrite(reason='isolated'))
+    assert obs['name'] not in str(crm.get_customer(actor, ident))
+    assert crm.active_lead_customer(actor, lead) is None
+    formal.review_destination(actor, key(), review.model_copy(update={'expires_at':now[0]+timedelta(days=1)}))
+    assert crm.get_customer(actor, ident)['value']['name'] == obs['name']
+    assert crm.followups(actor, country_code='SG')['total'] == 1
+
+
+def test_crm01_projection_narrows_fields_and_preserves_active_link(workflow):
+    actor, entity, now, obs, formal, review, crm, *_ = workflow
+    formal.review_destination(actor, key(), review.model_copy(update={'crm_fields':['name','registration_id']}))
+    lead = admit(formal, actor, entity)['id']
+    preview = crm.preview_link(actor, LeadLinkPreview(lead_id=lead))
+    assert preview['country_code'] == 'SG'
+    assert 'country_code' not in preview['permitted_prefills']
+    link = crm.link(actor, key(), LeadLinkWrite(lead_id=lead, confirmed=True, reason='isolated'))
+    ident = link['value']['customer_id']
+    formal.review_destination(actor, key(), review.model_copy(update={'crm_fields':['name']}))
+    value = crm.get_customer(actor, ident)['value']
+    assert value['name'] == obs['name'] and value['registration_id'] == ''
+    assert value['source_status'] == 'restricted'
+    assert obs['uen'] not in str(crm.customers(actor, country_code='SG'))
+    assert formal.get(actor, lead)['customer_id'] == ident
+    with pytest.raises(ValueError, match='lead_already_linked'):
+        crm.link(actor, key(), LeadLinkWrite(lead_id=lead, confirmed=True, reason='duplicate'))
+    outsider = Principal(employee_id=key(), role='sales', countries=['SG'])
+    assert crm.customers(outsider, country_code='SG')['total'] == 0
+    with pytest.raises(ValueError, match='not_found'):
+        crm.get_customer(outsider, ident)
+    with pytest.raises(ValueError, match='scope_forbidden'):
+        crm.get_customer(Principal(employee_id=key(),role='admin',countries=['CN']), ident)

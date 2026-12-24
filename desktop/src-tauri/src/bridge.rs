@@ -489,7 +489,7 @@ impl Bridge {
             | "/v1/worker/plans" | "/v1/experience/summary" | "/v1/experience/collection-records" | "/v1/lead-fusion" | "/v1/formal-leads"
             | "/v1/enterprise-map" | "/v1/enterprise-map/layer" | "/v1/enterprise-map/navigation"
             | "/v1/enterprise-map/navigation/review" | "/v1/enterprise-map/route" | "/v1/enterprise-map/places"
-            | "/v1/crm/stats" | "/v1/crm/customers" | "/v1/crm/lead-links" | "/v1/crm/lead-links/preview")
+            | "/v1/crm/agenda" | "/v1/crm/stats" | "/v1/crm/customers" | "/v1/crm/lead-links" | "/v1/crm/lead-links/preview")
             || path.starts_with("/v1/worker/") || path.starts_with("/v1/experience/") || path.starts_with("/v1/acra-")
             || path.starts_with("/v1/lead-fusion/") || path.starts_with("/v1/formal-leads/")
             || path.strip_prefix("/v1/crm/customers/").is_some_and(|id| identifier(id).is_ok()) {

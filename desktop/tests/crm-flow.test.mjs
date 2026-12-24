@@ -14,3 +14,24 @@ test('storage failure blocks before sending write',async()=>{let writes=0;const 
 test('native save uncertainty queries original status without downloading again',async()=>{let saves=0;const flow=new CrmFlow({execute:async r=>{if(r.operation==='save_status')return envelope({operation_id,state:'saved',id:'export'});saves++;throw {status:0,code:'local_save_unconfirmed'};}},storage());await flow.submit({operation:'save_export',id:'export',operation_id});assert.equal(saves,1);assert.equal(flow.state.pending,null);assert.equal(flow.state.receipt.state,'saved');});
 test('unconfirmed save state remains locked',async()=>{const flow=new CrmFlow({execute:async r=>r.operation==='save_status'?envelope({operation_id,state:'unknown'}):Promise.reject({status:0,code:'api_timeout'})},storage());await flow.submit({operation:'save_export',id:'export',operation_id});assert.ok(flow.state.pending);assert.equal(flow.state.receipt,null);});
 test('actor transition prevents old operation lookup using new identity',async()=>{const data=new Map();globalThis.sessionStorage={getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)};globalThis.localStorage=globalThis.sessionStorage;globalThis.sessionStorage={getItem:()=>null,setItem:()=>{},removeItem:()=>{}};let rejectWrite;let reads=0;const actorA=crmFlow('actor-a',{execute:async r=>{if(r.operation==='receipt'){reads++;return envelope(null);}return new Promise((_,reject)=>{rejectWrite=reject;});}});const pending=actorA.submit(request);crmFlow('actor-b',{execute:async()=>envelope(null)});rejectWrite({status:0,code:'api_timeout'});await pending;assert.equal(reads,0);assert.ok(actorA.state.pending);assert.ok(data.has('d2:crm:pending:actor-a'));});
+
+
+test('CRM-02 recovers superseding follow-up from its original key without accepting a different plan',async()=>{
+  const expected={operation:'change_followup',operation_id,id:'plan',expected_revision:'revision',body:{action:'cancel'}};
+  const saved=storage();
+  let writes=0;
+  let parent='other';
+  const client={execute:async r=>{
+    if(r.operation!=='receipt'){writes++;throw {status:0,code:'api_timeout'}}
+    return envelope({operation_id,status:'committed',result:{...row,kind:'followup',id:'next',value:{supersedes:parent}}})
+  }};
+  const flow=new CrmFlow(client,saved);
+  await flow.submit(expected);
+  assert.ok(flow.state.pending);
+  const afterRestart=new CrmFlow(client,saved);
+  parent='plan';
+  await afterRestart.reconcile();
+  assert.equal(writes,1);
+  assert.equal(afterRestart.state.receipt?.id,'next');
+  assert.equal(saved.read(),null);
+});
