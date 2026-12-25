@@ -1,0 +1,301 @@
+{
+  "task": "CRM-03",
+  "checked_on": "2026-12-25",
+  "base": "501e54a",
+  "native": {
+    "synthetic": true,
+    "provider_usage": 0,
+    "sha256": "b9f237d4be826ac5b1b54169893aaa5f524cdecab46decdd89dfe29ef880b77b",
+    "phases": {
+      "create": {
+        "customers": {
+          "CN": 3,
+          "SG": 1,
+          "MY": 1,
+          "VN": 1
+        },
+        "active": 5,
+        "receipts": 9,
+        "api_requests": {
+          "('GET', 200)": 80,
+          "('POST', 200)": 9,
+          "('POST', 201)": 6,
+          "('POST', 503)": 1
+        }
+      },
+      "reopen": {
+        "customers": {
+          "CN": 3,
+          "SG": 1,
+          "MY": 1,
+          "VN": 1
+        },
+        "active": 5,
+        "receipts": 9,
+        "api_requests": {
+          "('GET', 200)": 48
+        }
+      },
+      "revoked": {
+        "customers": {
+          "CN": 3,
+          "SG": 1,
+          "MY": 1,
+          "VN": 1
+        },
+        "active": 5,
+        "receipts": 9,
+        "api_requests": {
+          "('GET', 200)": 27
+        }
+      }
+    },
+    "delivery": {
+      "concurrent_same_key": 1,
+      "committed": 6,
+      "reconciled": 1
+    }
+  },
+  "crm02_regression": {
+    "synthetic": true,
+    "exe_sha256": "b9f237d4be826ac5b1b54169893aaa5f524cdecab46decdd89dfe29ef880b77b",
+    "checks": {
+      "create": {
+        "markets": {
+          "CN": 1,
+          "SG": 1,
+          "MY": 1,
+          "VN": 1
+        },
+        "cn_customers": 1,
+        "sites": 2,
+        "contacts": 2,
+        "demands": 2,
+        "cn_history": 4,
+        "visits_completed": 1,
+        "pending": 1,
+        "due": 0,
+        "other_site_activity": 0,
+        "sg_cancelled": 1,
+        "my_company_demand": true
+      },
+      "reopen": {
+        "markets": {
+          "CN": 1,
+          "SG": 1,
+          "MY": 1,
+          "VN": 1
+        },
+        "cn_customers": 1,
+        "sites": 2,
+        "contacts": 2,
+        "demands": 2,
+        "cn_history": 4,
+        "visits_completed": 1,
+        "pending": 1,
+        "due": 0,
+        "other_site_activity": 0,
+        "sg_cancelled": 1,
+        "my_company_demand": true
+      }
+    },
+    "provider_usage": 0,
+    "process_restarts": 1,
+    "api_restarts": 1,
+    "integrity": "ok",
+    "receipts": 10,
+    "separate_pagination": {
+      "seed_via_service": 36,
+      "windows_ui_writes": 0,
+      "pages": [
+        30,
+        7
+      ],
+      "counts": {
+        "pending": 37,
+        "today": 1,
+        "upcoming": 36,
+        "overdue": 1,
+        "due": 1
+      }
+    }
+  },
+  "normal": {
+    "workspace": "DEV_LOCAL_NORMAL",
+    "version": "oss-01.5.6-live-r76",
+    "sha256": "aa72f9c03c9c0d564766a122a52077b9dd0729949c2d3797b0081906446b554e",
+    "session": [
+      "SG"
+    ],
+    "crm": [
+      "CN",
+      "SG",
+      "MY",
+      "VN"
+    ],
+    "total": 955,
+    "countries": {
+      "sg": 70,
+      "my": 352,
+      "vn": 138,
+      "cn": 395
+    },
+    "existing_sg": 1,
+    "sg_history": 1,
+    "existing_active": 1,
+    "in_directory": false,
+    "hash_equal": {
+      "crm.sqlite3": true,
+      "management.sqlite3": true,
+      "leads.sqlite3": true,
+      "worker.sqlite3": true,
+      "osm_leads.sqlite3": true,
+      "material.sqlite3": true,
+      "desktop-connection.json": true
+    }
+  },
+  "directory": {
+    "cn": {
+      "total": 395,
+      "linked": 0,
+      "primary": {
+        "hunningtu.com": 304,
+        "other": 13,
+        "zhanjiang.gov.cn": 78
+      },
+      "identifiers": 71,
+      "matched_refs": 395,
+      "providers": {
+        "cn_gd_readymix": 78,
+        "cn_gd_six": 317
+      },
+      "internally_excluded": 395,
+      "dates": {
+        "2027-01-19": 78,
+        "2027-01-20": 267,
+        "2027-01-22": 50
+      },
+      "six_dates": {
+        "2027-01-20": 267,
+        "2027-01-22": 50
+      },
+      "six_city_with_hnt": 306
+    },
+    "my": {
+      "total": 352,
+      "linked": 0,
+      "primary": {
+        "cidb.gov.my": 312,
+        "myhijau.my": 31,
+        "other": 9
+      },
+      "identifiers": 0,
+      "matched_refs": 352,
+      "providers": {
+        "cidb": 312,
+        "cream": 9,
+        "myhijau": 31
+      },
+      "internally_excluded": 352
+    },
+    "vn": {
+      "total": 138,
+      "linked": 0,
+      "primary": {
+        "asemconnectvietnam.gov.vn": 76,
+        "data.sonla.gov.vn": 29,
+        "kinhtexaydung.gov.vn": 22,
+        "trangvangvietnam.com": 11
+      },
+      "identifiers": 41,
+      "matched_refs": 138,
+      "providers": {
+        "vn_materials": 98,
+        "provincial_ref": 29,
+        "yellow_ref": 11
+      },
+      "internally_excluded": 138
+    },
+    "sg": {
+      "total": 70,
+      "linked": 0,
+      "eligible": 0,
+      "partial": false,
+      "converted": 0,
+      "provider_combinations": {
+        "sg_bca": 70
+      },
+      "named_only": 0,
+      "profile_reviews": 213,
+      "profile_allowed": 0,
+      "bca_crm_fields": [],
+      "other_providers": 0,
+      "bca_profile_expiry": {
+        "2027-01-12": 213
+      }
+    }
+  },
+  "sg_evidence": {
+    "bca_only": 70,
+    "confirmed": 70,
+    "conflict": 0,
+    "qualified_conflict": 0,
+    "uen": 70,
+    "commercial_relevance": 70,
+    "crm_destination_rights_required": 70
+  },
+  "regional_evidence": {
+    "cn": {
+      "total": 395,
+      "usable_format": 71,
+      "invalid_format": 0,
+      "repeated_identifier_rows": 0,
+      "projected_reasons": {
+        "crm_destination_rights_required": 395
+      }
+    },
+    "my": {
+      "total": 352,
+      "no_registration_field": 352,
+      "projected_reasons": {
+        "crm_destination_rights_required": 352
+      }
+    },
+    "vn": {
+      "total": 138,
+      "usable_format": 41,
+      "invalid_format": 0,
+      "repeated_identifier_rows": 0,
+      "projected_reasons": {
+        "crm_destination_rights_required": 138
+      }
+    }
+  },
+  "owner_review": {
+    "proposal": "proposal_accepted_not_granted",
+    "granted": false,
+    "at": "2026-12-25T04:47:49.227306+00:00"
+  },
+  "normal_customer_writes": 0,
+  "normal_conversions": 0,
+  "normal_new_grants": 0,
+  "verification": {
+    "pytest": 114,
+    "desktop": 181,
+    "rust": 78
+  },
+  "conditions": {
+    "external_rights_unresolved": [
+      "cn_gd_six",
+      "my",
+      "vn"
+    ],
+    "external_default_restriction": {
+      "zhanjiang": 78
+    },
+    "internal_revision_candidates": {
+      "sg_bca": 70
+    },
+    "crm03_activated": false
+  }
+}

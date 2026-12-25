@@ -95,11 +95,27 @@ class ExportWrite(Dto):
     limit: int = Field(default=500,ge=1,le=1000)
     customer_id: UUID | None = None
 
+# Existing SG formal lead IDs and country-qualified directory IDs are different namespaces.
+LeadKey = UUID | Annotated[str, Field(pattern=r'^(cn|my|vn):[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$')]
+
+
 class LeadLinkPreview(Dto):
-    lead_id: UUID
+    lead_id: LeadKey
+
+
+class IndependentSupplement(Dto):
+    independent_basis: Text
+    address: str = Field(default='',max_length=1000)
+    industry: str = Field(default='',max_length=150)
+    website: str = Field(default='',max_length=500)
+    notes: str = Field(default='',max_length=5000)
+
 
 class LeadLinkWrite(Dto):
-    lead_id: UUID
+    lead_id: LeadKey
+    preview_revision: str | None = Field(default=None,pattern='^[a-f0-9]{64}$')
+    supplement: IndependentSupplement | None = None
+    different_entity_confirmed: bool = False
     customer_id: UUID | None = None
     owner_id: UUID | None = None
     confirmed: bool

@@ -35,6 +35,7 @@ PROMPT = (
 DAILY_ROUTES = frozenset({
     'schema','employees','customers','customer_create','customer_update','customer_detail',
     'customer_history','followups','followup_create','followup_change','agenda','stats','operation',
+    'preview','link_create','links','active_links','unlink',
 })
 
 

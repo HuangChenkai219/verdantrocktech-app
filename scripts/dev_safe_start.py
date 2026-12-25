@@ -357,6 +357,7 @@ def create_safe_api(directory, connection, *, candidate_stores=None, operational
         from verdantrock_crm.service import CrmService
         from verdantrock_leads.api.crm_routes import install as install_crm
         import dev_crm_access as crm_access
+        import dev_crm_transfer as transfer
 
         def crm_employee():
             employee=owner.require_existing(connection)
@@ -376,12 +377,35 @@ def create_safe_api(directory, connection, *, candidate_stores=None, operational
             return current
 
         def lead_projection(lead_id,actor,**options):
+            if ':' in lead_id:
+                return transfer.project(lead_id,actor,regional_listings,
+                    lambda key,row:transfer.permitted(owner,owner.require_existing(connection),key,row),**options)
             if isinstance(actor,crm_access.DailyPrincipal):
                 actor=Principal(employee_id=actor.employee_id,role=actor.role,countries=actor.shared_countries)
             return formal.projection(lead_id,actor,**options)
 
+        def visible_links(actor,items):
+            # Intersect system-owned pointers with the same live, complete directory as the list.
+            visible=set()
+            sg=[key for key in items if ':' not in key]
+            for start in range(0,len(sg),100):
+                page=formal.business_page(trusted_principal,ids=sg[start:start+100],limit=100)
+                if page['partial'] or page['next_offset'] is not None:
+                    raise ValueError('directory_unavailable')
+                visible.update(row['id'] for row in page['items'])
+            from verdantrock_leads.worker.contracts import WorkerError
+            for code in ('cn','my','vn'):
+                ids={key[3:] for key in items if key.startswith(code+':')}
+                if ids and code.upper() in actor.countries:
+                    try:rows=regional_listings(code,only_ids=ids).get(code,[])
+                    except (WorkerError,OSError,sqlite3.Error,workspaces.WorkspaceError):
+                        raise ValueError('directory_unavailable') from None
+                    visible.update(code+':'+r['enterprise_id'] for r in rows if r.get('country_code')==code.upper())
+            return visible
+
         app.state.crm=CrmService(CrmRepository(directory/'crm.sqlite3',isolated_root=directory),
             employee_directory=lambda _:[crm_employee()],lead_projection=lead_projection,
+            visible_links=visible_links,check_independent=lambda key,data:transfer.check_independent(key,regional_listings,data),
             require_basis=True)
         warm_lock = threading.Lock()
 

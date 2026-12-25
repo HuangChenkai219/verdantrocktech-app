@@ -3,7 +3,7 @@ import type {HealthDto,SessionDto} from '../api/contracts';
 import type {CrmWrite} from './flow';
 
 type Action = CrmWrite['operation'] | 'lead_preview';
-export interface CrmSchema { countries:string[]; actions:Action[] }
+export interface CrmSchema { countries:string[]; actions:Action[]; regional_preview?:boolean }
 
 export function crmCountries(session:SessionDto|null){
   return session?.crm_countries??session?.countries??[];
@@ -18,7 +18,9 @@ export function allowedCrmActions(
     !['sales','admin'].includes(session.role) || !crmCountries(session).includes(country) ||
     !schema?.countries?.includes(country) || !Array.isArray(schema.actions)) return new Set();
   if(!session.countries.includes(country)){
-    return new Set(schema.actions.filter(a=>['create_customer','update_customer','create_followup','change_followup'].includes(a)));
+    const allowed=['create_customer','update_customer','create_followup','change_followup'];
+    if(schema.regional_preview&&session.role==='admin')allowed.push('lead_preview','link_lead','unlink');
+    return new Set(schema.actions.filter(a=>allowed.includes(a)));
   }
   return new Set(schema.actions);
 }
@@ -29,7 +31,10 @@ export function preferredCountry(countries:string[],requested?:string|null){
 }
 
 export function sourceLink(link:{country_code:string;lead_id:string;current_eligible?:boolean;active?:boolean;directory_visible?:boolean}){
-  if(!link.active || !link.current_eligible || !link.directory_visible || link.country_code!=='SG' ||
-    !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(link.lead_id))return null;
-  return detailLink({country:'sg',id:link.lead_id});
+  if(!link.active || !link.current_eligible || !link.directory_visible)return null;
+  const country=link.country_code.toLowerCase();
+  if(country!=='sg'&&country!=='cn'&&country!=='my'&&country!=='vn')return null;
+  const prefix=country==='sg'?'':country+':';
+  if(!link.lead_id.startsWith(prefix)||!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(link.lead_id.slice(prefix.length)))return null;
+  return detailLink({country,id:link.lead_id});
 }

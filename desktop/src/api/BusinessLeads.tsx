@@ -9,7 +9,9 @@ import {ErrorNotice,useConnection} from './connection'
 import {connectionIdentity} from '../system/client'
 import {Drawer} from '../components/ui/Drawer'
 import {FormalFollowupDetails} from './FormalLeadPanel'
-import {LeadCustomerPanel} from './LeadCustomerPanel'
+import {LeadCustomerDialog} from './LeadCustomerPanel'
+import {useLeadLinks} from '../crm/useLeadLinks'
+import {crmCountries} from '../crm/access'
 import {stages,priorities,addressNames} from './business-profile'
 import {PAGE_SIZE,useBusinessLeads} from './useBusinessLeads'
 import {useMyHijauStatus} from './MyHijau'
@@ -64,8 +66,12 @@ function BusinessTable(){
   const regionalItems=market&&province?regionalRows.filter(row=>
     provinceOf(market,row)===province&&(!city||matchesRegion(row,province,city))):regionalRows
   const needle=word.trim().toLowerCase()
-  // Regional rows have no SG follow-ups or CRM conversions. Never infer those fields.
-  const matches=stage||priority||view==='converted'?[]:regionalItems.filter(row=>
+  const links=useLeadLinks()
+  const [convert,setConvert]=useState('')
+  const scopeKey=JSON.stringify([session?.employee_id,session?.crm_countries,session?.countries,session?.role,health?.startup_profile])
+  useEffect(()=>{setConvert('')},[scopeKey])
+  const matches=stage||priority?[]:regionalItems.filter(row=>
+    (view!=='converted'||!!links.items?.[regionalRow(row).id]) &&
     (!industry||row.segments?.includes(industry)) &&
     (view!=='saved'||stars.includes(regionalRow(row).id)) &&
     matchesRegional(row,needle))
@@ -74,14 +80,15 @@ function BusinessTable(){
   const sgStars=stars.filter(id=>!id.startsWith('my:')&&!id.startsWith('vn:')&&!id.startsWith('cn:'))
   const sg=useBusinessLeads({
     text:word,stage,priority,industry:industry?'segment:'+industry:undefined,offset:Math.max(0,start-matches.length),
-    converted:view==='converted',ids:view==='saved'?sgStars:undefined,
+    converted:view==='converted'&&!canReadRegional,ids:view==='saved'?sgStars:
+      view==='converted'&&canReadRegional?Object.keys(links.items??{}).filter(key=>!key.includes(':')):undefined,
   },sgEnabled)
   const first=matches.slice(start,start+PAGE_SIZE).map(regionalRow)
   const rows=[...first,...sg.rows.slice(0,PAGE_SIZE-first.length)]
   const regionalLoading=my.loading||vn.loading||cn.loading
   const regionalError=vn.readError||my.readError||cn.readError
-  const loading=regionalLoading||sg.loading
-  const partial=sg.partial||regionalError||!!sg.error
+  const loading=regionalLoading||sg.loading||(view==='converted'&&links.loading)
+  const partial=sg.partial||regionalError||!!sg.error||(view==='converted'&&!!links.error)
   const total=loading||partial||sg.total==null?null:matches.length+sg.total
   const pageCount=total==null?null:Math.max(1,Math.ceil(total/PAGE_SIZE))
   const next=total==null?sg.next||first.length+sg.rows.length>PAGE_SIZE||start+PAGE_SIZE<matches.length:start+PAGE_SIZE<total
@@ -92,7 +99,19 @@ function BusinessTable(){
     if(!sg.loading&&sg.all!=null&&sg.converted!=null)setCounts({all:sg.all,converted:sg.converted})
   },[sg.all,sg.converted,sg.loading,sg.error,sg.partial])
   const sgAll=sgEnabled?sg.all??counts.all:0
-  const converted=sgEnabled?sg.converted??counts.converted:0
+  const converted=canReadRegional?
+    (!links.items||regionalLoading||regionalError||sg.partial||sg.error?null:
+      regionalItems.filter(r=>links.items?.[regionalRow(r).id]).length+
+      (sgEnabled?Object.keys(links.items).filter(k=>!k.includes(':')).length:0)):
+    sgEnabled?sg.converted??counts.converted:0
+  function customerAction(id:string){
+    const cc=id.includes(':')?id.slice(0,2).toUpperCase():'SG'
+    if(!canReadRegional||!links.items||!crmCountries(session).includes(cc))return null
+    const customer=links.items[id]
+    return customer?<Link className="lead-convert-action" to={'/customers/database?country='+cc+'&customer='+customer}
+      onClick={e=>e.stopPropagation()}>已转客户 · 查看档案</Link>:
+      <button className="lead-convert-action btn btn--text" onClick={e=>{e.stopPropagation();setConvert(id)}}>添加为客户</button>
+  }
   const all=sgAll==null||regionalLoading||regionalError?undefined:sgAll+regionalItems.length
   const saved=(sgEnabled?sgStars.length:0)+regionalItems.filter(r=>stars.includes(regionalRow(r).id)).length
   useEffect(()=>{
@@ -163,6 +182,7 @@ function BusinessTable(){
         {(word||stage||industry||priority||province||selection.length>0)&&<button className="btn" onClick={reset}>重置</button>}
       </div>
       <ErrorNotice error={sg.error||focusSG.error||null}/>
+      {links.error&&<p role="alert">客户关联暂时无法核对。<button className="btn btn--text" onClick={links.refresh}>重新核对</button></p>}
       {focus&&!target&&!loading&&!focusSG.loading&&!regionalError&&<p role="status">当前无法查看这家企业。<button className="btn btn--text" onClick={closeDetail}>返回列表</button></p>}
       {my.readError&&<div role="alert" className="notice notice--warning">马来西亚资料暂时无法读取。<button className="btn" onClick={my.refresh}>重试</button></div>}
       {vn.readError&&<div role="alert" className="notice notice--warning">越南资料暂时无法读取。<button className="btn" onClick={vn.refresh}>重试</button></div>}
@@ -173,7 +193,7 @@ function BusinessTable(){
         <tbody>{rows.map(r=>{
           const isRegional='regional' in r
           return <tr key={r.id} onClick={()=>select(r.id)}>
-            <td><button className="biz-name" onClick={()=>select(r.id)}>{r.name}</button>{!isRegional&&r.state==='converted'&&<small>已转客户</small>}</td>
+            <td><button className="biz-name" onClick={()=>select(r.id)}>{r.name}</button>{customerAction(r.id)}{!canReadRegional&&!isRegional&&r.state==='converted'&&<small>已转客户</small>}</td>
             <td><small>{countryLabels[isRegional?r.country:'sg']} · {r.addressLabel}
               {canReadRegional&&<Link className="lead-map-link" aria-label={'在地图查看'+r.name} title="在地图查看" to={mapLink(r.id)} onClick={e=>e.stopPropagation()}><MapPin size={14}/>地图</Link>}</small>{r.address}</td>
             <td>{r.industry}</td><td>{r.contact}</td>
@@ -194,6 +214,7 @@ function BusinessTable(){
     </section>
     {current&&<Drawer open title="企业详情" width={538} onClose={closeDetail}><div className="biz-detail">
       <h2>{current.name}</h2>
+      {customerAction(current.id)}
       {canReadRegional&&<div className="toolbar"><Link className="btn btn--text" to={mapLink(current.id)}><MapPin size={16}/>查看地图位置</Link>
         <Link className="btn btn--text" to={mapLink(current.id)+'&visit=1'}>去这里</Link>
         <MapNavigation id={current.id}/></div>}
@@ -225,9 +246,9 @@ function BusinessTable(){
         </details></>:<>
         <dl>{[['地址',current.address],['业务类型',current.industry],['联系方式',current.contact],['跟进状态',stages[current.follow_up_stage||'new']],['优先级',priorities[current.follow_up_priority||'normal']]].map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
         {admin&&<FormalFollowupDetails leadId={current.id} onChanged={sg.refresh}/>}
-        {admin&&current.crm_eligible&&<LeadCustomerPanel leadId={current.id} compact/>}
         <details><summary>资料来源</summary>{current.profile_fields?.map(f=><p key={f.destination_review_id}>{f.address_type?addressNames[f.address_type]:f.field==='business_contact'?'联系方式':'业务类型'} · {f.source_provider} · {new Date(f.observed_at).toLocaleDateString()}</p>)}</details>
       </>}
     </div></Drawer>}
+    {convert&&canReadRegional&&<LeadCustomerDialog key={convert+scopeKey} leadId={convert} close={()=>setConvert('')}/>}
   </div>
 }

@@ -3,7 +3,7 @@ import json
 from uuid import UUID
 from typing import Literal
 from fastapi import Depends, Query, Request, Response
-from verdantrock_crm.models import CustomerWrite, FollowupWrite, FollowupChange, OpportunityWrite, ExportWrite, LeadLinkPreview, LeadLinkWrite, UnlinkWrite
+from verdantrock_crm.models import CustomerWrite, FollowupWrite, FollowupChange, OpportunityWrite, ExportWrite, LeadKey, LeadLinkPreview, LeadLinkWrite, UnlinkWrite
 from .auth import ApiError
 from .contracts import Envelope
 
@@ -54,6 +54,7 @@ def install(app, *, require, ok, key_revision, write_actions=CRM_ACTIONS):
             models={model.__name__:model.model_json_schema() for model in
                     [CustomerWrite,FollowupWrite,FollowupChange,OpportunityWrite,ExportWrite,LeadLinkPreview,LeadLinkWrite,UnlinkWrite]},
             countries=principal.countries,actions=sorted(actions),
+            regional_preview=getattr(app.state.crm,'regional_preview',False),
             stages=['prospecting','qualified','proposal','negotiation','won','lost'],disabled=['attachments','sync']))
 
     @app.get('/v1/crm/employees',response_model=Envelope[dict])
@@ -165,19 +166,27 @@ def install(app, *, require, ok, key_revision, write_actions=CRM_ACTIONS):
         return ok(request,row)
 
     @app.post('/v1/crm/lead-links/preview',response_model=Envelope[dict])
-    def preview(body:LeadLinkPreview,request:Request,principal=current):return ok(request,invoke('preview_link',principal,body))
+    def preview(body:LeadLinkPreview,request:Request,principal=current):
+        action('lead_preview')
+        return ok(request,invoke('preview_link',principal,body))
 
     @app.post('/v1/crm/lead-links',response_model=Envelope[dict],status_code=201)
     def link_create(body:LeadLinkWrite,request:Request,response:Response,principal=current):
+        action('link_lead')
         if request.headers.get('if-match','').strip('\"')!='0':raise ApiError('initial_revision_required',428)
         key,_=key_revision(request,needs_revision=False)
         return result(request,response,invoke('link',principal,key,body))
 
+    @app.get('/v1/crm/lead-links/status',response_model=Envelope[dict])
+    def active_links(request:Request,principal=current):
+        return ok(request,invoke('active_links',principal))
+
     @app.get('/v1/crm/lead-links',response_model=Envelope[dict])
-    def links(request:Request,lead_id:UUID|None=None,customer_id:UUID|None=None,offset:int=Query(default=0,ge=0,le=10000),limit:int=Query(default=50,ge=1,le=100),principal=current):
+    def links(request:Request,lead_id:LeadKey|None=None,customer_id:UUID|None=None,offset:int=Query(default=0,ge=0,le=10000),limit:int=Query(default=50,ge=1,le=100),principal=current):
         return ok(request,invoke('links',principal,lead_id=lead_id,customer_id=customer_id,offset=offset,limit=limit))
 
     @app.post('/v1/crm/lead-links/{id}/unlink',response_model=Envelope[dict])
     def unlink(id:UUID,body:UnlinkWrite,request:Request,response:Response,principal=current):
         key,revision=key_revision(request)
+        action('unlink')
         return result(request,response,invoke('unlink',principal,key,str(id),revision,body))

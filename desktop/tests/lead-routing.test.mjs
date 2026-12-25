@@ -43,6 +43,10 @@ test('active sidebar and MyHIJAU result resolve to the same business database',a
    assert.match(startup,/正式线索.*统计中/);
    assert.match(startup,/已转客户.*>3<\/div>/);
    assert.match(startup,/class="wb-stats metric-strip"/);
+   session.crm_countries=['CN','SG','MY','VN'];
+   const fourRegions=render('/workbench','DEV_LOCAL_NORMAL',h(workbench.page));
+   assert.doesNotMatch(fourRegions,/已转客户.*>3<\/div>/,'SG startup is not a four-market count');
+   delete session.crm_countries;
    const {MetricStrip}=await vite.ssrLoadModule('/src/components/ui/MetricStrip.tsx');
    for(const size of [3,4,5]){
      const strip=renderToStaticMarkup(h(MetricStrip,{label:'总览',items:Array.from({length:size},(_,i)=>({name:String(i),value:i===1?null:i}))}));

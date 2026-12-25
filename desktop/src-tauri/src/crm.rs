@@ -6,7 +6,7 @@ use crate::bridge::{Bridge,Fault,fault,identifier};
 #[derive(Debug,Deserialize)]
 #[serde(tag="operation",rename_all="snake_case",deny_unknown_fields)]
 pub enum CrmRequest {
- Schema{},Employees{},
+ Schema{},Employees{},ActiveLinks{},
  Customers{country_code:String,text:Option<String>,offset:Option<u32>,industry:Option<String>,status:Option<String>,owner_id:Option<String>},Customer{id:String},CustomerHistory{id:String},
  Followups{country_code:String,customer_id:Option<String>,offset:Option<u32>},
  Agenda{country_code:Option<String>,customer_id:Option<String>,site_id:Option<String>,bucket:String,offset:Option<u32>,limit:Option<u8>},
@@ -23,6 +23,14 @@ pub enum CrmRequest {
  SaveExport{operation_id:String,id:String},SaveStatus{operation_id:String},
 }
 type Delivery=Option<(String,String,Value)>;
+fn lead_key(value:&str)->Result<&str,Fault>{
+ match value.split_once(':'){
+  Some(("cn"|"my"|"vn",id))=>{identifier(id)?;Ok(value)},
+  Some(_)=>Err(fault("invalid_identifier",422)),
+  None=>identifier(value),
+ }
+}
+
 pub(crate) fn route(r:&CrmRequest)->Result<(String,Vec<(String,String)>,Delivery),Fault>{
  let mut query=vec![];let mut delivery=None;
  let mut command=|key:&String,revision:&str,body:&Map<String,Value>|->Result<(),Fault>{
@@ -68,15 +76,16 @@ pub(crate) fn route(r:&CrmRequest)->Result<(String,Vec<(String,String)>,Delivery
   CrmRequest::Export{id}=>format!("/v1/crm/exports/{}",identifier(id)?),
   CrmRequest::ExportHistory{id}=>format!("/v1/crm/exports/{}/history",identifier(id)?),
   CrmRequest::Receipt{operation_id}=>format!("/v1/crm/operations/{}",identifier(operation_id)?),
-  CrmRequest::Links{lead_id,customer_id}=>{if let Some(id)=lead_id{query.push(("lead_id".into(),identifier(id)?.into()));}if let Some(id)=customer_id{query.push(("customer_id".into(),identifier(id)?.into()));}if query.is_empty(){return Err(fault("link_scope_required",422));}"/v1/crm/lead-links".into()},
-  CrmRequest::LeadPreview{body}=>{if body.keys().any(|k|k!="lead_id"){return Err(fault("invalid_input",422));}identifier(body.get("lead_id").and_then(|v|v.as_str()).unwrap_or(""))?;delivery=Some(("preview-read-only".into(),String::new(),json!(body)));"/v1/crm/lead-links/preview".into()},
+  CrmRequest::ActiveLinks{}=>"/v1/crm/lead-links/status".into(),
+  CrmRequest::Links{lead_id,customer_id}=>{if let Some(id)=lead_id{query.push(("lead_id".into(),lead_key(id)?.into()));}if let Some(id)=customer_id{query.push(("customer_id".into(),identifier(id)?.into()));}if query.is_empty(){return Err(fault("link_scope_required",422));}"/v1/crm/lead-links".into()},
+  CrmRequest::LeadPreview{body}=>{if body.keys().any(|k|k!="lead_id"){return Err(fault("invalid_input",422));}lead_key(body.get("lead_id").and_then(|v|v.as_str()).unwrap_or(""))?;delivery=Some(("preview-read-only".into(),String::new(),json!(body)));"/v1/crm/lead-links/preview".into()},
   CrmRequest::CreateCustomer{operation_id,body}=>{command(operation_id,"",body)?;"/v1/crm/customers".into()},
   CrmRequest::UpdateCustomer{operation_id,id,expected_revision,body}=>{identifier(id)?;command(operation_id,expected_revision,body)?;format!("/v1/crm/customers/{id}")},
   CrmRequest::CreateFollowup{operation_id,body}=>{command(operation_id,"",body)?;"/v1/crm/followups".into()},
   CrmRequest::CreateOpportunity{operation_id,body}=>{command(operation_id,"",body)?;"/v1/crm/opportunities".into()},
   CrmRequest::UpdateOpportunity{operation_id,id,expected_revision,body}=>{identifier(id)?;command(operation_id,expected_revision,body)?;format!("/v1/crm/opportunities/{id}")},
   CrmRequest::CreateExport{operation_id,body}=>{command(operation_id,"",body)?;"/v1/crm/exports".into()},
-  CrmRequest::LinkLead{operation_id,expected_revision,body}=>{command(operation_id,expected_revision,body)?;"/v1/crm/lead-links".into()},
+  CrmRequest::LinkLead{operation_id,expected_revision,body}=>{lead_key(body.get("lead_id").and_then(|v|v.as_str()).unwrap_or(""))?;command(operation_id,expected_revision,body)?;"/v1/crm/lead-links".into()},
   CrmRequest::Unlink{operation_id,id,expected_revision,body}=>{identifier(id)?;command(operation_id,expected_revision,body)?;format!("/v1/crm/lead-links/{id}/unlink")},
   _=>return Err(fault("invalid_operation",422)),
  };Ok((path,query,delivery))
@@ -104,6 +113,16 @@ pub async fn api_crm(request:CrmRequest,window:tauri::WebviewWindow,state:tauri:
 }
 #[cfg(test)] mod tests {
  use super::*;
+ #[test] fn preserve_scoped_lead_keys(){
+  let id="00000000-0000-4000-8000-000000000001";
+  for cc in ["cn","my","vn"]{
+   let key=format!("{cc}:{id}");
+   let (_,params,_)=route(&CrmRequest::Links{lead_id:Some(key.clone()),customer_id:None}).unwrap();
+   assert_eq!(params[0].1,key);
+   assert!(identifier(&key).is_err());
+  }
+  for bad in ["sg:","zz:","cn:../","vn:cn:"]{assert!(lead_key(&format!("{bad}{id}")).is_err());}
+ }
  #[test] fn crm_is_closed_and_bounded(){
   for v in [json!({"operation":"fetch","url":"http://evil"}),json!({"operation":"save_export","operation_id":"x","id":"y","path":"C:/x"}),json!({"operation":"customer","id":"x","role":"admin"})]{assert!(serde_json::from_value::<CrmRequest>(v).is_err());}
   assert!(route(&CrmRequest::Stats{country_code:"SG&evil=1".into()}).is_err());assert!(route(&CrmRequest::Customer{id:"../x".into()}).is_err());

@@ -25,7 +25,7 @@ export function useCrmRead<T>(request:CrmRead|null){
        if(!cancelled)setState({scope,data:null,error:normalizeFault(e)});
      }
      // A long-open drawer must recheck rights, including after a failed read.
-     if(!cancelled&&['agenda','customer','customers','links','schema','stats'].includes(current.operation)){
+     if(!cancelled&&['agenda','customer','customers','links','schema','stats','lead_preview'].includes(current.operation)){
        timer=setTimeout(()=>void read(current),current.operation==='agenda'?15000:30000);
      }
    }

@@ -2841,6 +2841,18 @@
         }
       ],
       "archive_status": "唯一正文"
+    },
+    {
+      "task_id": "CRM-03",
+      "category": "crm",
+      "reports": [
+        {
+          "path": "docs/acceptance/crm/CRM-03_ACCEPTANCE_REPORT.md",
+          "status": "Windows 原生隔离通过 · 正常 r76 只读 · 未真实转客",
+          "verdict_quote": "2026-12-25（北京时间）。**四地转客开发和 Windows 原生隔离验收通过。正常工作区保持 r76，955 家当前均未获来源转客用途授权，本轮真实转客 0 家。**"
+        }
+      ],
+      "archive_status": "唯一正文"
     }
   ],
   "document_relocation": "docs/acceptance/platform/evidence/doc_archive_01/relocation-ledger.json",

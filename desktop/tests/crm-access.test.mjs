@@ -57,6 +57,14 @@ test('CRM-01: route and authority use the current session and host',async()=>{
    assert.equal(sourceLink({...record,current_eligible:false}),null);
    assert.equal(sourceLink({...record,active:false}),null);
    assert.equal(sourceLink({...record,country_code:'CN'}),null);
+   for(const cc of ['CN','MY','VN']){
+     const lead_id=cc.toLowerCase()+':'+record.lead_id;
+     assert.equal(sourceLink({...record,country_code:cc,lead_id}),
+       '/leads/database?scope='+cc.toLowerCase()+'&focus='+encodeURIComponent(lead_id));
+     assert.equal(sourceLink({...record,lead_id}),null);
+   }
+   const transfer=allowedCrmActions({...context,session:crmSession},'CN',{...grants,regional_preview:true});
+   assert(transfer.has('lead_preview')&&transfer.has('link_lead')&&transfer.has('unlink'));
    for(const [file,expected] of [
      ['CustOverviewPage','客户新增趋势'],['CustDatabasePage','搜索客户'],
      ['CustFollowPage','跟进视图'],['CustOppsPage','商机视图'],['CustAnalysisPage','客户行业分布']

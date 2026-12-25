@@ -140,7 +140,8 @@
     "user:CN-LEAD-03": "广东六城复用待核、住建与公开行业材料，按企业身份和四字段补全、去重入库及地图联动。区分取得方式、增量及限制，复跑幂等后判断日常维护与后续客户管理条件。",
     "user:CRM-01": "已批准 CRM-01 开发和隔离验收。先处理来源期限、客户业务记录、权限与双向回跳。五页沿用采集模块风格，全软件后续统一遵循。未批准扩权、真实写入或下一阶段。",
     "user:CRM-02": "CRM-02 负责人批准开发与隔离验收。采集模块四地均支持独立建档，按法人主档、基地、联系人、需求、沟通、拜访和全量提醒管理。沿用原权限和历史，禁止真实扩权、批量转换及提前进入后续阶段。",
-    "user:CRM-02-LIVE": "负责人批准 r76 接入原 DEV_LOCAL_NORMAL，四地独立客户资料及日常跟进权限单独办理，不扩大共享地域、来源或其他业务。真实写入等负责人首次录入，保留历史和回退。"
+    "user:CRM-02-LIVE": "负责人批准 r76 接入原 DEV_LOCAL_NORMAL，四地独立客户资料及日常跟进权限单独办理，不扩大共享地域、来源或其他业务。真实写入等负责人首次录入，保留历史和回退。",
+    "user:CRM-03": "负责人批准四地区线索转客户及双向关联开发和原生隔离验收。明示确认，可靠主体匹配，保留独立资料。正常工作区只读，分清内部用途和外部许可，禁止批量转换及自动扩权。"
   },
   "features": [
     {
@@ -184,7 +185,9 @@
         "user:LEAD-MAP-02",
         "docs/acceptance/lead-collection/LEAD-MAP-02_ACCEPTANCE_REPORT.md",
         "user:CN-LEAD-03",
-        "docs/acceptance/lead-collection/CN-LEAD-03_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/lead-collection/CN-LEAD-03_ACCEPTANCE_REPORT.md",
+        "user:CRM-03",
+        "docs/acceptance/crm/CRM-03_ACCEPTANCE_REPORT.md"
       ],
       "backend": [
         "src/verdantrock_leads/lead_collection/service.py",
@@ -195,7 +198,8 @@
         "scripts/dev_safe_start.py"
       ],
       "apis": [
-        "GET /v1/leads"
+        "GET /v1/leads",
+        "GET /v1/crm/lead-links/status"
       ],
       "backend_status": "implemented",
       "page": "/leads/database",
@@ -230,11 +234,16 @@
           "path": "docs/acceptance/lead-collection/evidence/cn_lead_03/results.json",
           "pointer": "/cn",
           "value": 395
+        },
+        {
+          "path": "docs/acceptance/crm/evidence/crm_03/result.json",
+          "pointer": "/native/phases/reopen/active",
+          "value": 5
         }
       ],
-      "issue": "真实ACRA默认查询保留；新增固定来源筛选及测试持久化标签，OSM字段受限；不代表真实多源业务新入库。 D8增量：历史真实ACRA受控重放2条原生查询/来源及原回执通过；不证明新联网或生产授权。 D10：封闭OSM许可包分支已实现；仅pending准备与历史查询有原生证据，真实源正向待批。原功能状态不提升。 【r28】r25 登记候选筛选、清空、前后页。r27 正式列表 30+30+8。旧来源组合未穷尽 r36 数据库统一国家筛选。新加坡和马来西亚使用各自的授权读取路径，默认全部，保留马来西亚结果链接。 r38 CIDB 2025 名录实测，实时续证查询受限。 r39 行业与国家联合筛选、过期仍可用，MyHIJAU 外部补查有一笔待核。 LEAD-MAP-01 正常工作区的正式企业和地图可按身份双向查看，保留既有权限及独立场所核实。",
+      "issue": "真实ACRA默认查询保留；新增固定来源筛选及测试持久化标签，OSM字段受限；不代表真实多源业务新入库。 D8增量：历史真实ACRA受控重放2条原生查询/来源及原回执通过；不证明新联网或生产授权。 D10：封闭OSM许可包分支已实现；仅pending准备与历史查询有原生证据，真实源正向待批。原功能状态不提升。 【r28】r25 登记候选筛选、清空、前后页。r27 正式列表 30+30+8。旧来源组合未穷尽 r36 数据库统一国家筛选。新加坡和马来西亚使用各自的授权读取路径，默认全部，保留马来西亚结果链接。 r38 CIDB 2025 名录实测，实时续证查询受限。 r39 行业与国家联合筛选、过期仍可用，MyHIJAU 外部补查有一笔待核。 LEAD-MAP-01 正常工作区的正式企业和地图可按身份双向查看，保留既有权限及独立场所核实。 CRM-03 仅隔离核实已转客户跨四地统计，正常 r76 仍沿用原版。",
       "priority": "P2",
-      "task": "D7 / preserve historical evidence / SG-LEAD-FINAL-ACCEPTANCE-01 / MY-LEAD-MYHIJAU-02 / MY-LEAD-CIDB-01 / MY-LEAD-COVERAGE-02 / GLOBAL-LEAD-COVERAGE-03 / VN-LEAD-COVERAGE-02 / VN-LEAD-DIRECTORY-03 / VN-LEAD-PROVINCIAL-06 / CN-LEAD-01 / CN-LEAD-02 / UI-LEAD-OVERVIEW-R59 / CN-LEAD-03",
+      "task": "D7 / preserve historical evidence / SG-LEAD-FINAL-ACCEPTANCE-01 / MY-LEAD-MYHIJAU-02 / MY-LEAD-CIDB-01 / MY-LEAD-COVERAGE-02 / GLOBAL-LEAD-COVERAGE-03 / VN-LEAD-COVERAGE-02 / VN-LEAD-DIRECTORY-03 / VN-LEAD-PROVINCIAL-06 / CN-LEAD-01 / CN-LEAD-02 / UI-LEAD-OVERVIEW-R59 / CN-LEAD-03 / CRM-03",
       "product": {
         "updated": "2026-12-23",
         "platforms": [
@@ -4569,7 +4578,9 @@
         "user:UI-COLLECTION-R58",
         "user:UI-LEAD-OVERVIEW-R59",
         "user:CRM-02",
-        "docs/acceptance/crm/CRM-02_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/crm/CRM-02_ACCEPTANCE_REPORT.md",
+        "user:CRM-03",
+        "docs/acceptance/crm/CRM-03_ACCEPTANCE_REPORT.md"
       ],
       "backend": [
         "src/verdantrock_leads/api/experience_routes.py",
@@ -4589,7 +4600,8 @@
         "GET /v1/material/plans",
         "GET /v1/material/projects",
         "GET /v1/notifications",
-        "GET /v1/crm/agenda"
+        "GET /v1/crm/agenda",
+        "GET /v1/crm/lead-links/status"
       ],
       "backend_status": "partial",
       "page": "/workbench；/leads/overview",
@@ -4634,11 +4646,16 @@
           "path": "docs/acceptance/crm/evidence/crm_02/isolated/result.json",
           "pointer": "/checks/reopen/pending",
           "value": 1
+        },
+        {
+          "path": "docs/acceptance/crm/evidence/crm_03/result.json",
+          "pointer": "/native/phases/reopen/active",
+          "value": 5
         }
       ],
-      "issue": "实际候选7/客户1及研发统计读取、独立CRM403不影响研发、窗口布局已原生验证；待办/活动仅有界批次，研发两卡逐值/所有深链点击未独立取证。全量、多国、趋势、全局心跳未知；未跨模块合计。 R9 工作台与采集总览已原生读取真实汇总、账本及转换计数。未装配的跨候选明细、研发和通知维持独立状态。 【r28】r27 刷新见登记 4296、正式 68，r28 初次工作台出现超时，模块未定位",
+      "issue": "实际候选7/客户1及研发统计读取、独立CRM403不影响研发、窗口布局已原生验证；待办/活动仅有界批次，研发两卡逐值/所有深链点击未独立取证。全量、多国、趋势、全局心跳未知；未跨模块合计。 R9 工作台与采集总览已原生读取真实汇总、账本及转换计数。未装配的跨候选明细、研发和通知维持独立状态。 【r28】r27 刷新见登记 4296、正式 68，r28 初次工作台出现超时，模块未定位 CRM-03 仅隔离核实已转客户跨四地统计，正常 r76 仍沿用原版。",
       "priority": "P3",
-      "task": "D4 Windows隔离核心交付；范围限制见D4统一报告，生产/Release未授权 / SG-LEAD-FINAL-ACCEPTANCE-01 / WORKBENCH-LEAD-TOTAL-R53 / WORKBENCH-DEFAULT-R54 / UI-COLLECTION-R58 / UI-LEAD-OVERVIEW-R59 / CRM-02",
+      "task": "D4 Windows隔离核心交付；范围限制见D4统一报告，生产/Release未授权 / SG-LEAD-FINAL-ACCEPTANCE-01 / WORKBENCH-LEAD-TOTAL-R53 / WORKBENCH-DEFAULT-R54 / UI-COLLECTION-R58 / UI-LEAD-OVERVIEW-R59 / CRM-02 / CRM-03",
       "product": {
         "updated": "2026-12-07",
         "dev_local": "normal",
@@ -6679,7 +6696,9 @@
         "user:CRM-02",
         "docs/acceptance/crm/CRM-02_ACCEPTANCE_REPORT.md",
         "user:CRM-02-LIVE",
-        "docs/acceptance/crm/CRM-02-LIVE_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/crm/CRM-02-LIVE_ACCEPTANCE_REPORT.md",
+        "user:CRM-03",
+        "docs/acceptance/crm/CRM-03_ACCEPTANCE_REPORT.md"
       ],
       "backend": [
         "src/verdantrock_crm/service.py",
@@ -6771,11 +6790,16 @@
           "path": "docs/acceptance/crm/evidence/crm_02_live/result.json",
           "pointer": "/normal_crm_writes",
           "value": 0
+        },
+        {
+          "path": "docs/acceptance/crm/evidence/crm_03/result.json",
+          "pointer": "/native/phases/reopen/active",
+          "value": 5
         }
       ],
       "issue": "r76 已启用。正式库未录入测试数据，首笔真实保存及后续业务待负责人实际操作。",
       "priority": "P2",
-      "task": "D2 CRM隔离开发 / CRM-01 / CRM-02 / CRM-02-LIVE",
+      "task": "D2 CRM隔离开发 / CRM-01 / CRM-02 / CRM-02-LIVE / CRM-03",
       "product": {
         "updated": "2026-12-24",
         "platforms": [
@@ -8741,16 +8765,21 @@
         "user:CRM-02",
         "docs/acceptance/crm/CRM-02_ACCEPTANCE_REPORT.md",
         "user:CRM-02-LIVE",
-        "docs/acceptance/crm/CRM-02-LIVE_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/crm/CRM-02-LIVE_ACCEPTANCE_REPORT.md",
+        "user:CRM-03",
+        "docs/acceptance/crm/CRM-03_ACCEPTANCE_REPORT.md"
       ],
       "backend": [
         "src/verdantrock_crm/service.py",
         "src/verdantrock_crm/repository.py",
         "src/verdantrock_crm/models.py",
         "src/verdantrock_leads/api/crm_routes.py",
-        "src/verdantrock_leads/lead_collection/service.py"
+        "src/verdantrock_leads/lead_collection/service.py",
+        "scripts/dev_safe_start.py",
+        "scripts/dev_crm_transfer.py",
+        "scripts/dev_crm_access.py"
       ],
-      "permission": "服务端复用员工身份：admin/sales写，readonly只读；国家范围、销售本人归属、启用员工目录；CRM仅development隔离根装配，来源许可与Sales资格独立重核。",
+      "permission": "四地独立客户权限与来源准入、字段用途及期限分别校验。新加坡走原投影，地区目录需独立核准的单家用途。仅同名、地址和电话不能合并。共享员工、商机、导出及营销权限不变。",
       "production": "not_authorized",
       "e2e": "partial_historical_native",
       "evidence": [
@@ -8798,38 +8827,62 @@
           "path": "docs/acceptance/crm/evidence/crm_02_live/result.json",
           "pointer": "/readback/history/active_links",
           "value": 1
+        },
+        {
+          "path": "docs/acceptance/crm/evidence/crm_03/result.json",
+          "pointer": "/native/phases/reopen/active",
+          "value": 5
+        },
+        {
+          "path": "docs/acceptance/crm/evidence/crm_03/result.json",
+          "pointer": "/normal_conversions",
+          "value": 0
+        },
+        {
+          "path": "docs/acceptance/crm/evidence/crm_03/result.json",
+          "pointer": "/native/delivery/concurrent_same_key",
+          "value": 1
+        },
+        {
+          "path": "docs/acceptance/crm/evidence/crm_03/result.json",
+          "pointer": "/native/phases/revoked/receipts",
+          "value": 9
         }
       ],
       "priority": "P2",
-      "task": "D2 CRM隔离开发 / SG-LEAD-FINAL-ACCEPTANCE-01 / CRM-01 / CRM-02 / CRM-02-LIVE",
+      "task": "D2 CRM隔离开发 / SG-LEAD-FINAL-ACCEPTANCE-01 / CRM-01 / CRM-02 / CRM-02-LIVE / CRM-03",
       "module": "客户管理",
       "name": "来源准入预览、双向客户关联与解除",
-      "description": "线索表/详情添加客户，服务端重核许可和Sales资格、重复候选及显式确认；客户详情显示多来源关联/当前资格和原线索入口。解除只改变关系，保留双方记录、来源与审计。 明确矛盾的可靠注册标识或绕过另一可靠匹配选择其他客户，confirmed也不能放行（identity_conflict409）。",
+      "description": "四地按获准字段预览，可靠匹配已有法人或建立潜在客户，补充独立资料。保留双向入口、解除和重连历史，按有效关系与可见目录统计。",
       "page": "/leads/database；/customers/database",
-      "entry": "LeadCustomerPanel添加为客户/确认添加；客户详情 → 来源与关联线索 → 解除 CRM-01 · 预览国家独立于可带入字段，按权限选择客户、负责人。仅当前四字段目录关联可回跳，历史单列。无新真实转客。 CRM-02 · 独立事实与受限来源分开核权。保持既有身份冲突保护，禁止替换仍有关联的登记号。",
+      "entry": "线索数据库列表或企业详情 → 添加为客户 / 已转客户 → 客户档案 → 来源关联 → 原始线索或解除",
       "apis": [
         "GET /v1/crm/lead-links",
         "POST /v1/crm/lead-links/preview",
         "POST /v1/crm/lead-links",
-        "POST /v1/crm/lead-links/{id}/unlink"
+        "POST /v1/crm/lead-links/{id}/unlink",
+        "GET /v1/crm/lead-links/status"
       ],
       "backend_status": "implemented",
       "ui_status": "wired",
       "wiring": "wired",
-      "issue": "真实新增转客独立受限。CRM-02 验证了过期后继续使用获权独立业务记录和冲突拒绝。 CRM-02-LIVE · 原客户关联已在正常窗口回读。四地日常权限不授予额外线索操作权。",
+      "issue": "隔离闭环已完成。正常 r76 未切换，955 家均缺实际转客用途。原新加坡客户关联仍在。",
       "product": {
-        "updated": "2026-12-24",
+        "updated": "2026-12-25",
         "platforms": [
           "Windows"
         ],
         "countries": [
-          "SG"
+          "CN",
+          "SG",
+          "MY",
+          "VN"
         ],
         "enablement": "conditional",
-        "deployment": "R17 正常模式接通范围化解除",
-        "remaining_scope": "原真实 CRM 转换继续保留。隔离验证已覆盖解除及按同一可信内部企业键恢复关联，UEN 未获准复制时同名客户不视为匹配。真实业务授权与样本待补。",
+        "deployment": "Windows 原生 CRM-03 隔离候选，r76 正常版保留既有 SG 关联",
+        "remaining_scope": "新加坡 BCA 最小用途仅经方案审阅，正式修订未签发。广东、马来西亚和越南待补来源许可依据。逐家确认后才可验证真实保存。",
         "dev_local": "normal",
-        "current_status": "原客户关联已在正常窗口回读。四地日常权限不授予额外线索操作权。"
+        "current_status": "四地合成转客、可信匹配、回执恢复、解除及重连、重启与撤权到期保护通过。真实转客新增 0。"
       }
     },
     {
@@ -8845,7 +8898,9 @@
         "user:CRM-02",
         "docs/acceptance/crm/CRM-02_ACCEPTANCE_REPORT.md",
         "user:CRM-02-LIVE",
-        "docs/acceptance/crm/CRM-02-LIVE_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/crm/CRM-02-LIVE_ACCEPTANCE_REPORT.md",
+        "user:CRM-03",
+        "docs/acceptance/crm/CRM-03_ACCEPTANCE_REPORT.md"
       ],
       "backend": [
         "src/verdantrock_crm/service.py",
@@ -8866,10 +8921,15 @@
           "path": "docs/acceptance/crm/evidence/crm_02_live/result.json",
           "pointer": "/readback/history/active_links",
           "value": 1
+        },
+        {
+          "path": "docs/acceptance/crm/evidence/crm_03/result.json",
+          "pointer": "/native/phases/reopen/active",
+          "value": 5
         }
       ],
       "priority": "P2",
-      "task": "D2 CRM隔离开发 / CRM-01 / CRM-02 / CRM-02-LIVE",
+      "task": "D2 CRM隔离开发 / CRM-01 / CRM-02 / CRM-02-LIVE / CRM-03",
       "module": "客户管理",
       "name": "客户、商机及导出的版本历史与审计",
       "description": "各资源权限下读取真实revision/action/actor/at；不以Toast代替已持久化的业务回执。",
@@ -8900,7 +8960,9 @@
         "user:CRM-02",
         "docs/acceptance/crm/CRM-02_ACCEPTANCE_REPORT.md",
         "user:CRM-02-LIVE",
-        "docs/acceptance/crm/CRM-02-LIVE_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/crm/CRM-02-LIVE_ACCEPTANCE_REPORT.md",
+        "user:CRM-03",
+        "docs/acceptance/crm/CRM-03_ACCEPTANCE_REPORT.md"
       ],
       "backend": [
         "src/verdantrock_crm/service.py",
@@ -8926,10 +8988,20 @@
           "path": "desktop/evidence/d2/integrity.json",
           "pointer": "/crm_receipt_records",
           "value": 7
+        },
+        {
+          "path": "docs/acceptance/crm/evidence/crm_03/result.json",
+          "pointer": "/native/phases/reopen/active",
+          "value": 5
+        },
+        {
+          "path": "docs/acceptance/crm/evidence/crm_03/result.json",
+          "pointer": "/native/delivery/reconciled",
+          "value": 1
         }
       ],
       "priority": "P2",
-      "task": "D2 CRM隔离开发 / CRM-01 / CRM-02 / CRM-02-LIVE",
+      "task": "D2 CRM隔离开发 / CRM-01 / CRM-02 / CRM-02-LIVE / CRM-03",
       "module": "客户管理",
       "name": "CRM幂等写入、版本冲突与未知回执锁定",
       "description": "员工维度pending只存操作元数据；固定原生操作枚举、原operation_id查询。未知结果禁止重发/换号；PUT/unlink使用If-Match，写入/审计/回执原子事务。；D4将actor范围pending迁移为localStorage持久化，检测旧sessionStorage冲突并失败关闭。",
@@ -16855,18 +16927,6 @@
       "signature": "2bb68a9e1e5be81f0b693d6ed4b98e5a6d6e9e303729e68cd96c3e6357d73137",
       "note": "D1.5逐控件核对真实handler→固定原生枚举→服务端；输入/容器仅本地，动态复核含未独立原生测的reject；来源旧卡Mock、未渲染DemoOverview为legacy。"
     },
-    "desktop:722f1a0fd13600dd4a71:1": {
-      "feature": "CRM-LEAD-LINK",
-      "status": "local_only",
-      "signature": "722f1a0fd13600dd4a71cbd19b5b31343ad8bcff7836cdcc27a4098d0a961cb9",
-      "note": "D2逐项审核 src/api/LeadCustomerPanel.tsx::LeadCustomerPanel span {active?<><span className=\"tag\">已关联客户 · {active.value.customer_status||'查看后台状态'}</span><Li；handler={\"onClick\": \"{e=>e.stopPropagation()}\"}。实际调用经crm/client.ts固定api_crm → Rust CrmRequest → crm_routes → CrmService；local_only仅本地输入/视图/路由，不算持久化；partial/Mock/blocked不升级。动态联系人/字段/日期输入按运行上下文审查，不代表每个实例独立原生通过。"
-    },
-    "desktop:c34e943fab643572f421:1": {
-      "feature": "CRM-LEAD-LINK",
-      "status": "local_only",
-      "signature": "c34e943fab643572f4218050a00362c81ea22497abb2de4be3ff1477cfa044ef",
-      "note": "D2逐项审核 src/api/LeadCustomerPanel.tsx::LeadCustomerPanel input \"线索关联理由\"；handler={\"onChange\": \"{e=>setReason(e.target.value)}\"}。实际调用经crm/client.ts固定api_crm → Rust CrmRequest → crm_routes → CrmService；local_only仅本地输入/视图/路由，不算持久化；partial/Mock/blocked不升级。动态联系人/字段/日期输入按运行上下文审查，不代表每个实例独立原生通过。"
-    },
     "desktop:180ad8e24b665ccbc737:1": {
       "feature": "CRM-CUSTOMER",
       "status": "local_only",
@@ -23029,12 +23089,6 @@
       "signature": "0159a391624092d96e1c3a395a9a995b7c8c5c1a700575cf136fc7ef4e6de595",
       "note": "R33 页面跳转采用文字按钮。保留原路由和权限。"
     },
-    "desktop:2fdcb0d0bb20f7fc39d2:1": {
-      "feature": "CRM-CUSTOMER",
-      "status": "wired",
-      "signature": "2fdcb0d0bb20f7fc39d213601d51e68bccd688684a5cf60532844c7910987eb0",
-      "note": "R33 页面跳转采用文字按钮。保留原路由和权限。"
-    },
     "desktop:e2d0664c97dfd81c7302:1": {
       "feature": "SOURCE-USAGE",
       "signature": "e2d0664c97dfd81c7302330108f7a428204073bb4c0e6ab2558ce3b1132f6395",
@@ -24889,60 +24943,6 @@
       "status": "wired",
       "note": "LEAD-MAP-05 仅主动选择的企业按原生许可生成单家二维码，实际扫码与电脑解码分开。"
     },
-    "desktop:faf44607f488179b421d:1": {
-      "feature": "CRM-LEAD-LINK",
-      "status": "partial",
-      "signature": "faf44607f488179b421da77b604ae61a8554a583c9bae8dea4c4997a507c5678",
-      "note": "CRM-01 · 预览国家独立于可带入字段，按权限选择客户、负责人。仅当前四字段目录关联可回跳，历史单列。无新真实转客。"
-    },
-    "desktop:7e3d6f6306de60a2b342:1": {
-      "feature": "CRM-LEAD-LINK",
-      "status": "partial",
-      "signature": "7e3d6f6306de60a2b34202616e2f0ec24b685a01200cfe4a949347bb1f13c18c",
-      "note": "CRM-01 · 预览国家独立于可带入字段，按权限选择客户、负责人。仅当前四字段目录关联可回跳，历史单列。无新真实转客。"
-    },
-    "desktop:a5b181724d35a1b8f659:1": {
-      "feature": "CRM-LEAD-LINK",
-      "status": "partial",
-      "signature": "a5b181724d35a1b8f6598ffa8aa92f32569a176ddd742a774fe0baabca061429",
-      "note": "CRM-01 · 预览国家独立于可带入字段，按权限选择客户、负责人。仅当前四字段目录关联可回跳，历史单列。无新真实转客。"
-    },
-    "desktop:73e0f78ba85a9e87c35a:1": {
-      "feature": "CRM-LEAD-LINK",
-      "status": "partial",
-      "signature": "73e0f78ba85a9e87c35adbb87421c6a2eec604ab982dc51fef63215cc71ec15f",
-      "note": "CRM-01 · 预览国家独立于可带入字段，按权限选择客户、负责人。仅当前四字段目录关联可回跳，历史单列。无新真实转客。"
-    },
-    "desktop:4dcf16880be4da81071c:1": {
-      "feature": "CRM-LEAD-LINK",
-      "status": "partial",
-      "signature": "4dcf16880be4da81071c558cdff386ef7081f14252da15c056deb9c9f01e2831",
-      "note": "CRM-01 · 预览国家独立于可带入字段，按权限选择客户、负责人。仅当前四字段目录关联可回跳，历史单列。无新真实转客。"
-    },
-    "desktop:4de3af7449a047a90dc9:1": {
-      "feature": "CRM-LEAD-LINK",
-      "status": "partial",
-      "signature": "4de3af7449a047a90dc9560421a21067226ceec9e7767df48a380368e42fa1f6",
-      "note": "CRM-01 · 预览国家独立于可带入字段，按权限选择客户、负责人。仅当前四字段目录关联可回跳，历史单列。无新真实转客。"
-    },
-    "desktop:35a7c82d8d2569908ab3:1": {
-      "feature": "CRM-LEAD-LINK",
-      "status": "partial",
-      "signature": "35a7c82d8d2569908ab34feb3ee7d34d7f713c1f0e58b8d73e5a13745d7e5567",
-      "note": "CRM-01 · 预览国家独立于可带入字段，按权限选择客户、负责人。仅当前四字段目录关联可回跳，历史单列。无新真实转客。"
-    },
-    "desktop:0dd7e2fed3f266c836b9:1": {
-      "feature": "CRM-LEAD-LINK",
-      "status": "partial",
-      "signature": "0dd7e2fed3f266c836b9b47dac3ae0c584e383659deeeba939eb97662385d095",
-      "note": "CRM-01 · 预览国家独立于可带入字段，按权限选择客户、负责人。仅当前四字段目录关联可回跳，历史单列。无新真实转客。"
-    },
-    "desktop:983105165211c791dceb:1": {
-      "feature": "CRM-LEAD-LINK",
-      "status": "partial",
-      "signature": "983105165211c791dceb952b471a54b22d3eab5847ded55e7c639f226b52b0c7",
-      "note": "CRM-01 · 预览国家独立于可带入字段，按权限选择客户、负责人。仅当前四字段目录关联可回跳，历史单列。无新真实转客。"
-    },
     "desktop:db5d55a7b762940786a7:1": {
       "feature": "HOME-SUMMARY",
       "status": "partial",
@@ -25734,6 +25734,126 @@
       "status": "wired",
       "signature": "78a672d04c2e6a56aa86a171efa48baf8d48b1937e2e478a1351b2a801c1f468",
       "note": "CRM-02-LIVE · 客户详情商机页签仅在原共享地域显示。"
+    },
+    "desktop:0cf2145cf39144207378:1": {
+      "feature": "CRM-LEAD-LINK",
+      "status": "local_only",
+      "signature": "0cf2145cf39144207378c51b304b454786e72bea97aee94ba596e5b7208d70c0",
+      "note": "CRM-03 · LeadCustomerDialog Link · 核对、填写或跳转，不单独提交。"
+    },
+    "desktop:0fb2b5fb6a2e4fbf0fbc:1": {
+      "feature": "CRM-LEAD-LINK",
+      "status": "local_only",
+      "signature": "0fb2b5fb6a2e4fbf0fbc59c4beaf6f4dc80b4289fc0499b71d06dea8a39cb251",
+      "note": "CRM-03 · LeadCustomerDialog input · 核对、填写或跳转，不单独提交。"
+    },
+    "desktop:1115d5606483f430245c:1": {
+      "feature": "CRM-LEAD-LINK",
+      "status": "local_only",
+      "signature": "1115d5606483f430245cfdc4192160681dcacce9f1b4da378e2ad055a8f4b996",
+      "note": "CRM-03 · LeadCustomerPanel span · 核对、填写或跳转，不单独提交。"
+    },
+    "desktop:112d1a5c34e4fc11f890:1": {
+      "feature": "CRM-LEAD-LINK",
+      "status": "wired",
+      "signature": "112d1a5c34e4fc11f890499fb09d5210e451fc7f2a889d5ce3f0031f1416266f",
+      "note": "CRM-03 · LeadCustomerDialog input · 经原生 CRM 桥核对客户、来源、关联状态或按原键提交。"
+    },
+    "desktop:1753b5d7402359965b0f:1": {
+      "feature": "CRM-LEAD-LINK",
+      "status": "local_only",
+      "signature": "1753b5d7402359965b0f6fce941a397a2bdc0bcf874da43cadbf5e577fa10202",
+      "note": "CRM-03 · LeadCustomerDialog OwnerSelect · 核对、填写或跳转，不单独提交。"
+    },
+    "desktop:2026b2e9a391d353d62f:1": {
+      "feature": "CRM-LEAD-LINK",
+      "status": "local_only",
+      "signature": "2026b2e9a391d353d62fb53d0453152a77cf5aa41c6f61a5694dd30b8a0eac97",
+      "note": "CRM-03 · LeadCustomerPanel Link · 核对、填写或跳转，不单独提交。"
+    },
+    "desktop:25d7719609b9189b3ca3:1": {
+      "feature": "CRM-LEAD-LINK",
+      "status": "local_only",
+      "signature": "25d7719609b9189b3ca352f3312dfabd6e5844d96595467a128e208a038ef060",
+      "note": "CRM-03 · LeadCustomerDialog input · 核对、填写或跳转，不单独提交。"
+    },
+    "desktop:3524fb0827d66cfd1998:1": {
+      "feature": "CRM-LEAD-LINK",
+      "status": "local_only",
+      "signature": "3524fb0827d66cfd1998108c2175b14baea0c9522eda6e7f9d71e7ee32059d2a",
+      "note": "CRM-03 · LeadCustomerDialog select · 核对、填写或跳转，不单独提交。"
+    },
+    "desktop:5b2f5ea861e04eb45317:1": {
+      "feature": "CRM-LEAD-LINK",
+      "status": "local_only",
+      "signature": "5b2f5ea861e04eb4531720ab4ad1c91b444eb919bef08ea152d768a593dee960",
+      "note": "CRM-03 · LeadCustomerDialog div · 核对、填写或跳转，不单独提交。"
+    },
+    "desktop:92a0e6a55e34fc694816:1": {
+      "feature": "CRM-LEAD-LINK",
+      "status": "local_only",
+      "signature": "92a0e6a55e34fc694816637f8b5b39d6728de7d30e29830b2a58d00d4fae3065",
+      "note": "CRM-03 · customerAction Link · 核对、填写或跳转，不单独提交。"
+    },
+    "desktop:a4917460d09948fc5ab4:1": {
+      "feature": "CRM-CUSTOMER",
+      "status": "local_only",
+      "signature": "a4917460d09948fc5ab45fdf58dd8a04a7d03f055dd0da43599f1d33e15f76d8",
+      "note": "CRM-03 · LeadCustomerDialog Link · 核对、填写或跳转，不单独提交。"
+    },
+    "desktop:b22a915256bc63de57d5:1": {
+      "feature": "CRM-LEAD-LINK",
+      "status": "local_only",
+      "signature": "b22a915256bc63de57d5a66976db37edd4d38f5b91a83fa399359b8dd74c5db6",
+      "note": "CRM-03 · LeadCustomerDialog input · 核对、填写或跳转，不单独提交。"
+    },
+    "desktop:b7a528c37e82204f1405:1": {
+      "feature": "CRM-LEAD-LINK",
+      "status": "wired",
+      "signature": "b7a528c37e82204f140565ffedaf90daf087a6e12f00f6fdfaf4d802dc612472",
+      "note": "CRM-03 · BusinessTable button · 经原生 CRM 桥核对客户、来源、关联状态或按原键提交。"
+    },
+    "desktop:be7f50630ee57810cb4a:1": {
+      "feature": "CRM-LEAD-LINK",
+      "status": "wired",
+      "signature": "be7f50630ee57810cb4af9a393c032e091a795d93e3f423369dd2be7baeb218b",
+      "note": "CRM-03 · customerAction button · 经原生 CRM 桥核对客户、来源、关联状态或按原键提交。"
+    },
+    "desktop:ccacedb81c2478bfe4dd:1": {
+      "feature": "CRM-LEAD-LINK",
+      "status": "local_only",
+      "signature": "ccacedb81c2478bfe4ddff8a6344f76dc1f5eb76fbcb4da14134388de4c8ad81",
+      "note": "CRM-03 · LeadCustomerDialog input · 核对、填写或跳转，不单独提交。"
+    },
+    "desktop:d6f617da5f3ad84086c2:1": {
+      "feature": "CRM-LEAD-LINK",
+      "status": "wired",
+      "signature": "d6f617da5f3ad84086c25e727d11cacf5484f885747c8c544c18a10875c5ee11",
+      "note": "CRM-03 · LeadCustomerDialog button · 经原生 CRM 桥核对客户、来源、关联状态或按原键提交。"
+    },
+    "desktop:d909b1fa1672cf31bebd:1": {
+      "feature": "CRM-LEAD-LINK",
+      "status": "wired",
+      "signature": "d909b1fa1672cf31bebda6bcb90a6a7fdcc24121bc8bb0b27221512d63b1c261",
+      "note": "CRM-03 · LeadCustomerPanel button · 经原生 CRM 桥核对客户、来源、关联状态或按原键提交。"
+    },
+    "desktop:dab5189797b84620c8ff:1": {
+      "feature": "CRM-LEAD-LINK",
+      "status": "local_only",
+      "signature": "dab5189797b84620c8ff23f3f77df8e8de37ff9236f7982107ea690d153cf7d5",
+      "note": "CRM-03 · LeadCustomerDialog input · 核对、填写或跳转，不单独提交。"
+    },
+    "desktop:ef9d471b2210141140e3:1": {
+      "feature": "CRM-LEAD-LINK",
+      "status": "local_only",
+      "signature": "ef9d471b2210141140e36743063f7bbc2e4b3d24975edf1b8b06881057e1fa87",
+      "note": "CRM-03 · LeadCustomerDialog Link · 核对、填写或跳转，不单独提交。"
+    },
+    "desktop:f2de2626e3f854092a6b:1": {
+      "feature": "CRM-LEAD-LINK",
+      "status": "local_only",
+      "signature": "f2de2626e3f854092a6b17e02a4437bf24bde2b58c055b5aa09c312c7fdc045b",
+      "note": "CRM-03 · LeadCustomerDialog Modal · 核对、填写或跳转，不单独提交。"
     }
   },
   "apis": {
@@ -26458,8 +26578,8 @@
         "CRM-VISITS",
         "CRM-REMINDERS"
       ],
-      "signature": "c3a565f8b658e2f4a5347707dd4c2c6e9d1f7a58414eb9d2e3ce95b8b883cfbe",
-      "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。 CRM-01 · 按宿主与员工角色返回可操作范围。 CRM-02 · CRM 权限清单增加计划变更。"
+      "signature": "e46bdeedf8c8ae46a2c918151df4ecc6c3c22c8c54b6a7569c7f399d851627fb",
+      "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。 CRM-01 · 按宿主与员工角色返回可操作范围。 CRM-02 · CRM 权限清单增加计划变更。 CRM-03 · 操作结构不变，公共模型摘要随转客 DTO 更新。"
     },
     "GET /v1/crm/employees": {
       "features": [
@@ -26468,8 +26588,8 @@
         "CRM-OPPS",
         "CRM-CONTACTS"
       ],
-      "signature": "e4e8fc036666b82e94f91142f510e014bbd55cc3b81614c24e4293fc46a8001b",
-      "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。 CRM-01 · 按员工启用状态和地域提供负责人。 CRM-02 · 负责人来自既有员工地域及本人权限。"
+      "signature": "5ff4ca085280ccafa5aefbf548d7a1f19823944da60d544ecc6718214193030a",
+      "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。 CRM-01 · 按员工启用状态和地域提供负责人。 CRM-02 · 负责人来自既有员工地域及本人权限。 CRM-03 · 操作结构不变，公共模型摘要随转客 DTO 更新。"
     },
     "GET /v1/crm/customers": {
       "features": [
@@ -26478,8 +26598,8 @@
         "CRM-CONTACTS",
         "CRM-DEMANDS"
       ],
-      "signature": "7787262a597f490c6fff68595f92a8379af8a5947e32673761098a59bfabb7c7",
-      "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。 CRM-01 · 在可见字段上执行筛选与分页。 CRM-02 · 授权下按名称、登记号、基地、联系人与产品检索。"
+      "signature": "dc3f7b4d36f7d1dbc591d1afe31af19e4873eb4b1cd7ce46c34447db14afb823",
+      "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。 CRM-01 · 在可见字段上执行筛选与分页。 CRM-02 · 授权下按名称、登记号、基地、联系人与产品检索。 CRM-03 · 操作结构不变，公共模型摘要随转客 DTO 更新。"
     },
     "POST /v1/crm/customers": {
       "features": [
@@ -26488,8 +26608,8 @@
         "CRM-CONTACTS",
         "CRM-DEMANDS"
       ],
-      "signature": "984b88b68dd6a33dc19d24e18fb140ed87b4422768cb5eb5a517e850f4785626",
-      "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。 CRM-01 · 独立建档仅限既有授权环境。 CRM-02 · 独立建档及按法人查重，保留原键。"
+      "signature": "3e159537c7c29ac964acd1cd22afda53dca09b2c5f1632fc08d919126a5ab657",
+      "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。 CRM-01 · 独立建档仅限既有授权环境。 CRM-02 · 独立建档及按法人查重，保留原键。 CRM-03 · 操作结构不变，公共模型摘要随转客 DTO 更新。"
     },
     "GET /v1/crm/customers/{id}": {
       "features": [
@@ -26501,8 +26621,8 @@
         "CRM-VISITS",
         "CRM-REMINDERS"
       ],
-      "signature": "033e4184dfe4635043ca23abebb36f836eb892d12d7b35cfd2153450ae79ec39",
-      "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。 CRM-01 · 失权字段遮蔽，保留授权业务事实。 CRM-02 · 读取当前获准的企业和基地资料。"
+      "signature": "5b4065fb2f8da00e120cd6337eb0a502b82385355774c41038955bd853e4773e",
+      "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。 CRM-01 · 失权字段遮蔽，保留授权业务事实。 CRM-02 · 读取当前获准的企业和基地资料。 CRM-03 · 操作结构不变，公共模型摘要随转客 DTO 更新。"
     },
     "PUT /v1/crm/customers/{id}": {
       "features": [
@@ -26511,24 +26631,24 @@
         "CRM-CONTACTS",
         "CRM-DEMANDS"
       ],
-      "signature": "c2ac4286adce6464de6d0b685916ddf969bc6d0b9814b2dc6d7ad9a61d0ce210",
-      "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。 CRM-01 · 原版本与来源保护，正常入口禁止编辑。 CRM-02 · 校验修订、来源字段、联系人及在用基地。"
+      "signature": "8b2f7ad30ce9882770a6769ab4e1cb1087d56a6a97fb0dccb14ba52f66dd5f82",
+      "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。 CRM-01 · 原版本与来源保护，正常入口禁止编辑。 CRM-02 · 校验修订、来源字段、联系人及在用基地。 CRM-03 · 操作结构不变，公共模型摘要随转客 DTO 更新。"
     },
     "GET /v1/crm/customers/{id}/history": {
       "features": [
         "CRM-HISTORY",
         "CRM-CUSTOMER"
       ],
-      "signature": "fd69a11a6d4aa375cbd80413dec75f020d35239d236d8bbd30598983b486f947",
-      "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。 CRM-01 · 按原归属读取审计事件。 CRM-02 · 只返回有权客户的审计。"
+      "signature": "c025289b521896245a64cd0471676d8648407f16b2b0afe646c24733e076a8b6",
+      "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。 CRM-01 · 按原归属读取审计事件。 CRM-02 · 只返回有权客户的审计。 CRM-03 · 操作结构不变，公共模型摘要随转客 DTO 更新。"
     },
     "GET /v1/crm/followups": {
       "features": [
         "CRM-FOLLOW",
         "HOME-SUMMARY"
       ],
-      "signature": "420364eada48bc838ff5d8a6a95f18715e4a26471c7d2fac776140d300ff4955",
-      "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。 CRM-01 · 按所属客户及地域读取独立跟进。 CRM-02 · 兼容旧跟进查询，待办单独取全量有效计划。"
+      "signature": "8344b501721b00223b91b82939a483eafd59dc343852b937a09dbfdc993eab0d",
+      "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。 CRM-01 · 按所属客户及地域读取独立跟进。 CRM-02 · 兼容旧跟进查询，待办单独取全量有效计划。 CRM-03 · 操作结构不变，公共模型摘要随转客 DTO 更新。"
     },
     "POST /v1/crm/followups": {
       "features": [
@@ -26536,44 +26656,44 @@
         "CRM-VISITS",
         "CRM-REMINDERS"
       ],
-      "signature": "9adfeb9c79f40b2ea3f6d45cb6bd64ef36b75f2f1ab29bebfb7869473351a991",
-      "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。 CRM-01 · 保留原客户写入检查与幂等键。 CRM-02 · 追加沟通、计划或完成活动与下一步。"
+      "signature": "aaa574b226b7996f31cb530129ec530184d5de73a9b0e2c86f4a6b7d81dcf141",
+      "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。 CRM-01 · 保留原客户写入检查与幂等键。 CRM-02 · 追加沟通、计划或完成活动与下一步。 CRM-03 · 操作结构不变，公共模型摘要随转客 DTO 更新。"
     },
     "GET /v1/crm/opportunities": {
       "features": [
         "CRM-OPPS",
         "HOME-SUMMARY"
       ],
-      "signature": "dc82390848a9ea08066d30b62d54aca59ac901bb0560d7f3ae20a70cf739b514",
-      "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。 CRM-01 · 独立商机不依赖来源快照。 CRM-02 · 保留客户归属过滤，未新增业务动作。"
+      "signature": "83d313592f23da8f07b36429b267fdc7590a0b679f74e396c8ca94b59f425933",
+      "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。 CRM-01 · 独立商机不依赖来源快照。 CRM-02 · 保留客户归属过滤，未新增业务动作。 CRM-03 · 操作结构不变，公共模型摘要随转客 DTO 更新。"
     },
     "POST /v1/crm/opportunities": {
       "features": [
         "CRM-OPPS"
       ],
-      "signature": "5264fc365ee1fb98217aabe6494f52f8df4b7639a9c337e4809ef96e0cc2a13e",
-      "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。 CRM-01 · 正常宿主仍禁止写入。 CRM-02 · 正常宿主仍禁止创建。"
+      "signature": "5bd9d63107f4ea11002837ded7a4f5dfb3d8750d447d0e8b7681b2173b8317b2",
+      "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。 CRM-01 · 正常宿主仍禁止写入。 CRM-02 · 正常宿主仍禁止创建。 CRM-03 · 操作结构不变，公共模型摘要随转客 DTO 更新。"
     },
     "GET /v1/crm/opportunities/{id}": {
       "features": [
         "CRM-OPPS"
       ],
-      "signature": "4671bc8a9439ea0850b580e55041ac351d8498f571ea1b757cae08a761b2a70b",
-      "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。 CRM-01 · 按所属客户核对商机。 CRM-02 · 原客户权限核对。"
+      "signature": "976275406c68d51503f6d0252283a381c14b5d6f9fb6bd0d81865d827fa5562c",
+      "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。 CRM-01 · 按所属客户核对商机。 CRM-02 · 原客户权限核对。 CRM-03 · 操作结构不变，公共模型摘要随转客 DTO 更新。"
     },
     "PUT /v1/crm/opportunities/{id}": {
       "features": [
         "CRM-OPPS"
       ],
-      "signature": "360782055becd44d09d59cbc64c8118665372a3600cdd4b426ba24a44b985e52",
-      "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。 CRM-01 · 沿用版本和关闭理由，正常宿主禁用。 CRM-02 · 正常宿主仍禁止编辑。"
+      "signature": "f62c41b2dd3f3a900ffc9442e95af243e55f2c35908d5aa4bdac8a68d32632b7",
+      "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。 CRM-01 · 沿用版本和关闭理由，正常宿主禁用。 CRM-02 · 正常宿主仍禁止编辑。 CRM-03 · 操作结构不变，公共模型摘要随转客 DTO 更新。"
     },
     "GET /v1/crm/opportunities/{id}/history": {
       "features": [
         "CRM-HISTORY"
       ],
-      "signature": "390c1ceaab5ee87603cb67e573139621e5d3599ae3498ed7fa66e605313c5916",
-      "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。 CRM-01 · 历史受所属客户权限控制。 CRM-02 · 原事件权限未变。"
+      "signature": "80de858abc083403dd6bb5c3851b1f07e2d847ce8f4e00e82abb65eb017f2df5",
+      "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。 CRM-01 · 历史受所属客户权限控制。 CRM-02 · 原事件权限未变。 CRM-03 · 操作结构不变，公共模型摘要随转客 DTO 更新。"
     },
     "GET /v1/crm/stats": {
       "features": [
@@ -26581,80 +26701,80 @@
         "HOME-SUMMARY",
         "CRM-CUSTOMER"
       ],
-      "signature": "a7d19d1839c8a941c2b52029b682f4785dc7c86a87f52617d78567807686b672",
-      "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。 CRM-01 · 授权客户首次建档日期、状态、行业及分币种金额。 CRM-02 · 法人主档计数，基地不增加法人数量。"
+      "signature": "ce6582299e7d615893a3726db03350760def7c21f83294b561be0d695e87b035",
+      "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。 CRM-01 · 授权客户首次建档日期、状态、行业及分币种金额。 CRM-02 · 法人主档计数，基地不增加法人数量。 CRM-03 · 操作结构不变，公共模型摘要随转客 DTO 更新。"
     },
     "GET /v1/crm/exports": {
       "features": [
         "CRM-EXPORT"
       ],
-      "signature": "8f5bf6468f228702b7d6b9fd9f3607bb68269ebccd3f48e3ff6994047495333a",
-      "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。 CRM-01 · 按请求人及记录核权。 CRM-02 · 原授权未变。"
+      "signature": "7b3d1da3a5e2fa92763e770110daedce12d0c4351aaa4896c6b1a3ac3dc86a78",
+      "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。 CRM-01 · 按请求人及记录核权。 CRM-02 · 原授权未变。 CRM-03 · 操作结构不变，公共模型摘要随转客 DTO 更新。"
     },
     "POST /v1/crm/exports": {
       "features": [
         "CRM-EXPORT"
       ],
-      "signature": "8d37bb85488b8ece40fc32b0d3858823e91a0fc5bb40f7065bb772a8d37a8c5f",
-      "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。 CRM-01 · 正常宿主拒绝创建。 CRM-02 · 新增字段不自动进入输出，正常宿主仍禁用。"
+      "signature": "59382cef318ca013e66c31630d4b31299887f0dfbe7daeff03507aabdaff93a4",
+      "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。 CRM-01 · 正常宿主拒绝创建。 CRM-02 · 新增字段不自动进入输出，正常宿主仍禁用。 CRM-03 · 操作结构不变，公共模型摘要随转客 DTO 更新。"
     },
     "GET /v1/crm/exports/{id}": {
       "features": [
         "CRM-EXPORT"
       ],
-      "signature": "f4ffa5505e4cd9ab365f473a37c9869e25830229f08d5fa30f94a6602157e542",
-      "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。 CRM-01 · 旧导出逐条复核权限。 CRM-02 · 原导出逐次核权。"
+      "signature": "90ccfefdaf83ce37eeca79a9a0dc0f57200cb02391fba3112431d2af9c0d8daa",
+      "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。 CRM-01 · 旧导出逐条复核权限。 CRM-02 · 原导出逐次核权。 CRM-03 · 操作结构不变，公共模型摘要随转客 DTO 更新。"
     },
     "GET /v1/crm/exports/{id}/history": {
       "features": [
         "CRM-EXPORT",
         "CRM-HISTORY"
       ],
-      "signature": "97a0351f379760bc10ec4d498d2c1ac87929c1d7fbe2d504a4185b133b225c62",
-      "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。 CRM-01 · 只对有权导出读取审计。 CRM-02 · 仅有权记录可查。"
+      "signature": "93fadad448efb7a6e132073bc5e8d6279632ffffebd6a9a6b9f6491a3db8f00c",
+      "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。 CRM-01 · 只对有权导出读取审计。 CRM-02 · 仅有权记录可查。 CRM-03 · 操作结构不变，公共模型摘要随转客 DTO 更新。"
     },
     "GET /v1/crm/exports/{id}/download": {
       "features": [
         "CRM-EXPORT"
       ],
-      "signature": "e37e5ed458784e3998200658443e9cd1770ec62c5f12c142e46d937ea8debb97",
-      "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。 CRM-01 · 正常宿主禁止下载，不产生下载回执。 CRM-02 · 正常宿主仍不允许下载。"
+      "signature": "dc72c9cc117459afb00f1e3deec567e2a41a87d63f5206b938887284f02390ae",
+      "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。 CRM-01 · 正常宿主禁止下载，不产生下载回执。 CRM-02 · 正常宿主仍不允许下载。 CRM-03 · 操作结构不变，公共模型摘要随转客 DTO 更新。"
     },
     "GET /v1/crm/operations/{operation_id}": {
       "features": [
         "CRM-RECEIPT"
       ],
-      "signature": "04205f55a09079bb161f8f33649c35bf133746852a8c9f99ebad7e06eb305168",
-      "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。 CRM-01 · 独立跟进回读和原始快照核权。 CRM-02 · 原键读取独立业务回执，受限来源继续核权。"
+      "signature": "f0129fdfdcc27dbd786775ff16910afb2a5db37b8310a91d21d2915a10b3771f",
+      "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。 CRM-01 · 独立跟进回读和原始快照核权。 CRM-02 · 原键读取独立业务回执，受限来源继续核权。 CRM-03 · 操作结构不变，公共模型摘要随转客 DTO 更新。"
     },
     "GET /v1/crm/lead-links": {
       "features": [
         "CRM-LEAD-LINK",
         "CRM-VISITS"
       ],
-      "signature": "986fe8acae45c7b925a3aabf3dc2d8af9b183f83cea2e0c75fc3a4cfb6362f6c",
-      "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。 CRM-01 · 日常目录可见性和关联状态分开。 CRM-02 · 只允许当前关联且可用的正式目的地交给原地图。"
+      "signature": "3812575de1f80cb9c0c2e23fe572ac55bfc79808d599d1de6c09a66b46835b80",
+      "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。 CRM-01 · 日常目录可见性和关联状态分开。 CRM-02 · 只允许当前关联且可用的正式目的地交给原地图。 CRM-03 · 复核四地标识、预览版本、独立补充和确认边界。"
     },
     "POST /v1/crm/lead-links/preview": {
       "features": [
         "CRM-LEAD-LINK"
       ],
-      "signature": "1127b3a0158ddf8b012d4db53568d25632143b55781437949acc1eb99fbc2247",
-      "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。 CRM-01 · 国家与预填字段分开。 CRM-02 · 预览仍受限，未赋予新来源权限。"
+      "signature": "51915e90a1cb8244d42a684c81f5470dc917de9acf75506a55f49a62a1deaf56",
+      "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。 CRM-01 · 国家与预填字段分开。 CRM-02 · 预览仍受限，未赋予新来源权限。 CRM-03 · 复核四地标识、预览版本、独立补充和确认边界。"
     },
     "POST /v1/crm/lead-links": {
       "features": [
         "CRM-LEAD-LINK"
       ],
-      "signature": "ab1f86ca322855f32be9e8059e227842472dc7ac151044994600ce189e6c07a3",
-      "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。 CRM-01 · 保留明确确认、身份核验和唯一活动关联。 CRM-02 · 主体冲突和去向检查保留。"
+      "signature": "c09f8c6a4fb97c7d7498858ee8427a349dbcdacface424ca291e5c16d93e17bb",
+      "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。 CRM-01 · 保留明确确认、身份核验和唯一活动关联。 CRM-02 · 主体冲突和去向检查保留。 CRM-03 · 复核四地标识、预览版本、独立补充和确认边界。"
     },
     "POST /v1/crm/lead-links/{id}/unlink": {
       "features": [
         "CRM-LEAD-LINK"
       ],
-      "signature": "2a0251f7557b4f8b550f6aaacbd5cde92448f60f4687b4aaa46c4f2cb0b188ed",
-      "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。 CRM-01 · 保留原版本和原因，解除不改变来源权限。 CRM-02 · 沿用版本与解除理由。"
+      "signature": "d80820b98e482745aa61419e7d34d4e43750d2da9e90e29afec23ff5c8376929",
+      "note": "D8 structured OpenAPI diff verifies this operation unchanged; signature changed only due to shared four DTO components. Existing mapping/status/evidence preserved. D18 individually compared unchanged operation; shared DailySchedule/RunResource compatibility DTO delta separately reviewed, no authorization/E2E promotion. D26.5.2 已逐项复核，components 摘要变化仅固定 EmergencyBody 合成来源枚举；还原该项可重现全部215项旧签名，见 openapi-review.json。 CRM-01 · 保留原版本和原因，解除不改变来源权限。 CRM-02 · 沿用版本与解除理由。 CRM-03 · 复核四地标识、预览版本、独立补充和确认边界。"
     },
     "GET /v1/material/schema": {
       "features": [
@@ -27607,8 +27727,8 @@
         "HOME-SUMMARY",
         "CRM-ANALYSIS"
       ],
-      "note": " CRM-02 · 授权后按地区、客户、基地和分组筛选，计算全量计数后分页。",
-      "signature": "7727ea6db4e077e6e6cd9b07a02c28e2b25d93226d5911841cca22a4cf93cfea"
+      "note": "CRM-02 · 授权后按地区、客户、基地和分组筛选，计算全量计数后分页。 CRM-03 · 操作结构不变，公共模型摘要随转客 DTO 更新。",
+      "signature": "adeea80bf2c2b15b97209c425341419db963c1b14fcf9d5dd09e7a2566661d4d"
     },
     "POST /v1/crm/followups/{id}/change": {
       "features": [
@@ -27617,8 +27737,17 @@
         "CRM-REMINDERS",
         "CRM-RECEIPT"
       ],
-      "note": " CRM-02 · 改期、完成、取消按原 revision 追加，完成与后继同一事务。",
-      "signature": "b74ba126a8a6722ffca26f91ec3861af3475c9d9f2dca1e8344df0a9853fe61a"
+      "note": "CRM-02 · 改期、完成、取消按原 revision 追加，完成与后继同一事务。 CRM-03 · 操作结构不变，公共模型摘要随转客 DTO 更新。",
+      "signature": "75ad0617708c62b31fdf99f2d368dea22da117b5f542217c52bb346107ac8a79"
+    },
+    "GET /v1/crm/lead-links/status": {
+      "features": [
+        "CRM-LEAD-LINK",
+        "LEAD-LIST",
+        "HOME-SUMMARY"
+      ],
+      "note": "CRM-03 · 当前可见的活动关联索引，排除目录外记录。",
+      "signature": "6995308f16197301c19725399e5f77e123cb301bdafb6e35dff2395255fb08ce"
     }
   },
   "sources": {
@@ -29225,10 +29354,11 @@
       "features": [
         "HOME-SUMMARY",
         "SHELL-NAV",
-        "CRM-REMINDERS"
+        "CRM-REMINDERS",
+        "CRM-LEAD-LINK"
       ],
-      "signature": "96a4b9be88be30ba84489a37812fd535e69d5dad51553e5dbec3aae4ffeb5673",
-      "note": "UI-02 · 原独立模块统计、待办与活动 WORKBENCH-LEAD-TOTAL-R53 仅汇总获准的可见企业数量。 WORKBENCH-DEFAULT-R54 默认展示获准总数，无额外国家标记。 UI-COLLECTION-R58 统一任务、数据源、地区筛选与总览展示，未改授权范围。 CRM-02 · 首页待办读取授权范围内未被替代的当前计划，动态单列历史，未获权的模块保持未知。"
+      "signature": "5507705c91d2eabfd63a833c4c54dc6ee560da0992c326f358fa850030a8d4a9",
+      "note": "UI-02 · 原独立模块统计、待办与活动 WORKBENCH-LEAD-TOTAL-R53 仅汇总获准的可见企业数量。 WORKBENCH-DEFAULT-R54 默认展示获准总数，无额外国家标记。 UI-COLLECTION-R58 统一任务、数据源、地区筛选与总览展示，未改授权范围。 CRM-02 · 首页待办读取授权范围内未被替代的当前计划，动态单列历史，未获权的模块保持未知。 CRM-03 · 四地来源投影、主体核对、双向关联及隔离验证。"
     },
     "desktop/src/pages/customers/CustAnalysisPage.tsx": {
       "features": [
@@ -31313,10 +31443,11 @@
     "desktop/src/api/ConnectedOverview.tsx": {
       "features": [
         "HOME-SUMMARY",
-        "LEAD-GLOBAL-REVIEWS"
+        "LEAD-GLOBAL-REVIEWS",
+        "CRM-LEAD-LINK"
       ],
-      "signature": "d474b08a0c665567e85ad53cbd91488f390d7d15a0d4230c4add0a796e7052af",
-      "note": "D1.5逐文件审阅：固定桥、现有许可与审计、纯只读投影/预览、fixture显式隔离；不能据文件存在推导业务完成。 WORKBENCH-DEFAULT-R54 默认展示获准总数，无额外国家标记。 UI-COLLECTION-R58 统一任务、数据源、地区筛选与总览展示，未改授权范围。 UI-LEAD-OVERVIEW-R59 采集总览关联的可见汇总、趋势和查看入口。不自动派发。"
+      "signature": "59ce4532a3820c54b5770438a612364da0e20ee662950e033ccbd1bacf3dbe08",
+      "note": "D1.5逐文件审阅：固定桥、现有许可与审计、纯只读投影/预览、fixture显式隔离；不能据文件存在推导业务完成。 WORKBENCH-DEFAULT-R54 默认展示获准总数，无额外国家标记。 UI-COLLECTION-R58 统一任务、数据源、地区筛选与总览展示，未改授权范围。 UI-LEAD-OVERVIEW-R59 采集总览关联的可见汇总、趋势和查看入口。不自动派发。 CRM-03 · 四地来源投影、主体核对、双向关联及隔离验证。"
     },
     "desktop/src/api/ExperiencePanels.tsx": {
       "features": [
@@ -31385,8 +31516,8 @@
         "CRM-VISITS",
         "CRM-REMINDERS"
       ],
-      "signature": "90885907e8d21589547d620f6923fb99d5c2b16a03e993021b634070e9de76fc",
-      "note": " D2逐文件核对：CRM独立库/身份目录/来源端口，固定原生枚举与受控保存、双向UI；测试与启动器仅隔离fixture，不扩大生产或历史来源资格。门禁test_d*.py扩展纳入D2，无排除/降标。 CRM-02 · 四地获准手工建档，独立资料来源、状态、检索和登记号查重。缺可靠标识时核实同名异企。"
+      "signature": "e1034c69521ac774e2099479b3937d8794d32c19710ca1e0bafcbe0b4ca39d3b",
+      "note": "D2逐文件核对：CRM独立库/身份目录/来源端口，固定原生枚举与受控保存、双向UI；测试与启动器仅隔离fixture，不扩大生产或历史来源资格。门禁test_d*.py扩展纳入D2，无排除/降标。 CRM-02 · 四地获准手工建档，独立资料来源、状态、检索和登记号查重。缺可靠标识时核实同名异企。 CRM-03 · 四地来源投影、主体核对、双向关联及隔离验证。"
     },
     "src/verdantrock_crm/repository.py": {
       "features": [
@@ -31418,8 +31549,8 @@
         "CRM-VISITS",
         "CRM-REMINDERS"
       ],
-      "signature": "2369d2891ca4c1d4da23ed8bfc76bb4243f5503aec7cb0eb436fdd9a3fa2dd26",
-      "note": "D2逐文件核对：CRM独立库/身份目录/来源端口，固定原生枚举与受控保存、双向UI；测试与启动器仅隔离fixture，不扩大生产或历史来源资格。门禁test_d*.py扩展纳入D2，无排除/降标。 D2最终可靠主体冲突补强逐项复核：source/target注册标识trim/casefold冲突及绕过另一可靠匹配选择空ID客户均拒绝identity_conflict；HTTP409，事务不留下关联/回执；正确匹配仍可显式关联。新增2后端测试，最终联合57通过；本轮原生16checks不涵盖此正向准入分支且未扩证。 UI-03 R33 日常读取、导航与工作区验收。 CRM-01 · 按当前授权地区展示和筛选，隐藏失权来源字段，保留独立档案与历史。已验证合成 CN 与仅 SG 范围，未开放真实手建和编辑。 CRM-02 · 四地获准手工建档，独立资料来源、状态、检索和登记号查重。缺可靠标识时核实同名异企。 CRM-02-LIVE · r76 本人四地客户权限与原共享地域分离，正常工作区未写测试客户。"
+      "signature": "e8909496a2598f54afa88a687d289416ba75824a70a1339ae13f3063eb23d101",
+      "note": "D2逐文件核对：CRM独立库/身份目录/来源端口，固定原生枚举与受控保存、双向UI；测试与启动器仅隔离fixture，不扩大生产或历史来源资格。门禁test_d*.py扩展纳入D2，无排除/降标。 D2最终可靠主体冲突补强逐项复核：source/target注册标识trim/casefold冲突及绕过另一可靠匹配选择空ID客户均拒绝identity_conflict；HTTP409，事务不留下关联/回执；正确匹配仍可显式关联。新增2后端测试，最终联合57通过；本轮原生16checks不涵盖此正向准入分支且未扩证。 UI-03 R33 日常读取、导航与工作区验收。 CRM-01 · 按当前授权地区展示和筛选，隐藏失权来源字段，保留独立档案与历史。已验证合成 CN 与仅 SG 范围，未开放真实手建和编辑。 CRM-02 · 四地获准手工建档，独立资料来源、状态、检索和登记号查重。缺可靠标识时核实同名异企。 CRM-02-LIVE · r76 本人四地客户权限与原共享地域分离，正常工作区未写测试客户。 CRM-03 · 四地来源投影、主体核对、双向关联及隔离验证。"
     },
     "src/verdantrock_leads/api/crm_routes.py": {
       "features": [
@@ -31437,18 +31568,19 @@
         "CRM-VISITS",
         "CRM-REMINDERS"
       ],
-      "signature": "b45ea0c6a5c652fdffe9f49e99a6c96dbb814bb7ce8d1575e87467601b3e8c33",
-      "note": "D2逐文件核对：CRM独立库/身份目录/来源端口，固定原生枚举与受控保存、双向UI；测试与启动器仅隔离fixture，不扩大生产或历史来源资格。门禁test_d*.py扩展纳入D2，无排除/降标。 D2最终可靠主体冲突补强逐项复核：source/target注册标识trim/casefold冲突及绕过另一可靠匹配选择空ID客户均拒绝identity_conflict；HTTP409，事务不留下关联/回执；正确匹配仍可显式关联。新增2后端测试，最终联合57通过；本轮原生16checks不涵盖此正向准入分支且未扩证。 CRM-01 · 按当前授权地区展示和筛选，隐藏失权来源字段，保留独立档案与历史。已验证合成 CN 与仅 SG 范围，未开放真实手建和编辑。 CRM-02 · 四地获准手工建档，独立资料来源、状态、检索和登记号查重。缺可靠标识时核实同名异企。"
+      "signature": "00ce9c058006e47928ea2fdf491c94c2dac8167899b059a6d78ebdc86fee3630",
+      "note": "D2逐文件核对：CRM独立库/身份目录/来源端口，固定原生枚举与受控保存、双向UI；测试与启动器仅隔离fixture，不扩大生产或历史来源资格。门禁test_d*.py扩展纳入D2，无排除/降标。 D2最终可靠主体冲突补强逐项复核：source/target注册标识trim/casefold冲突及绕过另一可靠匹配选择空ID客户均拒绝identity_conflict；HTTP409，事务不留下关联/回执；正确匹配仍可显式关联。新增2后端测试，最终联合57通过；本轮原生16checks不涵盖此正向准入分支且未扩证。 CRM-01 · 按当前授权地区展示和筛选，隐藏失权来源字段，保留独立档案与历史。已验证合成 CN 与仅 SG 范围，未开放真实手建和编辑。 CRM-02 · 四地获准手工建档，独立资料来源、状态、检索和登记号查重。缺可靠标识时核实同名异企。 CRM-03 · 四地来源投影、主体核对、双向关联及隔离验证。"
     },
     "desktop/src/crm/flow.ts": {
       "features": [
         "CRM-RECEIPT",
         "CRM-FOLLOW",
         "CRM-REMINDERS",
-        "CRM-VISITS"
+        "CRM-VISITS",
+        "CRM-LEAD-LINK"
       ],
-      "signature": "cde996708773db9e4afc5872cde77b536c533c98539dc8dee22d7b37dfd41936",
-      "note": "D4逐源复核：将原actor pending存储接到共享durable adapter，业务写模型和原回执校验未改。 CRM-02 · 完成与下一步同事务提交。按原操作键回读，回执校验被替代的记录 ID。"
+      "signature": "7782788e68fc0b08ec38b382b00b3e9ddcbc897c001d5ae66b383d9c2171de18",
+      "note": "D4逐源复核：将原actor pending存储接到共享durable adapter，业务写模型和原回执校验未改。 CRM-02 · 完成与下一步同事务提交。按原操作键回读，回执校验被替代的记录 ID。 CRM-03 · 四地来源投影、主体核对、双向关联及隔离验证。"
     },
     "desktop/src/crm/client.ts": {
       "features": [
@@ -31466,8 +31598,8 @@
         "CRM-VISITS",
         "CRM-REMINDERS"
       ],
-      "signature": "515f7980775888d06ad8d7b06acf0706beab8f5c4a0dfef18a3e157e4b9b4eea",
-      "note": "D2逐文件核对：CRM独立库/身份目录/来源端口，固定原生枚举与受控保存、双向UI；测试与启动器仅隔离fixture，不扩大生产或历史来源资格。门禁test_d*.py扩展纳入D2，无排除/降标。 CRM-01 · 按当前授权地区展示和筛选，隐藏失权来源字段，保留独立档案与历史。已验证合成 CN 与仅 SG 范围，未开放真实手建和编辑。 CRM-02 · 四地获准手工建档，独立资料来源、状态、检索和登记号查重。缺可靠标识时核实同名异企。 CRM-02-LIVE · r76 本人四地客户权限与原共享地域分离，正常工作区未写测试客户。"
+      "signature": "8d438a2d81c34b60b0ca07788257bb59e76428e1eaa7b44a9809852ff2d5c45b",
+      "note": "D2逐文件核对：CRM独立库/身份目录/来源端口，固定原生枚举与受控保存、双向UI；测试与启动器仅隔离fixture，不扩大生产或历史来源资格。门禁test_d*.py扩展纳入D2，无排除/降标。 CRM-01 · 按当前授权地区展示和筛选，隐藏失权来源字段，保留独立档案与历史。已验证合成 CN 与仅 SG 范围，未开放真实手建和编辑。 CRM-02 · 四地获准手工建档，独立资料来源、状态、检索和登记号查重。缺可靠标识时核实同名异企。 CRM-02-LIVE · r76 本人四地客户权限与原共享地域分离，正常工作区未写测试客户。 CRM-03 · 四地来源投影、主体核对、双向关联及隔离验证。"
     },
     "desktop/src/crm/components.tsx": {
       "features": [
@@ -31490,10 +31622,11 @@
     },
     "desktop/src/api/LeadCustomerPanel.tsx": {
       "features": [
-        "CRM-LEAD-LINK"
+        "CRM-LEAD-LINK",
+        "LEAD-LIST"
       ],
-      "signature": "a85ea3fd0fc39f042309d22febdcf01b135c449b4ee398a91707abf553a6124d",
-      "note": "D2逐文件核对：CRM独立库/身份目录/来源端口，固定原生枚举与受控保存、双向UI；测试与启动器仅隔离fixture，不扩大生产或历史来源资格。门禁test_d*.py扩展纳入D2，无排除/降标。 UI-03 R33 日常读取、导航与工作区验收。 CRM-01 · 预览国家独立于可带入字段，按权限选择客户、负责人。仅当前四字段目录关联可回跳，历史单列。无新真实转客。"
+      "signature": "03bf2cdbe6edc59e219e36775dbea9c948c30775493800db83a82112533c4ecb",
+      "note": "D2逐文件核对：CRM独立库/身份目录/来源端口，固定原生枚举与受控保存、双向UI；测试与启动器仅隔离fixture，不扩大生产或历史来源资格。门禁test_d*.py扩展纳入D2，无排除/降标。 UI-03 R33 日常读取、导航与工作区验收。 CRM-01 · 预览国家独立于可带入字段，按权限选择客户、负责人。仅当前四字段目录关联可回跳，历史单列。无新真实转客。 CRM-03 · 四地来源投影、主体核对、双向关联及隔离验证。"
     },
     "desktop/src-tauri/src/crm.rs": {
       "features": [
@@ -31508,8 +31641,8 @@
         "CRM-VISITS",
         "CRM-REMINDERS"
       ],
-      "signature": "118843357529b9c71b61f45a195db7bec42391c104d45136a5e0f6e5d92bf420",
-      "note": " D2逐文件核对：CRM独立库/身份目录/来源端口，固定原生枚举与受控保存、双向UI；测试与启动器仅隔离fixture，不扩大生产或历史来源资格。门禁test_d*.py扩展纳入D2，无排除/降标。 CRM-02 · 按客户与基地查看连续跟进，电话、微信、邮件、面谈与拜访。保存结果和下一步，保留改期历史。"
+      "signature": "044ad2df39cce1aefb96e1449ac59b714ae28d27fdb3b01b2fc3743adeff92da",
+      "note": "D2逐文件核对：CRM独立库/身份目录/来源端口，固定原生枚举与受控保存、双向UI；测试与启动器仅隔离fixture，不扩大生产或历史来源资格。门禁test_d*.py扩展纳入D2，无排除/降标。 CRM-02 · 按客户与基地查看连续跟进，电话、微信、邮件、面谈与拜访。保存结果和下一步，保留改期历史。 CRM-03 · 四地来源投影、主体核对、双向关联及隔离验证。"
     },
     "desktop/src-tauri/permissions/autogenerated/api_crm.toml": {
       "features": [
@@ -34112,8 +34245,8 @@
         "CRM-HISTORY",
         "CRM-RECEIPT"
       ],
-      "note": "LEAD-MAP-04 r69 核对当前可用地址、道路与企业场所，按身份读取两个端点并保留合理人工位置。 UI-COLLECTION-R70 正常工作区配置与历史记录，保留既有来源权限及隔离入口。 CRM-01 · 按当前授权地区展示和筛选，隐藏失权来源字段，保留独立档案与历史。已验证合成 CN 与仅 SG 范围，未开放真实手建和编辑。 CRM-02 · 四地获准手工建档，独立资料来源、状态、检索和登记号查重。缺可靠标识时核实同名异企。 CRM-02-LIVE · r76 本人四地客户权限与原共享地域分离，正常工作区未写测试客户。",
-      "signature": "5374c057daf18b30448d698230e6cb23de8a59a47f6d6d7e035b5e614228cd90"
+      "note": "LEAD-MAP-04 r69 核对当前可用地址、道路与企业场所，按身份读取两个端点并保留合理人工位置。 UI-COLLECTION-R70 正常工作区配置与历史记录，保留既有来源权限及隔离入口。 CRM-01 · 按当前授权地区展示和筛选，隐藏失权来源字段，保留独立档案与历史。已验证合成 CN 与仅 SG 范围，未开放真实手建和编辑。 CRM-02 · 四地获准手工建档，独立资料来源、状态、检索和登记号查重。缺可靠标识时核实同名异企。 CRM-02-LIVE · r76 本人四地客户权限与原共享地域分离，正常工作区未写测试客户。 CRM-03 · 四地来源投影、主体核对、双向关联及隔离验证。",
+      "signature": "e20e487cef826129383cc8a85ba947f57be8061cbf4bbcc21794209348024790"
     },
     "scripts/dev_acra_c_pilot.py": {
       "features": [
@@ -35174,8 +35307,8 @@
         "LEAD-ADVANCED-FILTER",
         "MAP-DISPLAY"
       ],
-      "signature": "c6e9e36d749a00d7b340c167fbec154b594f5efc970cde7904c89f88bd98c92f",
-      "note": "LEAD-MAP-02 r67 精度、行政范围、单家导航入口与离线二维码。 LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。 CN-LEAD-03 六城补充证据、字段归属及 r74 一键验收，其他授权和受限来源保持原边界。"
+      "signature": "0eef9163097900a77e636b537e9232e2b17a322e312357275ab63d84d2f76966",
+      "note": "LEAD-MAP-02 r67 精度、行政范围、单家导航入口与离线二维码。 LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。 CN-LEAD-03 六城补充证据、字段归属及 r74 一键验收，其他授权和受限来源保持原边界。 CRM-03 · 四地来源投影、主体核对、双向关联及隔离验证。"
     },
     "desktop/src/styles/business.css": {
       "features": [
@@ -35246,10 +35379,11 @@
         "LEAD-ADVANCED-FILTER",
         "HOME-SUMMARY",
         "CONFIG-REVISION",
-        "WORKER-LOGS"
+        "WORKER-LOGS",
+        "CRM-LEAD-LINK"
       ],
-      "note": "MyHIJAU 限定手动范围，原生回读通过。只登记本轮改动，不延伸为其它来源的许可。 CN-LEAD-01 国家选择和中国大陆结果跳转的离线检查。 CN-LEAD-02 断言六城任务入口、未授权禁用和中国结果路由。 UI-COLLECTION-R58 统一任务、数据源、地区筛选与总览展示，未改授权范围。 UI-LEAD-OVERVIEW-R59 采集总览关联的可见汇总、趋势和查看入口。不自动派发。 UI-COLLECTION-R70 正常工作区配置与历史记录，保留既有来源权限及隔离入口。",
-      "signature": "f80f47f2ce8d8dc61c5bd983a934544b2a0aa873ac07ece4ac7fb75623a0660b"
+      "note": "MyHIJAU 限定手动范围，原生回读通过。只登记本轮改动，不延伸为其它来源的许可。 CN-LEAD-01 国家选择和中国大陆结果跳转的离线检查。 CN-LEAD-02 断言六城任务入口、未授权禁用和中国结果路由。 UI-COLLECTION-R58 统一任务、数据源、地区筛选与总览展示，未改授权范围。 UI-LEAD-OVERVIEW-R59 采集总览关联的可见汇总、趋势和查看入口。不自动派发。 UI-COLLECTION-R70 正常工作区配置与历史记录，保留既有来源权限及隔离入口。 CRM-03 · 四地来源投影、主体核对、双向关联及隔离验证。",
+      "signature": "92a7d1430c48a690da87af6ee42ba014f972b330f254fe967a1a1b88a7cd6464"
     },
     "desktop/src/api/LeadCountryFilter.tsx": {
       "features": [
@@ -36024,8 +36158,8 @@
         "CRM-VISITS",
         "CRM-REMINDERS"
       ],
-      "note": "CRM-01 · 按当前授权地区展示和筛选，隐藏失权来源字段，保留独立档案与历史。已验证合成 CN 与仅 SG 范围，未开放真实手建和编辑。 CRM-02-LIVE · r76 本人四地客户权限与原共享地域分离，正常工作区未写测试客户。",
-      "signature": "0191c36f53272f775bb7ff1e2fb8de160c91a845bb81823086dbb3de876c452c"
+      "note": "CRM-01 · 按当前授权地区展示和筛选，隐藏失权来源字段，保留独立档案与历史。已验证合成 CN 与仅 SG 范围，未开放真实手建和编辑。 CRM-02-LIVE · r76 本人四地客户权限与原共享地域分离，正常工作区未写测试客户。 CRM-03 · 四地来源投影、主体核对、双向关联及隔离验证。",
+      "signature": "3be41b288a61c4369d10c5614e35207dfc8f22d47cb82e46fd6b47b5a1544e50"
     },
     "desktop/src/crm/presentation.tsx": {
       "features": [
@@ -36051,8 +36185,8 @@
         "CRM-CONTACTS",
         "CRM-DEMANDS"
       ],
-      "note": "CRM-01 · 按当前授权地区展示和筛选，隐藏失权来源字段，保留独立档案与历史。已验证合成 CN 与仅 SG 范围，未开放真实手建和编辑。 CRM-02 · 四地获准手工建档，独立资料来源、状态、检索和登记号查重。缺可靠标识时核实同名异企。 CRM-02-LIVE · r76 本人四地客户权限与原共享地域分离，正常工作区未写测试客户。",
-      "signature": "fb7c29936a9cccd6128c71ed588f2c957f7929373eb6bb4906b174be1b76bdb9"
+      "note": "CRM-01 · 按当前授权地区展示和筛选，隐藏失权来源字段，保留独立档案与历史。已验证合成 CN 与仅 SG 范围，未开放真实手建和编辑。 CRM-02 · 四地获准手工建档，独立资料来源、状态、检索和登记号查重。缺可靠标识时核实同名异企。 CRM-02-LIVE · r76 本人四地客户权限与原共享地域分离，正常工作区未写测试客户。 CRM-03 · 四地来源投影、主体核对、双向关联及隔离验证。",
+      "signature": "16fd3714bd121048236ef84f5f4c65c8d76db3c597a72194ed56d56c731ef49d"
     },
     "desktop/scripts/retain_windows_builds.py": {
       "features": [
@@ -36183,8 +36317,8 @@
         "CRM-RECEIPT",
         "GOVERNANCE-SINGLE-OWNER"
       ],
-      "note": "CRM-02-LIVE · r76 本人四地客户权限与原共享地域分离，正常工作区未写测试客户。",
-      "signature": "763c37b3f691097a047439b8b6971cbb1852bf1c77ac12a045149bd26d6bde5f"
+      "note": "CRM-02-LIVE · r76 本人四地客户权限与原共享地域分离，正常工作区未写测试客户。 CRM-03 · 四地来源投影、主体核对、双向关联及隔离验证。",
+      "signature": "0b6660e1dd827f5488904579654d551c0ea8efd87065b3010afd886fadf8ee0f"
     },
     "tests/test_desktop_crm_live.py": {
       "features": [
@@ -36204,6 +36338,48 @@
       ],
       "note": "CRM-02-LIVE · r76 本人四地客户权限与原共享地域分离，正常工作区未写测试客户。",
       "signature": "02bcf463b0c25b13b0873e59f3ebaea4a828db9b15b69891487574d22dae4bb3"
+    },
+    "desktop/scripts/verify-crm-transfer.mjs": {
+      "features": [
+        "CRM-LEAD-LINK"
+      ],
+      "note": "CRM-03 · 四地来源投影、主体核对、双向关联及隔离验证。",
+      "signature": "aafa9270ca5b84230d2eba4421942b575433c18d904a843273712b1c69aab619"
+    },
+    "desktop/src/api/lead-customer.css": {
+      "features": [
+        "CRM-LEAD-LINK",
+        "LEAD-LIST"
+      ],
+      "note": "CRM-03 · 四地来源投影、主体核对、双向关联及隔离验证。",
+      "signature": "c07bbc9858363d7df053a1ffdc45c5b6cd8faa507e62e5cb5326286ef981b455"
+    },
+    "desktop/src/crm/useLeadLinks.ts": {
+      "features": [
+        "CRM-LEAD-LINK",
+        "LEAD-LIST",
+        "HOME-SUMMARY"
+      ],
+      "note": "CRM-03 · 四地来源投影、主体核对、双向关联及隔离验证。",
+      "signature": "7ae9fefdc1c4fe3676ee764b393a5eb65323529de44ca1e1288755e7324d2def"
+    },
+    "scripts/dev_crm_transfer.py": {
+      "features": [
+        "CRM-LEAD-LINK",
+        "CRM-CUSTOMER",
+        "CRM-RECEIPT"
+      ],
+      "note": "CRM-03 · 四地来源投影、主体核对、双向关联及隔离验证。",
+      "signature": "35ee9ef086dda5aa1fd2baa1a7b09491b66cb325709828128e76c6a10bafe630"
+    },
+    "tests/test_desktop_crm03.py": {
+      "features": [
+        "CRM-LEAD-LINK",
+        "CRM-CUSTOMER",
+        "CRM-RECEIPT"
+      ],
+      "note": "CRM-03 · 四地来源投影、主体核对、双向关联及隔离验证。",
+      "signature": "508e59caf57b18a7131a8229d3bd095c28930ca7fb8fdcfa69fccca2d2328a68"
     }
   },
   "requirements": {
@@ -36505,10 +36681,11 @@
         "CRM-CONTACTS",
         "CRM-DEMANDS",
         "CRM-VISITS",
-        "CRM-REMINDERS"
+        "CRM-REMINDERS",
+        "LEAD-LIST"
       ],
-      "signature": "af506bec1e5b35a58527bf91cf12a8734299aa6e339747687fe988d24d1a786c",
-      "note": "LEAD-MAP-04 道路级定位、纠正与日常维护。 UI-COLLECTION-R70 采集配置与日志的使用范围、记录分类及实测边界。 LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。 CN-LEAD-03 六城补充证据、字段归属及 r74 一键验收，其他授权和受限来源保持原边界。 CRM-01 · 业务范围、统一界面及隔离证据，正常 r74 和真实授权不变。 Windows 更新 · r75 启动及版本回退核对。正式选用的新窗口可见后清理受管旧包，保留当前与上一可回退版，保护正在验证的更高版本和未知文件。 CRM-02 · 四地原生隔离业务、授权边界与后续启用条件。 CRM-02-LIVE · 四地正常启用、真实写入待验及版本回退。"
+      "signature": "1759c49cfeaa07020432052a0be01a762cc55ca77bbe188be1356b2533c10536",
+      "note": "LEAD-MAP-04 道路级定位、纠正与日常维护。 UI-COLLECTION-R70 采集配置与日志的使用范围、记录分类及实测边界。 LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。 CN-LEAD-03 六城补充证据、字段归属及 r74 一键验收，其他授权和受限来源保持原边界。 CRM-01 · 业务范围、统一界面及隔离证据，正常 r74 和真实授权不变。 Windows 更新 · r75 启动及版本回退核对。正式选用的新窗口可见后清理受管旧包，保留当前与上一可回退版，保护正在验证的更高版本和未知文件。 CRM-02 · 四地原生隔离业务、授权边界与后续启用条件。 CRM-02-LIVE · 四地正常启用、真实写入待验及版本回退。 CRM-03 · 四地转客隔离验收与 r76 真实只读资格分开。"
     },
     "docs/development/WINDOWS_DEVELOPMENT_POLICY.md": {
       "features": [
@@ -38005,7 +38182,7 @@
       "note": "DOC-ARCHIVE-01逐份审阅的历史归档副本；原件SHA匹配历史清单，仅适配登记URL；沿用原文功能映射，不改变任何业务实现、原生验收或授权状态。原件：docs/d26/D26_BASELINE_AUDIT.md"
     },
     "docs/acceptance/INDEX.md": {
-      "signature": "5601adf60be50b8769181aba12ef22a4849d62178fe64ef8ac20ba712b1d3785",
+      "signature": "101de643b3f533e9d42ca7605b2ddb2674f712050b89a8b82335889ad15641d4",
       "features": [
         "COVERAGE-GOVERNANCE",
         "SOURCE-CATALOG",
@@ -38024,9 +38201,11 @@
         "CRM-CONTACTS",
         "CRM-DEMANDS",
         "CRM-VISITS",
-        "CRM-REMINDERS"
+        "CRM-REMINDERS",
+        "LEAD-LIST",
+        "HOME-SUMMARY"
       ],
-      "note": "LEAD-MAP-04 r69 原生复验。密集区域只排序选取编号，地图确认、隔离保存和重启回读见验收正文。 LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。 CN-LEAD-03 六城补充证据、字段归属及 r74 一键验收，其他授权和受限来源保持原边界。 CRM-01 · 业务范围、统一界面及隔离证据，正常 r74 和真实授权不变。 CRM-02 · 四地原生隔离业务、授权边界与后续启用条件。 CRM-02-LIVE · 四地正常启用、真实写入待验及版本回退。"
+      "note": "LEAD-MAP-04 r69 原生复验。密集区域只排序选取编号，地图确认、隔离保存和重启回读见验收正文。 LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。 CN-LEAD-03 六城补充证据、字段归属及 r74 一键验收，其他授权和受限来源保持原边界。 CRM-01 · 业务范围、统一界面及隔离证据，正常 r74 和真实授权不变。 CRM-02 · 四地原生隔离业务、授权边界与后续启用条件。 CRM-02-LIVE · 四地正常启用、真实写入待验及版本回退。 CRM-03 · 四地转客隔离验收与 r76 真实只读资格分开。"
     },
     "docs/acceptance/platform/DOC-ARCHIVE-01_ACCEPTANCE_REPORT.md": {
       "signature": "9d77adacb33e9eabc850062169c606b10e79c461f919cecfe3537faa204da2cc",
@@ -39889,7 +40068,7 @@
       "note": "D22-05 original CONDITIONAL retrospectively archived from actual conversation tool outputs; no fresh native/business acceptance, deployment, identity or rebind"
     },
     "VERDANTROCK_PROJECT_MASTER_PLAN.md": {
-      "signature": "5b59a396f74713e47ac1ec2341effd2c0cde05d5a23690773efd568cf9654446",
+      "signature": "1b0d922950de924b130ab98c3b43600510cd2b3b405e5b9e3d6cb189a5b69801",
       "features": [
         "COVERAGE-GOVERNANCE",
         "QUALITY-PROFILE",
@@ -39911,9 +40090,11 @@
         "CRM-CONTACTS",
         "CRM-DEMANDS",
         "CRM-VISITS",
-        "CRM-REMINDERS"
+        "CRM-REMINDERS",
+        "LEAD-LIST",
+        "HOME-SUMMARY"
       ],
-      "note": "LEAD-MAP-04 道路级定位、纠正与日常维护。 LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。 CN-LEAD-03 六城补充证据、字段归属及 r74 一键验收，其他授权和受限来源保持原边界。 CRM-01 · 业务范围、统一界面及隔离证据，正常 r74 和真实授权不变。 Windows 更新 · r75 启动及版本回退核对。正式选用的新窗口可见后清理受管旧包，保留当前与上一可回退版，保护正在验证的更高版本和未知文件。 CRM-02 · 四地原生隔离业务、授权边界与后续启用条件。 CRM-02-LIVE · 四地正常启用、真实写入待验及版本回退。"
+      "note": "LEAD-MAP-04 道路级定位、纠正与日常维护。 LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。 CN-LEAD-03 六城补充证据、字段归属及 r74 一键验收，其他授权和受限来源保持原边界。 CRM-01 · 业务范围、统一界面及隔离证据，正常 r74 和真实授权不变。 Windows 更新 · r75 启动及版本回退核对。正式选用的新窗口可见后清理受管旧包，保留当前与上一可回退版，保护正在验证的更高版本和未知文件。 CRM-02 · 四地原生隔离业务、授权边界与后续启用条件。 CRM-02-LIVE · 四地正常启用、真实写入待验及版本回退。 CRM-03 · 四地转客隔离验收与 r76 真实只读资格分开。"
     },
     "docs/acceptance/platform/M0_PROJECT_BASELINE_INTEGRATION_REPORT.md": {
       "signature": "9d8bb1cc0b53d223ff83d25feda28e7173a2643c20ff0a787e4f66b4db28c6ab",
@@ -40443,10 +40624,11 @@
         "CRM-CONTACTS",
         "CRM-DEMANDS",
         "CRM-VISITS",
-        "CRM-REMINDERS"
+        "CRM-REMINDERS",
+        "LEAD-LIST"
       ],
-      "signature": "405363c9e2c206a8ba731ce0bbfcfb8cca53b43589edb998e913b1f5e49ee0fe",
-      "note": "LEAD-MAP-04 r69 原生复验。密集区域只排序选取编号，地图确认、隔离保存和重启回读见验收正文。 UI-COLLECTION-R70 采集配置与日志的使用范围、记录分类及实测边界。 LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。 CN-LEAD-03 六城补充证据、字段归属及 r74 一键验收，其他授权和受限来源保持原边界。 CRM-01 · 业务范围、统一界面及隔离证据，正常 r74 和真实授权不变。 Windows 更新 · r75 启动及版本回退核对。正式选用的新窗口可见后清理受管旧包，保留当前与上一可回退版，保护正在验证的更高版本和未知文件。 CRM-02 · 四地原生隔离业务、授权边界与后续启用条件。 CRM-02-LIVE · 四地正常启用、真实写入待验及版本回退。"
+      "signature": "77dcf8e5ce9cf299f8283e1cc2d2ea82361113c51d0b6387d9bb1ca926a354fe",
+      "note": "LEAD-MAP-04 r69 原生复验。密集区域只排序选取编号，地图确认、隔离保存和重启回读见验收正文。 UI-COLLECTION-R70 采集配置与日志的使用范围、记录分类及实测边界。 LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。 CN-LEAD-03 六城补充证据、字段归属及 r74 一键验收，其他授权和受限来源保持原边界。 CRM-01 · 业务范围、统一界面及隔离证据，正常 r74 和真实授权不变。 Windows 更新 · r75 启动及版本回退核对。正式选用的新窗口可见后清理受管旧包，保留当前与上一可回退版，保护正在验证的更高版本和未知文件。 CRM-02 · 四地原生隔离业务、授权边界与后续启用条件。 CRM-02-LIVE · 四地正常启用、真实写入待验及版本回退。 CRM-03 · 四地转客隔离验收与 r76 真实只读资格分开。"
     },
     "docs/acceptance/oss/OSS-01.5.6-LIVE_ACCEPTANCE_REPORT.md": {
       "features": [
@@ -41008,6 +41190,18 @@
       ],
       "note": "CRM-02-LIVE · 四地正常启用、真实写入待验及版本回退。",
       "signature": "a44865c506c04326df178c6668f524adf950fd0d495a6b4201168804f52cd057"
+    },
+    "docs/acceptance/crm/CRM-03_ACCEPTANCE_REPORT.md": {
+      "features": [
+        "CRM-LEAD-LINK",
+        "CRM-CUSTOMER",
+        "CRM-RECEIPT",
+        "CRM-HISTORY",
+        "LEAD-LIST",
+        "HOME-SUMMARY"
+      ],
+      "note": "CRM-03 · 四地转客隔离验收与 r76 真实只读资格分开。",
+      "signature": "8aa23d2289499c5e6ad3b0bcbb300ac1b50d696caf736d5867534c5c9d0a7142"
     }
   },
   "cli": {
@@ -51604,7 +51798,7 @@
   },
   "product_register": {
     "schema_version": 1,
-    "reviewed_on": "2026-12-24",
+    "reviewed_on": "2026-12-25",
     "singapore_acceptance_report": "docs/acceptance/oss/OSS-01.5.6-LIVE-R21_ACCEPTANCE_REPORT.md"
   },
   "_sg_lead_final_replaced_controls": [

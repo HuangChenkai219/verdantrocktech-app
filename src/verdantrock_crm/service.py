@@ -26,8 +26,24 @@ def page(rows,offset=0,limit=50):
     consumed=offset+len(items)
     return dict(items=items,total=len(rows),next_offset=consumed if consumed<len(rows) else None,partial=False)
 
+def projection_revision(projection):
+    return hashlib.sha256(encoded(projection).encode()).hexdigest()
+
+
+def field_digest(value):
+    return hashlib.sha256(value.encode()).hexdigest()
+
+
+def registration(value):
+    return daily.canonical(value.get('registration_id'))
+
+
 class CrmService:
-    def __init__(self,repository,*,employee_directory=None,lead_projection=None,require_basis=False):
+    def __init__(self,repository,*,employee_directory=None,lead_projection=None,require_basis=False,
+                 visible_links=None,check_independent=None):
+        self.visible_links=visible_links
+        self.check_independent=check_independent
+        self.regional_preview=visible_links is not None
         self.repository=repository;self.employee_directory=employee_directory;self.lead_projection=lead_projection
         self.require_basis=require_basis
 
@@ -61,6 +77,9 @@ class CrmService:
         result=self.lead_projection(str(lead_id),actor,require_crm=True,purpose=purpose)
         if not isinstance(result,dict):raise ValueError('source_projection_invalid')
         if result.get('country_code'):self._country(actor,result['country_code'])
+        if ':' in lead_id and (lead_id[:2].upper()!=result.get('country_code') or
+                result.get('eligible') and result.get('enterprise_id')!=lead_id):
+            raise ValueError('identity_conflict')
         if not result.get('eligible'):
             if preview:return dict(result,prefills={},provenance={})
             raise ValueError('source_ineligible')
@@ -72,7 +91,7 @@ class CrmService:
         if row is None:raise ValueError('not_found')
         value=row['value'];self._country(actor,value['country_code'])
         if (value['country_code'] not in getattr(actor,'shared_countries',actor.countries)
-                and row['kind'] not in {'customer','followup'}):
+                and row['kind'] not in {'customer','followup','lead_link'}):
             raise ValueError('scope_forbidden')
         if row['kind']=='lead_link':
             customer=self.repository.get(con,value['customer_id'])
@@ -104,6 +123,10 @@ class CrmService:
         source = value.get('provenance', {})
         if source.get('kind') != 'lead_projection':
             return row
+        # Time-limited directory fields are resolved on read, never cached in CRM.
+        if source.get('field_digests'):
+            value = dict(value)
+            row = dict(row,value=value)
         leads = source.get('lead_ids', [])
         fields = set(source.get('source_fields', []))
         transferable = {'name','registration_id','website','address','industry'}
@@ -114,6 +137,11 @@ class CrmService:
         for lead_id in leads:
             projection, status = self._display_projection(actor,lead_id)
             unavailable |= status == 'unavailable'
+            if (status=='current' and source.get('field_digests') and
+                    source.get('evidence',{}).get('admission')!=projection.get('provenance',{}).get('admission')):
+                hidden.update(fields)
+                independent=False
+                continue
             if status != 'current':
                 independent &= (projection.get('country_code') == value['country_code'] and
                                 projection.get('blocked_reason') in {
@@ -127,6 +155,9 @@ class CrmService:
                 hidden.update(fields)
                 continue
             allowed = projection.get('prefills', {})
+            for key,digest in source.get('field_digests',{}).items():
+                if key in fields and key in allowed and field_digest(allowed[key])==digest:
+                    value[key]=allowed[key]
             hidden.update(key for key in fields if key not in allowed or allowed[key] != value.get(key))
             if any(key in fields and key in allowed and allowed[key]!=value.get(key)
                    for key in ('name','registration_id')):
@@ -160,8 +191,11 @@ class CrmService:
             # needs the parent source's additional destination permission.
             if purpose=='export':
                 self._access(con,actor,parent,purpose)
-        if row['kind']=='customer' and purpose=='display':
-            return self._customer_view(actor,row)
+        if row['kind']=='customer' and (purpose=='display' or value.get('provenance',{}).get('field_digests')):
+            view=self._customer_view(actor,row)
+            if purpose=='display':return view
+            if purpose!='crm' or view['value'].get('source_status'):raise ValueError('source_fields_denied')
+            return view
         for lead_id in value.get('provenance',{}).get('lead_ids',[]):
             projection=self._projection(actor,lead_id,purpose)
             source_fields=value['provenance'].get('source_fields',[])
@@ -195,11 +229,23 @@ class CrmService:
             previous=con.execute('SELECT digest,result FROM crm_receipts WHERE actor=? AND operation_id=?',(actor.employee_id,key)).fetchone()
             if previous:
                 if previous['digest']!=digest:raise ValueError('idempotency_conflict')
-                result=json.loads(previous['result']);self._receipt_access(con,actor,result)
+                result=self._read_receipt(con,actor,json.loads(previous['result']))
                 return result
             result=work(con);result=dict(result,operation_id=key)
-            con.execute('INSERT INTO crm_receipts VALUES(?,?,?,?,?)',(actor.employee_id,key,digest,encoded(result),now()))
+            stored=result
+            if result.get('kind')=='customer':
+                raw=self.repository.get(con,result['id'])
+                if raw['value'].get('provenance',{}).get('field_digests'):
+                    stored=dict(raw,operation_id=key)
+            con.execute('INSERT INTO crm_receipts VALUES(?,?,?,?,?)',(actor.employee_id,key,digest,encoded(stored),now()))
             return result
+
+    def _read_receipt(self,con,actor,result):
+        if result.get('value',{}).get('provenance',{}).get('field_digests'):
+            self._owned(con,actor,self.repository.get(con,result['id']))
+            return self._customer_view(actor,result)
+        self._receipt_access(con,actor,result)
+        return result
 
     def _receipt_access(self,con,actor,result):
         row=self.repository.get(con,result['id'])
@@ -227,7 +273,7 @@ class CrmService:
         with self.repository.connect() as con:
             row=con.execute('SELECT result FROM crm_receipts WHERE actor=? AND operation_id=?',(actor.employee_id,str(key))).fetchone()
             if row is None:return None
-            result=json.loads(row['result']);self._receipt_access(con,actor,result)
+            result=self._read_receipt(con,actor,json.loads(row['result']))
             return dict(operation_id=str(key),status='committed',result=result)
 
     @staticmethod
@@ -270,24 +316,28 @@ class CrmService:
         return self._command(actor,key,'customer.write',[identity,revision,value],work)
 
     def _customer(self,con,actor,value,old=None,provenance=None):
-        identifier=daily.canonical(value.get('registration_id'))
+        identifier=registration(value)
         name=daily.canonical(value['name'])
         check_name=not old or daily.canonical(old['value']['name'])!=name
         distinct=value.pop('different_entity_confirmed',False)
+        review_name=False
         sites={s['id'] for s in value['sites']}
         for existing in self.repository.rows(con,'customer'):
             if old and existing['id']==old['id']:continue
             other=existing['value']
             if other['country_code']!=value['country_code']:continue
-            other_id=daily.canonical(other.get('registration_id'))
+            other_id=registration(other)
+            if other.get('provenance',{}).get('field_digests'):
+                other_id=registration(self._customer_view(actor,existing)['value'])
             if identifier and identifier==other_id:
                 raise ValueError('duplicate_customer')
             if any(site['id'] in sites for site in other.get('sites',[])):
                 raise ValueError('duplicate_site')
-            if (check_name and not distinct and value['independent_basis'] and not (identifier and other_id)
+            if (check_name and not distinct and (value['independent_basis'] or provenance) and not (identifier and other_id)
                     and (actor.role!='sales' or other['owner_id']==actor.employee_id)
                     and daily.canonical(self._customer_view(actor,existing)['value']['name'])==name):
-                raise ValueError('same_name_review')
+                review_name=True
+        if review_name:raise ValueError('same_name_review')
         refs=set()
         if old and any(s['id'] not in sites for s in old['value'].get('sites',[])):
             refs={r['value']['site_id'] for r in self.repository.rows(con,'followup')
@@ -300,6 +350,9 @@ class CrmService:
             if contact['id'] in seen:raise ValueError('contact_id_duplicate')
             seen.add(contact['id'])
         value['provenance']=provenance or (old['value']['provenance'] if old else dict(kind='manual',lead_ids=[]))
+        if provenance and provenance.get('field_digests'):
+            for key in provenance['source_fields']:
+                value[key]=''
         return self._new('customer',value,old)
 
     def get_customer(self,actor,identity):
@@ -506,24 +559,45 @@ class CrmService:
         counts['customer_days'] = [dict(date=date,count=count) for date,count in days.items()] if dates_known else None
         return dict(counts,classification_counts=classifications,owner_counts=owners,stage_amounts_by_currency={stage:{currency:format(amount,'.2f') for currency,amount in bucket.items()} for stage,bucket in stage_amounts.items()},amounts_by_currency={key:format(value,'.2f') for key,value in amounts.items()},stages=stages)
 
+    def active_links(self,actor):
+        """Only local pointers. The caller intersects them with currently visible directory rows."""
+        self._role(actor)
+        with self.repository.connect() as con:
+            items={}
+            for pair in con.execute('SELECT * FROM crm_active_links'):
+                row=self.repository.get(con,pair['link_id'])
+                try:self._owned(con,actor,row)
+                except ValueError as e:
+                    if str(e) in {'scope_forbidden','not_found'}:continue
+                    raise
+                v=row['value']
+                if (not v['active'] or pair['lead_id']!=v['lead_id'] or pair['customer_id']!=v['customer_id']):
+                    raise ValueError('link_index_unavailable')
+                items[v['lead_id']]=v['customer_id']
+        if items and self.visible_links:
+            visible=self.visible_links(actor,items)
+            items={k:v for k,v in items.items() if k in visible}
+        return dict(items=items)
+
     def preview_link(self,actor,body):
         self._role(actor);lead_id=str(body.lead_id);projection=self._projection(actor,lead_id,preview=True)
         prefills=projection.get('prefills',{}) if projection.get('eligible') else {};reliable=[];names=[]
         enterprise_id = projection.get('enterprise_id') if projection.get('eligible') else None
-        source_id = (prefills.get('registration_id') or '').strip().casefold()
+        source_id = registration(prefills)
         with self.repository.connect() as con:
             for row in self.repository.rows(con,'customer'):
                 if row['value']['country_code'] not in actor.countries or (actor.role=='sales' and row['value']['owner_id']!=actor.employee_id):continue
-                try:self._access(con,actor,row)
+                if not projection.get('eligible') or row['value']['country_code']!=projection.get('country_code'):continue
+                try:v=self._access(con,actor,row)['value']
                 except ValueError:continue
-                v=row['value'];item=dict(id=row['id'],name=v['name'],revision=row['revision'])
-                target_id = v.get('registration_id','').strip().casefold()
+                item=dict(id=row['id'],name=v['name'],revision=row['revision'])
+                target_id = registration(v)
                 target_enterprise = v.get('provenance',{}).get('enterprise_id')
                 exact_identity = (source_id == target_id if source_id else bool(enterprise_id and target_enterprise == enterprise_id))
                 if (exact_identity and (not enterprise_id or target_enterprise in {None, enterprise_id})
                         and v['country_code']==projection.get('country_code')):
                     reliable.append(item)
-                elif prefills.get('name') and v['name'].casefold()==prefills['name'].casefold():names.append(item)
+                elif prefills.get('name') and daily.canonical(v['name'])==daily.canonical(prefills['name']):names.append(item)
             active=con.execute('SELECT link_id FROM crm_active_links WHERE lead_id=?',(lead_id,)).fetchone()
             current=None
             if active:
@@ -533,7 +607,11 @@ class CrmService:
         return dict(country_code=projection.get('country_code'), eligible=bool(projection.get('eligible')),
                     blocked_reasons=projection.get('blocked_reasons') or ([projection['blocked_reason']] if projection.get('blocked_reason') else []),
                     permitted_prefills=prefills,provenance=projection.get('provenance',{}),
+                    field_basis={field:projection.get('field_basis',{}).get(field) or
+                                 ('已核准的字段证据' if field in projection.get('provenance',{}).get('profile_reviews',{})
+                                  else '已核准的登记资料') for field in prefills},
                     duplicate_candidates=dict(reliable_identifier=reliable[:50],name_only=names[:50],partial=len(reliable)>50 or len(names)>50),
+                    preview_revision=projection_revision(projection),
                     current_link=current)
 
     def link(self,actor,key,body):
@@ -542,37 +620,51 @@ class CrmService:
             if not value['confirmed']:raise ValueError('confirmation_required')
             projection=self._projection(actor,value['lead_id']);country=projection['country_code']
             if con.execute('SELECT 1 FROM crm_active_links WHERE lead_id=?',(value['lead_id'],)).fetchone():raise ValueError('lead_already_linked')
+            if (value['preview_revision'] or projection.get('reference_only')) and (
+                    value['preview_revision']!=projection_revision(projection)):
+                raise ValueError('revision_conflict')
             enterprise_id=projection.get('enterprise_id')
             known_enterprise=next((row for row in self.repository.rows(con,'customer') if enterprise_id and
                                   row['value'].get('provenance',{}).get('enterprise_id')==enterprise_id),None)
+            if self.check_independent and ':' in value['lead_id']:
+                self.check_independent(value['lead_id'],dict(value['supplement'] or {},reason=value['reason']))
             if value['customer_id']:
+                if value['supplement']:raise ValueError('invalid_input')
                 customer=self._get(con,actor,value['customer_id'],'customer')
                 if customer['value']['country_code']!=country:raise ValueError('link_country_mismatch')
                 target_enterprise=customer['value'].get('provenance',{}).get('enterprise_id')
                 if enterprise_id and (target_enterprise not in {None,enterprise_id} or
                                       known_enterprise and known_enterprise['id']!=customer['id']):
                     raise ValueError('identity_conflict')
-                source_id=str(projection.get('prefills',{}).get('registration_id') or '').strip().casefold()
-                target_id=customer['value'].get('registration_id','').strip().casefold()
+                source_id=registration(projection.get('prefills',{}))
+                target_id=registration(customer['value'])
                 if enterprise_id and (source_id != target_id if source_id else target_enterprise != enterprise_id):
                     raise ValueError('identity_conflict')
                 if source_id:
                     if target_id and target_id!=source_id:raise ValueError('identity_conflict')
                     for candidate in self.repository.rows(con,'customer'):
                         v=candidate['value']
-                        if candidate['id']!=customer['id'] and v['country_code']==country and v.get('registration_id','').strip().casefold()==source_id:
+                        if candidate['id']!=customer['id'] and v['country_code']==country and registration(self._customer_view(actor,candidate)['value'])==source_id:
                             raise ValueError('identity_conflict')
             else:
                 if known_enterprise:raise ValueError('duplicate_customer')
                 owner=self._owner(actor,value['owner_id'] or actor.employee_id,country)
                 prefills={key:item for key,item in projection.get('prefills',{}).items() if key in {'name','registration_id','website','address','industry'}}
-                dto=CustomerWrite(**dict(prefills,country_code=country,owner_id=owner))
+                extra={k:v for k,v in (value['supplement'] or {}).items() if v}
+                if set(extra)&set(prefills):raise ValueError('source_fields_denied')
+                dto=CustomerWrite(**prefills,**extra,country_code=country,owner_id=owner,
+                                  different_entity_confirmed=value['different_entity_confirmed'])
                 provenance=dict(kind='lead_projection',lead_ids=[value['lead_id']],source_fields=list(prefills),evidence=projection.get('provenance',{}))
                 if enterprise_id:provenance['enterprise_id']=enterprise_id
+                if projection.get('reference_only'):
+                    provenance['field_digests']={k:field_digest(v) for k,v in prefills.items()}
                 customer=self._customer(con,actor,dto.model_dump(mode='json'),provenance=provenance)
                 self._save(con,actor,customer,'customer.convert')
             v=dict(lead_id=value['lead_id'],customer_id=customer['id'],country_code=country,owner_id=customer['value']['owner_id'],active=True,reason=value['reason'])
             if enterprise_id:v['enterprise_id']=enterprise_id
+            if value.get('preview_revision'):v['preview_revision']=value['preview_revision']
+            if projection.get('reference_only'):
+                v['admission']=projection.get('provenance',{}).get('admission')
             row=self._new('lead_link',v);self._save(con,actor,row,'lead_link.create')
             con.execute('INSERT INTO crm_active_links VALUES(?,?,?)',(value['lead_id'],row['id'],customer['id']))
             return row
@@ -603,6 +695,7 @@ class CrmService:
                 # Link metadata is system-owned and contains no provider fields.
                 p,status=self._display_projection(actor,value['lead_id'])
                 if status=='current' and (p.get('country_code')!=value['country_code'] or
+                        value.get('admission')!=p.get('provenance',{}).get('admission') or
                         value.get('enterprise_id') and p.get('enterprise_id')!=value['enterprise_id']):
                     status='restricted'
                 rows.append(dict(row,value=dict(value,owner_id=customer['value']['owner_id'],

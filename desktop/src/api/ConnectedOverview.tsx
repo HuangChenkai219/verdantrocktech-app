@@ -167,7 +167,10 @@ function CollectionStatus({desk,summary}:{desk:Desk;summary:WorkerSummary|null})
   </section>
 }
 
+import {useLeadLinks} from '../crm/useLeadLinks'
+
 function NormalOverview(){
+  const links=useLeadLinks()
   const metrics=useVisibleMetrics()
   const summary=useSummary()
   const desk=useCollectionDesk({wide:false})
@@ -178,12 +181,12 @@ function NormalOverview(){
     {name:'正式线索',value:data?.total,countLoading},
     {name:'今日新增',value:data?.today,countLoading},
     {name:'近7日新增',value:data?.week,countLoading},
-    {name:'已转客户',value:s?.formal_counts_partial?null:s?.converted_leads,countLoading:summary.loading||s?.directory_building},
+    {name:'已转客户',value:links.count,countLoading:links.loading},
     {name:'运行任务',value:activeTasks(s?.worker_partial?null:s?.active_runs,desk.data?.workspace?.tasks),
       countLoading:summary.loading||(!desk.data&&!desk.error)},
   ]
   function refresh(){
-    metrics.refresh();summary.refresh();desk.refresh();desk.acra.refresh()
+    links.refresh();metrics.refresh();summary.refresh();desk.refresh();desk.acra.refresh()
   }
   return <div className="page lead-overview" data-live-overview>
     <PageActions>

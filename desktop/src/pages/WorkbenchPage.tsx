@@ -57,9 +57,12 @@ interface TodoItem {
 
 
 /** 工作台首页：品牌展示 + 业务入口 + 运营概览 + 待办与动态 */
+import {useLeadLinks} from '../crm/useLeadLinks'
+
 export default function WorkbenchPage() {
+  const links=useLeadLinks()
   const navigate = useNavigate();const summary=useWorkbench();const data=summary.data;
-  const STATS=[{name:'正式线索',countLoading:summary.countLoading,value:summary.formalLeads,module:'leads'},{name:'已转客户',value:data?.leads?.data?.converted_leads??summary.initial?.converted_leads,module:'leads'},{name:'客户总数',value:data?.crm?.data?.customers,module:'crm'},{name:'在研项目',value:data?.material?.data?.active_projects,module:'material'},{name:'待办研发计划',value:data?.material?.data?.open_plans,module:'material'}];
+  const STATS=[{name:'正式线索',countLoading:summary.countLoading,value:summary.formalLeads,module:'leads'},{name:'已转客户',value:links.multi?links.count:data?.leads?.data?.converted_leads??summary.initial?.converted_leads,module:'leads'},{name:'客户总数',value:data?.crm?.data?.customers,module:'crm'},{name:'在研项目',value:data?.material?.data?.active_projects,module:'material'},{name:'待办研发计划',value:data?.material?.data?.open_plans,module:'material'}];
   const tasks=useAgenda('pending',{},4)
   const TODOS:TodoItem[]=[...(tasks.data?.items||[]).map(r=>({
       id:'follow:'+r.id,title:r.value.content,sub:[r.customer_name,r.site_name,label(r.value.method)].filter(Boolean).join(' · '),
