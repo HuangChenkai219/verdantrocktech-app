@@ -1,0 +1,322 @@
+"""Bounded re-acquisition of existing, temporary facts. No discovery or insert lane."""
+from datetime import datetime, timedelta, timezone
+from hashlib import sha256
+import json
+import os
+
+import d4_workspaces as ws
+from dev_cidb import stored_evidence
+from dev_company_records import complete, installed
+from dev_refresh_review import (provider, decision, allowed, admissions, reference, anchor,
+                                ROUTES, LIMITS, REFS)
+from dev_vn_provincial_scan import project, _page_count
+from verdantrock_leads.lead_collection.cidb import pages, parse_pages, combine_editions
+from verdantrock_leads.lead_collection.china import extract, resolve
+from verdantrock_leads.lead_collection.contracts import fingerprint
+from verdantrock_leads.lead_collection.router import CountrySourceRouter
+from verdantrock_leads.lead_collection.vn_provincial import parse_table, registration
+from verdantrock_leads.lead_collection.vn_yellow import overlay
+from verdantrock_leads.worker.contracts import WorkerError
+
+
+def malaysia(batch):
+    day=batch.now().astimezone(timezone(timedelta(hours=8))).date()
+    def edition(name,year):
+        def parse(raw):
+            rows,stats=parse_pages(pages(raw,batch.update,edition=year),day,edition=year)
+            if not stats['entries'] or not stats['products']:raise ValueError()
+            return rows,stats
+        return batch.read(name,parse) or ([],{})
+    rows,stats=edition('book',2025)
+    old,past=edition('book2024',2024)
+    if rows and old:
+        rows,_=combine_editions(rows,stats,old,past,day)
+    elif not rows:
+        rows=old
+    return rows
+
+
+def zhanjiang(batch):
+    # The published attachment has its own recurring decision, not a second use of
+    # the original one-shot ticket. Keep source attribution even for matching rows.
+    table=batch.read('zj_xls',lambda b:extract('zj_xls',b)) or []
+    history=batch.read('zj_history',lambda b:extract('zj_history',b)) or []
+    extra=batch.read('zj_published_xls',lambda b:extract('zj_xls',b)) or []
+    def facts(row):
+        return {k:v for k,v in row.items() if k!='number'}
+    if extra:
+        table=[next((r for r in table if facts(r)==facts(x)),dict(x,publication='zj_published_xls'))
+               for x in extra]
+    return resolve(table+history,ROUTES['cn'])[0]
+
+
+def sonla(batch):
+    # Reacquire current public pages. Neither the retired production link nor the
+    # fixed local sample can provide a new observation.
+    stamps,seen,register,notices={},{},[],[]
+    def read(key,group,page):
+        def parse(raw):
+            text=raw.decode('utf-8-sig')
+            if (group in ('registration','enterprises') and key.startswith(('phone_','search_'))
+                    and 'form_detail_data' in text and 'table-bordered' in text and '<td' not in text.lower()):
+                return 1,[]
+            rows=parse_table(raw,group,page)
+            signature=fingerprint([list(row[1:]) for row in rows])
+            family=key.rsplit('_',1)[0]
+            if rows and (family,signature) in seen:raise ValueError()
+            seen[family,signature]=True
+            return _page_count(text),rows
+        hit=batch.read(key,parse)
+        if not hit:return 1
+        count,rows=hit
+        url=batch.p.endpoint(key)
+        stamps[url]=batch.receipts[key]['received']
+        if group=='conformity':
+            notices.extend((row,url) for row in rows)
+        else:
+            register.extend(r for row in rows if (r:=registration(row,url,contact=group=='enterprises')))
+        return count
+
+    for group,terms in [('conformity',['']),('registration',['concrete','cement','brick','mortar','du','hoa','binhan']),
+                        ('enterprises',['concrete','cement','du'])]:
+        for term in terms:
+            prefix=('search_'+group+'_'+term if term else group)+'_'
+            last=read(prefix+'1',group,1)
+            for page in range(2,min(last,500)+1):
+                read(prefix+str(page),group,page)
+                if batch.full:break
+    for page in (143,377,293,46,399,395,258):
+        read('registration_'+str(page),'registration',page)
+    read('embedded_enterprises_12','enterprises',12)
+    phones={r['tax_id'] for r in register if r['phone']}
+    lookups={r['tax_id'] for r in register if len(r['tax_id'])==10 and r['tax_id'] not in phones
+             and fingerprint(['VN',r['tax_id']]) in batch.by_anchor}
+    batch.p.authorized_lookups={'phone_'+tax for tax in lookups}
+    for key in sorted(batch.p.authorized_lookups):
+        read(key,'enterprises',1)
+    unique={}
+    for r in register:
+        unique.setdefault(tuple(r[k] for k in ('tax_id','name','address','phone','email','business')),r)
+    entries=project(list(unique.values()),notices,stamps,None,[],{})
+    result={}
+    for row,_,_ in entries:
+        if not row.get('tax_id'):continue
+        token=anchor(row)
+        if token not in batch.by_anchor:continue
+        before=result.get(token)
+        merged=overlay(before,row)
+        if before:
+            for attr in ('notices','aliases','sources'):
+                merged[attr]=list(dict.fromkeys(before.get(attr,[])+row.get(attr,[])))
+        result[token]=merged
+    return list(result.values())
+
+
+def safe_match(cc,candidate,old,token):
+    if (candidate.get('country_code')!=cc.upper() or not complete(candidate) or not candidate.get('segments')
+            or anchor(candidate)!=token or any(candidate.get(k) for k in
+            ('held','identity_conflict','private','restricted','restricted_fields','private_fields'))):
+        return False
+    if cc=='vn' and not candidate.get('tax_id'):return False
+    if not old:return True
+    if any(old.get(k) and not candidate.get(k) for k in ('phone','email','tax_id','uscc')):return False
+    if cc=='my':
+        # A normalized name alone is not sufficient to move an admission.
+        pps=lambda r:{v['pps'] for v in r['cidb']['evidence']}
+        if not pps(old)&pps(candidate) and old['address']!=candidate['address']:return False
+    if cc=='cn' and not old.get('uscc') and old['address']!=candidate['address'] and old.get('phone')!=candidate.get('phone'):
+        return False
+    return True
+
+
+class Batch:
+    def __init__(self,owner,connection,grant,cc,run,enabled):
+        self.cc,self.run,self.enabled,self.grant=cc,run,enabled,grant
+        self.p=p=provider(cc,owner,connection)
+        # Background receipts use the normal short IMMEDIATE transaction. An
+        # EXCLUSIVE lock queued behind a directory reader can block session reads.
+        p.writer=owner.service
+        self.now=p.worker.clock
+        self.scope,self.actor=p.authorize()
+        self.sub=allowed(p,cc,grant,self.scope)
+        self.stored=admissions(p,cc,self.actor)
+        self.by_anchor={v['anchor']:k for k,v in self.sub['targets'].items()}
+        self.receipts,self.errors,self.seen={},[],set()
+        self.halt=False
+        self.challenges=set()
+        self.unavailable=set()
+        if cc=='cn':
+            p.plan(self.scope)
+            p.endpoint=lambda k:ROUTES['cn'][k]
+        else:
+            router=CountrySourceRouter.plan_cidb if cc=='my' else CountrySourceRouter.plan_vietnam
+            router(ws.ROOT/'config',country_code=cc.upper(),provider=p.source)
+        self.fetch,self.attempts=p.fetcher(self.scope,self.actor,run,self.update,maintenance=self)
+
+    def fence(self):
+        if not self.enabled():raise WorkerError('plan_paused')
+        current=decision(self.p.owner,self.p.worker)
+        if current['revision']!=self.grant['revision']:raise WorkerError('authorization_revoked')
+        allowed(self.p,self.cc,current,self.scope)
+        self.p.check(self.scope)
+
+    def update(self,stage,count):
+        if not self.enabled():raise WorkerError('plan_paused')
+
+    def reserve(self,db,source,operation):
+        if source!=self.p.source or (self.cc!='vn' and operation not in ROUTES[self.cc]):
+            raise WorkerError('authorization_scope')
+        today=self.now().astimezone(timezone.utc).date().isoformat()
+        # Share the original ledger, operation names and UNKNOWN fences with manual work.
+        used,duplicate=db.execute("""SELECT count(*),max(operation=?) FROM provider_usage
+              WHERE provider=? AND substr(created_at,1,10)=?""",(operation,source,today)).fetchone()
+        if duplicate:raise WorkerError('frequency_limit')
+        if used>=LIMITS[self.cc]:raise WorkerError('request_budget')
+
+    def check_challenge(self,key,raw):
+        if not raw.startswith(b'%PDF-') and any(t in raw[:32768].lower() for t in
+                        (b'recaptcha',b'captcha challenge',b'cf-chl-',b'verify you are human')):
+            self.challenges.add(key)
+
+    def received(self,key,ticket,status,digest):
+        with self.p.management.connect() as db:
+            old=db.execute("""SELECT json_extract(value,'$.body_sha256') FROM objects
+                WHERE kind=? AND owner=? AND json_extract(value,'$.channel')=?
+                AND json_extract(value,'$.http_status')=200 AND json_extract(value,'$.execution_id')!=?
+                ORDER BY rowid DESC LIMIT 1""",(self.p.source+'_receive',self.actor.employee_id,key,self.run)).fetchone()
+        self.receipts[key]=dict(ticket=ticket,status=status,digest=digest,received=self.now(),
+                                version='first' if not old else 'same' if old[0]==digest else 'new')
+
+    @property
+    def full(self):
+        return self.halt or len(self.attempts)>=LIMITS[self.cc]
+
+    def read(self,key,parse):
+        if key in self.seen or self.full:return None
+        family=next((g for g in ('conformity','registration','enterprises') if g in key),'')
+        if family and family in getattr(self,'unavailable',set()):return None
+        self.seen.add(key)
+        try:
+            raw=self.fetch(key)
+        except WorkerError as exc:
+            code=exc.code
+            status=self.receipts.get(key,{}).get('status')
+            if status and status!=200:code='http_'+str(status)
+            if family and code in ('http_500','http_502','http_503','http_504','provider_error','task_timeout'):
+                # One probe per dataset on host errors. Do not walk the broken family.
+                self.unavailable.add(family)
+                if len(self.unavailable)>=3:self.halt=True
+            if code=='response_format' and key in self.challenges:code='captcha'
+            if code in ('captcha','http_403','http_429','request_budget','authorization_scope','authorization_revoked',
+                        'authorization_expired','emergency_stopped','plan_paused','frequency_limit'):
+                self.halt=True
+            self.errors.append(code)
+            return None
+        proof=self.receipts[key]
+        if proof['status']!=200 or sha256(raw).hexdigest()!=proof['digest']:
+            raise WorkerError('source_version_changed')
+        challenge=key in self.challenges
+        try:
+            if challenge:raise ValueError()
+            return parse(raw)
+        except (ValueError,TypeError,KeyError,IndexError,UnicodeError,RuntimeError):
+            self.p.reject(self.scope,self.actor,self.run,proof['ticket'])
+            self.errors.append('captcha' if challenge else 'response_format')
+            if challenge:self.halt=True
+            return None
+
+    def collect(self):
+        self.fence()
+        return {'my':malaysia,'vn':sonla,'cn':zhanjiang}[self.cc](self)
+
+    def material(self,cc,eid,row):
+        ref=reference(cc,self.stored[eid])
+        if ref['grant']!=self.scope['revision'] or self.stored[eid].get('held'):return None
+        current=datetime.fromisoformat(ref['until'])>self.now()
+        prev=None
+        if current:
+            raw=self.p.load_blob(self.scope,eid,ref['file'])
+            protected=self.p.path(ref['file']).read_bytes() if cc=='my' else raw
+            if sha256(protected).hexdigest()!=ref['sha256']:raise WorkerError('source_version_changed')
+            prev=json.loads(raw)
+        if not safe_match(cc,row,prev,self.sub['targets'][eid]['anchor']):return None
+        if cc=='my':
+            urls={v['source'].split('#')[0] for v in row['cidb']['evidence']}
+            if prev and not {v['source'].split('#')[0] for v in prev['cidb']['evidence']}<=urls:
+                return None
+            channels=[k for k,url in ROUTES['my'].items() if url in urls]
+            if len(channels)!=len(urls):return None
+            body=stored_evidence(row)
+        else:
+            urls=set(row['sources'])
+            channels=[k for k in self.receipts if self.p.endpoint(k) in urls]
+            if len(channels)!=len(urls):return None
+            body=json.dumps(row,sort_keys=True).encode()
+        if not channels:return None
+        proofs=[self.receipts[k] for k in channels]
+        if any(r['status']!=200 for r in proofs):return None
+        received=min(r['received'] for r in proofs)
+        until=min(received+timedelta(days=self.scope['retention_days']),datetime.fromisoformat(self.sub['end']))
+        if until<=self.now() or until<=datetime.fromisoformat(ref['until']):return None
+        changed=prev is not None and (stored_evidence(prev) if cc=='my' else json.dumps(prev,sort_keys=True).encode())!=body
+        original=ref.get('original_at',self.sub['targets'][eid]['until'])
+        if 'original_at' not in ref:
+            original=(datetime.fromisoformat(original)-timedelta(days=30)).isoformat()
+        return body,dict(grant=self.scope['revision'],run=self.run,until=until.isoformat(),
+            original_at=original,received_at=received.isoformat(),changed=changed,
+            versions=[p['version'] for p in proofs],
+            source_digest=fingerprint([p['digest'] for p in proofs]),usage=[p['ticket'] for p in proofs],
+            maintenance=self.grant['revision'])
+
+    def apply(self,rows,wanted,*,preview=False):
+        cc,p=self.cc,self.p
+        self.fence()
+        candidates={}
+        for row in rows:
+            eid=self.by_anchor.get(anchor(row))
+            if eid in wanted:
+                candidates.setdefault(eid,[]).append(dict(row,enterprise_id=eid))
+        refs={}
+        with p.management.connect() as db:
+            company=installed(p.owner.directory,p.owner._current(db))
+        if not company:raise WorkerError('protected_database')
+        archived=set(company.directory(cc))
+        for eid,items in candidates.items():
+            if len(items)!=1 or cc+':'+eid in archived:continue
+            result=self.material(cc,eid,items[0])
+            if result is None:continue
+            body,ref=result
+            if not preview:
+                path=p.store_blob(self.scope,eid,body)
+                stamp=datetime.fromisoformat(ref['received_at']).timestamp()
+                os.utime(path,(stamp,stamp))
+                ref.update(file=path.stem,sha256=sha256(path.read_bytes() if cc=='my' else body).hexdigest())
+            if cc=='my':ref['book_hash']=ref['source_digest']
+            if cc=='cn':
+                ref.update(enterprise_id=eid,country_code='CN',provider=p.source)
+                if 'zj_published_xls' in items[0]['channels']:ref['additional_grant']=self.sub['attachment']
+            refs[eid]=ref
+        if not refs or preview:return refs
+        self.fence()
+        def commit(db):
+            with p.worker.store.connect() as con:
+                p.worker._emergency_gate(con,p.source)
+                for receipt in self.receipts.values():
+                    if receipt['status']==200 and not con.execute(
+                        "SELECT 1 FROM provider_usage WHERE id=? AND provider=? AND run_id=? AND status='ok'",
+                        (receipt['ticket'],p.source,self.run)).fetchone():
+                        raise WorkerError('unsafe_resume')
+            if not self.enabled():raise WorkerError('plan_paused')
+            for eid,ref in refs.items():
+                old=db.execute('SELECT * FROM objects WHERE kind=? AND natural_key=?',
+                               ('formal_lead_admission_'+cc,eid)).fetchone()
+                if (not old or old['owner']!=self.actor.employee_id or json.loads(old['value'])!=self.stored[eid]
+                        or p.worker.clock()>=datetime.fromisoformat(ref['until'])):
+                    raise WorkerError('source_version_changed')
+                value=dict(self.stored[eid],**{REFS[cc]:ref}) if REFS[cc] else ref
+                p.management._update(db,p.management._row(old),value)
+            return dict(id=self.run,maintenance=True,added=0,existing=len(refs),targets=len(wanted),
+                        writes=len(refs),requests=len(self.attempts),partial=len(refs)<len(wanted),
+                        changed=sum(r['changed'] for r in refs.values()))
+        p.command(self.scope,self.actor,self.run,p.source+'_formal_admit',dict(refs=refs),commit)
+        return refs

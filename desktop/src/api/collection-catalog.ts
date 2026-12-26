@@ -66,9 +66,9 @@ export const sources:Source[]=[
   source('vn','vn_institute','越南建设经济研究院','行业识别','建材价格及相关公示','vn_materials',['vn']),
   source('vn','vn_notices','越南省级建设主管部门','行业识别','各省公开建材公告及附件','vn_materials',['vn']),
   source('vn','vn_yellowpages','越南黄页','企业名录','管桩、干混砂浆及商品混凝土','vn_yellowpages',['vn']),
-  source('vn','vn_provincial','山罗省开放数据平台','资质核对','登记信息、生产许可和产品公示','vn_provincial',['vn']),
+  source('vn','vn_provincial','山罗省开放数据平台','资质核对','登记信息、生产许可和产品公示，支持已有线索维护','vn_provincial',['vn']),
   source('my','myhijau','MyHIJAU','企业名录','绿色产品及制造商','myhijau',['myhijau']),
-  source('my','my_cidb','CIDB 建材名录','企业名录','历年建材生产企业与产品','cidb',['cidb']),
+  source('my','my_cidb','CIDB 建材名录','企业名录','历年建材生产企业与产品，支持已有线索维护','cidb',['cidb']),
   source('my','my_ccpm','CIDB · CCPM','资质核对','本地认证及证书核验','cidb',['cidb']),
   source('my','my_convince','CIDB · CONVINCE','资质核对','公开认证查询','cidb',['cidb']),
   source('my','my_cream','CREAM','资质核对','预制构件与相关产品认证','cream',['cream']),
@@ -92,7 +92,7 @@ function group(id:string,title:string,hint:string,ids:string[]){
 }
 export const settingGroups=[
   group('cn','广东六城联合采集','珠海、深圳、广州、佛山、中山、阳江。补充名录与原六城共享额度，历史证书不能证明当前在产。',['cn_association','cn_list','cn_zh','cn_sz','cn_gz','cn_zs','cn_sites']),
-  group('zj','湛江住建名录','保留现有资质名录、历史公告与处理记录。',['cn_zj']),
+  group('zj','湛江住建名录','保留资质名录及历史公告。已有企业在定时采集中单独维护。',['cn_zj']),
   group('yf','云浮住建名录','保留原有进度，不自动重发未决请求。',['cn_yf']),
   group('bca','BCA 建筑企业名录','登记类别、本机留存与定向补查',['sg_bca','sg_scale','sg_query']),
   group('registry','ACRA 企业登记','企业登记、批量分片与法定身份核对',['sg_acra','sg_wide','sg_lookup']),

@@ -163,6 +163,8 @@ def admit(provider,scope,actor,materials,run_id,entries,stats,update,*,preview=F
         else:
             existing+=1
         previous=master if bulletin else master.get('provincial_ref')
+        if previous and previous.get('maintenance') and datetime.fromisoformat(previous['until'])>=until:
+            continue
         if old and previous['sha256']==digest and previous['until']==until.isoformat():
             continue
         if preview:

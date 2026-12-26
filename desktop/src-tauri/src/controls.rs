@@ -35,6 +35,7 @@ pub enum ControlRequest {
  BcaCollectionStatus{},BcaCollectionStart{operation_id:String},
  BcaCollectionSummary{},
  MyhijauStatus{},MyhijauCollect{operation_id:String,#[serde(default)] refresh:bool},
+ LeadRefresh{},LeadRefreshChange{operation_id:String,body:serde_json::Map<String,Value>},
  MalaysiaLeads{},CidbCollect{operation_id:String},CreamCollect{operation_id:String},
  VietnamLeads{},VietnamCollect{operation_id:String,source:Option<VietnamSource>},
  ChinaLeads{},ChinaCollect{operation_id:String},
@@ -99,6 +100,15 @@ pub(crate) fn route(r:&ControlRequest)->Result<(String,Vec<(String,String)>,Deli
   ControlRequest::BcaCollectionStatus{}=>"/v1/bca-collection".into(),
   ControlRequest::BcaCollectionSummary{}=>"/v1/bca-collection/summary".into(),
   ControlRequest::MyhijauStatus{}=>"/v1/myhijau".into(),
+  ControlRequest::LeadRefresh{}=>"/v1/lead-refresh".into(),
+  ControlRequest::LeadRefreshChange{operation_id,body}=>{
+   if body.len()!=2 || !body.get("revision").is_some_and(Value::is_u64)
+       || !(body.get("settings").is_some_and(Value::is_object) || body.get("now")==Some(&Value::Bool(true))) {
+    return Err(fault("invalid_input",422));
+   }
+   write(operation_id,None,None,Value::Object(body.clone()),false)?;
+   "/v1/lead-refresh".into()
+  },
   ControlRequest::MalaysiaLeads{}=>"/v1/malaysia-leads".into(),
   ControlRequest::VietnamLeads{}=>"/v1/vietnam".into(),
   ControlRequest::ChinaLeads{}=>"/v1/china".into(),

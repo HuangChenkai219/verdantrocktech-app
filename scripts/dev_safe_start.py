@@ -148,7 +148,7 @@ def create_safe_api(directory, connection, *, candidate_stores=None, operational
             if operational and request.method=='POST':
                 allowed=allowed or request.url.path in {'/v1/lead-fusion/scoring','/v1/lead-fusion/scoring/recompute',
                     '/v1/formal-leads/batch-admission','/v1/bca-collection','/v1/myhijau',
-                    '/v1/collection-control/emergency','/v1/cidb','/v1/cream','/v1/vietnam','/v1/china',
+                    '/v1/collection-control/emergency','/v1/lead-refresh','/v1/cidb','/v1/cream','/v1/vietnam','/v1/china',
                     '/v1/enterprise-map','/v1/enterprise-map/route','/v1/enterprise-map/navigation',
                     '/v1/enterprise-map/navigation/review'} or bool(
                     re.fullmatch(r'/v1/formal-leads/[a-f0-9-]{36}/(?:admit|followups)'
@@ -304,6 +304,8 @@ def create_safe_api(directory, connection, *, candidate_stores=None, operational
         operations.manual_tasks=dict(myhijau=my_task,cidb=cidb_task,cream=cream_task,
                                      vn=vn_task,cn=cn_task)
 
+        from dev_lead_refresh import install as install_refresh
+        install_refresh(app,operations,require_owner,response)
         from dev_collection_records import install as install_collection_records
         install_collection_records(app,operations,require_owner,response,bca_task=task)
 
@@ -491,8 +493,10 @@ def create_safe_api(directory, connection, *, candidate_stores=None, operational
             if existing_owner(request) is None:
                 return response(None,'owner_session_required',401)
             scheduler = getattr(app.state,'acra_scheduler_ready',None)
+            from dev_lead_refresh import background
             eligible = bool(scheduler and scheduler.is_set() and
-                            (wide_background_enabled(directory,connection) or background_enabled(directory,connection)))
+                            (background(directory) or wide_background_enabled(directory,connection)
+                             or background_enabled(directory,connection)))
             if eligible:
                 warm_counts()
             return response(dict(eligible=eligible,desktop_sha256=getattr(app.state,'desktop_sha256',None)))
@@ -673,8 +677,10 @@ def serve_safe_start(directory, connection, launch_window=None, *, candidate_sto
                                                   timeout_graceful_shutdown=5))
             thread = threading.Thread(target=server.run, kwargs={'sockets': [listener]}, daemon=True)
             thread.start()
+            refresh=getattr(app.state,'lead_refresh',None) if operational and acra_scheduler_ready is not None else None
             if operational:
                 cleanup.start()
+            if refresh:refresh.start()
             try:
                 deadline = time.monotonic() + 15
                 while not server.started and thread.is_alive() and time.monotonic() < deadline:
@@ -690,6 +696,7 @@ def serve_safe_start(directory, connection, launch_window=None, *, candidate_sto
                         thread.join(timeout=.2)
             finally:
                 cleanup_stop.set()
+                if refresh:refresh.close()
                 if operational:
                     cleanup.join(timeout=5)
                     if app.state.formal_leads.directory is not None:

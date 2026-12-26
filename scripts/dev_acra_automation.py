@@ -463,7 +463,9 @@ def window_scheduler(directory, connection, launch_window, *, ready=None, deskto
                             and check_artifact()['desktop_sha256'] != desktop_sha256):
                         break
                 active = validate_local(directory)
-                if not wide_background_enabled(directory, active) and not background_enabled(directory, active):
+                from dev_lead_refresh import background
+                if (not background(directory) and not wide_background_enabled(directory, active)
+                        and not background_enabled(directory, active)):
                     break
             except (WorkerError,RightsError,workspaces.WorkspaceError,ValueError,OSError,sqlite3.Error):
                 break

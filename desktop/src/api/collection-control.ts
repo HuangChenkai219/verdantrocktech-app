@@ -32,6 +32,7 @@ export type VietnamSource='all'|'yellow'|'materials'|'provincial'
 type BcaCommand={operation:'bca_collection_start';operation_id:string}|{operation:'bca_collection_summary'}|{operation:'collection_emergency_status'}
   | {operation:'acra_retention_cleanup';operation_id:string}
   | {operation:'myhijau_status'}|{operation:'myhijau_collect';operation_id:string;refresh?:boolean}
+  | {operation:'lead_refresh'}|{operation:'lead_refresh_change';operation_id:string;body:{revision:number;now:true}|{revision:number;settings:import('./LeadRefresh').RefreshSettings}}
   | {operation:'malaysia_leads'}|{operation:'cidb_collect';operation_id:string}
   | {operation:'cream_collect';operation_id:string}
   | {operation:'vietnam_leads'}|{operation:'vietnam_collect';operation_id:string;source?:VietnamSource}

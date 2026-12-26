@@ -273,6 +273,9 @@ class China(Certification):
                 until=min(until,datetime.fromisoformat(supplement[0]['valid_until']))
             if not observed<=self.worker.clock()<until:
                 raise WorkerError('source_rights')
+            prior_ref=stored.get(key,{})
+            if prior_ref.get('maintenance') and datetime.fromisoformat(prior_ref['until'])>=until:
+                continue
             raw=json.dumps(row,sort_keys=True).encode()
             digest=sha256(raw).hexdigest()
             if old and stored[key]['sha256']==digest and stored[key]['until']==until.isoformat():

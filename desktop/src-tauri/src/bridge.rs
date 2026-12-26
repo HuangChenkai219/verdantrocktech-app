@@ -485,7 +485,7 @@ impl Bridge {
         if authenticated {let token=self.auth_token()?;if !token.is_empty(){request=request.bearer_auth(token);}}
         // These local operations resolve current evidence across the registry and map stores.
         if matches!(path, "/v1/bca-collection/summary" | "/v1/bca-collection" | "/v1/worker/history" | "/v1/myhijau"
-            | "/v1/collection-control/emergency" | "/v1/cidb" | "/v1/malaysia-leads" | "/v1/cream" | "/v1/vietnam" | "/v1/china"
+            | "/v1/collection-control/emergency" | "/v1/lead-refresh" | "/v1/cidb" | "/v1/malaysia-leads" | "/v1/cream" | "/v1/vietnam" | "/v1/china"
             | "/v1/worker/plans" | "/v1/experience/summary" | "/v1/experience/collection-records" | "/v1/lead-fusion" | "/v1/formal-leads"
             | "/v1/enterprise-map" | "/v1/enterprise-map/layer" | "/v1/enterprise-map/navigation"
             | "/v1/enterprise-map/navigation/review" | "/v1/enterprise-map/route" | "/v1/enterprise-map/places"

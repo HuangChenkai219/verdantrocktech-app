@@ -14,6 +14,7 @@ import type {ApiFault} from './contracts'
 import {countryLabels,countries,type Country} from './lead-routes'
 import {tasks,sources,taskState,running,requestFor,type Task,type TaskId,type Snapshot} from './collection-catalog'
 import {useCollectionDesk,displayTime,grantName} from './useCollectionDesk'
+import {LeadRefresh} from './LeadRefresh'
 import {RegisteredPlans} from './RegisteredPlans'
 import {TaskForm,TaskResultPanel} from './TaskForm'
 import './collection-desk.css'
@@ -238,7 +239,9 @@ export function BcaCollection(){
       <small className="desk-muted">显示本次启动后的任务进度。已登记的后台计划可在“已有计划”中查看。</small>
     </>}
     {tab==='plans'&&<RegisteredPlans revision={revision}/>}
-    {tab==='schedule'&&<div className="desk-scheduled">
+    {tab==='schedule'&&<div className="refresh-stack">
+      <LeadRefresh stopped={!!stopped} revision={revision}/>
+      <div className="desk-scheduled">
       <ErrorNotice error={desk.acra.error}/>
       <span className="desk-symbol"><CalendarClock size={21}/></span>
       <div><h3>{scheduled?.settings.joint_overture?'ACRA 与 Overture 联合采集':'ACRA 企业登记定时采集'}</h3>
@@ -247,6 +250,7 @@ export function BcaCollection(){
         {scheduled?.settings.enabled&&<p>下次执行 {displayTime(scheduled.next_run_at)}</p>}
       </div>
       <button className="btn" onClick={()=>show('schedule')}><SlidersHorizontal size={16}/>配置定时采集</button>
+      </div>
     </div>}
     <Drawer open={panel==='create'} width={520} title="新建任务" onClose={()=>show(null)}>
       {panel==='create'&&<TaskForm key={current} task={task} select={selectTask} grants={desk.grants} locked={!!blocked(task)}

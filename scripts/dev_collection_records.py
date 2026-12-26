@@ -138,7 +138,7 @@ def receipt_rows(db,actor,allowed):
         detail.pop('receipt',None)
         yield dict(kind='receipt',id=a['target'],at=a['at'],country=REGIONS[provider],provider=provider,
                    status=('partial' if detail.get('partial') else 'completed') if confirmed else 'unconfirmed',
-                   trigger='manual',**detail)
+                   trigger='maintenance' if result.get('maintenance') else 'manual',**detail)
 
 
 def changes(db,actor,allowed):

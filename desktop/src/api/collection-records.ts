@@ -103,6 +103,7 @@ export function recordType(r:RecordRow){
   if(r.kind==='audit')return '业务事件'
   if(r.kind==='event')return '运行事件'
   if(r.kind==='request')return '来源请求'
+  if(r.kind==='receipt'&&r.trigger==='maintenance')return '线索维护'
   if(r.kind==='receipt')return '入库回执'
   if(r.preview)return '仅预览'
   if(r.trigger==='schedule')return '定时采集'

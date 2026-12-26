@@ -43,10 +43,10 @@ def stored_evidence(row):
     return json.dumps(material,sort_keys=True).encode()
 
 
-def renewal_due(observed, now, deadline):
-    """Refresh on the next explicit run in the last three days if rights extend further."""
+def renewal_due(observed, now, deadline, days=3):
+    """Use the true receipt time. Acquisition rights must cover a later observation."""
     stale=observed+timedelta(days=30)
-    return stale-timedelta(days=3)<=now<deadline and deadline>stale
+    return stale-timedelta(days=days)<=now<deadline and deadline>stale
 
 
 def endpoint(channel):
@@ -103,13 +103,15 @@ class Certification(Directory):
     def response_cap(self,channel):
         return (128 if channel in ('book','book2024') else 12) * 1024 * 1024
 
-    def fetcher(self, scope, actor, run, update):
+    def fetcher(self, scope, actor, run, update, *, maintenance=None):
         limits = Limits(max_requests_per_run=100, max_requests_per_day=scope['daily'],
                         min_interval_seconds=scope['interval'], monthly_budget_usd=0)
         attempts = []
 
         def guard(db, provider, run_id, operation, cost):
             self.worker._emergency_gate(db, self.source)
+            if maintenance:
+                maintenance.reserve(db,provider,operation)
             if db.execute("SELECT 1 FROM provider_usage WHERE provider=? AND operation=? AND status IN ('reserved','UNKNOWN')",
                           (self.source, operation)).fetchone():
                 raise WorkerError('unsafe_resume')
@@ -130,6 +132,8 @@ class Certification(Directory):
             time.sleep(ledger.wait_seconds(ticket))
             try:
                 self.check(scope)
+                if maintenance:
+                    maintenance.fence()
             except Exception:
                 ledger.finish(ticket, 'network_error')
                 raise
@@ -153,6 +157,10 @@ class Certification(Directory):
                 parser_version=self.source+'.v1', http_status=response.status_code, content_type=response.headers.get('Content-Type'),
                 body=raw, body_state='too_large' if capped else 'complete')
             self.audit(scope, actor, str(uuid4()), self.source+'_receive', dict(fp.model_dump(mode='json'), channel=channel))
+            if maintenance:
+                maintenance.received(channel, ticket, response.status_code, fp.body_sha256)
+                if hasattr(maintenance,'check_challenge'):
+                    maintenance.check_challenge(channel,raw)
             if capped or response.status_code != 200:
                 ledger.finish(ticket, 'response_limit' if capped else 'http_error')
                 raise WorkerError('response_limit' if capped else 'api_http_error')
@@ -162,7 +170,8 @@ class Certification(Directory):
                 raise WorkerError('response_format')
             ledger.finish(ticket, 'ok')
             self.check(scope)
-            self.checkpoint(scope, channel, raw)
+            if not maintenance:
+                self.checkpoint(scope, channel, raw)
             return raw
         return fetch, attempts
 
@@ -220,6 +229,8 @@ class Certification(Directory):
         for row in rows:
             key = row['enterprise_id']
             old = stored.get(key, {}).get('cidb_ref')
+            if old and old.get('maintenance') and datetime.fromisoformat(old['until'])>=until:
+                continue  # An older manual transport cache must not supersede a verified refresh.
             material=stored_evidence(row)
             if (old and old['grant'] == scope['revision'] and old['until'] == until.isoformat()
                     and old['book_hash'] == book_hash and stored_evidence(json.loads(self.load_blob(scope,key,old['file']))) == material):
