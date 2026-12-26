@@ -6,7 +6,7 @@
 .lead-convert label,.lead-convert details[open]{display:grid;gap:6px}
 .lead-convert :is(.input,.select){width:100%;max-width:100%}
 .lead-convert details>label{margin-top:10px}
-.lead-convert summary,.biz-leads .lead-convert-action{color:var(--brand);cursor:pointer;font-weight:550}
+.lead-convert summary{color:var(--brand);cursor:pointer;font-weight:550}
 .lead-convert .lead-convert__check{display:flex;gap:8px;align-items:center}
 .lead-convert__check input{width:auto;flex-shrink:0;accent-color:var(--brand)}
 .lead-convert__preview{background:var(--subtle);border-radius:14px;padding:14px 16px;overflow-wrap:anywhere}
@@ -17,8 +17,6 @@
 .company-trace summary{color:var(--brand);cursor:pointer;font-weight:550}
 .company-trace[open] summary{margin-bottom:8px}
 .biz-scroll small.company-review,.company-review{color:var(--warning,#906015);font-size:var(--font-size-sm)}
-.biz-scroll .lead-convert-action{display:block;width:fit-content;font-size:var(--font-size-sm);padding:3px 0;line-height:1.4;text-decoration:none}
-.biz-leads .lead-convert-action:hover{text-decoration:underline}
 .modal:has(.lead-convert){display:flex;flex-direction:column;max-height:calc(100dvh - 48px);max-width:calc(100vw - 32px)}
 .modal:has(.lead-convert) .modal__body{min-height:0;overflow:auto;scrollbar-width:none}
 .modal:has(.lead-convert) .modal__footer{flex-shrink:0}

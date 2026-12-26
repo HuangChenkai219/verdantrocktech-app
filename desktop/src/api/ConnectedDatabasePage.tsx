@@ -65,7 +65,6 @@ function DatabaseSession(){
   const rows=(list.data?.items||[]).map(leadView);
   const columns:Column<Row>[] = Object.keys(labels).filter(k=>visible.includes(k)).map(key=>({key,title:labels[key],width:widths[Object.keys(labels).indexOf(key)],
     render:r=>key==="name"?<span className="link">{r.name}</span>:key==="sync"?"未接入":key==="production"?<Tag tone="neutral">生产：{r.production}</Tag>:key==="review"?<Tag tone="neutral">{r.review}</Tag>:String(r[key as keyof Row]??"—")}));
-  columns.push({key:'crm',title:'客户关联',width:170,render:r=><LeadCustomerPanel leadId={r.id} compact/>});
   columns.push({key:'storage',title:'存储范围',width:150,render:r=><Tag tone="neutral">{r.raw.storage_scope==='isolated_business'?(r.raw.persistence?.input_origin==='approved_real_osm_package'?'真实 OSM 许可包':r.raw.persistence?.input_origin==='reviewed_acra_new_capture'?'ACRA 新封存观察':'历史真实资料重放'):r.raw.storage_scope==='synthetic_test'?'测试已持久化':r.raw.synthetic?'隔离合成记录':'数据库记录'}</Tag>});
   const d=detail.data?leadView(detail.data):null;
   return <div className="page" data-live-page="leads">

@@ -364,7 +364,7 @@ export function FormalFollowupDetails({leadId,onChanged}:{leadId:string;onChange
 const addressTypeLabels = {registered_address:'注册地址', office_address:'办公地址',
   operating_place:'经营地址', production_facility:'工厂地址'};
 
-function FormalProfileDetails({leadId}:{leadId:string}) {
+function FormalProfileDetails({leadId,canLink}:{leadId:string;canLink:boolean}) {
   const [open, setOpen] = useState(false);
   const detail = useRead<FormalLeadDto>(open ? {operation:'formal_lead',id:leadId} : null);
   return <details onToggle={event => setOpen(event.currentTarget.open)}>
@@ -379,6 +379,7 @@ function FormalProfileDetails({leadId}:{leadId:string}) {
             <dd>{field.value}<br/><small>{field.source_url} · 观察于 {new Date(field.observed_at).toLocaleDateString('zh-CN')}</small></dd>
           </div>)}
         </dl> : <p>当前没有可用于正式线索的字段证据。</p>}
+        {canLink&&<LeadCustomerPanel leadId={leadId}/>}
       </>}
     </>}
   </details>;
@@ -502,9 +503,10 @@ export function FormalLeadPanel({routeFilters=false}:{routeFilters?:boolean} = {
       <strong>{row.name||'资料需要重新核验'}</strong><p>新加坡 · {row.state==='converted'?'已转为客户':row.state==='prospect'?'待开发':'待重新核验'}</p>
       <time>{new Date(row.admitted_at).toLocaleDateString('zh-CN')}</time>
       {row.follow_up_stage&&row.follow_up_priority&&<p>{stages[row.follow_up_stage]} · 优先级{priorities[row.follow_up_priority]}</p>}
-      {row.complete_profile_admission?<FormalProfileDetails leadId={row.id}/>:<p>历史准入 · 尚未按四字段标准核验</p>}
+      {!row.complete_profile_admission&&<p>历史准入 · 尚未按四字段标准核验</p>}
+      {(row.complete_profile_admission||row.crm_eligible)&&<FormalProfileDetails leadId={row.id} canLink={!!row.crm_eligible}/>}
       {row.state!=='needs_recheck'&&session?.role==='admin'&&<FormalFollowupDetails leadId={row.id} onChanged={()=>{setSavedAt(new Date());page.refresh();}}/>}
-      {row.crm_eligible?<LeadCustomerPanel leadId={row.id}/>:<p>当前资料没有适用的客户库写入权。</p>}
+      {!row.crm_eligible&&<p>当前资料没有适用的客户库写入权。</p>}
     </li>)}</ul>
     <div className="toolbar">
       {page.data&&<span>第 {Math.floor(offset/30)+1} 页 · 本页 {page.data.items.length} 家{page.data.total!=null&&` · 共 ${page.data.total} 家`}</span>}

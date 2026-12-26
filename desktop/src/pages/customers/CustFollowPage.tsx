@@ -8,7 +8,6 @@ import {CrmConnection,countryNames,ExportPanel,type Customer} from '../../crm/co
 import {crmCountries,preferredCountry} from '../../crm/access'
 import {ActivityCard,ActivityEditor,AgendaFooter,bucketNames,useAgenda,type Editor} from '../../crm/agenda'
 import type {Bucket} from '../../crm/flow'
-import {VisitActions} from '../../crm/VisitActions'
 
 export default function CustFollowPage(){
   const {session}=useConnection()
@@ -85,8 +84,6 @@ export default function CustFollowPage(){
       <div className="crm-task-scroll" role="region" aria-label={bucketNames[bucket]} tabIndex={0} key={page.offset+'-'+params}>
         {page.data?.items.map(row=><div key={row.id}>
           <ActivityCard row={row} edit={edit} canChange={actions.has('change_followup')&&!locked} showCustomer/>
-          {row.value.method==='visit'&&row.is_current&&row.value.status==='planned'&&
-            <VisitActions customerId={row.value.customer_id} siteId={row.value.site_id}/>}
         </div>)}
         {!page.data?.items.length&&<p className="lo-empty">{page.loading?'正在读取…':!page.data?'当前无法确认待办':'暂无'+bucketNames[bucket].replace('全部','')}</p>}
       </div>

@@ -17,12 +17,22 @@ export function useCrmRead<T>(request:CrmRead|null){
    if(!request||!c.session||c.error)return;
    let cancelled=false;
    let timer:ReturnType<typeof setTimeout>|undefined;
-   async function read(current:CrmRead){
+   async function read(current:CrmRead,retry=true){
      try{
        const result=await crmApi.execute<T>(current);
        if(!cancelled)setState({scope,data:result.data,error:null});
      }catch(e){
-       if(!cancelled)setState({scope,data:null,error:normalizeFault(e)});
+       if(cancelled)return;
+       const error=normalizeFault(e);
+       // The directory and association snapshot can contend at startup. Only
+       // retry these two read-only checks once. Never replay a customer action.
+       if(retry&&['active_links','schema'].includes(current.operation)
+         &&(error.code==='api_timeout'||error.code==='api_disconnected'||error.status===503)){
+         setState(null);
+         timer=setTimeout(()=>void read(current,false),1200);
+         return;
+       }
+       setState({scope,data:null,error});
      }
      // A long-open drawer must recheck rights, including after a failed read.
      if(!cancelled&&['agenda','customer','customers','links','schema','stats','lead_preview'].includes(current.operation)){

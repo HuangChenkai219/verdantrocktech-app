@@ -1,5 +1,5 @@
 interface TabsProps {
-  items: { key: string; label: string }[];
+  items: { key: string; label: string; count?: number }[];
   activeKey: string;
   onChange: (key: string) => void;
 }
@@ -17,6 +17,7 @@ export function Tabs({ items, activeKey, onChange }: TabsProps) {
           onClick={() => onChange(item.key)}
         >
           {item.label}
+          {!!item.count&&<span className="tab-count" aria-hidden="true">{item.count}</span>}
         </button>
       ))}
     </div>

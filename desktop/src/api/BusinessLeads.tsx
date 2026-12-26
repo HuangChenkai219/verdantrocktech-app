@@ -1,8 +1,10 @@
 import {PageActions} from '../layouts/PageActions'
-import {useEffect,useRef,useState} from 'react'
+import {useEffect,useRef,useState,type ReactNode} from 'react'
 import {Link,useSearchParams} from 'react-router-dom'
 import {countries,countryLabels,selectedCountries,type Country} from './lead-routes'
-import {Search,Star,ChevronLeft,ChevronRight,MapPin} from 'lucide-react'
+import {Search,Star,ChevronLeft,ChevronRight,MapPin,Building2,ClipboardList,BadgeCheck,ContactRound,Route} from 'lucide-react'
+import {RecordHeading,RecordFacts,RecordSection,RecordFooter} from '../components/ui/RecordCard'
+import {Tag} from '../components/ui/Tag'
 import {mapLink} from './enterprise-map'
 import {MapNavigation} from './MapNavigation'
 import {ErrorNotice,useConnection} from './connection'
@@ -117,6 +119,9 @@ function BusinessTable(){
   const focusSG=useBusinessLeads({ids:focus?[focus]:[]},sgEnabled&&/^[0-9a-f-]{36}$/.test(focus))
   const target=focus?(regionalRows.map(regionalRow).find(row=>row.id===focus)??focusSG.rows.find(row=>row.id===focus)):undefined
   const current=target??rows.find(r=>r.id===selected)
+  function toggleFavorite(id:string){
+    star(xs=>xs.includes(id)?xs.filter(x=>x!==id):[...xs,id])
+  }
   function closeDetail(){
     select('')
     if(focus){
@@ -178,16 +183,29 @@ function BusinessTable(){
       {cn.readError&&<div role="alert" className="notice notice--warning">中国大陆资料暂时无法读取。<button className="btn" onClick={cn.refresh}>重试</button></div>}
       {noAccess&&<p role="status">当前无权查看所选国家的线索，请选择其他国家。</p>}
       {sg.partial&&!sg.error&&!loading&&<p>正在核对其余记录，已核实的企业可以正常查看。</p>}
-      <div className="biz-scroll" ref={list} role="region" aria-label="企业列表" tabIndex={0}><table><thead><tr>{['企业名称','地址','业务类型','联系方式','跟进状态','收藏'].map(l=><th key={l}>{l}</th>)}</tr></thead>
+      <div className="biz-scroll" ref={list} role="region" aria-label="企业列表" tabIndex={0}><table><thead><tr>{['企业名称','地址','业务类型','联系方式','跟进状态','快捷操作'].map(l=><th key={l}>{l}</th>)}</tr></thead>
         <tbody>{rows.map(r=>{
           const isRegional='regional' in r
-          return <tr key={r.id} onClick={()=>select(r.id)}>
-            <td><button className="biz-name" onClick={()=>select(r.id)}>{r.name}</button>{r.freshness==='review'&&<small className="company-review">资料待核实</small>}{customerAction(r.id)}{!canReadRegional&&!isRegional&&r.state==='converted'&&<small>已转客户</small>}</td>
-            <td><small>{countryLabels[isRegional?r.country:'sg']} · {r.addressLabel}
-              {canReadRegional&&<Link className="lead-map-link" aria-label={'在地图查看'+r.name} title="在地图查看" to={mapLink(r.id)} onClick={e=>e.stopPropagation()}><MapPin size={14}/>地图</Link>}</small>{r.address}</td>
-            <td>{r.industry}</td><td>{r.contact}</td>
-            <td>{isRegional?<small>未设置</small>:<span className={'tag tag--'+(r.follow_up_stage==='new'?'warning':'neutral')}>{stages[r.follow_up_stage||'new']}</span>}</td>
-            <td><button className="icon-btn" aria-label={'收藏'+r.name} aria-pressed={stars.includes(r.id)} onClick={e=>{e.stopPropagation();star(xs=>xs.includes(r.id)?xs.filter(x=>x!==r.id):[...xs,r.id])}}><Star size={16} fill={stars.includes(r.id)?'currentColor':'none'}/></button></td>
+          const linked=canReadRegional?!!links.items?.[r.id]:!isRegional&&r.state==='converted'
+          const favorite=stars.includes(r.id)
+          return <tr key={r.id} onClick={()=>select(r.id)} data-current={current?.id===r.id||undefined}>
+            <td><button type="button" className="biz-name" aria-haspopup="dialog" aria-expanded={current?.id===r.id}
+              onClick={e=>{e.stopPropagation();select(r.id)}} title={r.name}>{r.name}</button>
+              {r.freshness==='review'&&<small className="company-review">资料待核实</small>}</td>
+            <td><small>{countryLabels[isRegional?r.country:'sg']} · {r.addressLabel}</small>
+              <span className="biz-snippet" title={r.address}>{r.address}</span></td>
+            <td><span className="biz-snippet" title={r.industry}>{r.industry}</span></td>
+            <td><span className="biz-snippet" title={r.contact}>{r.contact}</span></td>
+            <td><div className="biz-stage">
+              {linked&&<Tag tone="success">已转客户</Tag>}
+              {isRegional?!linked&&<small>未设置</small>:<Tag tone={r.follow_up_stage==='new'?'warning':'neutral'}>{stages[r.follow_up_stage||'new']}</Tag>}
+            </div></td>
+            <td><div className="biz-shortcuts">
+              {canReadRegional&&<Link className="icon-btn" aria-label={'在地图查看'+r.name} title="在地图查看" to={mapLink(r.id)}
+                onClick={e=>e.stopPropagation()}><MapPin size={16}/></Link>}
+              <button type="button" className="icon-btn" aria-label={'收藏'+r.name} title={favorite?'取消收藏':'收藏企业'}
+                aria-pressed={favorite} onClick={e=>{e.stopPropagation();toggleFavorite(r.id)}}><Star size={16} fill={favorite?'currentColor':'none'}/></button>
+            </div></td>
           </tr>
         })}</tbody>
       </table></div>
@@ -201,44 +219,83 @@ function BusinessTable(){
         <button className="icon-btn" disabled={loading||!next} aria-label="下一页" onClick={()=>goTo(page+1)}><ChevronRight size={16}/></button>
       </footer>
     </section>
-    {current&&<Drawer open title="企业详情" width={538} onClose={closeDetail}><div className="biz-detail">
-      <h2>{current.name}</h2>
-      {customerAction(current.id)}
-      <CompanyTrace info={'regional' in current?current.regional:current} country={'regional' in current?current.country.toUpperCase():'SG'}/>
-      {canReadRegional&&<div className="toolbar"><Link className="btn btn--text" to={mapLink(current.id)}><MapPin size={16}/>查看地图位置</Link>
-        <Link className="btn btn--text" to={mapLink(current.id)+'&visit=1'}>去这里</Link>
-        <MapNavigation id={current.id}/></div>}
-      {'regional' in current?<><dl>{[
-        [current.addressLabel,current.address],
-        ...(current.country==='my'||current.country==='vn'?[['省份',provinceOf(current.country,current.regional)]]:[]),
-        ...(current.regional.province?[['名录覆盖地区',[current.regional.province,...listedCities(current.regional)].join(' · ')]]:[]),
-        ...(current.regional.tax_id?[['企业税号',current.regional.tax_id]]:[]),
-        ...(current.regional.uscc?[['统一社会信用代码',current.regional.uscc]]:[]),
-        ...(current.regional.website?[['企业官网',current.regional.website]]:[]),
-        ['业务类型',current.industry],['产品',current.regional.product],['联系方式',current.contact],
-        ['行业分类',current.regional.segments?.map(s=>industryLabels[s]).join('、')||current.industry],
-        ...(current.regional.evidence_type?[['业务依据',current.regional.evidence_type]]:[]),
-        ['登记情况',current.regional.attribution|| (current.regional.certificate_status?(registrationStatus[current.regional.certificate_status]||'期限未知')+(current.regional.expiry?' · '+current.regional.expiry:''):'企业官网')]
-      ].map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
-      {!!current.regional.sites?.length&&<div><dt>名录站点</dt><dd>{[...new Set(current.regional.sites)].map(site=>
-        <p key={site}>{'regional' in current&&current.regional.site_types?.[site]&&current.regional.site_types[site]+' · '}{site}</p>)}</dd></div>}</dl>
-        {current.regional.cidb&&<div><h3>CIDB 建材认证</h3><dl>
-          <div><dt>认证产品</dt><dd>{current.regional.cidb.product}</dd></div>
-          <div><dt>登记地址</dt><dd>{current.regional.cidb.address}</dd></div>
-          <div><dt>登记记录</dt><dd>{current.regional.cidb.count} 项 · 期限内 {current.regional.cidb.active} 项</dd></div>
-          <div><dt>代表证书</dt><dd>{current.regional.cidb.pps||'未注明'} · {current.regional.cidb.expiry?'登记至 '+current.regional.cidb.expiry:'期限未知'}</dd></div>
-        </dl></div>}
-        {current.regional.cream&&<p>CREAM 登记 · {current.regional.cream.product} · {current.regional.cream.status}</p>}
-        <details><summary>资料来源</summary>{(current.regional.sources||[current.regional.source]).map(s=><p key={s}>{s}</p>)}
-          {current.regional.cream&&<p>{current.regional.cream.source}</p>}
-          {Object.entries(current.regional.field_sources||{}).map(([key,link])=><p key={key}>{({phone:'电话',email:'邮箱',uscc:'信用代码',website:'官网',address:'地址'} as Record<string,string>)[key]||'企业资料'} · {link}</p>)}
-          {current.regional.cidb&&current.regional.source!==current.regional.cidb.source&&<p>{current.regional.cidb.source}</p>}
-        </details></>:<>
-        <dl>{[['地址',current.address],['业务类型',current.industry],['联系方式',current.contact],['跟进状态',stages[current.follow_up_stage||'new']],['优先级',priorities[current.follow_up_priority||'normal']]].map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-        {admin&&<FormalFollowupDetails leadId={current.id} onChanged={sg.refresh}/>}
-        <details><summary>资料来源</summary>{current.profile_fields?.map(f=><p key={f.destination_review_id}>{f.address_type?addressNames[f.address_type]:f.field==='business_contact'?'联系方式':'业务类型'} · {f.source_provider} · {new Date(f.observed_at).toLocaleDateString()}</p>)}</details>
-      </>}
-    </div></Drawer>}
-    {feedback}
+    {current&&<LeadDetail key={current.id} row={current} admin={admin} mapEnabled={!!canReadRegional}
+      onClose={closeDetail} onChanged={sg.refresh} favorite={stars.includes(current.id)}
+      toggleFavorite={()=>toggleFavorite(current.id)}
+      action={customerAction(current.id,!!('regional' in current?current.regional:current).company_record)}
+      feedback={feedback}/>}
+    {!current&&feedback}
   </div>
+}
+
+type LeadRow=ReturnType<typeof regionalRow>|ReturnType<typeof useBusinessLeads>['rows'][number]
+
+function LeadDetail({row,admin,mapEnabled,onClose,onChanged,favorite,toggleFavorite,action,feedback}:{
+  row:LeadRow;admin:boolean;mapEnabled:boolean;onClose:()=>void;onChanged:()=>void
+  favorite:boolean;toggleFavorite:()=>void;action:ReactNode;feedback:ReactNode
+}){
+  const local='regional' in row?row.regional:null
+  const followup='regional' in row?null:row
+  const country='regional' in row?row.country:'sg'
+  const phones=local?[...new Set([local.phone,...local.phones??[]].filter(Boolean))]:[]
+  const sites=[...new Set(local?.sites??[])]
+  const info='regional' in row?row.regional:row
+  const registration=local?.attribution||(local?.certificate_status?
+    (registrationStatus[local.certificate_status]||'期限未知')+(local.expiry?' · '+local.expiry:''):'企业官网')
+  const cidb=local?.cidb
+  return <Drawer open onClose={onClose} width={568}
+    title={<RecordHeading icon={Building2} title="企业详情" name={row.name}>
+      <span>{countryLabels[country]}</span><span>{row.industry}</span>
+      {row.freshness==='review'&&<Tag tone="warning">资料待核实</Tag>}
+    </RecordHeading>}
+    footer={<>
+      {feedback}
+      <RecordFooter secondary={<button type="button" className="btn" onClick={toggleFavorite} aria-pressed={favorite}>
+        <Star size={16} fill={favorite?'currentColor':'none'} aria-hidden="true"/>{favorite?'已收藏':'收藏企业'}
+      </button>}>{action}</RecordFooter>
+    </>}>
+    <div className="biz-detail record-sheet">
+      <RecordSection icon={ContactRound} title="联系与拜访">
+        <RecordFacts rows={[
+          local?['企业电话',phones.length?phones.map(phone=><span key={phone}>{phone}</span>):null]:['联系方式',row.contact],
+          ['公共邮箱',local?.email],['企业官网',local?.website],[row.addressLabel,row.address],
+          'regional' in row&&row.country!=='cn'&&['省份',provinceOf(row.country,row.regional)],
+          !!local?.province&&['名录覆盖地区',[local.province,...listedCities(local)].join(' · ')]
+        ]}/>
+        {mapEnabled&&<div className="record-actions">
+          <Link className="btn" to={mapLink(row.id)}><MapPin size={15}/>查看地图</Link>
+          <Link className="btn" to={mapLink(row.id)+'&visit=1'}><Route size={15}/>规划路线</Link>
+          <MapNavigation compact id={row.id}/>
+        </div>}
+      </RecordSection>
+
+      <RecordSection icon={ClipboardList} title="业务与登记">
+        <RecordFacts rows={local?[
+          ['产品',local.product],['行业分类',local.segments?.map(s=>industryLabels[s]).filter(Boolean).join('、')||row.industry],
+          ['统一社会信用代码',local.uscc],['企业税号',local.tax_id],['业务依据',local.evidence_type],
+          ['登记情况',registration],sites.length>0&&['名录站点',sites.map(site=>
+            <span key={site}>{local.site_types?.[site]&&local.site_types[site]+' · '}{site}</span>)]
+        ]:[
+          ['跟进状态',stages[followup?.follow_up_stage||'new']],['优先级',priorities[followup?.follow_up_priority||'normal']]
+        ]}/>
+        {!local&&admin&&<FormalFollowupDetails leadId={row.id} onChanged={onChanged}/>}
+      </RecordSection>
+
+      {(cidb||local?.cream)&&<RecordSection icon={BadgeCheck} title="产品认证">
+        <RecordFacts rows={[
+          cidb&&['CIDB 认证产品',cidb.product],cidb&&['登记地址',cidb.address],
+          cidb&&['登记记录',cidb.count+' 项 · 期限内 '+cidb.active+' 项'],
+          cidb&&['代表证书',(cidb.pps||'未注明')+' · '+(cidb.expiry?'登记至 '+cidb.expiry:'期限未知')],
+          local?.cream&&['CREAM 登记',local.cream.product+' · '+local.cream.status]
+        ]}/>
+      </RecordSection>}
+
+      <CompanyTrace info={info} country={country.toUpperCase()}/>
+      <details className="record-disclosure"><summary>资料来源</summary>
+        {'regional' in row?<>{[...new Set([...(row.regional.sources||[row.regional.source]),row.regional.cream?.source,cidb?.source].filter(Boolean))].map(s=><p key={s}>{s}</p>)}
+          {Object.entries(row.regional.field_sources||{}).map(([key,link])=><p key={key}>{({phone:'电话',email:'邮箱',uscc:'信用代码',website:'官网',address:'地址'} as Record<string,string>)[key]||'企业资料'} · {link}</p>)}
+        </>:row.profile_fields?.map(f=><p key={f.destination_review_id}>{f.address_type?addressNames[f.address_type]:f.field==='business_contact'?'联系方式':'业务类型'} · {f.source_provider} · {new Date(f.observed_at).toLocaleDateString()}</p>)}
+      </details>
+    </div>
+  </Drawer>
 }

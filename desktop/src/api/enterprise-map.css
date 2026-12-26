@@ -93,8 +93,13 @@
 .geo-editor .geo-xy{display:grid;grid-template-columns:1fr 1fr;gap:12px;min-width:0}
 .geo-editor .geo-xy .input{min-width:0;width:100%}
 .geo-edit-host[hidden]{display:none!important}
-.lead-map-link{display:inline-flex;align-items:center;margin-inline-start:7px;gap:2px;font-size:12px;color:var(--brand);white-space:nowrap;text-decoration:none}
-.lead-map-link:hover{text-decoration:underline}
+.geo-popup .geo-position-line small{min-width:0}
+.geo-popup>div:last-child .btn{flex:1 0 auto}
+.geo-info-panel.record-sheet .geo-site{display:grid;gap:8px}
+.geo-info-panel .geo-site .record-actions{margin-top:4px}
+.geo-info-panel .geo-site .btn--text{margin-inline-start:auto}
+.geo-info-panel .geo-site summary{color:var(--secondary);font-size:var(--font-size-sm)}
+.geo-info-panel .geo-site details p{font-size:var(--font-size-sm);color:var(--secondary)}
 @container(max-width:860px){
   .geo-filters{gap:7px;padding:9px}
   .geo-filters label{flex-basis:100%}

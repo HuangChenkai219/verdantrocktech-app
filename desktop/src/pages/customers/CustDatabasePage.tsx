@@ -1,16 +1,18 @@
-import {checkCustomer} from '../../crm/CustomerForm'
+import {appendCustomerItem,checkCustomer} from '../../crm/CustomerForm'
 import {CustomerSections,CustomerTimeline} from '../../crm/CustomerDaily'
 import {ActivityEditor,BusinessError,type Editor} from '../../crm/agenda'
 import {VisitActions} from '../../crm/VisitActions'
 import {useCrmActions} from '../../crm/client';
 import {PageActions} from '../../layouts/PageActions';
-import {useEffect,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {sourceLink} from '../../crm/access';
 import {Link,useSearchParams} from 'react-router-dom';
 import {Table,type Column} from '../../components/ui/Table';
 import {Drawer} from '../../components/ui/Drawer';
 import {Tabs} from '../../components/ui/Tabs';
-import {Search,MapPin} from 'lucide-react'
+import {Building2,CalendarPlus,ClipboardList,ContactRound,MessageSquarePlus,Search,MapPin} from 'lucide-react'
+import {RecordHeading,RecordSection,RecordFacts,RecordFooter} from '../../components/ui/RecordCard'
+import {Tag} from '../../components/ui/Tag'
 import {mapLink} from '../../api/enterprise-map'
 import {HistoryRows,PageFooter,RelStatus,money,when} from '../../crm/presentation'
 import {PlusIcon,EditIcon} from '../../components/ui/icons';
@@ -37,7 +39,8 @@ export default function CustDatabasePage(){
  const [form,setForm]=useState<CustomerValue|null>(null);
  const [editing,setEditing]=useState(false);
  const [exporting,setExporting]=useState(false);
- const [unlinkReason,setUnlinkReason]=useState('');
+ const [unlink,setUnlink]=useState<{id:string;reason:string}|null>(null)
+ const tabs=useRef<HTMLDivElement>(null)
 
  const {flow,locked}=useCrmFlow();
  const list=useCrmRead<CrmPage<Customer>>(country?{operation:'customers',country_code:country,text:search,...(category?{industry:category}:{}),...(status?{status}:{}),...(owner?{owner_id:owner}:{}),offset}:null);
@@ -62,8 +65,14 @@ export default function CustDatabasePage(){
  const [entry,editActivity]=useState<Editor|null>(null)
  const active=detail.data
  const data=active?.value
+ const emptySection=tab==='sites'&&!data?.sites?.length?'sites':tab==='contacts'&&!data?.contacts.length?'contacts':
+   tab==='demands'&&!data?.demands?.length?'demands':null
  const business=links.data?.items.find(r=>r.value.active&&r.value.current_eligible&&r.value.business_fields?.verified_at)?.value.business_fields
- const phones=[...new Set([business?.phone,...business?.phones??[]].filter(Boolean))].join(' · ')
+ const phones=[...new Set([business?.phone,...business?.phones??[]].filter(Boolean))].join('\n')
+ const primary=data?.contacts.find(c=>c.primary&&!c.site_id)??data?.contacts.find(c=>!c.site_id)
+   ??data?.contacts.find(c=>c.primary)??data?.contacts[0]
+ const contactSite=primary?.site_id?data?.sites?.find(s=>s.id===primary.site_id):undefined
+ const siteAddress=!data?.address?(contactSite?.address?contactSite:data?.sites?.find(s=>s.address)):undefined
  // A form may outlive a source permission. Drop protected draft fields immediately
  // when the revalidated view narrows, including on a failed refresh.
  useEffect(()=>{
@@ -75,8 +84,8 @@ export default function CustDatabasePage(){
  },[editing,form,data])
  const stats=useCrmRead<Statistics>(country?{operation:'stats',country_code:country}:null)
  const automatic=actions.has('create_customer')
- const person=(id:string)=>employees.data?.items.find(e=>e.id===id)?.display_name||'姓名待核'
- useEffect(()=>{setSelected(selectedQuery);setTab('basic');setUnlinkReason('');editActivity(null)},[selectedQuery])
+ const person=(id:string)=>id===identity?'本人':employees.data?.items.find(e=>e.id===id)?.display_name||'姓名待核'
+ useEffect(()=>{setSelected(selectedQuery);setTab('basic');setUnlink(null);editActivity(null)},[selectedQuery])
  useEffect(()=>{setForm(null);setExporting(false);editActivity(null)},[identity,country])
  useEffect(()=>{
    const timer=setTimeout(()=>{setSearch(text.trim());setOffset(0)},250)
@@ -90,9 +99,16 @@ export default function CustDatabasePage(){
    setQuery({customer:row.id,country,...(status?{status}:{})})
  }
  const columns:Column<Customer>[]=[
-   {key:'name',title:'企业名称',render:r=><button type="button" className="crm-name" onClick={e=>{e.stopPropagation();openCustomer(r)}}>{r.value.name}{!!r.value.sites?.length&&<small>{r.value.sites.length} 个基地 · {r.value.demands?.length||0} 项需求</small>}</button>},
+   {key:'name',title:'企业名称',render:r=>{
+     const counts=[r.value.sites?.length&&r.value.sites.length+' 个基地',r.value.demands?.length&&r.value.demands.length+' 项需求'].filter(Boolean)
+     return <>
+       <button type="button" className="crm-name" aria-haspopup="dialog" aria-expanded={selected===r.id}
+         onClick={e=>{e.stopPropagation();openCustomer(r)}}>{r.value.name}</button>
+       {!!counts.length&&<small>{counts.join(' · ')}</small>}
+     </>
+   }},
    {key:'industry',title:'业务类型',render:r=>r.value.industry||'—'},
-   {key:'contact',title:'联系人',render:r=>r.value.contacts.map(c=>c.name+(c.primary?' ★':'')).join('、')||'—'},
+   {key:'contact',title:'联系人',render:r=>r.value.contacts.map(c=>c.name+(c.primary?'（主要）':'')).join('、')||'—'},
    {key:'owner',title:'负责人',render:r=>person(r.value.owner_id)},
    {key:'status',title:'客户状态',render:r=><><RelStatus value={r.value.status}/>{r.value.source_status&&<small>来源待核</small>}</>},
    {key:'created_at',title:'建档日期',render:r=>when(r.created_at,false)},
@@ -142,66 +158,101 @@ export default function CustDatabasePage(){
    </section>
    <CrmConnection/>
    {actions.has('create_export')&&exporting&&<ExportPanel country={country}/>}
-   <Drawer open={!!selected&&!form&&!entry} title={data?.name||'客户详情'} width={672}
+   <Drawer key={selected||'empty'} open={!!selected&&!form&&!entry} width={692}
+     title={data?<RecordHeading icon={Building2} title="客户档案" name={data.name}>
+       <span>{countryNames[data.country_code]||data.country_code}</span>
+       <span>负责人 · {person(data.owner_id)}</span><RelStatus value={data.status}/>
+     </RecordHeading>:'客户详情'}
      onClose={()=>{setSelected(null);setQuery({country,...(status?{status}:{})})}}
-     footer={<>
-       {actions.has('update_customer')&&<button className="btn" disabled={locked||!data||!canRecord(data)}
-         onClick={()=>{if(data&&active){markSent(false);setEditing(true);freezeRevision(active.revision);setForm({...data,contacts:data.contacts.map(c=>({...c}))})}}}><EditIcon size={14}/> 编辑资料</button>}
-       {actions.has('create_followup')&&active&&data&&canRecord(data)&&<>
-         <button className="btn" disabled={locked} onClick={()=>editActivity({action:'plan',customer:active.id})}>安排跟进</button>
-         <button className="btn" disabled={locked} onClick={()=>editActivity({action:'visit',customer:active.id})}>安排拜访</button>
-         <button className="btn btn--primary" disabled={locked} onClick={()=>editActivity({action:'note',customer:active.id})}>记录跟进</button>
+     footer={data&&active&&<RecordFooter secondary={actions.has('update_customer')&&
+       <button className="btn" disabled={locked||!canRecord(data)}
+         onClick={()=>{
+           markSent(false);setEditing(true);freezeRevision(active.revision)
+           setForm(emptySection?appendCustomerItem(data,emptySection):{...data,contacts:data.contacts.map(c=>({...c}))})
+         }}>
+         {emptySection?<><PlusIcon size={14}/>{{contacts:'添加联系人',sites:'添加基地',demands:'添加产品需求'}[emptySection]}</>:<><EditIcon size={14}/>编辑资料</>}
+       </button>}>
+       {actions.has('create_followup')&&canRecord(data)&&<>
+         <button className="btn" disabled={locked} onClick={()=>editActivity({action:'plan',customer:active.id})}><CalendarPlus size={15}/>安排跟进</button>
+         <button className="btn" disabled={locked} onClick={()=>editActivity({action:'visit',customer:active.id})}><MapPin size={15}/>安排拜访</button>
+         <button className="btn btn--primary" disabled={locked} onClick={()=>editActivity({action:'note',customer:active.id})}><MessageSquarePlus size={15}/>记录跟进</button>
        </>}
-     </>}>
+     </RecordFooter>}>
      <ErrorNotice error={detail.error}/>
      {detail.loading&&<p>正在核对客户资料…</p>}
-     {active&&data&&<div className="crm-detail">
-       <div className="crm-meta"><RelStatus value={data.status}/><span>{countryNames[data.country_code]||data.country_code}</span>
-         <span>{data.industry||'未分类'}</span><span>负责人 · {person(data.owner_id)}</span></div>
+     {active&&data&&<div className="crm-detail record-sheet">
+       <div className="record-tabs" ref={tabs}>
+         <Tabs items={[{key:'basic',label:'基本资料'},{key:'sites',label:'生产基地',count:data.sites?.length},
+           {key:'contacts',label:'联系人',count:data.contacts.length},{key:'demands',label:'产品需求',count:data.demands?.length},
+           {key:'follows',label:'跟进记录'},...(showOpportunities?[{key:'opps',label:'商机'}]:[]),
+           {key:'sources',label:'来源关联'},{key:'history',label:'历史'}]}
+           activeKey={tab} onChange={next=>{
+             setTab(next);setUnlink(null)
+             tabs.current?.closest('.drawer__body')?.scrollTo({top:0})
+           }}/>
+       </div>
        {data.source_status&&<p role="status" className="notice notice--warning">{data.source_status==='unavailable'?'来源暂时无法核实':'部分来源资料已失效或发生变化'}，相关字段已隐藏。仍可查看原有业务记录。</p>}
-       <Tabs items={[{key:'basic',label:'基本资料'},{key:'sites',label:'生产基地'},{key:'contacts',label:'联系人'},{key:'demands',label:'产品需求'},
-         {key:'follows',label:'跟进记录'},...(showOpportunities?[{key:'opps',label:'商机'}]:[]),{key:'sources',label:'来源关联'},{key:'history',label:'历史'}]}
-         activeKey={tab} onChange={setTab}/>
        {tab==='basic'&&<>
+         <RecordSection icon={ContactRound} title="联系与拜访">
+           <ErrorNotice error={links.error}/>
+           <RecordFacts rows={[
+             ['企业电话',phones],['公共邮箱',business?.email],['企业网站',data.website||business?.website],
+             primary&&['联系人',[primary.name,primary.title||primary.role,contactSite?.name].filter(Boolean).join(' · ')],
+             primary&&['联系渠道',[primary.phone,primary.email,primary.wechat&&'微信 '+primary.wechat].filter(Boolean).join('\n')],
+             ['企业地址',data.address],siteAddress&&['基地地址',siteAddress.name+' · '+siteAddress.address]
+           ]}/>
+           {links.loading&&!business&&<p className="crm-help">正在核对企业联系方式…</p>}
+           {!primary&&!phones&&!business?.email&&!data.address&&!siteAddress&&!data.website&&!business?.website&&!links.loading&&!links.error&&
+             <p className="crm-help">暂无可用的联系方式或地址。</p>}
+           {(data.address||siteAddress)&&<VisitActions customerId={active.id} siteId={siteAddress?.id}/>}
+         </RecordSection>
          <CustomerTimeline customer={active} edit={editActivity} canChange={actions.has('change_followup')&&!locked}/>
-         <div className="crm-sections">{([['sites','生产基地',data.sites?.length||0],['contacts','联系人',data.contacts.length],['demands','产品需求',data.demands?.length||0]] as const).map(([id,title,n])=>
-           <button key={id} onClick={()=>setTab(id)}>{title}<strong>{n}</strong></button>)}</div>
-         <dl className="crm-facts">{[
-         ['企业名称',data.name],['登记号',data.registration_id],['企业地址',data.address],['企业网站',data.website||business?.website],
-         ...(business?[
-           ['企业电话',phones],['公共邮箱',business.email],
-           ['企业档案',business.freshness==='review'?'资料待核实':'最近核实 '+new Date(business.verified_at!).toLocaleDateString('zh-CN')]
-         ]:[]),
-         ['资料来源',data.independent_basis||label(data.provenance?.kind||'待核实')],['建档时间',when(active.created_at)],
-         ['最近更新',when(active.updated_at)],['备注',data.notes]
-       ].map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v||'—'}</dd></div>)}</dl>
-         {data.address&&<VisitActions customerId={active.id}/>}
+         <RecordSection icon={ClipboardList} title="档案信息">
+           <RecordFacts rows={[
+             ['业务类型',data.industry||'未分类'],['登记号',data.registration_id],
+             ['资料来源',data.independent_basis||label(data.provenance?.kind||'待核实')],
+             business&&['企业档案',business.freshness==='review'?'资料待核实':'最近核实 '+when(business.verified_at,false)],
+             ['建档时间',when(active.created_at)],['最近更新',when(active.updated_at)],['备注',data.notes]
+           ]}/>
+         </RecordSection>
        </>}
        {['contacts','sites','demands'].includes(tab)&&<CustomerSections customer={active} tab={tab} edit={editActivity} allow={actions.has('create_followup')&&!locked}/>}
        {tab==='follows'&&<CustomerTimeline customer={active} history edit={editActivity} canChange={actions.has('change_followup')&&!locked}/>}
-       {tab==='opps'&&<div className="crm-events"><ErrorNotice error={opps.error}/>
-         {opps.data?.items.map(r=><div key={r.id}><Link className="crm-name" to={'/customers/opps?country='+country+'&opportunity='+r.id}>{r.value.title}</Link>
-           <RelStatus value={r.value.stage}/><p>预计金额 · {money(r.value.amount,r.value.currency)}</p></div>)}
+       {tab==='opps'&&<>
+         <ErrorNotice error={opps.error}/>
+         {opps.loading&&<p role="status">正在读取商机…</p>}
+         {opps.data?.items.map(r=><article className="record-item" key={r.id}>
+           <header><Link className="crm-name" to={'/customers/opps?country='+country+'&opportunity='+r.id}>{r.value.title}</Link>
+             <RelStatus value={r.value.stage}/></header>
+           <RecordFacts rows={[[ '预计金额',money(r.value.amount,r.value.currency)],['预计成交',when(r.value.expected_close_at,false)]]}/>
+         </article>)}
          {opps.data&&!opps.data.items.length&&<p className="lo-empty">暂无关联商机</p>}
          {opps.data?.next_offset!=null&&<small>仅显示首批商机</small>}
-       </div>}
-       {tab==='sources'&&<div className="crm-events"><ErrorNotice error={links.error}/>
+       </>}
+       {tab==='sources'&&<>
+         <ErrorNotice error={links.error}/>
+         {links.loading&&<p role="status">正在核对关联线索…</p>}
          {links.data?.items.map(r=>{
            const to=sourceLink(r.value)
-           return <div key={r.id}><strong>{r.value.active?'已关联':'已解除关联'}</strong>
-             <span>{r.value.source_status==='unavailable'?'暂无法核实':!r.value.current_eligible?'资料受限':
-               r.value.directory_visible?'资料可用':'历史关联，未列入日常线索'}</span>
-             {to&&<p><Link className="btn btn--text" to={to}>查看原始线索</Link>
-               <Link className="btn btn--text" to={mapLink(r.value.lead_id)+'&visit=1'}><MapPin size={15}/>拜访路线</Link></p>}
-             {r.value.active&&actions.has('unlink')&&<details><summary>解除关联</summary>
+           const reason=unlink?.id===r.id?unlink.reason:''
+           return <article className="record-item" key={r.id}>
+             <header><strong>{countryNames[r.value.country_code]||r.value.country_code} · 企业线索</strong>
+               <Tag tone={r.value.active?'success':'neutral'}>{r.value.active?'已关联':'已解除关联'}</Tag></header>
+             <p>{r.value.source_status==='unavailable'?'暂无法核实':!r.value.current_eligible?'资料受限':
+               r.value.directory_visible?'资料可用':'历史关联，未列入日常线索'}</p>
+             {to&&<div className="record-actions"><Link className="btn" to={to}>查看原始线索</Link>
+               <Link className="btn" to={mapLink(r.value.lead_id)+'&visit=1'}><MapPin size={15}/>拜访路线</Link></div>}
+             {r.value.active&&actions.has('unlink')&&<details className="record-disclosure crm-unlink">
+               <summary>解除关联</summary>
                <p>保留客户和历史，来源权限保持不变。</p>
-               <label>解除原因<input className="input" maxLength={1000} value={unlinkReason} onChange={e=>setUnlinkReason(e.target.value)}/></label>
-               <button className="btn" disabled={locked||!unlinkReason.trim()} onClick={()=>void flow.submit({operation:'unlink',operation_id:crypto.randomUUID(),id:r.id,expected_revision:r.revision,body:{reason:unlinkReason}})}>确认解除关联</button>
+               <label>解除原因<input className="input" maxLength={1000} value={reason} onChange={e=>setUnlink({id:r.id,reason:e.target.value})}/></label>
+               <button className="btn btn--danger" disabled={locked||!reason.trim()} onClick={()=>void flow.submit({operation:'unlink',
+                 operation_id:crypto.randomUUID(),id:r.id,expected_revision:r.revision,body:{reason}})}>确认解除关联</button>
              </details>}
-           </div>
+           </article>
          })}
          {links.data&&!links.data.items.length&&<p className="lo-empty">暂无关联线索</p>}
-       </div>}
+       </>}
        {tab==='history'&&<><ErrorNotice error={history.error}/><HistoryRows rows={history.data?.items}/>
          {history.data?.next_offset!=null&&<small>仅显示最近 50 条变更</small>}</>}
      </div>}

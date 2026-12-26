@@ -1,3 +1,5 @@
+import {BriefcaseBusiness,ClipboardList,Edit3} from 'lucide-react'
+import {RecordHeading,RecordSection,RecordFacts} from '../../components/ui/RecordCard'
 import {useCrmActions} from '../../crm/client';
 import {PageActions} from '../../layouts/PageActions';
 import {useEffect,useState} from 'react';
@@ -81,21 +83,23 @@ export default function CustOppsPage(){const identity=useConnection().session?.e
    </section>
    <CrmConnection/>
    {actions.has('create_export')&&exporting&&<ExportPanel country={country} kind="opportunities"/>}
-   <Drawer open={!!selected&&!form} title={active?.value.title||'商机详情'} width={548}
+   <Drawer open={!!selected&&!form} title={active?<RecordHeading icon={BriefcaseBusiness} title="商机详情" name={active.value.title}>
+       <RelStatus value={active.value.stage}/>
+     </RecordHeading>:'商机详情'} width={552}
      onClose={()=>{setSelected(null);setQuery({country})}}
      footer={canEdit&&<button className="btn btn--primary" disabled={locked||!active}
-       onClick={()=>{if(active){setEditing(true);setForm({...active.value})}}}>编辑商机与阶段</button>}>
+       onClick={()=>{if(active){setEditing(true);setForm({...active.value})}}}><Edit3 size={15}/>编辑商机与阶段</button>}>
      <ErrorNotice error={detail.error||history.error}/>
-     {active&&<div className="crm-detail">
-       <div className="crm-meta"><RelStatus value={active.value.stage}/>
-         <Link className="crm-name" to={'/customers/database?country='+country+'&customer='+active.value.customer_id}>{name(active.value.customer_id)}</Link>
-       </div>
-       <Tabs items={[{key:'basic',label:'商机资料'},{key:'history',label:'变更历史'}]} activeKey={tab} onChange={setTab}/>
-       {tab==='history'?<HistoryRows rows={history.data?.items}/>:<dl className="crm-facts">{[
-         ['负责人',employees.data?.items.find(e=>e.id===active.value.owner_id)?.display_name],
-         ['预计金额',money(active.value.amount,active.value.currency)],['预计成交',when(active.value.expected_close_at)],
-         ['关闭理由',active.value.close_reason],['备注',active.value.notes]
-       ].map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v||'—'}</dd></div>)}</dl>}
+     {active&&<div className="crm-detail record-sheet">
+       <div className="record-tabs"><Tabs items={[{key:'basic',label:'商机资料'},{key:'history',label:'变更历史'}]} activeKey={tab} onChange={setTab}/></div>
+       {tab==='history'?<HistoryRows rows={history.data?.items}/>:<RecordSection icon={ClipboardList} title="商务信息">
+         <RecordFacts rows={[
+           ['关联客户',<Link className="crm-name" to={'/customers/database?country='+country+'&customer='+active.value.customer_id}>{name(active.value.customer_id)}</Link>],
+           ['负责人',employees.data?.items.find(e=>e.id===active.value.owner_id)?.display_name||'姓名待核'],
+           ['预计金额',money(active.value.amount,active.value.currency)],['预计成交',when(active.value.expected_close_at)],
+           ['关闭理由',active.value.close_reason],['备注',active.value.notes]
+         ]}/>
+       </RecordSection>}
      </div>}
    </Drawer>
    <Drawer open={!!form} title={editing?'编辑商机与阶段':'新增商机'} width={520} onClose={()=>{if(!flow.state.busy)setForm(null);}} footer={<><button className="btn" disabled={flow.state.busy} onClick={()=>setForm(null)}>取消</button><button className="btn btn--primary" disabled={locked||!actions.has(editing?'update_opportunity':'create_opportunity')||!form?.title.trim()||!customers.data?.items.some(c=>c.id===form.customer_id&&!c.value.source_status)||!form.customer_id||!form.owner_id||!form.amount||(['won','lost'].includes(form.stage)&&!form.close_reason.trim())} onClick={()=>void save()}>保存商机</button></>}>{form&&<><p className="analysis-note">商机负责人继承客户负责人；分配调整请在客户主档操作。</p><div className="field-grid"><Field title="商机名称 *"><input className="input" aria-label="商机名称" value={form.title} onChange={e=>setForm({...form,title:e.target.value})}/></Field><Field title="客户 *"><select className="select" aria-label="商机客户" value={form.customer_id} disabled={editing} onChange={e=>setForm({...form,customer_id:e.target.value,owner_id:customers.data?.items.find(c=>c.id===e.target.value)?.value.owner_id||""})}><option value="">选择已建档客户</option>{customers.data?.items.map(c=><option disabled={!!c.value.source_status} key={c.id} value={c.id}>{c.value.name}</option>)}</select></Field><Field title="负责人（继承客户） *"><OwnerSelect value={form.owner_id||""} onChange={owner_id=>setForm({...form,owner_id})} employees={(employees.data?.items||[]).filter(e=>e.id===customers.data?.items.find(c=>c.id===form.customer_id)?.value.owner_id)} country={country}/></Field><Field title="预计金额（货币单位）"><input className="input" aria-label="商机金额" type="number" min={0} step="0.01" value={form.amount} onChange={e=>setForm({...form,amount:e.target.value})}/></Field><Field title="币种"><input className="input" aria-label="商机币种" maxLength={3} value={form.currency} onChange={e=>setForm({...form,currency:e.target.value.toUpperCase()})}/></Field><Field title="阶段"><select className="select" aria-label="商机阶段" value={form.stage} onChange={e=>setForm({...form,stage:e.target.value})}>{STAGES.map(v=><option key={v} value={v}>{label(v)}</option>)}</select></Field><Field title="预计成交时间"><input className="input" aria-label="预计成交时间" type="datetime-local" value={localDateInput(form.expected_close_at)} onChange={e=>setForm({...form,expected_close_at:e.target.value?new Date(e.target.value).toISOString():null})}/></Field><Field title="关闭理由（成交/流失必填）"><textarea className="input" aria-label="关闭理由" value={form.close_reason} onChange={e=>setForm({...form,close_reason:e.target.value})}/></Field><Field title="备注"><textarea className="input" aria-label="商机备注" value={form.notes} onChange={e=>setForm({...form,notes:e.target.value})}/></Field></div></>}<ErrorNotice error={flow.state.error}/></Drawer></div>;

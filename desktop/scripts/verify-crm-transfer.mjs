@@ -15,7 +15,7 @@ assert.equal(dirname(fixture),resolve(desktop,'../.pytest-tmp'))
 assert.equal(basename(config),'desktop-connection.json')
 assert(['create','reopen','revoked'].includes(phase))
 const {chromium}=createRequire(resolve(process.env.CODEX_NODE_MODULES,'playwright/package.json'))('playwright')
-const out=resolve(desktop,'../.desktop-tools/crm03/native')
+const out=resolve(desktop,'../.desktop-tools',process.env.VERDANTROCK_CARD_TEST==='1'?'ui-cards':'','crm03/native')
 await mkdir(out,{recursive:true})
 const reservation=createServer()
 reservation.listen(0,'127.0.0.1')
@@ -68,7 +68,16 @@ try{
   const segment=view=>page.locator('.biz-segments button').filter({hasText:view})
   const count=async n=>segment('已转客户').locator('small').getByText(String(n),{exact:true}).or(
       segment('已转客户').locator('small').filter({hasText:new RegExp('^'+n+'$')})).first().waitFor()
-  const act=async(name,index=0)=>btn('添加为客户',row(name,index)).click()
+  async function card(name,index=0){
+    if(await drawer.isVisible())await btn('关闭',drawer).click()
+    assert.equal(await row(name,index).getByText(/添加为客户|标记为客户|查看档案/).count(),0)
+    await row(name,index).locator('.biz-name').click()
+    await drawer.getByRole('heading',{name,exact:true}).waitFor()
+  }
+  const act=async(name,index=0)=>{
+    await card(name,index)
+    await btn('添加为客户',drawer).click()
+  }
   const approve=async(existing=false,double=false)=>{
     const save=btn(existing?'确认关联已有客户':'确认建立潜在客户',panel)
     assert.equal(await save.isDisabled(),true)
@@ -82,7 +91,8 @@ try{
     await page.locator('.biz-scroll').waitFor()
   }
   const openCustomer=async(name,n=0)=>{
-    await row(name,n).getByText('已转客户 · 查看档案').click()
+    await card(name,n)
+    await drawer.getByText('已转客户 · 查看档案').click()
     await tab('来源关联',drawer).waitFor()
   }
   const switchMarket=async cc=>{
@@ -142,6 +152,7 @@ try{
       }
       await approve(false,i===0)
       await count(i+1)
+      await btn('关闭',drawer).click()
     }
     go('link existing legal identity from detail')
     await row(cn,1).locator('.biz-name').click()
@@ -171,6 +182,7 @@ try{
     await approve(true)
     await count(5)
   }
+  if(await drawer.isVisible())await btn('关闭',drawer).click()
   go('four-market filter and counts')
   await count(5)
   await segment('已转客户').click()

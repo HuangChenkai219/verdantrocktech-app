@@ -11,6 +11,13 @@ function Values({id,values}:{id:string;values:string[]}){
   return <datalist id={id}>{values.map(v=><option key={v} value={v}/>)}</datalist>
 }
 
+// Editing an empty section starts the same local draft as its Add button.
+export function appendCustomerItem(v:CustomerValue,section:'sites'|'contacts'|'demands'):CustomerValue{
+  if(section==='sites')return {...v,sites:[...(v.sites??[]),{id:crypto.randomUUID(),name:'',address:''}]}
+  if(section==='contacts')return {...v,contacts:[...v.contacts,{name:'',email:'',title:'',phone:'',site_id:null}]}
+  return {...v,demands:[...(v.demands??[]),{product:'',site_id:null,quantity:null,unit:'',scenario:'',notes:''}]}
+}
+
 export function checkCustomer(v:CustomerValue){
   if(!v.name.trim())return '请填写企业名称。'
   if(!v.owner_id)return '请选择负责人。'
@@ -92,7 +99,7 @@ export function CustomerForm({value:v,onChange,employees,edit=false,initialTab='
             onChange={e=>editSite(i,{address:e.target.value})}/></Field>
         </section>
       })}
-      <button className="btn crm-add" disabled={sites.length>=100} onClick={()=>update({sites:[...sites,{id:crypto.randomUUID(),name:'',address:''}]})}><Plus size={16}/>添加基地</button>
+      <button className="btn crm-add" disabled={sites.length>=100} onClick={()=>onChange(appendCustomerItem(v,'sites'))}><Plus size={16}/>添加基地</button>
     </>}
     {tab==='contacts'&&<>
       {contacts.map((c,i)=><section className="crm-section" key={c.id||i} aria-label={'联系人 '+(i+1)}>
@@ -109,7 +116,7 @@ export function CustomerForm({value:v,onChange,employees,edit=false,initialTab='
       </section>)}
       <Values id="crm-roles" values={roles}/>
       <button className="btn crm-add" disabled={contacts.length>=50}
-        onClick={()=>update({contacts:[...contacts,{name:'',email:'',title:'',phone:'',site_id:null}]})}><Plus size={16}/>添加联系人</button>
+        onClick={()=>onChange(appendCustomerItem(v,'contacts'))}><Plus size={16}/>添加联系人</button>
       <p className="crm-help">企业整体和各基地均可分别指定一位主要联系人。</p>
     </>}
     {tab==='demands'&&<>
@@ -129,7 +136,7 @@ export function CustomerForm({value:v,onChange,employees,edit=false,initialTab='
       </section>)}
       <Values id="crm-products" values={products}/><Values id="crm-units" values={['吨/月','吨/年','吨','千克/立方米']}/>
       <button className="btn crm-add" disabled={demands.length>=200}
-        onClick={()=>update({demands:[...demands,{product:'',site_id:null,quantity:null,unit:'',scenario:'',notes:''}]})}><Plus size={16}/>添加产品需求</button>
+        onClick={()=>onChange(appendCustomerItem(v,'demands'))}><Plus size={16}/>添加产品需求</button>
     </>}
   </div>
 }

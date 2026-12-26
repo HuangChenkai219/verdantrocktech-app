@@ -35,7 +35,7 @@ from verdantrock_leads.management.service import ManagementService
 from verdantrock_leads.worker.service import WorkerService
 
 MARKETS=['CN','SG','MY','VN']
-OUTPUT=ROOT/'.desktop-tools/crm02-native-temp'
+OUTPUT=ROOT/'.desktop-tools'/('ui-cards/crm02-native-temp' if os.environ.get('VERDANTROCK_CARD_TEST')=='1' else 'crm02-native-temp')
 EXE=OUTPUT/'bin/verdantrock-desktop.exe'
 
 

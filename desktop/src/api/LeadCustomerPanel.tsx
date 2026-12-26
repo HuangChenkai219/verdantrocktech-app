@@ -1,5 +1,6 @@
 import {useEffect,useRef,useState} from 'react'
 import {createPortal} from 'react-dom'
+import {ContactRound,ShieldCheck,UserRoundPlus} from 'lucide-react'
 import {Link,useNavigate} from 'react-router-dom'
 import {allowedCrmActions,crmCountries,type CrmSchema} from '../crm/access'
 import type {useLeadLinks} from '../crm/useLeadLinks'
@@ -125,7 +126,7 @@ export function LeadCustomerDialog({leadId,close}:{leadId:string;close:()=>void}
 }
 
 // Legacy lead views use the same confirmation dialog.
-export function LeadCustomerPanel({leadId,compact=false}:{leadId:string;compact?:boolean}){
+export function LeadCustomerPanel({leadId}:{leadId:string}){
  const [open,setOpen]=useState(false)
  const links=useCrmRead<CrmPage<Association>>({operation:'links',lead_id:leadId})
  const {state}=useCrmFlow()
@@ -135,7 +136,7 @@ export function LeadCustomerPanel({leadId,compact=false}:{leadId:string;compact?
  return <span onClick={e=>e.stopPropagation()}>
   {active?<Link className="btn btn--text" to={customerPath(region(leadId),active.value.customer_id)}>查看关联客户</Link>:
     <button className="btn btn--text" disabled={!links.data||!actions.has('lead_preview')} onClick={()=>setOpen(true)}>添加为客户</button>}
-  {!compact&&<ErrorNotice error={links.error}/>}
+  <ErrorNotice error={links.error}/>
   {open&&<LeadCustomerDialog leadId={leadId} close={()=>setOpen(false)}/>}
  </span>
 }
@@ -190,16 +191,26 @@ export function useCompanyMark(links:ReturnType<typeof useLeadLinks>){
    }catch(error){if(current===guard.current)fail(normalizeFault(error))}
    finally{if(current===guard.current){pending.current=false;setBusy('')}}
  }
- function action(id:string,map=false){
+ function action(id:string,archived:boolean){
    const cc=region(id)
-   if(!links.normal||!links.items||!crmCountries(session).includes(cc))return null
-   const customer=links.items[id]
-   const cls=map?'btn btn--sm':'lead-convert-action'
-   if(customer)return <Link className={cls} onClick={e=>e.stopPropagation()} to={customerPath(cc,customer)}>已转客户 · 查看档案</Link>
+   if(!links.normal||!crmCountries(session).includes(cc))return null
+   const customer=links.items?.[id]
+   if(customer)return <Link className="btn btn--primary" to={customerPath(cc,customer)}>
+     <ContactRound size={16} aria-hidden="true"/>已转客户 · 查看档案
+   </Link>
+   if(links.error||schema.error)return <button className="btn" onClick={()=>{
+     if(links.error)links.refresh()
+     if(schema.error)schema.refresh()
+   }}>重新核对客户状态</button>
+   if(!links.items||schema.loading)return <small role="status">正在核对客户状态…</small>
    if(!allowedCrmActions(connection,cc,schema.data).has('link_lead'))return null
-   return <button className={cls+' btn btn--text'} disabled={!!busy||locked}
-     onClick={e=>{e.stopPropagation();void mark(id,session?.company_records===true)}}>
-     {busy===id?'正在核对…':session?.company_records?'标记为客户':'添加为客户'}</button>
+   const checkOnly=session?.company_records===true&&!archived
+   const Icon=checkOnly?ShieldCheck:UserRoundPlus
+   return <button type="button" className={checkOnly?'btn':'btn btn--primary'} disabled={!!busy||locked}
+     onClick={()=>void mark(id,session?.company_records===true&&!checkOnly)}>
+     <Icon size={16} aria-hidden="true"/>
+     {busy===id?'正在核对…':checkOnly?'查看转入条件':session?.company_records?'标记为客户':'添加为客户'}
+   </button>
  }
  const feedback=<>
    {dialog&&<LeadCustomerDialog key={dialog+scope} leadId={dialog} close={()=>setDialog('')}/>}

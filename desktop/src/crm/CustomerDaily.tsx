@@ -1,4 +1,6 @@
 import {useState} from 'react'
+import {CalendarClock,MapPin,MessageSquarePlus} from 'lucide-react'
+import {RecordFacts} from '../components/ui/RecordCard'
 import {ErrorNotice} from '../api/connection'
 import {Tag} from '../components/ui/Tag'
 import {canRecord,type Customer} from './components'
@@ -10,40 +12,47 @@ export function CustomerSections({customer,tab,edit,allow}:{customer:Customer;ta
   const sites=data.sites||[]
   const demands=data.demands||[]
   const siteName=(id?:string|null)=>id?sites.find(s=>s.id===id)?.name||'基地待核':'企业整体'
-  return <div className="crm-events">
+  return <>
     {tab==='sites'&&<>
-      {sites.map(s=><div key={s.id} className="crm-base-card">
-        <strong>{s.name}</strong><span>{data.contacts.filter(c=>c.site_id===s.id).length} 位联系人 · {demands.filter(d=>d.site_id===s.id).length} 项需求</span>
-        <p>{s.address||'暂未登记基地地址'}</p>
-        {data.contacts.filter(c=>c.site_id===s.id).map((c,i)=><small key={c.id||i}>{c.name} · {c.role||c.title||'联系人'}{c.primary?' · 主要联系人':''}</small>)}
-        {demands.filter(d=>d.site_id===s.id).map((d,i)=><small key={i}>{d.product}{d.quantity!=null?' · '+d.quantity+' '+d.unit:''}</small>)}
-        <div className="crm-inline">
-          {allow&&canRecord(data)&&<>
-            <button className="btn btn--text" onClick={()=>edit({action:'visit',customer:customer.id,site:s.id})}>安排拜访</button>
-            <button className="btn btn--text" onClick={()=>edit({action:'note',customer:customer.id,site:s.id})}>记录跟进</button>
-          </>}
-        </div>
-        {s.address&&<VisitActions customerId={customer.id} siteId={s.id}/>}
-      </div>)}
+      {sites.map(s=>{
+        const contacts=data.contacts.filter(c=>c.site_id===s.id)
+        const needs=demands.filter(d=>d.site_id===s.id)
+        return <article key={s.id} className="record-item crm-base-card">
+          <header><strong>{s.name}</strong><span>{contacts.length} 位联系人 · {needs.length} 项需求</span></header>
+          <RecordFacts rows={[
+            ['基地地址',s.address||'暂未登记'],
+            contacts.length>0&&['联系人',contacts.map((c,i)=><span key={c.id||i}>{c.name} · {c.role||c.title||'联系人'}{c.primary?' · 主要联系人':''}</span>)],
+            needs.length>0&&['产品需求',needs.map((d,i)=><span key={i}>{d.product}{d.quantity!=null?' · '+d.quantity+' '+d.unit:''}</span>)]
+          ]}/>
+          {s.address&&<VisitActions customerId={customer.id} siteId={s.id}/>}
+          {allow&&canRecord(data)&&<div className="record-actions">
+            <button className="btn" onClick={()=>edit({action:'visit',customer:customer.id,site:s.id})}><MapPin size={15}/>拜访此基地</button>
+            <button className="btn" onClick={()=>edit({action:'note',customer:customer.id,site:s.id})}><MessageSquarePlus size={15}/>记录基地跟进</button>
+          </div>}
+        </article>
+      })}
       {!sites.length&&<p className="lo-empty">暂未登记生产基地</p>}
     </>}
     {tab==='contacts'&&<>
-      {data.contacts.map(c=><div key={c.id}>
-        <strong>{c.name} {c.primary&&<Tag tone="primary">主要联系人</Tag>}</strong><span>{siteName(c.site_id)}</span>
-        <p>{[c.title,c.role].filter(Boolean).join(' · ')}</p>
-        {c.phone&&<small>电话　{c.phone}</small>}{c.wechat&&<small>微信　{c.wechat}</small>}
-        {c.email&&<small>邮箱　{c.email}</small>}
-      </div>)}
+      {data.contacts.map((c,i)=><article key={c.id||i} className="record-item">
+        <header><strong>{c.name} {c.primary&&<Tag tone="primary">主要联系人</Tag>}</strong><span>{siteName(c.site_id)}</span></header>
+        <RecordFacts rows={[
+          ['职位与角色',[c.title,c.role].filter(Boolean).join(' · ')],
+          ['电话',c.phone],['微信',c.wechat],['邮箱',c.email]
+        ]}/>
+      </article>)}
       {!data.contacts.length&&<p className="lo-empty">暂未登记联系人</p>}
     </>}
     {tab==='demands'&&<>
-      {demands.map((d,i)=><div key={i}><strong>{d.product}</strong><span>{siteName(d.site_id)}</span>
-        {d.scenario&&<p>{d.scenario}</p>}
-        <small>预计用量 · {d.quantity==null?'待了解':d.quantity+' '+(d.unit||'')}</small>
-        {d.notes&&<p>{d.notes}</p>}</div>)}
+      {demands.map((d,i)=><article key={i} className="record-item">
+        <header><strong>{d.product}</strong><span>{siteName(d.site_id)}</span></header>
+        <RecordFacts rows={[
+          ['应用场景',d.scenario],['预计用量',d.quantity==null?'待了解':d.quantity+' '+(d.unit||'')],['备注',d.notes]
+        ]}/>
+      </article>)}
       {!demands.length&&<p className="lo-empty">暂未登记产品需求</p>}
     </>}
-  </div>
+  </>
 }
 
 export function CustomerTimeline({customer,history=false,edit,canChange}:{
@@ -54,13 +63,13 @@ export function CustomerTimeline({customer,history=false,edit,canChange}:{
     country_code:customer.value.country_code,customer_id:customer.id,site_id:site||undefined
   },history?20:4)
   const items=page.data?.items
-  return <section className="crm-customer-agenda" aria-label={history?'历史跟进':'下一步计划'}>
-    <div className="crm-inline">
-      <strong>{history?'跟进历史':'下一步计划'} · {page.data?.total??'未知'}</strong>
+  return <section className="crm-customer-agenda record-section" aria-label={history?'历史跟进':'下一步计划'}>
+    <header>
+      <h3><CalendarClock size={16} aria-hidden="true"/>{history?'跟进历史':'下一步计划'} · {page.data?.total??'未知'}</h3>
       {!!customer.value.sites?.length&&<select className="select" aria-label="筛选基地" value={site} onChange={e=>setSite(e.target.value)}>
         <option value="">全部基地</option>{customer.value.sites.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}
       </select>}
-    </div>
+    </header>
     <ErrorNotice error={page.error}/>
     {page.loading&&<p>正在核对计划…</p>}
     {items?.map(row=><ActivityCard key={row.id} row={row} edit={edit} canChange={canChange}/>)}

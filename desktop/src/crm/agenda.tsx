@@ -1,6 +1,7 @@
 import {useEffect,useState} from 'react'
 import {Link} from 'react-router-dom'
-import {CalendarClock,ChevronLeft,ChevronRight} from 'lucide-react'
+import {CalendarClock,Check,ChevronLeft,ChevronRight,CalendarDays} from 'lucide-react'
+import {VisitActions} from './VisitActions'
 import {ErrorNotice,useConnection} from '../api/connection'
 import type {ApiFault} from '../api/contracts'
 import {Drawer} from '../components/ui/Drawer'
@@ -86,7 +87,7 @@ export function ActivityCard({row,edit,canChange,showCustomer=false}:{
   const operation=v.action==='reschedule'?'已改期':v.action==='cancel'?'已取消':v.action==='complete'?'已完成':v.status==='planned'?'计划':'已记录'
   return <article className="crm-activity" data-state={v.status}>
     <header>
-      <span>{when(v.status==='planned'?v.due_at:v.followed_at||row.created_at)} · {label(v.method)} · {operation}</span>
+      <span>{when(v.status==='planned'?v.due_at:v.followed_at||row.created_at)} · {label(v.method)}{(!row.is_current||v.action==='reschedule')&&' · '+operation}</span>
       <ActivityTag row={row}/>
     </header>
     {showCustomer&&<Link className="crm-name" to={'/customers/database?country='+v.country_code+'&customer='+v.customer_id}>
@@ -95,10 +96,11 @@ export function ActivityCard({row,edit,canChange,showCustomer=false}:{
     {v.result&&<p>{v.status==='cancelled'?'取消原因':'结果'} · {v.result}</p>}
     {active&&<small>提醒 · {when(v.remind_at||v.due_at)}</small>}
     {v.next_plan&&<small>下一步 · {v.next_plan}{v.next_due_at?'　'+when(v.next_due_at):''}</small>}
-    {active&&canChange&&row.can_change&&<div className="crm-inline">
-      <button className="btn btn--text" onClick={()=>edit({entry:row,action:'complete'})}>{v.method==='visit'?'完成拜访':'完成跟进'}</button>
-      <button className="btn btn--text" onClick={()=>edit({entry:row,action:'reschedule'})}>修改计划</button>
-      <button className="btn btn--text" onClick={()=>edit({entry:row,action:'cancel'})}>取消计划</button>
+    {active&&v.method==='visit'&&<VisitActions customerId={v.customer_id} siteId={v.site_id}/>}
+    {active&&canChange&&row.can_change&&<div className="record-actions crm-activity-actions">
+      <button className="btn btn--sm" onClick={()=>edit({entry:row,action:'complete'})}><Check size={14}/>{v.method==='visit'?'完成拜访':'完成跟进'}</button>
+      <button className="btn btn--sm" onClick={()=>edit({entry:row,action:'reschedule'})}><CalendarDays size={14}/>修改计划</button>
+      <button className="btn btn--sm btn--text" onClick={()=>edit({entry:row,action:'cancel'})}>取消计划</button>
     </div>}
     {active&&!row.can_change&&<small>需先核对客户身份与资料权限。</small>}
   </article>
@@ -172,7 +174,7 @@ export function ActivityEditor({editor,country,close}:{editor:Editor;country:str
   }
   return <Drawer open title={title} width={574} onClose={()=>{if(!state.busy)close()}} footer={<>
     <button className="btn" onClick={close} disabled={state.busy}>返回</button>
-    <button className="btn btn--primary" disabled={!canWrite||locked} onClick={()=>void save()}>
+    <button className={action==='cancel'?'btn btn--danger':'btn btn--primary'} disabled={!canWrite||locked} onClick={()=>void save()}>
       {state.busy?'保存中…':action==='cancel'?'确认取消':action==='reschedule'?'保存修改':action==='complete'?'确认完成':planned?'保存计划':'保存跟进'}
     </button></>}>
     <div className="crm-editor">

@@ -393,10 +393,8 @@
 .crm-detail .tabs{overflow-x:auto;gap:16px;max-width:100%}
 .crm-detail .tabs__item{white-space:nowrap;flex:none;font-size:var(--font-size-sm)}
 .crm-detail .notice{margin-bottom:12px}
-.crm-facts{margin-top:8px}
-.crm-facts>div{display:grid;grid-template-columns:7em minmax(0,1fr);padding-block:13px;border-bottom:1px solid var(--line);gap:14px}
-.crm-facts dt,.crm-events>div>span{color:var(--muted)}
-.crm-facts dd,.crm-events p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
+.crm-events>div>span{color:var(--muted)}
+.crm-events p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
 .crm-events>div{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);gap:7px;flex-wrap:wrap;padding:15px 0}
 .crm-events p,.crm-events details,.crm-events small{width:100%}
 .crm-events summary{color:var(--secondary);cursor:pointer}
@@ -469,18 +467,41 @@
 .crm-activity p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .crm-activity small,.crm-activity header,.crm-visit,.crm-pages{font-size:var(--font-size-sm);color:var(--secondary)}
 .crm-activity .crm-name{width:fit-content;max-width:100%}
-.crm-activity .crm-inline{margin-top:4px}
-.crm-activity .btn.btn--text,.crm-visit .btn.btn--text{padding-inline:0;margin-right:8px}
+.crm-activity-actions{margin-top:6px}
+.crm-activity-actions .btn:first-child{color:var(--brand)}
+.crm-activity-actions .btn:last-child{color:var(--secondary);margin-inline-start:auto}
+.crm-activity-actions .btn:last-child:hover,.crm-unlink summary:hover{color:var(--color-danger)}
+.crm-visit a.btn{text-decoration:none}
+.crm-visit .btn[aria-expanded=true]{color:var(--brand);background:var(--soft);border-color:transparent}
 .crm-visit{margin-top:6px;overflow-wrap:anywhere}
-.crm-customer-agenda{padding-block:15px}
-.crm-customer-agenda .crm-activity{border-bottom:1px solid var(--line);padding:12px 0}
-.crm-customer-agenda .crm-help{padding-top:12px}
+.crm-customer-agenda>header .select{width:auto;max-width:55%}
+.crm-customer-agenda .crm-activity{border-top:1px solid var(--line);padding-top:12px}
+.crm-customer-agenda .crm-activity+.crm-activity{margin-top:12px}
+.crm-customer-agenda .crm-activity header{margin:0}
+.crm-customer-agenda .crm-help{margin:0}
 .crm-pages{display:flex;align-items:center;gap:10px}
-.crm-sections{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 14px}
-.crm-sections button{display:flex;align-items:center;justify-content:space-between;gap:10px;
-  color:var(--secondary);border:1px solid var(--line);padding:10px 14px;border-radius:12px;background:var(--panel)}
-.crm-sections strong{color:var(--brand);font-size:var(--font-size-lg)}
-.crm-sections button:hover{background:var(--soft)}
+.drawer .drawer__body:has(.record-tabs){padding-block-start:0}
+.record-tabs{position:sticky;top:0;z-index:2;min-width:0;background:var(--panel)}
+.crm-detail .record-tabs .tabs{margin:0;gap:0 15px}
+.crm-detail .record-tabs .tabs__item{display:inline-flex;align-items:center;gap:4px;min-height:44px}
+.crm-detail .tab-count{font-size:var(--font-size-xs);min-width:18px;border-radius:9px;padding:1px 4px;background:var(--subtle);font-weight:560}
+.crm-detail .tabs__item--active .tab-count{background:var(--soft);color:var(--brand)}
+.record-sheet .crm-visit{margin-top:8px;min-width:0}
+.record-sheet .crm-visit>span{flex-basis:100%}
+.crm-activity .crm-visit{margin-top:3px}
+.crm-activity .crm-visit>.btn{font-size:var(--font-size-xs)}
+.crm-detail .crm-unlink{margin-top:6px}
+.crm-detail .crm-unlink summary{width:fit-content}
+.crm-unlink[open]>*:not(summary){margin-top:10px}
+.crm-unlink label{display:grid;gap:6px}
+.crm-unlink .input{width:100%}
+.crm-list .crm-name{overflow-wrap:anywhere}
+.crm-editor .crm-section>header .btn--text{color:var(--secondary)}
+.crm-editor .crm-section>header .btn--text:hover:enabled{color:var(--color-danger)}
+@container(max-width:580px){
+  .crm-detail .record-tabs .tabs{gap:0 12px}
+  .crm-detail .record-tabs .tabs__item{min-height:36px}
+}
 .crm-reminder{display:inline-flex;align-items:center;justify-content:center;gap:6px;
   padding:6px 10px;background:var(--soft);border-radius:12px;text-decoration:none;white-space:nowrap;
   color:var(--brand);font-size:var(--font-size-sm);font-weight:580}

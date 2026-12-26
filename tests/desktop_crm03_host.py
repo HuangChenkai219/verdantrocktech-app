@@ -22,7 +22,7 @@ from verdantrock_leads.lead_collection.contracts import stable_id
 from verdantrock_leads.lead_collection.formal_leads import AdmissionField,DestinationReview,ProfileDestinationReview
 
 ROOT=base.ROOT
-OUT=ROOT/'.desktop-tools/crm03'
+OUT=ROOT/'.desktop-tools'/('ui-cards/crm03' if os.environ.get('VERDANTROCK_CARD_TEST')=='1' else 'crm03')
 EXE=OUT/'bin/verdantrock-desktop.exe'
 NOW=datetime.now(timezone.utc)
 END=NOW+timedelta(hours=1)

@@ -144,7 +144,8 @@
     "user:CRM-03": "负责人批准四地区线索转客户及双向关联开发和原生隔离验收。明示确认，可靠主体匹配，保留独立资料。正常工作区只读，分清内部用途和外部许可，禁止批量转换及自动扩权。",
     "user:CRM-03.1": "CRM-03.1 只记录验收事实。正常工作区只读核查和本机加密恢复保护，候选版在 Windows 临时库验证跨期企业档案、地图、标记客户及解除。没有正式迁移、签发、切换或变更长期规则。",
     "user:CRM-03.1-LIVE": "Windows r77 分范围启用。真实加密副本落盘重开并逐户比对。实迁 542 家，保持 955 家及原客户关联。真实客户标记由本人选择，未用正常业务写入做测试。 负责人正式批准长期规则变更，取代暂缓决定。企业线索属于公司长期业务资料，允许的企业事实默认本机长期留存。临时缓存分离，新鲜度独立计算，90 天只提示核实，不因软件统一期限清档。本人决定跟进后标记，免重复审批。外部限制、个人资料、付费和营销外发仍按各自的授权执行。",
-    "user:LEAD-REFRESH-01": "按原来源在资料临期时零费用自动维护已有线索。范围、期限和实际授权逐一校验，检查与停机补跑合并去重。长期资料不因普通缓存失效强制重采，禁止新增、自动转客或重发未决请求。"
+    "user:LEAD-REFRESH-01": "按原来源在资料临期时零费用自动维护已有线索。范围、期限和实际授权逐一校验，检查与停机补跑合并去重。长期资料不因普通缓存失效强制重采，禁止新增、自动转客或重发未决请求。",
+    "user:UI-CARDS-R79": "企业名称下方不放标记客户按钮，先点开企业或场所卡片再操作。企业、客户、基地、跟进和商机卡片按任务组织按钮，使用全软件统一按钮样式。"
   },
   "features": [
     {
@@ -194,7 +195,9 @@
         "user:CRM-03.1",
         "docs/acceptance/crm/CRM-03.1_ACCEPTANCE_REPORT.md",
         "user:CRM-03.1-LIVE",
-        "docs/acceptance/crm/CRM-03.1-LIVE_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/crm/CRM-03.1-LIVE_ACCEPTANCE_REPORT.md",
+        "user:UI-CARDS-R79",
+        "docs/product/LEAD_COLLECTION_DAILY_OPERATIONS.md"
       ],
       "backend": [
         "src/verdantrock_leads/lead_collection/service.py",
@@ -212,7 +215,7 @@
       ],
       "backend_status": "implemented",
       "page": "/leads/database",
-      "entry": "查询、Enter、上一页/下一页、刷新",
+      "entry": "线索数据库 → 搜索、筛选、翻页。行末快捷操作仅地图与收藏，关联状态只读。",
       "ui_status": "wired",
       "wiring": "wired",
       "permission": "本机正常工作区按本人权限、地区、来源、字段及用途校验。获准企业基本事实独立长期保存，90 天只提示核实。受限目录按原期限展示，禁止自动转客或对外使用。",
@@ -273,11 +276,21 @@
           "path": "docs/acceptance/crm/evidence/crm_031_live/result.json",
           "pointer": "/native_ui_observed/end_directory",
           "value": 955
+        },
+        {
+          "path": "docs/acceptance/crm/evidence/customer_cards/result.json",
+          "pointer": "/archive/dates",
+          "value": [
+            0,
+            30,
+            90,
+            365
+          ]
         }
       ],
       "issue": "真实ACRA默认查询保留；新增固定来源筛选及测试持久化标签，OSM字段受限；不代表真实多源业务新入库。 D8增量：历史真实ACRA受控重放2条原生查询/来源及原回执通过；不证明新联网或生产授权。 D10：封闭OSM许可包分支已实现；仅pending准备与历史查询有原生证据，真实源正向待批。原功能状态不提升。 【r28】r25 登记候选筛选、清空、前后页。r27 正式列表 30+30+8。旧来源组合未穷尽 r36 数据库统一国家筛选。新加坡和马来西亚使用各自的授权读取路径，默认全部，保留马来西亚结果链接。 r38 CIDB 2025 名录实测，实时续证查询受限。 r39 行业与国家联合筛选、过期仍可用，MyHIJAU 外部补查有一笔待核。 LEAD-MAP-01 正常工作区的正式企业和地图可按身份双向查看，保留既有权限及独立场所核实。",
       "priority": "P2",
-      "task": "D7 / preserve historical evidence / SG-LEAD-FINAL-ACCEPTANCE-01 / MY-LEAD-MYHIJAU-02 / MY-LEAD-CIDB-01 / MY-LEAD-COVERAGE-02 / GLOBAL-LEAD-COVERAGE-03 / VN-LEAD-COVERAGE-02 / VN-LEAD-DIRECTORY-03 / VN-LEAD-PROVINCIAL-06 / CN-LEAD-01 / CN-LEAD-02 / UI-LEAD-OVERVIEW-R59 / CN-LEAD-03 / CRM-03 / CRM-03.1 / CRM-03.1-LIVE",
+      "task": "D7 / preserve historical evidence / SG-LEAD-FINAL-ACCEPTANCE-01 / MY-LEAD-MYHIJAU-02 / MY-LEAD-CIDB-01 / MY-LEAD-COVERAGE-02 / GLOBAL-LEAD-COVERAGE-03 / VN-LEAD-COVERAGE-02 / VN-LEAD-DIRECTORY-03 / VN-LEAD-PROVINCIAL-06 / CN-LEAD-01 / CN-LEAD-02 / UI-LEAD-OVERVIEW-R59 / CN-LEAD-03 / CRM-03 / CRM-03.1 / CRM-03.1-LIVE / UI-CARDS-R79",
       "product": {
         "updated": "2026-12-26",
         "platforms": [
@@ -296,7 +309,7 @@
           "MY",
           "VN"
         ],
-        "deployment": "Windows 正常版 r78，回退版 r77。",
+        "deployment": "Windows 正常版 r79，回退版 r78。",
         "current_status": "955 家企业逐户通过身份复核，542 家进入独立档案，413 家保持原有可见范围。"
       }
     },
@@ -340,7 +353,9 @@
         "user:CRM-03.1",
         "docs/acceptance/crm/CRM-03.1_ACCEPTANCE_REPORT.md",
         "user:CRM-03.1-LIVE",
-        "docs/acceptance/crm/CRM-03.1-LIVE_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/crm/CRM-03.1-LIVE_ACCEPTANCE_REPORT.md",
+        "user:UI-CARDS-R79",
+        "docs/product/LEAD_COLLECTION_DAILY_OPERATIONS.md"
       ],
       "backend": [
         "src/verdantrock_leads/lead_collection/service.py",
@@ -354,7 +369,7 @@
       ],
       "backend_status": "implemented",
       "page": "/leads/database",
-      "entry": "点击线索行 → 基本资料",
+      "entry": "点击企业名称或所在行 → 企业详情 → 联系与拜访、业务与登记、档案与来源。",
       "ui_status": "wired",
       "wiring": "wired",
       "permission": "本机正常工作区按本人权限、地区、来源、字段及用途校验。获准企业基本事实独立长期保存，90 天只提示核实。受限目录按原期限展示，禁止自动转客或对外使用。",
@@ -420,11 +435,21 @@
           "path": "docs/acceptance/crm/evidence/crm_031_live/result.json",
           "pointer": "/native_ui_observed/details_read/3",
           "value": "sg"
+        },
+        {
+          "path": "docs/acceptance/crm/evidence/customer_cards/result.json",
+          "pointer": "/archive/dates",
+          "value": [
+            0,
+            30,
+            90,
+            365
+          ]
         }
       ],
       "issue": "测试存储详情与批次溯源已接线；测试主体/地点不是已确认的法人/工厂，真实来源字段边界保留。 D8增量：历史真实ACRA受控重放2条原生查询/来源及原回执通过；不证明新联网或生产授权。 【r28】r25 核对登记详情。r28 隔离正式资料和原电话回读 r36 数据库统一国家筛选。新加坡和马来西亚使用各自的授权读取路径，默认全部，保留马来西亚结果链接。 r38 CIDB 2025 名录实测，实时续证查询受限。 r39 行业与国家联合筛选、过期仍可用，MyHIJAU 外部补查有一笔待核。 LEAD-MAP-01 正常工作区的正式企业和地图可按身份双向查看，保留既有权限及独立场所核实。",
       "priority": "P2",
-      "task": "D7 / preserve historical evidence / SG-LEAD-FINAL-ACCEPTANCE-01 / MY-LEAD-MYHIJAU-02 / MY-LEAD-CIDB-01 / MY-LEAD-COVERAGE-02 / GLOBAL-LEAD-COVERAGE-03 / VN-LEAD-COVERAGE-02 / VN-LEAD-PROVINCIAL-06 / CN-LEAD-01 / CN-LEAD-02 / CN-LEAD-03 / CRM-03.1 / CRM-03.1-LIVE",
+      "task": "D7 / preserve historical evidence / SG-LEAD-FINAL-ACCEPTANCE-01 / MY-LEAD-MYHIJAU-02 / MY-LEAD-CIDB-01 / MY-LEAD-COVERAGE-02 / GLOBAL-LEAD-COVERAGE-03 / VN-LEAD-COVERAGE-02 / VN-LEAD-PROVINCIAL-06 / CN-LEAD-01 / CN-LEAD-02 / CN-LEAD-03 / CRM-03.1 / CRM-03.1-LIVE / UI-CARDS-R79",
       "product": {
         "updated": "2026-12-26",
         "platforms": [
@@ -443,7 +468,7 @@
           "MY",
           "VN"
         ],
-        "deployment": "Windows 正常版 r78，回退版 r77。",
+        "deployment": "Windows 正常版 r79，回退版 r78。",
         "current_status": "955 家企业逐户通过身份复核，542 家进入独立档案，413 家保持原有可见范围。"
       }
     },
@@ -884,7 +909,9 @@
         "user:CRM-03.1",
         "docs/acceptance/crm/CRM-03.1_ACCEPTANCE_REPORT.md",
         "user:CRM-03.1-LIVE",
-        "docs/acceptance/crm/CRM-03.1-LIVE_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/crm/CRM-03.1-LIVE_ACCEPTANCE_REPORT.md",
+        "user:UI-CARDS-R79",
+        "docs/product/LEAD_COLLECTION_DAILY_OPERATIONS.md"
       ],
       "backend": [
         "src/verdantrock_leads/api/app.py",
@@ -1271,11 +1298,21 @@
           "path": "docs/acceptance/crm/evidence/crm_031_live/result.json",
           "pointer": "/map/road_or_above",
           "value": 388
+        },
+        {
+          "path": "docs/acceptance/crm/evidence/customer_cards/result.json",
+          "pointer": "/archive/dates",
+          "value": [
+            0,
+            30,
+            90,
+            365
+          ]
         }
       ],
       "issue": "未定位企业需人工确认搜索结果。道路附近与车辆出入口分开，设备定位依赖设备条件及系统许可。",
       "priority": "P0",
-      "task": "LEAD-MAP-05 / CN-LEAD-03 / CRM-02 / CRM-03.1 / CRM-03.1-LIVE",
+      "task": "LEAD-MAP-05 / CN-LEAD-03 / CRM-02 / CRM-03.1 / CRM-03.1-LIVE / UI-CARDS-R79",
       "product": {
         "updated": "2026-12-26",
         "platforms": [
@@ -1288,7 +1325,7 @@
           "SG"
         ],
         "enablement": "conditional",
-        "deployment": "Windows 正常版 r78，回退版 r77。",
+        "deployment": "Windows 正常版 r79，回退版 r78。",
         "dev_local": "normal",
         "current_status": "r77 地图 955 份位置结果一致，388 家道路级及以上，四地导航选项可读，未向外部发送。",
         "remaining_scope": "567 家缺可靠位置。r73 获许可后设备定位仍超时，未取得真实位置，备用起点通过。国内手机扫码与实际通行待验。"
@@ -6859,7 +6896,9 @@
         "user:CRM-03.1",
         "docs/acceptance/crm/CRM-03.1_ACCEPTANCE_REPORT.md",
         "user:CRM-03.1-LIVE",
-        "docs/acceptance/crm/CRM-03.1-LIVE_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/crm/CRM-03.1-LIVE_ACCEPTANCE_REPORT.md",
+        "user:UI-CARDS-R79",
+        "docs/product/LEAD_COLLECTION_DAILY_OPERATIONS.md"
       ],
       "backend": [
         "src/verdantrock_crm/service.py",
@@ -6881,7 +6920,7 @@
       ],
       "backend_status": "implemented",
       "page": "/customers/database",
-      "entry": "客户档案 → 新增、编辑、搜索、主体核对、详情",
+      "entry": "客户档案 → 基本资料与下一步计划。底部左侧编辑，右侧安排跟进、拜访或记录跟进。",
       "ui_status": "wired",
       "wiring": "wired",
       "permission": "本人有效会话、CRM 写入开关、授权地域及归属共同约束。正常模式四地独立客户资料须有保存依据。普通企业按 CRM-LEAD-LINK 的获准范围标记。共享地域、商机、营销、导航及导出权限保持原边界。",
@@ -6972,11 +7011,34 @@
           "path": "docs/acceptance/crm/evidence/crm_031_live/result.json",
           "pointer": "/crm/sg_history/active",
           "value": 1
+        },
+        {
+          "path": "docs/acceptance/crm/evidence/customer_cards/result.json",
+          "pointer": "/daily/reopened",
+          "value": {
+            "markets": {
+              "CN": 1,
+              "SG": 1,
+              "MY": 1,
+              "VN": 1
+            },
+            "cn_customers": 1,
+            "sites": 2,
+            "contacts": 2,
+            "demands": 2,
+            "cn_history": 4,
+            "visits_completed": 1,
+            "pending": 1,
+            "due": 0,
+            "other_site_activity": 0,
+            "sg_cancelled": 1,
+            "my_company_demand": true
+          }
         }
       ],
       "issue": "r77 正常工作区原有四地功能和入口已核对。未创建真实客户或测试记录，写入闭环仍以本人真实业务为准。",
       "priority": "P2",
-      "task": "D2 CRM隔离开发 / CRM-01 / CRM-02 / CRM-02-LIVE / CRM-03 / CRM-03.1 / CRM-03.1-LIVE",
+      "task": "D2 CRM隔离开发 / CRM-01 / CRM-02 / CRM-02-LIVE / CRM-03 / CRM-03.1 / CRM-03.1-LIVE / UI-CARDS-R79",
       "product": {
         "updated": "2026-12-26",
         "platforms": [
@@ -6990,8 +7052,8 @@
         ],
         "enablement": "conditional",
         "dev_local": "normal",
-        "deployment": "Windows 正常版 r78，回退版 r77。",
-        "current_status": "四地 CRM 权限、页面与重开回读已核对。写入验证范围为隔离环境，正式库待本人真实业务。",
+        "deployment": "Windows 正常版 r79，回退版 r78。",
+        "current_status": "r79 客户详情、分栏与空栏添加、跟进、计划和重开已隔离验证，正常库只读查看。",
         "acceptance": {
           "scope": "Windows 四地独立客户与主体去重",
           "path": "docs/acceptance/crm/evidence/crm_02/isolated/result.json",
@@ -7020,7 +7082,9 @@
         "user:CRM-03.1",
         "docs/acceptance/crm/CRM-03.1_ACCEPTANCE_REPORT.md",
         "user:CRM-03.1-LIVE",
-        "docs/acceptance/crm/CRM-03.1-LIVE_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/crm/CRM-03.1-LIVE_ACCEPTANCE_REPORT.md",
+        "user:UI-CARDS-R79",
+        "docs/product/LEAD_COLLECTION_DAILY_OPERATIONS.md"
       ],
       "backend": [
         "src/verdantrock_crm/service.py",
@@ -7097,11 +7161,34 @@
           "path": "docs/acceptance/crm/evidence/crm_031_live/result.json",
           "pointer": "/program/desktop_and_api_cold_restart",
           "value": true
+        },
+        {
+          "path": "docs/acceptance/crm/evidence/customer_cards/result.json",
+          "pointer": "/daily/reopened",
+          "value": {
+            "markets": {
+              "CN": 1,
+              "SG": 1,
+              "MY": 1,
+              "VN": 1
+            },
+            "cn_customers": 1,
+            "sites": 2,
+            "contacts": 2,
+            "demands": 2,
+            "cn_history": 4,
+            "visits_completed": 1,
+            "pending": 1,
+            "due": 0,
+            "other_site_activity": 0,
+            "sg_cancelled": 1,
+            "my_company_demand": true
+          }
         }
       ],
       "issue": "r77 正常工作区原有四地功能和入口已核对。未创建真实客户或测试记录，写入闭环仍以本人真实业务为准。",
       "priority": "P2",
-      "task": "D2 CRM隔离开发 / CRM-01 / CRM-02 / CRM-02-LIVE / CRM-03.1 / CRM-03.1-LIVE",
+      "task": "D2 CRM隔离开发 / CRM-01 / CRM-02 / CRM-02-LIVE / CRM-03.1 / CRM-03.1-LIVE / UI-CARDS-R79",
       "product": {
         "updated": "2026-12-26",
         "platforms": [
@@ -7115,7 +7202,7 @@
         ],
         "enablement": "conditional",
         "dev_local": "normal",
-        "deployment": "Windows 正常版 r78，回退版 r77。",
+        "deployment": "Windows 正常版 r79，回退版 r78。",
         "current_status": "四地 CRM 权限、页面与重开回读已核对。写入验证范围为隔离环境，正式库待本人真实业务。",
         "acceptance": {
           "scope": "Windows 单人合成业务，完成拜访、微信回访与连续历史",
@@ -7136,7 +7223,9 @@
         "user:CRM-02-LIVE",
         "docs/acceptance/crm/CRM-02-LIVE_ACCEPTANCE_REPORT.md",
         "user:CRM-03.1-LIVE",
-        "docs/acceptance/crm/CRM-03.1-LIVE_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/crm/CRM-03.1-LIVE_ACCEPTANCE_REPORT.md",
+        "user:UI-CARDS-R79",
+        "docs/product/LEAD_COLLECTION_DAILY_OPERATIONS.md"
       ],
       "backend": [
         "src/verdantrock_crm/service.py",
@@ -7192,11 +7281,34 @@
           "path": "docs/acceptance/crm/evidence/crm_031_live/result.json",
           "pointer": "/program/desktop_and_api_cold_restart",
           "value": true
+        },
+        {
+          "path": "docs/acceptance/crm/evidence/customer_cards/result.json",
+          "pointer": "/daily/reopened",
+          "value": {
+            "markets": {
+              "CN": 1,
+              "SG": 1,
+              "MY": 1,
+              "VN": 1
+            },
+            "cn_customers": 1,
+            "sites": 2,
+            "contacts": 2,
+            "demands": 2,
+            "cn_history": 4,
+            "visits_completed": 1,
+            "pending": 1,
+            "due": 0,
+            "other_site_activity": 0,
+            "sg_cancelled": 1,
+            "my_company_demand": true
+          }
         }
       ],
       "issue": "r77 正常工作区原有四地功能和入口已核对。未创建真实客户或测试记录，写入闭环仍以本人真实业务为准。",
       "priority": "P2",
-      "task": "CRM-02 / CRM-02-LIVE / CRM-03.1-LIVE",
+      "task": "CRM-02 / CRM-02-LIVE / CRM-03.1-LIVE / UI-CARDS-R79",
       "product": {
         "updated": "2026-12-26",
         "platforms": [
@@ -7210,7 +7322,7 @@
         ],
         "enablement": "conditional",
         "dev_local": "normal",
-        "deployment": "Windows 正常版 r78，回退版 r77。",
+        "deployment": "Windows 正常版 r79，回退版 r78。",
         "current_status": "四地 CRM 权限、页面与重开回读已核对。写入验证范围为隔离环境，正式库待本人真实业务。",
         "acceptance": {
           "scope": "同一合成主档的甲乙两厂，重启后按基地核查",
@@ -7231,7 +7343,9 @@
         "user:CRM-02-LIVE",
         "docs/acceptance/crm/CRM-02-LIVE_ACCEPTANCE_REPORT.md",
         "user:CRM-03.1-LIVE",
-        "docs/acceptance/crm/CRM-03.1-LIVE_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/crm/CRM-03.1-LIVE_ACCEPTANCE_REPORT.md",
+        "user:UI-CARDS-R79",
+        "docs/product/LEAD_COLLECTION_DAILY_OPERATIONS.md"
       ],
       "backend": [
         "src/verdantrock_crm/service.py",
@@ -7287,11 +7401,34 @@
           "path": "docs/acceptance/crm/evidence/crm_031_live/result.json",
           "pointer": "/program/desktop_and_api_cold_restart",
           "value": true
+        },
+        {
+          "path": "docs/acceptance/crm/evidence/customer_cards/result.json",
+          "pointer": "/daily/reopened",
+          "value": {
+            "markets": {
+              "CN": 1,
+              "SG": 1,
+              "MY": 1,
+              "VN": 1
+            },
+            "cn_customers": 1,
+            "sites": 2,
+            "contacts": 2,
+            "demands": 2,
+            "cn_history": 4,
+            "visits_completed": 1,
+            "pending": 1,
+            "due": 0,
+            "other_site_activity": 0,
+            "sg_cancelled": 1,
+            "my_company_demand": true
+          }
         }
       ],
       "issue": "r77 正常工作区原有四地功能和入口已核对。未创建真实客户或测试记录，写入闭环仍以本人真实业务为准。",
       "priority": "P2",
-      "task": "CRM-02 / CRM-02-LIVE / CRM-03.1-LIVE",
+      "task": "CRM-02 / CRM-02-LIVE / CRM-03.1-LIVE / UI-CARDS-R79",
       "product": {
         "updated": "2026-12-26",
         "platforms": [
@@ -7305,7 +7442,7 @@
         ],
         "enablement": "conditional",
         "dev_local": "normal",
-        "deployment": "Windows 正常版 r78，回退版 r77。",
+        "deployment": "Windows 正常版 r79，回退版 r78。",
         "current_status": "四地 CRM 权限、页面与重开回读已核对。写入验证范围为隔离环境，正式库待本人真实业务。",
         "acceptance": {
           "scope": "同一企业两厂的技术及采购联系人与主要标记",
@@ -7326,7 +7463,9 @@
         "user:CRM-02-LIVE",
         "docs/acceptance/crm/CRM-02-LIVE_ACCEPTANCE_REPORT.md",
         "user:CRM-03.1-LIVE",
-        "docs/acceptance/crm/CRM-03.1-LIVE_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/crm/CRM-03.1-LIVE_ACCEPTANCE_REPORT.md",
+        "user:UI-CARDS-R79",
+        "docs/product/LEAD_COLLECTION_DAILY_OPERATIONS.md"
       ],
       "backend": [
         "src/verdantrock_crm/service.py",
@@ -7387,11 +7526,34 @@
           "path": "docs/acceptance/crm/evidence/crm_031_live/result.json",
           "pointer": "/program/desktop_and_api_cold_restart",
           "value": true
+        },
+        {
+          "path": "docs/acceptance/crm/evidence/customer_cards/result.json",
+          "pointer": "/daily/reopened",
+          "value": {
+            "markets": {
+              "CN": 1,
+              "SG": 1,
+              "MY": 1,
+              "VN": 1
+            },
+            "cn_customers": 1,
+            "sites": 2,
+            "contacts": 2,
+            "demands": 2,
+            "cn_history": 4,
+            "visits_completed": 1,
+            "pending": 1,
+            "due": 0,
+            "other_site_activity": 0,
+            "sg_cancelled": 1,
+            "my_company_demand": true
+          }
         }
       ],
       "issue": "r77 正常工作区原有四地功能和入口已核对。未创建真实客户或测试记录，写入闭环仍以本人真实业务为准。",
       "priority": "P2",
-      "task": "CRM-02 / CRM-02-LIVE / CRM-03.1-LIVE",
+      "task": "CRM-02 / CRM-02-LIVE / CRM-03.1-LIVE / UI-CARDS-R79",
       "product": {
         "updated": "2026-12-26",
         "platforms": [
@@ -7405,7 +7567,7 @@
         ],
         "enablement": "conditional",
         "dev_local": "normal",
-        "deployment": "Windows 正常版 r78，回退版 r77。",
+        "deployment": "Windows 正常版 r79，回退版 r78。",
         "current_status": "四地 CRM 权限、页面与重开回读已核对。写入验证范围为隔离环境，正式库待本人真实业务。",
         "acceptance": {
           "scope": "企业级自定义产品和双基地不同产品，含未知用量",
@@ -7426,7 +7588,9 @@
         "user:CRM-02-LIVE",
         "docs/acceptance/crm/CRM-02-LIVE_ACCEPTANCE_REPORT.md",
         "user:CRM-03.1-LIVE",
-        "docs/acceptance/crm/CRM-03.1-LIVE_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/crm/CRM-03.1-LIVE_ACCEPTANCE_REPORT.md",
+        "user:UI-CARDS-R79",
+        "docs/product/LEAD_COLLECTION_DAILY_OPERATIONS.md"
       ],
       "backend": [
         "src/verdantrock_crm/service.py",
@@ -7445,7 +7609,7 @@
       ],
       "backend_status": "implemented",
       "page": "/customers/database；/customers/follow",
-      "entry": "客户档案 → 生产基地 → 安排拜访 → 修改计划 → 完成拜访",
+      "entry": "客户档案 → 生产基地 → 拜访此基地。跟进记录 → 拜访地点、修改计划、完成拜访。",
       "ui_status": "wired",
       "wiring": "wired",
       "permission": "本人有效会话、CRM 写入开关、授权地域及归属共同约束。正常模式四地独立客户资料须有保存依据。普通企业按 CRM-LEAD-LINK 的获准范围标记。共享地域、商机、营销、导航及导出权限保持原边界。",
@@ -7481,11 +7645,34 @@
           "path": "docs/acceptance/crm/evidence/crm_031_live/result.json",
           "pointer": "/program/desktop_and_api_cold_restart",
           "value": true
+        },
+        {
+          "path": "docs/acceptance/crm/evidence/customer_cards/result.json",
+          "pointer": "/daily/reopened",
+          "value": {
+            "markets": {
+              "CN": 1,
+              "SG": 1,
+              "MY": 1,
+              "VN": 1
+            },
+            "cn_customers": 1,
+            "sites": 2,
+            "contacts": 2,
+            "demands": 2,
+            "cn_history": 4,
+            "visits_completed": 1,
+            "pending": 1,
+            "due": 0,
+            "other_site_activity": 0,
+            "sg_cancelled": 1,
+            "my_company_demand": true
+          }
         }
       ],
       "issue": "r77 正常工作区原有四地功能和入口已核对。未创建真实客户或测试记录，写入闭环仍以本人真实业务为准。",
       "priority": "P2",
-      "task": "CRM-02 / CRM-02-LIVE / CRM-03.1-LIVE",
+      "task": "CRM-02 / CRM-02-LIVE / CRM-03.1-LIVE / UI-CARDS-R79",
       "product": {
         "updated": "2026-12-26",
         "platforms": [
@@ -7499,7 +7686,7 @@
         ],
         "enablement": "conditional",
         "dev_local": "normal",
-        "deployment": "Windows 正常版 r78，回退版 r77。",
+        "deployment": "Windows 正常版 r79，回退版 r78。",
         "current_status": "四地 CRM 权限、页面与重开回读已核对。写入验证范围为隔离环境，正式库待本人真实业务。",
         "acceptance": {
           "scope": "甲厂拜访及关联结果、乙厂无活动，未验真实外部地图",
@@ -7520,7 +7707,9 @@
         "user:CRM-02-LIVE",
         "docs/acceptance/crm/CRM-02-LIVE_ACCEPTANCE_REPORT.md",
         "user:CRM-03.1-LIVE",
-        "docs/acceptance/crm/CRM-03.1-LIVE_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/crm/CRM-03.1-LIVE_ACCEPTANCE_REPORT.md",
+        "user:UI-CARDS-R79",
+        "docs/product/LEAD_COLLECTION_DAILY_OPERATIONS.md"
       ],
       "backend": [
         "src/verdantrock_crm/service.py",
@@ -7580,11 +7769,34 @@
           "path": "docs/acceptance/crm/evidence/crm_031_live/result.json",
           "pointer": "/program/desktop_and_api_cold_restart",
           "value": true
+        },
+        {
+          "path": "docs/acceptance/crm/evidence/customer_cards/result.json",
+          "pointer": "/daily/reopened",
+          "value": {
+            "markets": {
+              "CN": 1,
+              "SG": 1,
+              "MY": 1,
+              "VN": 1
+            },
+            "cn_customers": 1,
+            "sites": 2,
+            "contacts": 2,
+            "demands": 2,
+            "cn_history": 4,
+            "visits_completed": 1,
+            "pending": 1,
+            "due": 0,
+            "other_site_activity": 0,
+            "sg_cancelled": 1,
+            "my_company_demand": true
+          }
         }
       ],
       "issue": "r77 正常工作区原有四地功能和入口已核对。未创建真实客户或测试记录，写入闭环仍以本人真实业务为准。",
       "priority": "P2",
-      "task": "CRM-02 / CRM-02-LIVE / CRM-03.1-LIVE",
+      "task": "CRM-02 / CRM-02-LIVE / CRM-03.1-LIVE / UI-CARDS-R79",
       "product": {
         "updated": "2026-12-26",
         "platforms": [
@@ -7598,7 +7810,7 @@
         ],
         "enablement": "conditional",
         "dev_local": "normal",
-        "deployment": "Windows 正常版 r78，回退版 r77。",
+        "deployment": "Windows 正常版 r79，回退版 r78。",
         "current_status": "四地 CRM 权限、页面与重开回读已核对。写入验证范围为隔离环境，正式库待本人真实业务。",
         "acceptance": {
           "scope": "应用内按权限聚合，原生跨页及重启检查，不含系统推送",
@@ -7622,7 +7834,9 @@
         "docs/acceptance/crm/plans/CRM-00.md",
         "docs/acceptance/crm/CRM-01_ACCEPTANCE_REPORT.md",
         "user:CRM-02-LIVE",
-        "docs/acceptance/crm/CRM-02-LIVE_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/crm/CRM-02-LIVE_ACCEPTANCE_REPORT.md",
+        "user:UI-CARDS-R79",
+        "docs/product/LEAD_COLLECTION_DAILY_OPERATIONS.md"
       ],
       "backend": [
         "src/verdantrock_crm/service.py",
@@ -7640,7 +7854,7 @@
       ],
       "backend_status": "implemented",
       "page": "/customers/opps",
-      "entry": "商机看板/列表 → 详情/新增商机Drawer → 编辑商机与阶段 → 保存商机 CRM-01 · 看板与列表按当前页显示，分币种列出预计金额，独立商机可读。正常宿主未开放写入。",
+      "entry": "商机看板或列表 → 商机详情 → 商务信息、变更历史及权限内的阶段编辑。",
       "ui_status": "wired",
       "wiring": "wired",
       "permission": "服务端复用员工身份：admin/sales写，readonly只读；国家范围、销售本人归属、启用员工目录；CRM仅development隔离根装配，来源许可与Sales资格独立重核。",
@@ -7658,9 +7872,9 @@
           "value": 1
         }
       ],
-      "issue": "报价明细、样品试验、附件和外部同步未接线；预计金额不等于收入；看板数量只代表当前批次。 CRM-02-LIVE · r76 商机仍按原 SG 地域只读，补充地区查询拒绝。",
+      "issue": "报价明细、样品试验、附件和外部同步未接线；预计金额不等于收入；看板数量只代表当前批次。 CRM-02-LIVE · r76 商机仍按原 SG 地域只读，补充地区查询拒绝。 r79 更新卡片布局，未实测正常库商机写入。",
       "priority": "P2",
-      "task": "D2 CRM隔离开发 / CRM-01 / CRM-02-LIVE",
+      "task": "D2 CRM隔离开发 / CRM-01 / CRM-02-LIVE / UI-CARDS-R79",
       "product": {
         "updated": "2026-12-07",
         "remaining_scope": "已验收隔离商机创建及关闭。报价明细、样品试验、附件及外部同步尚缺。"
@@ -9002,7 +9216,9 @@
         "user:CRM-03.1",
         "docs/acceptance/crm/CRM-03.1_ACCEPTANCE_REPORT.md",
         "user:CRM-03.1-LIVE",
-        "docs/acceptance/crm/CRM-03.1-LIVE_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/crm/CRM-03.1-LIVE_ACCEPTANCE_REPORT.md",
+        "user:UI-CARDS-R79",
+        "docs/product/LEAD_COLLECTION_DAILY_OPERATIONS.md"
       ],
       "backend": [
         "src/verdantrock_crm/service.py",
@@ -9153,15 +9369,25 @@
           "path": "docs/acceptance/crm/evidence/crm_031_live/result.json",
           "pointer": "/eligibility/read_only",
           "value": true
+        },
+        {
+          "path": "docs/acceptance/crm/evidence/customer_cards/result.json",
+          "pointer": "/archive/dates",
+          "value": [
+            0,
+            30,
+            90,
+            365
+          ]
         }
       ],
       "priority": "P2",
-      "task": "D2 CRM隔离开发 / SG-LEAD-FINAL-ACCEPTANCE-01 / CRM-01 / CRM-02 / CRM-02-LIVE / CRM-03 / CRM-03.1 / CRM-03.1-LIVE",
+      "task": "D2 CRM隔离开发 / SG-LEAD-FINAL-ACCEPTANCE-01 / CRM-01 / CRM-02 / CRM-02-LIVE / CRM-03 / CRM-03.1 / CRM-03.1-LIVE / UI-CARDS-R79",
       "module": "客户管理",
       "name": "来源准入预览、双向客户关联与解除",
       "description": "四地按获准字段预览，可靠匹配已有法人或建立潜在客户，补充独立资料。保留双向入口、解除和重连历史，按有效关系与可见目录统计。",
       "page": "/leads/database；/customers/database",
-      "entry": "线索数据库列表、企业详情及地图场所详情 → 标记为客户或查看档案。客户详情 → 来源关联。",
+      "entry": "企业详情或地图场所详情底部 → 标记为客户、查看转入条件或已转客户档案。客户档案 → 来源关联 → 原线索或解除。",
       "apis": [
         "GET /v1/crm/lead-links",
         "POST /v1/crm/lead-links/preview",
@@ -9172,7 +9398,7 @@
       "backend_status": "implemented",
       "ui_status": "wired",
       "wiring": "wired",
-      "issue": "在正常 API 完成 955 家只读预览，542 家直接标记资格通过，413 家未开放。原有 SG 历史关系有效，未提交新标记。",
+      "issue": "正常工作区未提交新客户。客户状态和权限读取在短暂故障后只读重试一次，受限资料单独核对。",
       "product": {
         "updated": "2026-12-26",
         "platforms": [
@@ -9185,10 +9411,10 @@
           "VN"
         ],
         "enablement": "conditional",
-        "deployment": "Windows 正常版 r78，回退版 r77。",
+        "deployment": "Windows 正常版 r79，回退版 r78。",
         "remaining_scope": "413 家暂无完整的独立获准资料，待核实专项使用依据或独立补全。真实客户的标记、解除与回执由本人按实际业务验证。",
         "dev_local": "normal",
-        "current_status": "在正常 API 完成 955 家只读预览，542 家直接标记资格通过，413 家未开放。原有 SG 历史关系有效，未提交新标记。"
+        "current_status": "r79 详情卡片内操作，列表与地图浮窗无直接标记。四地隔离验收涵盖标记、查看原档、解除及重连。正常库仅查看。"
       }
     },
     {
@@ -9210,7 +9436,9 @@
         "user:CRM-03.1",
         "docs/acceptance/crm/CRM-03.1_ACCEPTANCE_REPORT.md",
         "user:CRM-03.1-LIVE",
-        "docs/acceptance/crm/CRM-03.1-LIVE_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/crm/CRM-03.1-LIVE_ACCEPTANCE_REPORT.md",
+        "user:UI-CARDS-R79",
+        "docs/product/LEAD_COLLECTION_DAILY_OPERATIONS.md"
       ],
       "backend": [
         "src/verdantrock_crm/service.py",
@@ -9256,10 +9484,33 @@
           "path": "docs/acceptance/crm/evidence/crm_031_live/result.json",
           "pointer": "/crm/sg_history/active",
           "value": 1
+        },
+        {
+          "path": "docs/acceptance/crm/evidence/customer_cards/result.json",
+          "pointer": "/daily/reopened",
+          "value": {
+            "markets": {
+              "CN": 1,
+              "SG": 1,
+              "MY": 1,
+              "VN": 1
+            },
+            "cn_customers": 1,
+            "sites": 2,
+            "contacts": 2,
+            "demands": 2,
+            "cn_history": 4,
+            "visits_completed": 1,
+            "pending": 1,
+            "due": 0,
+            "other_site_activity": 0,
+            "sg_cancelled": 1,
+            "my_company_demand": true
+          }
         }
       ],
       "priority": "P2",
-      "task": "D2 CRM隔离开发 / CRM-01 / CRM-02 / CRM-02-LIVE / CRM-03 / CRM-03.1 / CRM-03.1-LIVE",
+      "task": "D2 CRM隔离开发 / CRM-01 / CRM-02 / CRM-02-LIVE / CRM-03 / CRM-03.1 / CRM-03.1-LIVE / UI-CARDS-R79",
       "module": "客户管理",
       "name": "客户、商机及导出的版本历史与审计",
       "description": "各资源权限下读取真实revision/action/actor/at；不以Toast代替已持久化的业务回执。",
@@ -11548,7 +11799,7 @@
           "VN"
         ],
         "enablement": "conditional",
-        "deployment": "Windows 正常版 r78，回退版 r77。",
+        "deployment": "Windows 正常版 r79，回退版 r78。",
         "dev_local": "normal",
         "current_status": "955 家企业逐户通过身份复核，542 家进入独立档案，413 家保持原有可见范围。",
         "remaining_scope": "仅验收本机已获准范围。413 家仍依赖原资料，独立补全或专项核准前不可带入 CRM。无人值守与生产使用独立核对。"
@@ -11623,7 +11874,9 @@
         "user:OSS-01.5.5-LIVE-PRODUCT-REGISTER",
         "docs/acceptance/oss/OSS-01.5.5-LIVE_ACCEPTANCE_REPORT.md",
         "user:SG-LEAD-FINAL-ACCEPTANCE-01",
-        "docs/acceptance/lead-collection/SG-LEAD-FINAL-ACCEPTANCE-01_ACCEPTANCE_REPORT.md"
+        "docs/acceptance/lead-collection/SG-LEAD-FINAL-ACCEPTANCE-01_ACCEPTANCE_REPORT.md",
+        "user:UI-CARDS-R79",
+        "docs/product/LEAD_COLLECTION_DAILY_OPERATIONS.md"
       ],
       "backend": [
         "src/verdantrock_leads/api/formal_lead_routes.py",
@@ -11647,11 +11900,21 @@
           "path": "docs/oss/evidence/oss_01_5_05_live/live-business-continuation.json",
           "pointer": "/r16_operator_handover/local_readback/native_formal_followup_opened",
           "value": true
+        },
+        {
+          "path": "docs/acceptance/crm/evidence/customer_cards/result.json",
+          "pointer": "/archive/dates",
+          "value": [
+            0,
+            30,
+            90,
+            365
+          ]
         }
       ],
       "issue": "原生表单已取得真实读取。隔离应用验证了跟进写入、非空分页及操作回执；真实原生写入与导出待验。 【r28】r28 隔离跟进记录保存、刷新后回读、条件检索通过，日期和历史分页未跑",
       "priority": "P1",
-      "task": "OSS-01.5.5-LIVE / SG-LEAD-FINAL-ACCEPTANCE-01",
+      "task": "OSS-01.5.5-LIVE / SG-LEAD-FINAL-ACCEPTANCE-01 / UI-CARDS-R79",
       "product": {
         "updated": "2026-12-07",
         "platforms": [
@@ -11855,7 +12118,7 @@
         "platforms": [
           "Windows"
         ],
-        "deployment": "正常工作区 r78，回退 r77。",
+        "deployment": "Windows 正常版 r79，回退版 r78。",
         "dev_local": "normal",
         "enablement": "conditional",
         "current_status": "413 家纳入自动检查。CIDB 306 家在线比对，湛江 78 家实写新观察。客户库及地图保持不变。",
@@ -23798,33 +24061,9 @@
       "status": "partial",
       "note": "r36 数据库统一国家筛选。新加坡和马来西亚使用各自的授权读取路径，默认全部，保留马来西亚结果链接。"
     },
-    "desktop:756c958738e65d8e018f:1": {
-      "feature": "LEAD-DETAIL",
-      "signature": "756c958738e65d8e018ffa9854bbcf2c07df08675c17df04d018995373683229",
-      "status": "partial",
-      "note": "r36 数据库统一国家筛选。新加坡和马来西亚使用各自的授权读取路径，默认全部，保留马来西亚结果链接。"
-    },
-    "desktop:71d070877858663ddd73:1": {
-      "feature": "LEAD-DETAIL",
-      "signature": "71d070877858663ddd73a5f9f20e34add5a4fd83a7897c50319fa87d015e36d0",
-      "status": "partial",
-      "note": "r36 数据库统一国家筛选。新加坡和马来西亚使用各自的授权读取路径，默认全部，保留马来西亚结果链接。"
-    },
-    "desktop:df8f007ba62940a23c6d:1": {
-      "feature": "LEAD-LIST",
-      "signature": "df8f007ba62940a23c6d5ff4d32a16f5a2a98a7c4b733f81c6100ef255d9b452",
-      "status": "local_only",
-      "note": "r36 数据库统一国家筛选。新加坡和马来西亚使用各自的授权读取路径，默认全部，保留马来西亚结果链接。"
-    },
     "desktop:77604b9067e6414d0144:1": {
       "feature": "LEAD-DETAIL",
       "signature": "77604b9067e6414d014495d7232408a7c27d771c60ac766f61313363575ff138",
-      "status": "partial",
-      "note": "r36 数据库统一国家筛选。新加坡和马来西亚使用各自的授权读取路径，默认全部，保留马来西亚结果链接。"
-    },
-    "desktop:340ba299d0cc17ccd0e4:1": {
-      "feature": "LEAD-FOLLOWUP",
-      "signature": "340ba299d0cc17ccd0e4dcb043a4e6d824bf69ece377fd4b3cfda489140da1fa",
       "status": "partial",
       "note": "r36 数据库统一国家筛选。新加坡和马来西亚使用各自的授权读取路径，默认全部，保留马来西亚结果链接。"
     },
@@ -24398,24 +24637,6 @@
       "status": "wired",
       "note": "LEAD-MAP-01 按当前企业权限回读或提交，人工确认写入只做隔离实测。"
     },
-    "desktop:10226646af1fa386cf9e:1": {
-      "feature": "MAP-DISPLAY",
-      "signature": "10226646af1fa386cf9e37e99067cd749bbcb292fedc269834127d737b6f068c",
-      "status": "wired",
-      "note": "LEAD-MAP-01 按当前企业权限回读或提交，人工确认写入只做隔离实测。"
-    },
-    "desktop:6e01424449c9bc547851:1": {
-      "feature": "LEAD-DETAIL",
-      "signature": "6e01424449c9bc54785144f6b6e8aa573508e05099aeb49753783dd8f2a42783",
-      "status": "wired",
-      "note": "LEAD-MAP-01 按当前企业权限回读或提交，人工确认写入只做隔离实测。"
-    },
-    "desktop:d3b3d198f229747de6f5:1": {
-      "feature": "MAP-DISPLAY",
-      "signature": "d3b3d198f229747de6f51b19aba8df02883d8804f762f7e0539eaf09f80e84e9",
-      "status": "wired",
-      "note": "LEAD-MAP-01 按当前企业权限回读或提交，人工确认写入只做隔离实测。"
-    },
     "desktop:4dff366ddf845bb290d7:1": {
       "feature": "MAP-DISPLAY",
       "signature": "4dff366ddf845bb290d7f93ec4d2d3a7edb3de6eeb217da4e7ab46e35a63434d",
@@ -24566,12 +24787,6 @@
       "status": "local_only",
       "note": "LEAD-MAP-01 本地交互及筛选，实测范围见阶段报告。"
     },
-    "desktop:d9260a9cf06367731978:1": {
-      "feature": "MAP-DISPLAY",
-      "signature": "d9260a9cf06367731978592f639aac4aaf3a689e2812fecf8d00ac6a06e55729",
-      "status": "local_only",
-      "note": "LEAD-MAP-01 本地交互及筛选，实测范围见阶段报告。"
-    },
     "desktop:ed58ca119925fe4893c4:1": {
       "feature": "MAP-DISPLAY",
       "signature": "ed58ca119925fe4893c4a4a97375127fdf8f0c8e512df18d2fdad19395e4a80c",
@@ -24584,35 +24799,11 @@
       "status": "local_only",
       "note": "LEAD-MAP-01 本地交互及筛选，实测范围见阶段报告。"
     },
-    "desktop:3f07beb3af35c866550a:1": {
-      "feature": "MAP-DISPLAY",
-      "signature": "3f07beb3af35c866550aa142c39971ad816e80a238165f78fa4d5cb7ad52e5b7",
-      "status": "local_only",
-      "note": "LEAD-MAP-01 本地交互及筛选，实测范围见阶段报告。"
-    },
     "desktop:f1011b44b0e310ff4aaf:1": {
       "feature": "MAP-DISPLAY",
       "signature": "f1011b44b0e310ff4aafe1fbe690193f52932bee1e4910a9bdb862861714098c",
       "status": "wired",
       "note": "LEAD-MAP-01 按当前企业权限回读或提交，人工确认写入只做隔离实测。"
-    },
-    "desktop:85b7f2293708d5e02367:1": {
-      "feature": "MAP-DISPLAY",
-      "signature": "85b7f2293708d5e023672aa32f6968697020acc60adc85a8279b8c2b89525843",
-      "status": "local_only",
-      "note": "LEAD-MAP-01 本地交互及筛选，实测范围见阶段报告。"
-    },
-    "desktop:7abdbd03c91718ce2a04:1": {
-      "feature": "MAP-DISPLAY",
-      "signature": "7abdbd03c91718ce2a043d555001e801e0120eb0b1660d256249477c7ca7346c",
-      "status": "local_only",
-      "note": "LEAD-MAP-01 本地交互及筛选，实测范围见阶段报告。"
-    },
-    "desktop:1cc434935aabf5eba249:1": {
-      "feature": "MAP-DISPLAY",
-      "signature": "1cc434935aabf5eba249522d25376275061cbf57de3bbd71b8212210a90c028a",
-      "status": "local_only",
-      "note": "LEAD-MAP-01 本地交互及筛选，实测范围见阶段报告。"
     },
     "desktop:98f30435efc14d9003b0:1": {
       "feature": "MAP-DISPLAY",
@@ -24806,12 +24997,6 @@
       "status": "local_only",
       "note": "LEAD-MAP-03 地图内筛选、选择起终点、路线规划与指引。具体实测范围以 r68 报告为准。"
     },
-    "desktop:ea5a5829edb7416d9ae4:1": {
-      "feature": "MAP-DISPLAY",
-      "signature": "ea5a5829edb7416d9ae40a2a0a19ae9331ce0e697248863b8ed10b4247518379",
-      "status": "local_only",
-      "note": "LEAD-MAP-03 地图内筛选、选择起终点、路线规划与指引。具体实测范围以 r68 报告为准。"
-    },
     "desktop:76494664a261bdc19df1:1": {
       "feature": "MAP-DISPLAY",
       "signature": "76494664a261bdc19df1bfeceb06106b773164c00c720f242c7ff68bfe161a28",
@@ -24822,18 +25007,6 @@
       "feature": "MAP-DISPLAY",
       "signature": "2093b45c098498085639635974fe548fa7b593514ea140bf9d39266d5084403f",
       "status": "wired",
-      "note": "LEAD-MAP-04 手动标注、纠正及回读，角色和正常工作区实测范围见 r69 报告。"
-    },
-    "desktop:0f8d3740bba5eaff2896:1": {
-      "feature": "MAP-DISPLAY",
-      "signature": "0f8d3740bba5eaff2896612846db2a6de9ee6843710563beb2084da16cb2226f",
-      "status": "local_only",
-      "note": "LEAD-MAP-04 手动标注、纠正及回读，角色和正常工作区实测范围见 r69 报告。"
-    },
-    "desktop:e617dd0e884aab29f245:1": {
-      "feature": "MAP-DISPLAY",
-      "signature": "e617dd0e884aab29f245d2c9f5787efd0991afb6efc8c93d6a74b6c51f3cb323",
-      "status": "local_only",
       "note": "LEAD-MAP-04 手动标注、纠正及回读，角色和正常工作区实测范围见 r69 报告。"
     },
     "desktop:3941c9e42adaa1da5c69:1": {
@@ -25286,12 +25459,6 @@
       "signature": "39a18263e2e7fe0d5995b816c0675f89db37c47d6d78cf96abfb9ec8b7a7ddbc",
       "note": "UI-COLLECTION-R70 配置与运行记录共享页码选择及前后翻页。"
     },
-    "desktop:f884fef303db78c405a5:1": {
-      "feature": "MAP-DISPLAY",
-      "signature": "f884fef303db78c405a51027893c74786290e6ff188b247d61bf88efc5222d62",
-      "status": "local_only",
-      "note": "LEAD-MAP-05 企业详情跳转到选定目的地。"
-    },
     "desktop:cb6b958721a94699ef9d:1": {
       "feature": "MAP-DISPLAY",
       "signature": "cb6b958721a94699ef9dde082b5c1eb4503c1af4c0363e20a49a2acb42192df3",
@@ -25478,12 +25645,6 @@
       "signature": "b3d0d0be542af8ef048edb2fa1a9bc62f0416955f5b9ea3d1284401c238f3731",
       "note": "CRM-01 · 按地域和员工权限统计首次建档日期与客户状态，7/30 天趋势与采集页面共用折线图。缺日期时不显示趋势。"
     },
-    "desktop:3929785410014d1837ee:1": {
-      "feature": "CRM-CUSTOMER",
-      "status": "partial",
-      "signature": "3929785410014d1837ee9137b805a03a84c6cd91c05577a9b6effe1b79b0f819",
-      "note": "CRM-01 · 按当前授权地区展示和筛选，隐藏失权来源字段，保留独立档案与历史。已验证合成 CN 与仅 SG 范围，未开放真实手建和编辑。"
-    },
     "desktop:2139701383e5b01188d0:1": {
       "feature": "CRM-CUSTOMER",
       "status": "partial",
@@ -25550,30 +25711,6 @@
       "signature": "511a0bdac3142f846d169c594eee596abe11e15c7dfd1f25ce794864f66157a5",
       "note": "CRM-01 · 看板与列表按当前页显示，分币种列出预计金额，独立商机可读。正常宿主未开放写入。"
     },
-    "desktop:b1bd1720fc4c4bc51e5d:1": {
-      "feature": "CRM-LEAD-LINK",
-      "status": "partial",
-      "signature": "b1bd1720fc4c4bc51e5d825ef094b8fab4675a8bfde644a1413238ecc936b0a0",
-      "note": "CRM-01 · 预览国家独立于可带入字段，按权限选择客户、负责人。仅当前四字段目录关联可回跳，历史单列。无新真实转客。"
-    },
-    "desktop:71fc9bf4af1cd6dafa71:1": {
-      "feature": "CRM-LEAD-LINK",
-      "status": "partial",
-      "signature": "71fc9bf4af1cd6dafa716c00bbc52f377905bea08c940f71f925cc1592bb96cc",
-      "note": "CRM-01 · 预览国家独立于可带入字段，按权限选择客户、负责人。仅当前四字段目录关联可回跳，历史单列。无新真实转客。"
-    },
-    "desktop:3ed3f5dc895c51a20a51:1": {
-      "feature": "CRM-LEAD-LINK",
-      "status": "partial",
-      "signature": "3ed3f5dc895c51a20a51c3973263b3b6cb192838506660f50085b6fe3d5b45e0",
-      "note": "CRM-01 · 预览国家独立于可带入字段，按权限选择客户、负责人。仅当前四字段目录关联可回跳，历史单列。无新真实转客。"
-    },
-    "desktop:64863a93f23acb2cff55:1": {
-      "feature": "CRM-LEAD-LINK",
-      "status": "partial",
-      "signature": "64863a93f23acb2cff554d9157173f6dcbb5dfcc8a0a934ca6f53d25a79a102d",
-      "note": "CRM-01 · 预览国家独立于可带入字段，按权限选择客户、负责人。仅当前四字段目录关联可回跳，历史单列。无新真实转客。"
-    },
     "desktop:ebdcc31acf1450c04642:1": {
       "feature": "CRM-OPPS",
       "status": "partial",
@@ -25614,12 +25751,6 @@
       "feature": "CRM-OPPS",
       "status": "partial",
       "signature": "5ff86263c1f9e29f15496c9f4d2578fbb7fe5818bf379d2f5ba50117c55234a3",
-      "note": "CRM-01 · 看板与列表按当前页显示，分币种列出预计金额，独立商机可读。正常宿主未开放写入。"
-    },
-    "desktop:2300a6585221f166e4da:1": {
-      "feature": "CRM-OPPS",
-      "status": "partial",
-      "signature": "2300a6585221f166e4da1ef7f05f740c4e2bc512eda2e0eb1bfb1e182a4994b8",
       "note": "CRM-01 · 看板与列表按当前页显示，分币种列出预计金额，独立商机可读。正常宿主未开放写入。"
     },
     "desktop:a58f603750fc0e9d4894:1": {
@@ -25699,18 +25830,6 @@
       "status": "wired",
       "signature": "4c3423ad8327b9863060a7203bbcafee2e0c6fd5ad2561924425a4a29472e5c1",
       "note": "CRM-02 · 合法独立地址仅供本机查找。原有来源目的地由原地图权限控制，不转存客户数据、不擅自外发。"
-    },
-    "desktop:1c4184d785c5f58d0c27:1": {
-      "feature": "CRM-VISITS",
-      "status": "wired",
-      "signature": "1c4184d785c5f58d0c270c1df6e69a163c3a139491b551956836c985b56cb3ab",
-      "note": "CRM-02 · 从基地安排拜访、提醒、修改时间与目的、完成并约定下次跟进。导航仅限原有地址及地图许可。"
-    },
-    "desktop:020c54e3bc842d09e886:1": {
-      "feature": "CRM-FOLLOW",
-      "status": "wired",
-      "signature": "020c54e3bc842d09e886d6043281a7a4582e3856e35f104d6dcae9822848f9d0",
-      "note": "CRM-02 · 按客户与基地查看连续跟进，电话、微信、邮件、面谈与拜访。保存结果和下一步，保留改期历史。"
     },
     "desktop:1e313a4d8900de6c0b6f:1": {
       "feature": "CRM-FOLLOW",
@@ -25808,12 +25927,6 @@
       "signature": "045dbdf9e515027b33b3b6bcef765b630d6ea239f829b077f4e006292e9cfafe",
       "note": "CRM-02 · 一法人多基地。场所分组，不重复增加客户数，有历史引用的基地不可删除。"
     },
-    "desktop:f7dbf7b69a5e3821bbaa:1": {
-      "feature": "CRM-SITES",
-      "status": "wired",
-      "signature": "f7dbf7b69a5e3821bbaa63bade07e1cdf5ccf5c1af5193ef63bf4ff333a73015",
-      "note": "CRM-02 · 一法人多基地。场所分组，不重复增加客户数，有历史引用的基地不可删除。"
-    },
     "desktop:667973262898b95eabdd:1": {
       "feature": "CRM-CONTACTS",
       "status": "wired",
@@ -25842,12 +25955,6 @@
       "feature": "CRM-CONTACTS",
       "status": "wired",
       "signature": "c29d442b4fc3ba6c51e910f999007d9536fc9e3fc7d714f3b38bfb0b436ba59d",
-      "note": "CRM-02 · 多个联系人，按基地或企业整体指定主要联系人，记录职位、角色、电话、微信和邮箱。"
-    },
-    "desktop:ee5f3a91470240b2e626:1": {
-      "feature": "CRM-CONTACTS",
-      "status": "wired",
-      "signature": "ee5f3a91470240b2e62618c820dfd288d6a2076b43c83aa60dc17124b039d192",
       "note": "CRM-02 · 多个联系人，按基地或企业整体指定主要联系人，记录职位、角色、电话、微信和邮箱。"
     },
     "desktop:cab56427077554b00f52:1": {
@@ -25892,30 +25999,6 @@
       "signature": "b78cfe71e7ff9ced1df678ae485b00a649f3b927d63f39be889d8314816d4c6e",
       "note": "CRM-02 · 按企业或基地填写可扩展产品、场景、用量、单位及说明。未明确用量保留空白。"
     },
-    "desktop:4c4ec50559385ac9101f:1": {
-      "feature": "CRM-DEMANDS",
-      "status": "wired",
-      "signature": "4c4ec50559385ac9101f0b96a080813447519589ce4cc8dc639abea474e784a3",
-      "note": "CRM-02 · 按企业或基地填写可扩展产品、场景、用量、单位及说明。未明确用量保留空白。"
-    },
-    "desktop:e18e2b432a78b7003318:1": {
-      "feature": "CRM-VISITS",
-      "status": "wired",
-      "signature": "e18e2b432a78b70033187d8ed5b4e4537d351d7feef657e05bfd36c8e6e2f254",
-      "note": "CRM-02 · 从基地安排拜访、提醒、修改时间与目的、完成并约定下次跟进。导航仅限原有地址及地图许可。"
-    },
-    "desktop:f7e7845edc187b450258:1": {
-      "feature": "CRM-VISITS",
-      "status": "wired",
-      "signature": "f7e7845edc187b4502581706520bd3fa73515073421f7944b936cfdea694f662",
-      "note": "CRM-02 · 从基地安排拜访、提醒、修改时间与目的、完成并约定下次跟进。导航仅限原有地址及地图许可。"
-    },
-    "desktop:f200e2eba91fb9bb118a:1": {
-      "feature": "CRM-VISITS",
-      "status": "wired",
-      "signature": "f200e2eba91fb9bb118a75762a7f778c0ea79ab541dfb4abe199cd986c8fe4af",
-      "note": "CRM-02 · 从基地安排拜访、提醒、修改时间与目的、完成并约定下次跟进。导航仅限原有地址及地图许可。"
-    },
     "desktop:8c33ee0d372c070e002d:1": {
       "feature": "CRM-REMINDERS",
       "status": "wired",
@@ -25940,24 +26023,6 @@
       "signature": "020cb6b4136d0f4eb0d75d968ce85f10f771851c46a319aa3106aae588b3378c",
       "note": "CRM-02 · 按客户与基地查看连续跟进，电话、微信、邮件、面谈与拜访。保存结果和下一步，保留改期历史。"
     },
-    "desktop:1ea80e464623cb819566:1": {
-      "feature": "CRM-REMINDERS",
-      "status": "wired",
-      "signature": "1ea80e464623cb819566b7de7a7ade8b7c9a69f9b26f4806504956c1ead8920d",
-      "note": "CRM-02 · 完整授权范围聚合后分页，今日、未来七日、逾期和到期提醒。改期替代原计划，完成或取消销项，重启恢复。"
-    },
-    "desktop:496c1de2409c18bec57f:1": {
-      "feature": "CRM-REMINDERS",
-      "status": "wired",
-      "signature": "496c1de2409c18bec57ff50ab5e462eb780d921ce3871829d51e4fe4daee5e42",
-      "note": "CRM-02 · 完整授权范围聚合后分页，今日、未来七日、逾期和到期提醒。改期替代原计划，完成或取消销项，重启恢复。"
-    },
-    "desktop:20127638a30e4209b480:1": {
-      "feature": "CRM-REMINDERS",
-      "status": "wired",
-      "signature": "20127638a30e4209b480b5f022396b421e7a7fc5e122a2fbab7f2c58c4dd5cfc",
-      "note": "CRM-02 · 完整授权范围聚合后分页，今日、未来七日、逾期和到期提醒。改期替代原计划，完成或取消销项，重启恢复。"
-    },
     "desktop:babb83a383859c8565ba:1": {
       "feature": "CRM-FOLLOW",
       "status": "wired",
@@ -25970,22 +26035,10 @@
       "signature": "e62d4d9e62eb8a622f9a0acd31a60cfbafa33fa213f28a83fd2cee75a1845442",
       "note": "CRM-02 · 完整授权范围聚合后分页，今日、未来七日、逾期和到期提醒。改期替代原计划，完成或取消销项，重启恢复。"
     },
-    "desktop:3896176eddbf2e461500:1": {
-      "feature": "CRM-FOLLOW",
-      "status": "wired",
-      "signature": "3896176eddbf2e461500a6bf0a724e6fcaf2024321238a774da52e6a29423b47",
-      "note": "CRM-02 · 按客户与基地查看连续跟进，电话、微信、邮件、面谈与拜访。保存结果和下一步，保留改期历史。"
-    },
     "desktop:8651b562e00c155610ba:1": {
       "feature": "CRM-FOLLOW",
       "status": "wired",
       "signature": "8651b562e00c155610ba00af779fac525642e8a2d0c6fe250be67f9c6e518f3d",
-      "note": "CRM-02 · 按客户与基地查看连续跟进，电话、微信、邮件、面谈与拜访。保存结果和下一步，保留改期历史。"
-    },
-    "desktop:d43ea285653d88920769:1": {
-      "feature": "CRM-FOLLOW",
-      "status": "wired",
-      "signature": "d43ea285653d889207695ce4e65401c0599d42db25492cefed78a9c7f510b501",
       "note": "CRM-02 · 按客户与基地查看连续跟进，电话、微信、邮件、面谈与拜访。保存结果和下一步，保留改期历史。"
     },
     "desktop:bc9a25fe2a1d53c2c061:1": {
@@ -26060,18 +26113,6 @@
       "signature": "5f02884c24ee3e270d8ff04c97f27931616e4c7f2f4c42c8ef7e86d5caf9e1a8",
       "note": "CRM-02 · 四地获准手工建档，独立资料来源、状态、检索和登记号查重。缺可靠标识时核实同名异企。"
     },
-    "desktop:b67eb7e5760d74116c28:1": {
-      "feature": "CRM-CUSTOMER",
-      "status": "wired",
-      "signature": "b67eb7e5760d74116c28835a291f3ff1a6a29634dd55d1589d84b106f0b781c4",
-      "note": "CRM-02 · 四地获准手工建档，独立资料来源、状态、检索和登记号查重。缺可靠标识时核实同名异企。"
-    },
-    "desktop:3fe44882ac82e91f74c3:1": {
-      "feature": "CRM-CUSTOMER",
-      "status": "wired",
-      "signature": "3fe44882ac82e91f74c3837e17a9f175ebe224cbb5fa4ac110b8d8e9ca580ced",
-      "note": "CRM-02 · 四地获准手工建档，独立资料来源、状态、检索和登记号查重。缺可靠标识时核实同名异企。"
-    },
     "desktop:b52cafeb7f72c881469b:1": {
       "feature": "CRM-REMINDERS",
       "status": "wired",
@@ -26090,35 +26131,11 @@
       "signature": "68deff9d3899697e31b721fc4425ee2fa4172280af7bc644fb5d3dd336a5894b",
       "note": "CRM-02 · 按客户与基地查看连续跟进，电话、微信、邮件、面谈与拜访。保存结果和下一步，保留改期历史。"
     },
-    "desktop:64ae5200d0e94623f9bc:1": {
-      "feature": "CRM-SITES",
-      "status": "wired",
-      "signature": "64ae5200d0e94623f9bc486dd0d1d0c5de42cf868fa8f50293bf89d0208c5a2f",
-      "note": "CRM-02 · 一法人多基地。场所分组，不重复增加客户数，有历史引用的基地不可删除。"
-    },
-    "desktop:3974bb7c29f0de61b0b4:1": {
-      "feature": "CRM-CONTACTS",
-      "status": "wired",
-      "signature": "3974bb7c29f0de61b0b454da947e8fc6f96acd738a00eacb157129d2de156ab2",
-      "note": "CRM-02 · 多个联系人，按基地或企业整体指定主要联系人，记录职位、角色、电话、微信和邮箱。"
-    },
-    "desktop:f20c99ffc777818495b0:1": {
-      "feature": "CRM-DEMANDS",
-      "status": "wired",
-      "signature": "f20c99ffc777818495b0513a7254201b6103708282685dbed7e17f69c9598052",
-      "note": "CRM-02 · 按企业或基地填写可扩展产品、场景、用量、单位及说明。未明确用量保留空白。"
-    },
     "desktop:2a494ea1beb3959c43d5:1": {
       "feature": "CRM-LEAD-LINK",
       "status": "wired",
       "signature": "2a494ea1beb3959c43d5860e893cae2dce714239e1a6a8bad3e4fdac710ad49b",
       "note": "CRM-02 · 独立事实与受限来源分开核权。保持既有身份冲突保护，禁止替换仍有关联的登记号。"
-    },
-    "desktop:bacf9007e84853ce7008:1": {
-      "feature": "CRM-CUSTOMER",
-      "status": "wired",
-      "signature": "bacf9007e84853ce7008954797c81c5ca4d972f1175ce93830a2ab6ec82016ac",
-      "note": "CRM-02 · 四地获准手工建档，独立资料来源、状态、检索和登记号查重。缺可靠标识时核实同名异企。"
     },
     "desktop:d121b8cf6068fb8c5f9b:1": {
       "feature": "CRM-CUSTOMER",
@@ -26221,12 +26238,6 @@
       "status": "partial",
       "signature": "853d4681906d6d8c90ac6686c0c424df08844bc22850852a9803db22e7f2210e",
       "note": "CRM-02-LIVE · 商机选区只使用原员工地域。"
-    },
-    "desktop:78a672d04c2e6a56aa86:1": {
-      "feature": "CRM-CUSTOMER",
-      "status": "wired",
-      "signature": "78a672d04c2e6a56aa86a171efa48baf8d48b1937e2e478a1351b2a801c1f468",
-      "note": "CRM-02-LIVE · 客户详情商机页签仅在原共享地域显示。"
     },
     "desktop:0cf2145cf39144207378:1": {
       "feature": "CRM-LEAD-LINK",
@@ -26336,18 +26347,6 @@
       "signature": "f2de2626e3f854092a6b17e02a4437bf24bde2b58c055b5aa09c312c7fdc045b",
       "note": "CRM-03 · LeadCustomerDialog Modal · 核对、填写或跳转，不单独提交。"
     },
-    "desktop:3a4ddb6d9106fd1479de:1": {
-      "feature": "CRM-LEAD-LINK",
-      "status": "wired",
-      "signature": "3a4ddb6d9106fd1479dea0530744f835948e27a2169a4144e0abee6ea4824e29",
-      "note": "CRM-03.1 隔离验收 · 四地点击标记经过原生桥核对身份，歧义保留核实界面"
-    },
-    "desktop:a69cf5649e61d59706bb:1": {
-      "feature": "CRM-LEAD-LINK",
-      "status": "local_only",
-      "signature": "a69cf5649e61d59706bb67405e74b264b3ec6a9ee7f466ca15245ab373cc33c7",
-      "note": "CRM-03.1 隔离验收 · 已有关系直接进入原档"
-    },
     "desktop:e147a56dd0eee96433d2:1": {
       "feature": "LEAD-EVIDENCE",
       "status": "local_only",
@@ -26401,6 +26400,276 @@
       "signature": "52d87bf789aa9ab5d28df60ebbc4cf682faed2607e9ac893c6e31b285f67a764",
       "status": "local_only",
       "note": "LEAD-REFRESH-01 · 结果抽屉，限本机已有线索。"
+    },
+    "desktop:5a5feddb974ecbbfe7b6:1": {
+      "feature": "LEAD-DETAIL",
+      "status": "local_only",
+      "signature": "5a5feddb974ecbbfe7b68806f73c263927fadf9bca2e2100ae48d7d24e5f10a3",
+      "note": "UI-CARDS-R79 · BusinessLeads · LEAD-DETAIL。按所在卡片和原角色权限处理，数据操作沿用原提交。"
+    },
+    "desktop:2ea42dae78ad4b2836ac:1": {
+      "feature": "LEAD-DETAIL",
+      "status": "wired",
+      "signature": "2ea42dae78ad4b2836acdbec095b81e8b5d462a53572628c92159faa589cd9cc",
+      "note": "UI-CARDS-R79 · BusinessLeads · LEAD-DETAIL。按所在卡片和原角色权限处理，数据操作沿用原提交。"
+    },
+    "desktop:e503c9a0e7f1e4561273:1": {
+      "feature": "MAP-DISPLAY",
+      "status": "wired",
+      "signature": "e503c9a0e7f1e45612739f992b7c7ce4bafc3c22c8e57ea924bc6bd01a67212f",
+      "note": "UI-CARDS-R79 · BusinessLeads · MAP-DISPLAY。按所在卡片和原角色权限处理，数据操作沿用原提交。"
+    },
+    "desktop:ca35523d1ac3ab58ff23:1": {
+      "feature": "LEAD-LIST",
+      "status": "local_only",
+      "signature": "ca35523d1ac3ab58ff23b3f7e89b6e5cc67e2c9a3935b50e44ae16689e1742ff",
+      "note": "UI-CARDS-R79 · BusinessLeads · LEAD-LIST。按所在卡片和原角色权限处理，数据操作沿用原提交。"
+    },
+    "desktop:d452e71c6c5e1ea3bde4:1": {
+      "feature": "LEAD-DETAIL",
+      "status": "local_only",
+      "signature": "d452e71c6c5e1ea3bde48b7de9a67784fe5b56669bb5b6abe751995526c904e8",
+      "note": "UI-CARDS-R79 · BusinessLeads · LEAD-DETAIL。按所在卡片和原角色权限处理，数据操作沿用原提交。"
+    },
+    "desktop:3128522048205b62f5b5:1": {
+      "feature": "LEAD-DETAIL",
+      "status": "local_only",
+      "signature": "3128522048205b62f5b576d194a43e9b2a721d058422bae76908e534f2d7b036",
+      "note": "UI-CARDS-R79 · BusinessLeads · LEAD-DETAIL。按所在卡片和原角色权限处理，数据操作沿用原提交。"
+    },
+    "desktop:9255cdc249e5cb360003:1": {
+      "feature": "LEAD-LIST",
+      "status": "local_only",
+      "signature": "9255cdc249e5cb360003189d2ce3896c10d14b566ebd2774b5fb0bb5921ae2c6",
+      "note": "UI-CARDS-R79 · BusinessLeads · LEAD-LIST。按所在卡片和原角色权限处理，数据操作沿用原提交。"
+    },
+    "desktop:110f1b43fc36021e0cec:1": {
+      "feature": "MAP-DISPLAY",
+      "status": "wired",
+      "signature": "110f1b43fc36021e0cec7f082ed7ff29913315b4831ccb2781ecf320df8ddb83",
+      "note": "UI-CARDS-R79 · BusinessLeads · MAP-DISPLAY。按所在卡片和原角色权限处理，数据操作沿用原提交。"
+    },
+    "desktop:0943a085e3f35007801b:1": {
+      "feature": "MAP-DISPLAY",
+      "status": "wired",
+      "signature": "0943a085e3f35007801b5f1b7be44214fdd2c8ecff1a409e1e1e73b96473d196",
+      "note": "UI-CARDS-R79 · BusinessLeads · MAP-DISPLAY。按所在卡片和原角色权限处理，数据操作沿用原提交。"
+    },
+    "desktop:3d85fffc1f79174d3c36:1": {
+      "feature": "LEAD-FOLLOWUP",
+      "status": "wired",
+      "signature": "3d85fffc1f79174d3c36be191d176edf4fc3ff67e02c1559c446f1d47dbf0d1f",
+      "note": "UI-CARDS-R79 · BusinessLeads · LEAD-FOLLOWUP。按所在卡片和原角色权限处理，数据操作沿用原提交。"
+    },
+    "desktop:75cd378a62adcccee91a:1": {
+      "feature": "MAP-DISPLAY",
+      "status": "local_only",
+      "signature": "75cd378a62adcccee91a6d65926ecaabec06c45eaff77c686b4b884219fd5776",
+      "note": "UI-CARDS-R79 · GlobalEnterpriseMap · MAP-DISPLAY。按所在卡片和原角色权限处理，数据操作沿用原提交。"
+    },
+    "desktop:ae749dd938d95b417380:1": {
+      "feature": "MAP-DISPLAY",
+      "status": "local_only",
+      "signature": "ae749dd938d95b417380207d291ef65f74fd7e86a29261be5cdf6556a8802afc",
+      "note": "UI-CARDS-R79 · GlobalEnterpriseMap · MAP-DISPLAY。按所在卡片和原角色权限处理，数据操作沿用原提交。"
+    },
+    "desktop:6f51d5c43556cde8632d:1": {
+      "feature": "MAP-DISPLAY",
+      "status": "local_only",
+      "signature": "6f51d5c43556cde8632d1a4618f5c15c1786c9df1e8faa6fee5e107f0cf031c0",
+      "note": "UI-CARDS-R79 · GlobalEnterpriseMap · MAP-DISPLAY。按所在卡片和原角色权限处理，数据操作沿用原提交。"
+    },
+    "desktop:ecd80d04e2b8d251d3b0:1": {
+      "feature": "MAP-DISPLAY",
+      "status": "local_only",
+      "signature": "ecd80d04e2b8d251d3b0572c187123d9da3da6e2c185ca89d2eb1d96c5c8e4e2",
+      "note": "UI-CARDS-R79 · GlobalEnterpriseMap · MAP-DISPLAY。按所在卡片和原角色权限处理，数据操作沿用原提交。"
+    },
+    "desktop:5f2906bd219b16278b77:1": {
+      "feature": "MAP-DISPLAY",
+      "status": "wired",
+      "signature": "5f2906bd219b16278b7751276925da477456648dd8b1ea1c391bdf6f67980fc1",
+      "note": "UI-CARDS-R79 · GlobalEnterpriseMap · MAP-DISPLAY。按所在卡片和原角色权限处理，数据操作沿用原提交。"
+    },
+    "desktop:4f801312de6dcc5c8282:1": {
+      "feature": "MAP-DISPLAY",
+      "status": "local_only",
+      "signature": "4f801312de6dcc5c82821a1ac7f2325ea9922198f825d331b249d41222e26eb7",
+      "note": "UI-CARDS-R79 · GlobalEnterpriseMap · MAP-DISPLAY。按所在卡片和原角色权限处理，数据操作沿用原提交。"
+    },
+    "desktop:3941c9e42adaa1da5c69:2": {
+      "feature": "MAP-DISPLAY",
+      "status": "local_only",
+      "signature": "3941c9e42adaa1da5c69249f0d966b37bfa6f8bb33bb4dd68e82e3cdf0f870f7",
+      "note": "UI-CARDS-R79 · GlobalEnterpriseMap · MAP-DISPLAY。按所在卡片和原角色权限处理，数据操作沿用原提交。"
+    },
+    "desktop:fde2f82fe8fba3599389:1": {
+      "feature": "CRM-LEAD-LINK",
+      "status": "wired",
+      "signature": "fde2f82fe8fba35993896d6e576caf490366a42df956472933f03efc915a6350",
+      "note": "UI-CARDS-R79 · LeadCustomerPanel · CRM-LEAD-LINK。按所在卡片和原角色权限处理，数据操作沿用原提交。"
+    },
+    "desktop:cfb41716f427d1d9785f:1": {
+      "feature": "CRM-LEAD-LINK",
+      "status": "wired",
+      "signature": "cfb41716f427d1d9785fbead3684c3eea47d14d9b192cf656d312e347fc2f557",
+      "note": "UI-CARDS-R79 · LeadCustomerPanel · CRM-LEAD-LINK。按所在卡片和原角色权限处理，数据操作沿用原提交。"
+    },
+    "desktop:b240847b14362ffebb6a:1": {
+      "feature": "CRM-LEAD-LINK",
+      "status": "wired",
+      "signature": "b240847b14362ffebb6a855d6eb2569e9e74cc4c17bc74dd0219e32a65830a89",
+      "note": "UI-CARDS-R79 · LeadCustomerPanel · CRM-LEAD-LINK。按所在卡片和原角色权限处理，数据操作沿用原提交。"
+    },
+    "desktop:bfd7a67aadbe967a8254:1": {
+      "feature": "CRM-VISITS",
+      "status": "wired",
+      "signature": "bfd7a67aadbe967a82540875fcaf650412dc6e39db58b139d8ae7c4927ad30f2",
+      "note": "UI-CARDS-R79 · CustomerDaily · CRM-VISITS。按所在卡片和原角色权限处理，数据操作沿用原提交。"
+    },
+    "desktop:dc254b5e1c6c3675cf65:1": {
+      "feature": "CRM-FOLLOW",
+      "status": "wired",
+      "signature": "dc254b5e1c6c3675cf65997d3ee35896258d0c5e8f0814c856b1498afbafffda",
+      "note": "UI-CARDS-R79 · CustomerDaily · CRM-FOLLOW。按所在卡片和原角色权限处理，数据操作沿用原提交。"
+    },
+    "desktop:81fdab038432aeb0cff2:1": {
+      "feature": "CRM-SITES",
+      "status": "local_only",
+      "signature": "81fdab038432aeb0cff2d35dbe01c2d28086690e0070240870962e6ff1571872",
+      "note": "UI-CARDS-R79 · CustomerForm · CRM-SITES。按所在卡片和原角色权限处理，数据操作沿用原提交。"
+    },
+    "desktop:8fa5373e55d6c73fd5ab:1": {
+      "feature": "CRM-CONTACTS",
+      "status": "local_only",
+      "signature": "8fa5373e55d6c73fd5ab9de62dc9f128ec9f34eacd5f28128ade70429bb53596",
+      "note": "UI-CARDS-R79 · CustomerForm · CRM-CONTACTS。按所在卡片和原角色权限处理，数据操作沿用原提交。"
+    },
+    "desktop:7cb843656df3fc93a5ab:1": {
+      "feature": "CRM-DEMANDS",
+      "status": "local_only",
+      "signature": "7cb843656df3fc93a5ab0994af6de86bf60bdc84947f3d8c484ce34deb1611f7",
+      "note": "UI-CARDS-R79 · CustomerForm · CRM-DEMANDS。按所在卡片和原角色权限处理，数据操作沿用原提交。"
+    },
+    "desktop:5021960ccc512bf7f973:1": {
+      "feature": "CRM-VISITS",
+      "status": "wired",
+      "signature": "5021960ccc512bf7f973bb34de0e34f024270c3244129ba1d45686618f90cd17",
+      "note": "UI-CARDS-R79 · VisitActions · CRM-VISITS。按所在卡片和原角色权限处理，数据操作沿用原提交。"
+    },
+    "desktop:1fb9c34b8f7a24a7963e:1": {
+      "feature": "CRM-VISITS",
+      "status": "wired",
+      "signature": "1fb9c34b8f7a24a7963ebcb0830a0c5ee3f58eb4742a564c5d870813e42da5b5",
+      "note": "UI-CARDS-R79 · VisitActions · CRM-VISITS。按所在卡片和原角色权限处理，数据操作沿用原提交。"
+    },
+    "desktop:57e507bba53b4a137f6c:1": {
+      "feature": "CRM-VISITS",
+      "status": "wired",
+      "signature": "57e507bba53b4a137f6cd0273e4ca00db4357056af00f175226accf3b2596389",
+      "note": "UI-CARDS-R79 · VisitActions · CRM-VISITS。按所在卡片和原角色权限处理，数据操作沿用原提交。"
+    },
+    "desktop:aef8a5d82743bbc50184:1": {
+      "feature": "CRM-FOLLOW",
+      "status": "wired",
+      "signature": "aef8a5d82743bbc501848dba832da21cdd9dd543ed819a7283cccb34000aae27",
+      "note": "UI-CARDS-R79 · agenda · CRM-FOLLOW。按所在卡片和原角色权限处理，数据操作沿用原提交。"
+    },
+    "desktop:e57db8d4558bd5979414:1": {
+      "feature": "CRM-REMINDERS",
+      "status": "wired",
+      "signature": "e57db8d4558bd59794149efd65e6a2ef16deeaa5fae127fde74cd710fd47085d",
+      "note": "UI-CARDS-R79 · agenda · CRM-REMINDERS。按所在卡片和原角色权限处理，数据操作沿用原提交。"
+    },
+    "desktop:8788ceea14dd097104b1:1": {
+      "feature": "CRM-REMINDERS",
+      "status": "wired",
+      "signature": "8788ceea14dd097104b1523143c9e55709571fc1564e2d993948d3e8b40d5a87",
+      "note": "UI-CARDS-R79 · agenda · CRM-REMINDERS。按所在卡片和原角色权限处理，数据操作沿用原提交。"
+    },
+    "desktop:0608f7e4e9de0c87fc51:1": {
+      "feature": "CRM-FOLLOW",
+      "status": "local_only",
+      "signature": "0608f7e4e9de0c87fc51e668989d5f9a39153e6877380a07177ce2c0394f60c0",
+      "note": "UI-CARDS-R79 · agenda · CRM-FOLLOW。按所在卡片和原角色权限处理，数据操作沿用原提交。"
+    },
+    "desktop:a1cc8436e9e7da9bd2ff:1": {
+      "feature": "CRM-FOLLOW",
+      "status": "wired",
+      "signature": "a1cc8436e9e7da9bd2ff90661a58fb59f297bffc59e2dd5eee4da2fdad187ae5",
+      "note": "UI-CARDS-R79 · agenda · CRM-FOLLOW。按所在卡片和原角色权限处理，数据操作沿用原提交。"
+    },
+    "desktop:1d1ce2aaad277db070ed:1": {
+      "feature": "CRM-CUSTOMER",
+      "status": "wired",
+      "signature": "1d1ce2aaad277db070ed53fd7f65b90c765a1b0a1ff602f1e547783b18b4cafb",
+      "note": "UI-CARDS-R79 · CustDatabasePage · CRM-CUSTOMER。按所在卡片和原角色权限处理，数据操作沿用原提交。"
+    },
+    "desktop:02d84961ddc894e5eac3:1": {
+      "feature": "CRM-CUSTOMER",
+      "status": "local_only",
+      "signature": "02d84961ddc894e5eac37c00a0fe249d143ede8a23b5818902117474657f37df",
+      "note": "UI-CARDS-R79 · CustDatabasePage · CRM-CUSTOMER。按所在卡片和原角色权限处理，数据操作沿用原提交。"
+    },
+    "desktop:8331cab524f8d2b8e9fc:1": {
+      "feature": "CRM-CUSTOMER",
+      "status": "local_only",
+      "signature": "8331cab524f8d2b8e9fc7ab1f1528997716b2278c07c5da032d2bbfbacbfbeae",
+      "note": "UI-CARDS-R79 · CustDatabasePage · CRM-CUSTOMER。按所在卡片和原角色权限处理，数据操作沿用原提交。"
+    },
+    "desktop:a5661b1055a2f2682a94:1": {
+      "feature": "CRM-CUSTOMER",
+      "status": "local_only",
+      "signature": "a5661b1055a2f2682a949e9f1ada6ecc7a75106ef743e812e437c723f8167545",
+      "note": "UI-CARDS-R79 · CustDatabasePage · CRM-CUSTOMER。按所在卡片和原角色权限处理，数据操作沿用原提交。"
+    },
+    "desktop:43acea53887dff8dc643:1": {
+      "feature": "CRM-SITES",
+      "status": "local_only",
+      "signature": "43acea53887dff8dc6430beaffca5df7fa68f9b3341da27bb8d69ff09acca02f",
+      "note": "UI-CARDS-R79 · CustDatabasePage · CRM-SITES。按所在卡片和原角色权限处理，数据操作沿用原提交。"
+    },
+    "desktop:fc1ec48a8578eb7a9a01:1": {
+      "feature": "CRM-CONTACTS",
+      "status": "local_only",
+      "signature": "fc1ec48a8578eb7a9a01c5f8a2f658399b0ea06bfc4e26a0bb90f7f567e35c9a",
+      "note": "UI-CARDS-R79 · CustDatabasePage · CRM-CONTACTS。按所在卡片和原角色权限处理，数据操作沿用原提交。"
+    },
+    "desktop:01b91bcbcc2f3edf2576:1": {
+      "feature": "CRM-DEMANDS",
+      "status": "local_only",
+      "signature": "01b91bcbcc2f3edf25763f771d0a5137149fdf9757ac476b577b3aae86273e84",
+      "note": "UI-CARDS-R79 · CustDatabasePage · CRM-DEMANDS。按所在卡片和原角色权限处理，数据操作沿用原提交。"
+    },
+    "desktop:f52d8da46954bf633fbd:1": {
+      "feature": "CRM-LEAD-LINK",
+      "status": "wired",
+      "signature": "f52d8da46954bf633fbdec2639f750b1ef61997c20d2e560cf9ab9c5592caab0",
+      "note": "UI-CARDS-R79 · CustDatabasePage · CRM-LEAD-LINK。按所在卡片和原角色权限处理，数据操作沿用原提交。"
+    },
+    "desktop:ecceef6a8411c628f694:1": {
+      "feature": "CRM-VISITS",
+      "status": "wired",
+      "signature": "ecceef6a8411c628f694918ad23bb1ca8ec7582d9467694903166243017626d1",
+      "note": "UI-CARDS-R79 · CustDatabasePage · CRM-VISITS。按所在卡片和原角色权限处理，数据操作沿用原提交。"
+    },
+    "desktop:86031fe6e5c8c7249763:1": {
+      "feature": "CRM-LEAD-LINK",
+      "status": "local_only",
+      "signature": "86031fe6e5c8c724976398245ecae790573bb2c5e0642fbc371059516894fa06",
+      "note": "UI-CARDS-R79 · CustDatabasePage · CRM-LEAD-LINK。按所在卡片和原角色权限处理，数据操作沿用原提交。"
+    },
+    "desktop:42c4fe33b8257265bfff:1": {
+      "feature": "CRM-LEAD-LINK",
+      "status": "wired",
+      "signature": "42c4fe33b8257265bfffc34ddea7d847955edbe00a07edf51bb169e1925261c1",
+      "note": "UI-CARDS-R79 · CustDatabasePage · CRM-LEAD-LINK。按所在卡片和原角色权限处理，数据操作沿用原提交。"
+    },
+    "desktop:ea721885a6a4044ace12:1": {
+      "feature": "CRM-OPPS",
+      "status": "local_only",
+      "signature": "ea721885a6a4044ace12359931c4edd0fa6f5b45f780fb08ae184bec7eda7d27",
+      "note": "UI-CARDS-R79 · CustOppsPage · CRM-OPPS。按所在卡片和原角色权限处理，数据操作沿用原提交。"
     }
   },
   "apis": {
@@ -29605,10 +29874,11 @@
         "SOURCE-ACRA-RECEPTION",
         "LEAD-LIST",
         "ACRA-C-ISOLATED-REVIEW",
-        "SHELL-NAV"
+        "SHELL-NAV",
+        "CRM-LEAD-LINK"
       ],
-      "signature": "d0ad6209cbda78c285f6e09ff34974ad271defb30c6cfcdca0582a698704717e",
-      "note": "UI-02 · 新加坡登记及正式筛选分流 UI-03 R33 日常读取、导航与工作区验收。"
+      "signature": "1e14706dff2f429df291dbd610f4a2fe56596f1deddf462f5326ae087e38c5c1",
+      "note": "UI-02 · 新加坡登记及正式筛选分流 UI-03 R33 日常读取、导航与工作区验收。 UI-CARDS-R79 · 核对详情卡片、按钮位置、原权限和视图回读。"
     },
     "desktop/src/api/ConnectedWorkerPage.tsx": {
       "features": [
@@ -29726,10 +29996,14 @@
     },
     "desktop/src/components/ui/Drawer.tsx": {
       "features": [
-        "SHELL-NAV"
+        "SHELL-NAV",
+        "LEAD-DETAIL",
+        "CRM-CUSTOMER",
+        "CRM-OPPS",
+        "MAP-DISPLAY"
       ],
-      "signature": "58f97183dc51c287741235452a8a77eb0406f2e96c26dfe1b3754457674e0d5f",
-      "note": "UI-04 · 输入法、打开的下拉选择及模态框占用 Escape 时保留抽屉。"
+      "signature": "97a2d6b7cc0f94ee1fea445a49f0688e1b3c32daa44a873b505ce3804d80b197",
+      "note": "UI-04 · 输入法、打开的下拉选择及模态框占用 Escape 时保留抽屉。 UI-CARDS-R79 · 核对详情卡片、按钮位置、原权限和视图回读。"
     },
     "desktop/src/components/ui/Modal.tsx": {
       "features": [
@@ -29754,10 +30028,14 @@
     },
     "desktop/src/components/ui/Tabs.tsx": {
       "features": [
-        "SHELL-NAV"
+        "SHELL-NAV",
+        "CRM-CUSTOMER",
+        "CRM-CONTACTS",
+        "CRM-SITES",
+        "CRM-DEMANDS"
       ],
-      "signature": "390afc28e61cc79b0e7636c5a17768b70f2d0dc4977cebbf29e6a63777162cca",
-      "note": "源码变化必须重新审查影响；内部辅助函数不要求独立按钮。"
+      "signature": "3b69ee66d97c80c32546efe3ecdaa378084cffd9a6c4744bb86cf6b8757f7fea",
+      "note": "源码变化必须重新审查影响；内部辅助函数不要求独立按钮。 UI-CARDS-R79 · 核对详情卡片、按钮位置、原权限和视图回读。"
     },
     "desktop/src/components/ui/Tag.tsx": {
       "features": [
@@ -29933,8 +30211,8 @@
         "CRM-VISITS",
         "CRM-REMINDERS"
       ],
-      "signature": "0b04500d61214f4567740accf4a33a5bf207b24b8093d4b3578bef51e70a24bd",
-      "note": "UI-04 · 档案标题栏和筛选分层，保留导出与编辑边界。 UI-03 R33 日常读取、导航与工作区验收。 CRM-01 · 按当前授权地区展示和筛选，隐藏失权来源字段，保留独立档案与历史。已验证合成 CN 与仅 SG 范围，未开放真实手建和编辑。 CRM-02 · 四地获准手工建档，独立资料来源、状态、检索和登记号查重。缺可靠标识时核实同名异企。 CRM-02-LIVE · r76 本人四地客户权限与原共享地域分离，正常工作区未写测试客户。 CRM-03.1 · 复核实际接线和跨期隔离结果，未切换正常工作区。"
+      "signature": "092828cffb8b18f9b7772c47ac2d085b779a6849a50e6999ada425824d1c1ebb",
+      "note": "UI-04 · 档案标题栏和筛选分层，保留导出与编辑边界。 UI-03 R33 日常读取、导航与工作区验收。 CRM-01 · 按当前授权地区展示和筛选，隐藏失权来源字段，保留独立档案与历史。已验证合成 CN 与仅 SG 范围，未开放真实手建和编辑。 CRM-02 · 四地获准手工建档，独立资料来源、状态、检索和登记号查重。缺可靠标识时核实同名异企。 CRM-02-LIVE · r76 本人四地客户权限与原共享地域分离，正常工作区未写测试客户。 CRM-03.1 · 复核实际接线和跨期隔离结果，未切换正常工作区。 UI-CARDS-R79 · 核对详情卡片、按钮位置、原权限和视图回读。"
     },
     "desktop/src/pages/customers/CustFollowPage.tsx": {
       "features": [
@@ -29943,8 +30221,8 @@
         "CRM-VISITS",
         "CRM-REMINDERS"
       ],
-      "signature": "f4412ff5189d14838f3534ce1a63f1df7cd9f532b64b09face3de630182ecda8",
-      "note": "UI-04 · 跟进视图切换和操作上移。 CRM-01 · 客户与跟进互跳，带入有权客户与负责人。日程和待跟进仅当前页，独立记录可读。真实写入与全量提醒待验。 CRM-02 · 按客户与基地查看连续跟进，电话、微信、邮件、面谈与拜访。保存结果和下一步，保留改期历史。 CRM-02-LIVE · r76 本人四地客户权限与原共享地域分离，正常工作区未写测试客户。"
+      "signature": "f7dacd81ceaa1fb1b1339937bbf62eb58ba6f0deb4f50af9d12bf8cce80f41b2",
+      "note": "UI-04 · 跟进视图切换和操作上移。 CRM-01 · 客户与跟进互跳，带入有权客户与负责人。日程和待跟进仅当前页，独立记录可读。真实写入与全量提醒待验。 CRM-02 · 按客户与基地查看连续跟进，电话、微信、邮件、面谈与拜访。保存结果和下一步，保留改期历史。 CRM-02-LIVE · r76 本人四地客户权限与原共享地域分离，正常工作区未写测试客户。 UI-CARDS-R79 · 核对详情卡片、按钮位置、原权限和视图回读。"
     },
     "desktop/src/pages/customers/CustOppsPage.tsx": {
       "features": [
@@ -29952,8 +30230,8 @@
         "CRM-HISTORY",
         "CRM-EXPORT"
       ],
-      "signature": "76557937607e35eb6d6a0d706661698cc15e4890f8b1b2a2cc5ec1ca8166c076",
-      "note": "UI-04 · 商机视图、刷新、导出与新增入口上移。 CRM-01 · 看板与列表按当前页显示，分币种列出预计金额，独立商机可读。正常宿主未开放写入。 CRM-02-LIVE · r76 本人四地客户权限与原共享地域分离，正常工作区未写测试客户。"
+      "signature": "3d65d2770f1782f84dc0e0e125de81de261a69ae4791829a542b4e1c45da70fa",
+      "note": "UI-04 · 商机视图、刷新、导出与新增入口上移。 CRM-01 · 看板与列表按当前页显示，分币种列出预计金额，独立商机可读。正常宿主未开放写入。 CRM-02-LIVE · r76 本人四地客户权限与原共享地域分离，正常工作区未写测试客户。 UI-CARDS-R79 · 核对详情卡片、按钮位置、原权限和视图回读。"
     },
     "desktop/src/pages/customers/CustOverviewPage.tsx": {
       "features": [
@@ -30588,8 +30866,8 @@
         "CRM-VISITS",
         "CRM-REMINDERS"
       ],
-      "signature": "9c46b64f2dff91869e9153ee020a1a2b4c5cf5292982896917aacde79a4b2efe",
-      "note": "UI-04 · 客户页面筛选区与首行布局。 CRM-01 · 按当前授权地区展示和筛选，隐藏失权来源字段，保留独立档案与历史。已验证合成 CN 与仅 SG 范围，未开放真实手建和编辑。 CRM-02 · 四地获准手工建档，独立资料来源、状态、检索和登记号查重。缺可靠标识时核实同名异企。"
+      "signature": "5c41ec2e0adfe745cd4c5fd78f28219895c07d9db43d47fbd1112c463d6df51d",
+      "note": "UI-04 · 客户页面筛选区与首行布局。 CRM-01 · 按当前授权地区展示和筛选，隐藏失权来源字段，保留独立档案与历史。已验证合成 CN 与仅 SG 范围，未开放真实手建和编辑。 CRM-02 · 四地获准手工建档，独立资料来源、状态、检索和登记号查重。缺可靠标识时核实同名异企。 UI-CARDS-R79 · 核对详情卡片、按钮位置、原权限和视图回读。"
     },
     "desktop/src/pages/leads/leads.css": {
       "features": [
@@ -30716,10 +30994,11 @@
         "CRM-FOLLOW",
         "CRM-VISITS",
         "CRM-REMINDERS",
-        "COLLECT-LEAD-REFRESH"
+        "COLLECT-LEAD-REFRESH",
+        "CRM-LEAD-LINK"
       ],
-      "signature": "ec47e4c395bd651438ec3a85d9365211431d86e7492c17c8ba33c21cead5be6a",
-      "note": "LEAD-MAP-03 r68 按当前权限加载本机路网，复核路段级位置、路线控制、逐步指引与单家导航。 UI-COLLECTION-R70 正常工作区配置与历史记录，保留既有来源权限及隔离入口。 LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。 CRM-02 · 按客户与基地查看连续跟进，电话、微信、邮件、面谈与拜访。保存结果和下一步，保留改期历史。 LEAD-REFRESH-01 · 主体白名单、维护界面与实际回执。"
+      "signature": "8a4cd43c580b201f708a1a1e7d83b7269d7b9356e21872c47d2947b31e40b2af",
+      "note": "LEAD-MAP-03 r68 按当前权限加载本机路网，复核路段级位置、路线控制、逐步指引与单家导航。 UI-COLLECTION-R70 正常工作区配置与历史记录，保留既有来源权限及隔离入口。 LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。 CRM-02 · 按客户与基地查看连续跟进，电话、微信、邮件、面谈与拜访。保存结果和下一步，保留改期历史。 LEAD-REFRESH-01 · 主体白名单、维护界面与实际回执。 UI-CARDS-R79 · 核对详情卡片、按钮位置、原权限和视图回读。"
     },
     "desktop/src-tauri/src/main.rs": {
       "features": [
@@ -32151,8 +32430,8 @@
         "CRM-VISITS",
         "CRM-REMINDERS"
       ],
-      "signature": "8d438a2d81c34b60b0ca07788257bb59e76428e1eaa7b44a9809852ff2d5c45b",
-      "note": "D2逐文件核对：CRM独立库/身份目录/来源端口，固定原生枚举与受控保存、双向UI；测试与启动器仅隔离fixture，不扩大生产或历史来源资格。门禁test_d*.py扩展纳入D2，无排除/降标。 CRM-01 · 按当前授权地区展示和筛选，隐藏失权来源字段，保留独立档案与历史。已验证合成 CN 与仅 SG 范围，未开放真实手建和编辑。 CRM-02 · 四地获准手工建档，独立资料来源、状态、检索和登记号查重。缺可靠标识时核实同名异企。 CRM-02-LIVE · r76 本人四地客户权限与原共享地域分离，正常工作区未写测试客户。 CRM-03 · 四地来源投影、主体核对、双向关联及隔离验证。"
+      "signature": "5533388e12a8ad06ee710308df012dbc7134e9d1c0faf968aa0ed51850527c28",
+      "note": "D2逐文件核对：CRM独立库/身份目录/来源端口，固定原生枚举与受控保存、双向UI；测试与启动器仅隔离fixture，不扩大生产或历史来源资格。门禁test_d*.py扩展纳入D2，无排除/降标。 CRM-01 · 按当前授权地区展示和筛选，隐藏失权来源字段，保留独立档案与历史。已验证合成 CN 与仅 SG 范围，未开放真实手建和编辑。 CRM-02 · 四地获准手工建档，独立资料来源、状态、检索和登记号查重。缺可靠标识时核实同名异企。 CRM-02-LIVE · r76 本人四地客户权限与原共享地域分离，正常工作区未写测试客户。 CRM-03 · 四地来源投影、主体核对、双向关联及隔离验证。 UI-CARDS-R79 · 核对详情卡片、按钮位置、原权限和视图回读。"
     },
     "desktop/src/crm/components.tsx": {
       "features": [
@@ -32180,8 +32459,8 @@
         "CRM-CUSTOMER",
         "CRM-HISTORY"
       ],
-      "signature": "f9db2980c9bebffc1898756a2503854f18a64edb8050c028b1eae9ebdb8dc624",
-      "note": "D2逐文件核对：CRM独立库/身份目录/来源端口，固定原生枚举与受控保存、双向UI；测试与启动器仅隔离fixture，不扩大生产或历史来源资格。门禁test_d*.py扩展纳入D2，无排除/降标。 UI-03 R33 日常读取、导航与工作区验收。 CRM-01 · 预览国家独立于可带入字段，按权限选择客户、负责人。仅当前四字段目录关联可回跳，历史单列。无新真实转客。 CRM-03 · 四地来源投影、主体核对、双向关联及隔离验证。 CRM-03.1 · 复核实际接线和跨期隔离结果，未切换正常工作区。"
+      "signature": "6485bdbdb4a664c0f9c0c2de4ac259881e49fae28a20dab446ba11de2e22a3ad",
+      "note": "D2逐文件核对：CRM独立库/身份目录/来源端口，固定原生枚举与受控保存、双向UI；测试与启动器仅隔离fixture，不扩大生产或历史来源资格。门禁test_d*.py扩展纳入D2，无排除/降标。 UI-03 R33 日常读取、导航与工作区验收。 CRM-01 · 预览国家独立于可带入字段，按权限选择客户、负责人。仅当前四字段目录关联可回跳，历史单列。无新真实转客。 CRM-03 · 四地来源投影、主体核对、双向关联及隔离验证。 CRM-03.1 · 复核实际接线和跨期隔离结果，未切换正常工作区。 UI-CARDS-R79 · 核对详情卡片、按钮位置、原权限和视图回读。"
     },
     "desktop/src-tauri/src/crm.rs": {
       "features": [
@@ -34304,10 +34583,12 @@
         "CRM-REMINDERS",
         "CRM-LEAD-LINK",
         "LEAD-LIST",
-        "COLLECT-LEAD-REFRESH"
+        "COLLECT-LEAD-REFRESH",
+        "LEAD-DETAIL",
+        "CRM-OPPS"
       ],
-      "signature": "ab68829e6f598ebab5ca06f834d9e221b205a2ae461f32dda515641fd40aee5a",
-      "note": "LEAD-MAP-04 r69 核对当前可用地址、道路与企业场所，按身份读取两个端点并保留合理人工位置。 UI-COLLECTION-R70 正常工作区配置与历史记录，保留既有来源权限及隔离入口。 r71 四国线描与采集目录、配置和日志联动检查。 LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。 CN-LEAD-03 六城补充证据、字段归属及 r74 一键验收，其他授权和受限来源保持原边界。 Windows 更新 · r75 启动及版本回退核对。正式选用的新窗口可见后清理受管旧包，保留当前与上一可回退版，保护正在验证的更高版本和未知文件。 CRM-02-LIVE · r76 本人四地客户权限与原共享地域分离，正常工作区未写测试客户。 CRM-03.1-LIVE · 复验 r77 指针、独立档案、马来西亚原目录叠加和地图位置不变。 LEAD-REFRESH-01 · 主体白名单、维护界面与实际回执。"
+      "signature": "3701e11d1e41e81ef730790398520fe50c15cc92810fe9765574bdbc97003954",
+      "note": "LEAD-MAP-04 r69 核对当前可用地址、道路与企业场所，按身份读取两个端点并保留合理人工位置。 UI-COLLECTION-R70 正常工作区配置与历史记录，保留既有来源权限及隔离入口。 r71 四国线描与采集目录、配置和日志联动检查。 LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。 CN-LEAD-03 六城补充证据、字段归属及 r74 一键验收，其他授权和受限来源保持原边界。 Windows 更新 · r75 启动及版本回退核对。正式选用的新窗口可见后清理受管旧包，保留当前与上一可回退版，保护正在验证的更高版本和未知文件。 CRM-02-LIVE · r76 本人四地客户权限与原共享地域分离，正常工作区未写测试客户。 CRM-03.1-LIVE · 复验 r77 指针、独立档案、马来西亚原目录叠加和地图位置不变。 LEAD-REFRESH-01 · 主体白名单、维护界面与实际回执。 UI-CARDS-R79 · 核对详情卡片、按钮位置、原权限和视图回读。"
     },
     "desktop/scripts/launch-windows-dev.cmd": {
       "features": [
@@ -35184,8 +35465,8 @@
         "LEAD-LIST",
         "SHELL-NAV"
       ],
-      "signature": "c5c0958ff14d4e80cf17a6a12459ba2973c8cfc7315a745ef70c0d05ae5d110a",
-      "note": "UI-02 · 跟进筛选及写后计数。CRM-01 复核 r55 至 r74 补全、字段审阅、线索跟进及预览入口。仅有 crm_eligible 时提供关联，未扩大真实去向权。"
+      "signature": "d6e835e8ea0587ff1442d71ed5a1c43e8504452032f2033f21b4449d2832e9b0",
+      "note": "UI-02 · 跟进筛选及写后计数。CRM-01 复核 r55 至 r74 补全、字段审阅、线索跟进及预览入口。仅有 crm_eligible 时提供关联，未扩大真实去向权。 UI-CARDS-R79 · 核对详情卡片、按钮位置、原权限和视图回读。"
     },
     "desktop/src/api/fusion-view.ts": {
       "features": [
@@ -35870,8 +36151,8 @@
         "LEAD-ADVANCED-FILTER",
         "MAP-DISPLAY"
       ],
-      "signature": "114ffaf34896898ed736c70b604f48d8dddb9fab5b602a25ada87bc87ef489ca",
-      "note": "LEAD-MAP-02 r67 精度、行政范围、单家导航入口与离线二维码。 LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。 CN-LEAD-03 六城补充证据、字段归属及 r74 一键验收，其他授权和受限来源保持原边界。 CRM-03 · 四地来源投影、主体核对、双向关联及隔离验证。 CRM-03.1 · 复核实际接线和跨期隔离结果，未切换正常工作区。"
+      "signature": "37ca002a50277fdaf14de780e4d7b48fd9afdcbaf165c5b75330fe9b56dcc390",
+      "note": "LEAD-MAP-02 r67 精度、行政范围、单家导航入口与离线二维码。 LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。 CN-LEAD-03 六城补充证据、字段归属及 r74 一键验收，其他授权和受限来源保持原边界。 CRM-03 · 四地来源投影、主体核对、双向关联及隔离验证。 CRM-03.1 · 复核实际接线和跨期隔离结果，未切换正常工作区。 UI-CARDS-R79 · 核对详情卡片、按钮位置、原权限和视图回读。"
     },
     "desktop/src/styles/business.css": {
       "features": [
@@ -35880,8 +36161,8 @@
         "LEAD-ADVANCED-FILTER",
         "SHELL-APPEARANCE"
       ],
-      "signature": "cd74e40ad50d2753750da8335c7864d55fa0dcd167f6c5e8592e4eb0ceff5728",
-      "note": "UI-03 R33 · 正式资料投影、按页查询与页面布局。 UI-COMPACT-R51 紧凑排版与分区滚动。 UI-READING-R52 阅读字号和控件适配。"
+      "signature": "9c3d3ae22201b998bf0a6d25a58ca7985885bde1f2b1e801e241eb780d7f3d5f",
+      "note": "UI-03 R33 · 正式资料投影、按页查询与页面布局。 UI-COMPACT-R51 紧凑排版与分区滚动。 UI-READING-R52 阅读字号和控件适配。 UI-CARDS-R79 · 核对详情卡片、按钮位置、原权限和视图回读。"
     },
     "src/verdantrock_leads/lead_collection/daily_directory.py": {
       "features": [
@@ -36382,8 +36663,8 @@
         "CRM-VISITS",
         "CRM-LEAD-LINK"
       ],
-      "signature": "d1f756c89e6cbdf22930b497e07235afa77c5fc0cc78d38e1cfe899652dd60c1",
-      "note": "LEAD-MAP-04 r69 核对当前可用地址、道路与企业场所，按身份读取两个端点并保留合理人工位置。 LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。 CRM-02 · 合法独立地址仅供本机查找。原有来源目的地由原地图权限控制，不转存客户数据、不擅自外发。 CRM-03.1 · 复核实际接线和跨期隔离结果，未切换正常工作区。"
+      "signature": "567ff9aac2f4106bf28e565eee85fa0c714d05bbeb61a670a84e074afa23d8b4",
+      "note": "LEAD-MAP-04 r69 核对当前可用地址、道路与企业场所，按身份读取两个端点并保留合理人工位置。 LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。 CRM-02 · 合法独立地址仅供本机查找。原有来源目的地由原地图权限控制，不转存客户数据、不擅自外发。 CRM-03.1 · 复核实际接线和跨期隔离结果，未切换正常工作区。 UI-CARDS-R79 · 核对详情卡片、按钮位置、原权限和视图回读。"
     },
     "desktop/src/api/MapCanvas.tsx": {
       "features": [
@@ -36396,8 +36677,8 @@
       "features": [
         "MAP-DISPLAY"
       ],
-      "signature": "c47951ab8a3e6c7d1e9de29a4ba25d02c408fe767d5cd2219ad262ea1bc9422e",
-      "note": "LEAD-MAP-04 r69 核对当前可用地址、道路与企业场所，按身份读取两个端点并保留合理人工位置。"
+      "signature": "ab87c8cd14f744e56e184032dd1325ad233fe5800a98a4c2d85ab12c33125ba4",
+      "note": "LEAD-MAP-04 r69 核对当前可用地址、道路与企业场所，按身份读取两个端点并保留合理人工位置。 UI-CARDS-R79 · 核对详情卡片、按钮位置、原权限和视图回读。"
     },
     "desktop/src/api/enterprise-map.ts": {
       "features": [
@@ -36803,8 +37084,8 @@
         "CRM-VISITS",
         "CRM-REMINDERS"
       ],
-      "note": " CRM-02 · 一法人多基地。场所分组，不重复增加客户数，有历史引用的基地不可删除。",
-      "signature": "57380a8b421b0682eb73de291a56fbe0dc9ca415c5903f4ea0c3a64ef849dfb6"
+      "note": "CRM-02 · 一法人多基地。场所分组，不重复增加客户数，有历史引用的基地不可删除。 UI-CARDS-R79 · 核对详情卡片、按钮位置、原权限和视图回读。",
+      "signature": "deba9cdcf5615b30da08c4c3062e9a82b5fad9e78114da9df0172ec0b139306d"
     },
     "desktop/src/crm/CustomerForm.tsx": {
       "features": [
@@ -36813,16 +37094,16 @@
         "CRM-CONTACTS",
         "CRM-DEMANDS"
       ],
-      "note": " CRM-02 · 四地获准手工建档，独立资料来源、状态、检索和登记号查重。缺可靠标识时核实同名异企。",
-      "signature": "77edca5b1e50060534fff21ca2675069fc596901fd6948444269c89b467fb54f"
+      "note": "CRM-02 · 四地获准手工建档，独立资料来源、状态、检索和登记号查重。缺可靠标识时核实同名异企。 UI-CARDS-R79 · 核对详情卡片、按钮位置、原权限和视图回读。",
+      "signature": "fe7a4faf6be3b36a7cb5555b8e8103c379601e7a6dba9081c4fba168d5165278"
     },
     "desktop/src/crm/VisitActions.tsx": {
       "features": [
         "CRM-VISITS",
         "MAP-DISPLAY"
       ],
-      "note": " CRM-02 · 从基地安排拜访、提醒、修改时间与目的、完成并约定下次跟进。导航仅限原有地址及地图许可。",
-      "signature": "f2dd29560915e3f086e382c616edc3fe7ab80f3cf4d62e63c62e6d5c48e1fa00"
+      "note": "CRM-02 · 从基地安排拜访、提醒、修改时间与目的、完成并约定下次跟进。导航仅限原有地址及地图许可。 UI-CARDS-R79 · 核对详情卡片、按钮位置、原权限和视图回读。",
+      "signature": "e55b7e9289921db52d265e3279371a198981a8ddcfea7c3a235e0ca2c87c0e88"
     },
     "desktop/src/crm/agenda.tsx": {
       "features": [
@@ -36832,8 +37113,8 @@
         "CRM-RECEIPT",
         "HOME-SUMMARY"
       ],
-      "note": " CRM-02 · 按客户与基地查看连续跟进，电话、微信、邮件、面谈与拜访。保存结果和下一步，保留改期历史。",
-      "signature": "8fcf0819fdc9cb786509203177732597d2a3292b9632e6b2e12e5b4d375e5caa"
+      "note": "CRM-02 · 按客户与基地查看连续跟进，电话、微信、邮件、面谈与拜访。保存结果和下一步，保留改期历史。 UI-CARDS-R79 · 核对详情卡片、按钮位置、原权限和视图回读。",
+      "signature": "382cee627ea4feb188ac6ce4f803240a759bd0117174d9abfae03dceb75451ea"
     },
     "desktop/src/crm/reminder.ts": {
       "features": [
@@ -36862,8 +37143,8 @@
         "CRM-REMINDERS",
         "HOME-SUMMARY"
       ],
-      "note": " CRM-02 · 四地获准手工建档，独立资料来源、状态、检索和登记号查重。缺可靠标识时核实同名异企。",
-      "signature": "acba2a739593c99984d68f5d95a9fc543a5ba66ab4848552ef5e903b6db09203"
+      "note": "CRM-02 · 四地获准手工建档，独立资料来源、状态、检索和登记号查重。缺可靠标识时核实同名异企。 UI-CARDS-R79 · 核对详情卡片、按钮位置、原权限和视图回读。",
+      "signature": "dffe3e6930c2944275547f97c9bc782e2f49170f79a5efb9f1ef647a1054cd5c"
     },
     "tests/test_desktop_crm_daily.py": {
       "features": [
@@ -36922,16 +37203,16 @@
       "features": [
         "CRM-LEAD-LINK"
       ],
-      "note": "CRM-03 · 四地来源投影、主体核对、双向关联及隔离验证。",
-      "signature": "aafa9270ca5b84230d2eba4421942b575433c18d904a843273712b1c69aab619"
+      "note": "CRM-03 · 四地来源投影、主体核对、双向关联及隔离验证。 UI-CARDS-R79 · 核对详情卡片、按钮位置、原权限和视图回读。",
+      "signature": "ebc0f3d2cfe0505e7db7e304c538ab2785b0858dc103ac3f2aeec39152a7a4fa"
     },
     "desktop/src/api/lead-customer.css": {
       "features": [
         "CRM-LEAD-LINK",
         "LEAD-LIST"
       ],
-      "note": "CRM-03 · 四地来源投影、主体核对、双向关联及隔离验证。 CRM-03.1 · 复核实际接线和跨期隔离结果，未切换正常工作区。",
-      "signature": "1fb35fac12a3942daf04680a357e45b190b98de5bbfc7d62fe4c861c5504f654"
+      "note": "CRM-03 · 四地来源投影、主体核对、双向关联及隔离验证。 CRM-03.1 · 复核实际接线和跨期隔离结果，未切换正常工作区。 UI-CARDS-R79 · 核对详情卡片、按钮位置、原权限和视图回读。",
+      "signature": "e4706709e7e37d92bc5d5509ca263c3d78a007348bafe1d9e40deb3c652cddfb"
     },
     "desktop/src/crm/useLeadLinks.ts": {
       "features": [
@@ -36966,8 +37247,8 @@
         "CRM-CUSTOMER",
         "CRM-HISTORY"
       ],
-      "note": "CRM-03.1 · 复核实际接线和跨期隔离结果，未切换正常工作区。",
-      "signature": "362a32cca7e44b8e779ef9230c34048e0d75b4869c8c5be74530fb1d9418e6f4"
+      "note": "CRM-03.1 · 复核实际接线和跨期隔离结果，未切换正常工作区。 UI-CARDS-R79 · 核对详情卡片、按钮位置、原权限和视图回读。",
+      "signature": "2dc677c3570c22deed2c96cf1271c035a3a5a72f8d62ad9054a4017ff6891a02"
     },
     "scripts/dev_company_records.py": {
       "features": [
@@ -37033,6 +37314,26 @@
       ],
       "note": "LEAD-REFRESH-01 · 主体白名单、维护界面与实际回执。",
       "signature": "39945776804e233275bb3bda1484d617c21a797225fb51e76c9b7c6192d89f4e"
+    },
+    "desktop/src/components/ui/RecordCard.tsx": {
+      "features": [
+        "LEAD-DETAIL",
+        "CRM-CUSTOMER",
+        "CRM-OPPS",
+        "MAP-DISPLAY"
+      ],
+      "note": "UI-CARDS-R79 · 核对详情卡片、按钮位置、原权限和视图回读。",
+      "signature": "e5f346fc35e5fd96b8893c9fe131a6dacaf3b173505ce7382e5bb0e7f8f9838a"
+    },
+    "desktop/src/components/ui/record-card.css": {
+      "features": [
+        "LEAD-DETAIL",
+        "CRM-CUSTOMER",
+        "CRM-OPPS",
+        "MAP-DISPLAY"
+      ],
+      "note": "UI-CARDS-R79 · 核对详情卡片、按钮位置、原权限和视图回读。",
+      "signature": "929b72cf24c4a602c1ef0299db4a9c73874197ebcd2ee5a838e427f0e94050e9"
     }
   },
   "requirements": {
@@ -37345,10 +37646,11 @@
         "CRM-VISITS",
         "CRM-REMINDERS",
         "LEAD-LIST",
-        "COLLECT-LEAD-REFRESH"
+        "COLLECT-LEAD-REFRESH",
+        "LEAD-DETAIL"
       ],
-      "signature": "b78b4db6934083e4a481b1c06a41f35a845872b5c4a9e25b0cef76a41bfa639b",
-      "note": "LEAD-MAP-04 道路级定位、纠正与日常维护。 UI-COLLECTION-R70 采集配置与日志的使用范围、记录分类及实测边界。 LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。 CN-LEAD-03 六城补充证据、字段归属及 r74 一键验收，其他授权和受限来源保持原边界。 CRM-01 · 业务范围、统一界面及隔离证据，正常 r74 和真实授权不变。 Windows 更新 · r75 启动及版本回退核对。正式选用的新窗口可见后清理受管旧包，保留当前与上一可回退版，保护正在验证的更高版本和未知文件。 CRM-02 · 四地原生隔离业务、授权边界与后续启用条件。 CRM-02-LIVE · 四地正常启用、真实写入待验及版本回退。 CRM-03 · 四地转客隔离验收与 r76 真实只读资格分开。 CRM-03.1-LIVE · r77 正常工作区、长期企业事实与客户标记边界。 LEAD-REFRESH-01 · 临期维护、执行范围与线上实证。"
+      "signature": "e65680f0bf17c8e9f39220a0edc6b2fdbf47cb4b3c7fb0a4e300221f7249c131",
+      "note": "LEAD-MAP-04 道路级定位、纠正与日常维护。 UI-COLLECTION-R70 采集配置与日志的使用范围、记录分类及实测边界。 LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。 CN-LEAD-03 六城补充证据、字段归属及 r74 一键验收，其他授权和受限来源保持原边界。 CRM-01 · 业务范围、统一界面及隔离证据，正常 r74 和真实授权不变。 Windows 更新 · r75 启动及版本回退核对。正式选用的新窗口可见后清理受管旧包，保留当前与上一可回退版，保护正在验证的更高版本和未知文件。 CRM-02 · 四地原生隔离业务、授权边界与后续启用条件。 CRM-02-LIVE · 四地正常启用、真实写入待验及版本回退。 CRM-03 · 四地转客隔离验收与 r76 真实只读资格分开。 CRM-03.1-LIVE · r77 正常工作区、长期企业事实与客户标记边界。 LEAD-REFRESH-01 · 临期维护、执行范围与线上实证。 UI-CARDS-R79 · 详情入口和桌面操作路径。"
     },
     "docs/development/WINDOWS_DEVELOPMENT_POLICY.md": {
       "features": [
@@ -37361,10 +37663,14 @@
         "LEAD-FORMAL-ADMISSION",
         "CRM-LEAD-LINK",
         "LEAD-LIST",
-        "COLLECT-LEAD-REFRESH"
+        "COLLECT-LEAD-REFRESH",
+        "LEAD-DETAIL",
+        "CRM-CUSTOMER",
+        "CRM-OPPS",
+        "MAP-DISPLAY"
       ],
-      "signature": "6a2a8c714e3be65ca6b96757aaa5f7939ad3930848e5ba7e1940d66cacb88885",
-      "note": "D24日常合成Worker和历史隔离条款 Windows 更新 · r75 启动及版本回退核对。正式选用的新窗口可见后清理受管旧包，保留当前与上一可回退版，保护正在验证的更高版本和未知文件。 CRM-03.1-LIVE · r77 正常工作区、长期企业事实与客户标记边界。 LEAD-REFRESH-01 · 临期维护、执行范围与线上实证。"
+      "signature": "83c3e157da1f23adf85c8428b0c15a7f07ec5e7214ee6a54cd277e04a570ae34",
+      "note": "D24日常合成Worker和历史隔离条款 Windows 更新 · r75 启动及版本回退核对。正式选用的新窗口可见后清理受管旧包，保留当前与上一可回退版，保护正在验证的更高版本和未知文件。 CRM-03.1-LIVE · r77 正常工作区、长期企业事实与客户标记边界。 LEAD-REFRESH-01 · 临期维护、执行范围与线上实证。 UI-CARDS-R79 · 详情入口和桌面操作路径。"
     },
     "docs/product/LEAD_COLLECTION_DAILY_OPERATIONS.md": {
       "features": [
@@ -37415,10 +37721,13 @@
         "CRM-LEAD-LINK",
         "LEAD-LIST",
         "WORKSPACE-DEVELOPMENT",
-        "COLLECT-LEAD-REFRESH"
+        "COLLECT-LEAD-REFRESH",
+        "LEAD-DETAIL",
+        "CRM-CUSTOMER",
+        "CRM-OPPS"
       ],
-      "signature": "2fe924085d57773f857629691f9da882bca4cf9d2927c94605bd558c7a2482a2",
-      "note": "LEAD-MAP-04 道路级定位、纠正与日常维护。 UI-COLLECTION-R70 采集配置与日志的使用范围、记录分类及实测边界。 LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。 CN-LEAD-03 六城补充证据、字段归属及 r74 一键验收，其他授权和受限来源保持原边界。 CRM-03.1-LIVE · r77 正常工作区、长期企业事实与客户标记边界。 LEAD-REFRESH-01 · 临期维护、执行范围与线上实证。"
+      "signature": "b0a276acd68fdc9ebbb8f3c46193029a67f60d7d423ede1b5864e53701b20b91",
+      "note": "LEAD-MAP-04 道路级定位、纠正与日常维护。 UI-COLLECTION-R70 采集配置与日志的使用范围、记录分类及实测边界。 LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。 CN-LEAD-03 六城补充证据、字段归属及 r74 一键验收，其他授权和受限来源保持原边界。 CRM-03.1-LIVE · r77 正常工作区、长期企业事实与客户标记边界。 LEAD-REFRESH-01 · 临期维护、执行范围与线上实证。 UI-CARDS-R79 · 详情入口和桌面操作路径。"
     },
     "docs/d22/GOVERNANCE_POLICY.md": {
       "features": [
@@ -40743,7 +41052,7 @@
       "note": "D22-05 original CONDITIONAL retrospectively archived from actual conversation tool outputs; no fresh native/business acceptance, deployment, identity or rebind"
     },
     "VERDANTROCK_PROJECT_MASTER_PLAN.md": {
-      "signature": "dfdd8d1a371ed55588d8f6ec8da760f4f729ab7323fc88f84dc6aa858982e5ea",
+      "signature": "fd6abb2365a3ab4acaf3a0e400296c670fe2a71951951e9734b655c55ad60c43",
       "features": [
         "COVERAGE-GOVERNANCE",
         "QUALITY-PROFILE",
@@ -40772,7 +41081,7 @@
         "LEAD-EVIDENCE",
         "COLLECT-LEAD-REFRESH"
       ],
-      "note": "LEAD-MAP-04 道路级定位、纠正与日常维护。 LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。 CN-LEAD-03 六城补充证据、字段归属及 r74 一键验收，其他授权和受限来源保持原边界。 CRM-01 · 业务范围、统一界面及隔离证据，正常 r74 和真实授权不变。 Windows 更新 · r75 启动及版本回退核对。正式选用的新窗口可见后清理受管旧包，保留当前与上一可回退版，保护正在验证的更高版本和未知文件。 CRM-02 · 四地原生隔离业务、授权边界与后续启用条件。 CRM-02-LIVE · 四地正常启用、真实写入待验及版本回退。 CRM-03 · 四地转客隔离验收与 r76 真实只读资格分开。 CRM-03.1 · 本机保护及原生隔离验收事实。 CRM-03.1-LIVE · r77 正常工作区、长期企业事实与客户标记边界。 LEAD-REFRESH-01 · 临期维护、执行范围与线上实证。"
+      "note": "LEAD-MAP-04 道路级定位、纠正与日常维护。 LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。 CN-LEAD-03 六城补充证据、字段归属及 r74 一键验收，其他授权和受限来源保持原边界。 CRM-01 · 业务范围、统一界面及隔离证据，正常 r74 和真实授权不变。 Windows 更新 · r75 启动及版本回退核对。正式选用的新窗口可见后清理受管旧包，保留当前与上一可回退版，保护正在验证的更高版本和未知文件。 CRM-02 · 四地原生隔离业务、授权边界与后续启用条件。 CRM-02-LIVE · 四地正常启用、真实写入待验及版本回退。 CRM-03 · 四地转客隔离验收与 r76 真实只读资格分开。 CRM-03.1 · 本机保护及原生隔离验收事实。 CRM-03.1-LIVE · r77 正常工作区、长期企业事实与客户标记边界。 LEAD-REFRESH-01 · 临期维护、执行范围与线上实证。 UI-CARDS-R79 · 详情入口和桌面操作路径。"
     },
     "docs/acceptance/platform/M0_PROJECT_BASELINE_INTEGRATION_REPORT.md": {
       "signature": "9d8bb1cc0b53d223ff83d25feda28e7173a2643c20ff0a787e4f66b4db28c6ab",
@@ -41308,8 +41617,8 @@
         "LEAD-EVIDENCE",
         "COLLECT-LEAD-REFRESH"
       ],
-      "signature": "d8d300c94ea95fa821cea257d6b8291a4235183d4347f83c1c25b6908af919f2",
-      "note": "LEAD-MAP-04 r69 原生复验。密集区域只排序选取编号，地图确认、隔离保存和重启回读见验收正文。 UI-COLLECTION-R70 采集配置与日志的使用范围、记录分类及实测边界。 LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。 CN-LEAD-03 六城补充证据、字段归属及 r74 一键验收，其他授权和受限来源保持原边界。 CRM-01 · 业务范围、统一界面及隔离证据，正常 r74 和真实授权不变。 Windows 更新 · r75 启动及版本回退核对。正式选用的新窗口可见后清理受管旧包，保留当前与上一可回退版，保护正在验证的更高版本和未知文件。 CRM-02 · 四地原生隔离业务、授权边界与后续启用条件。 CRM-02-LIVE · 四地正常启用、真实写入待验及版本回退。 CRM-03 · 四地转客隔离验收与 r76 真实只读资格分开。 CRM-03.1 · 本机保护及原生隔离验收事实。 CRM-03.1-LIVE · r77 正常工作区、长期企业事实与客户标记边界。 LEAD-REFRESH-01 · 临期维护、执行范围与线上实证。"
+      "signature": "cce54ccfe4bf8a7ffafc0f374af5513d126d90d05a2a9bc9062cde8b033413e1",
+      "note": "LEAD-MAP-04 r69 原生复验。密集区域只排序选取编号，地图确认、隔离保存和重启回读见验收正文。 UI-COLLECTION-R70 采集配置与日志的使用范围、记录分类及实测边界。 LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。 CN-LEAD-03 六城补充证据、字段归属及 r74 一键验收，其他授权和受限来源保持原边界。 CRM-01 · 业务范围、统一界面及隔离证据，正常 r74 和真实授权不变。 Windows 更新 · r75 启动及版本回退核对。正式选用的新窗口可见后清理受管旧包，保留当前与上一可回退版，保护正在验证的更高版本和未知文件。 CRM-02 · 四地原生隔离业务、授权边界与后续启用条件。 CRM-02-LIVE · 四地正常启用、真实写入待验及版本回退。 CRM-03 · 四地转客隔离验收与 r76 真实只读资格分开。 CRM-03.1 · 本机保护及原生隔离验收事实。 CRM-03.1-LIVE · r77 正常工作区、长期企业事实与客户标记边界。 LEAD-REFRESH-01 · 临期维护、执行范围与线上实证。 UI-CARDS-R79 · 详情入口和桌面操作路径。"
     },
     "docs/acceptance/oss/OSS-01.5.6-LIVE_ACCEPTANCE_REPORT.md": {
       "features": [
@@ -41830,8 +42139,8 @@
         "MAP-DISPLAY",
         "WORKSPACE-DEVELOPMENT"
       ],
-      "note": "CRM-01 · 业务范围、统一界面及隔离证据，正常 r74 和真实授权不变。 CRM-03.1 · 本机保护及原生隔离验收事实。 CRM-03.1-LIVE · r77 正常工作区、长期企业事实与客户标记边界。",
-      "signature": "ecde7d7b74bea1d4e5ca68fb72534ea5e79aaca8fd741c1c126bfac0b50a86c5"
+      "note": "CRM-01 · 业务范围、统一界面及隔离证据，正常 r74 和真实授权不变。 CRM-03.1 · 本机保护及原生隔离验收事实。 CRM-03.1-LIVE · r77 正常工作区、长期企业事实与客户标记边界。 UI-CARDS-R79 · 详情入口和桌面操作路径。",
+      "signature": "322f39809d118db04d7042ed368e1a8f3b0a770cc71a565b88fe71f6307b965b"
     },
     "docs/acceptance/crm/CRM-01_ACCEPTANCE_REPORT.md": {
       "features": [

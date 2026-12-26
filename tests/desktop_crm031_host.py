@@ -19,7 +19,7 @@ from verdantrock_leads.lead_collection.sg_bca import DATASET_ID
 from verdantrock_leads.lead_collection.formal_leads import DestinationReview,AdmissionField,ProfileDestinationReview
 from verdantrock_crm.models import FollowupWrite
 
-OUT=ROOT/'.desktop-tools/crm031'
+OUT=ROOT/'.desktop-tools'/('ui-cards/crm031' if os.environ.get('VERDANTROCK_CARD_TEST')=='1' else 'crm031')
 EXE=OUT/'bin/verdantrock-desktop.exe'
 
 
@@ -52,7 +52,7 @@ def run(folder,ui):
     for entry in sg['qualification_fields']:entry['source_provider']='sg_bca'
     rows={'cn':[prior.regional('CN','合成华南管桩','91445300MA0000000F'),
                 prior.regional('CN','合成受限企业','91440800MA0000000B')],
-          'my':[prior.regional('MY','MY Fixture Concrete')],
+          'my':[prior.regional('MY','MY Fixture Concrete Manufacturing and Industrial Building Systems (Northern Region) SDN. BHD.')],
           'vn':[prior.regional('VN','VN Fixture Concrete','0100000023')]}
     for row in rows['cn']:
         row['field_sources']={'uscc':'https://registration.invalid/license'}
@@ -72,6 +72,23 @@ def run(folder,ui):
     def factory(*args,**kwargs):
         app=real(*args,**kwargs)
         current[:]=[app]
+        if ui and day[0]==0 and os.environ.get('VERDANTROCK_CARD_TEST')=='1':
+            # One read failure and a slow successful read, only for this isolated fixture.
+            import asyncio
+            seen=0
+            @app.middleware('http')
+            async def slow_first_status(request,call_next):
+                nonlocal seen
+                if request.method=='GET' and request.url.path=='/v1/crm/lead-links/status':
+                    seen+=1
+                    if seen==1:
+                        print('Synthetic association status unavailable',flush=True)
+                        return base.JSONResponse({'api_version':'lead-http.v1','request_id':uid(),
+                            'error':{'code':'directory_unavailable','fields':[]}},503)
+                    if seen==2:
+                        await asyncio.sleep(3.5)
+                        print('Synthetic slow association check completed',flush=True)
+                return await call_next(request)
         store=app.state.company_records
         store.clock=lambda:clock[0]
         formal=app.state.formal_leads

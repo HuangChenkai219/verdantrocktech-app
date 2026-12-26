@@ -1,11 +1,13 @@
 import {useEffect,useMemo,useRef,useState} from 'react'
 import {Link,useSearchParams} from 'react-router-dom'
-import {Car,ChevronLeft,ChevronRight,MapPin,PanelLeftClose,PanelLeftOpen,RefreshCw,Search,X} from 'lucide-react'
+import {Building2,ContactRound,Car,ChevronLeft,ChevronRight,MapPin,PanelLeftClose,PanelLeftOpen,RefreshCw,Search,X} from 'lucide-react'
 import {PageActions} from '../layouts/PageActions'
 import {useCrmRead} from '../crm/client'
 import type {Customer} from '../crm/components'
 import {visitAddress} from '../crm/visit'
 import {Drawer} from '../components/ui/Drawer'
+import {RecordHeading,RecordSection,RecordFacts,RecordFooter} from '../components/ui/RecordCard'
+import {Tag} from '../components/ui/Tag'
 import {ErrorNotice,useConnection} from './connection'
 import {api,normalizeFault} from './client'
 import {controlApi} from './control-client'
@@ -284,7 +286,7 @@ export function GlobalEnterpriseMap(){
     finally{retry(false)}
   }
   return <div className="geo-page" data-live-page="lead-fusion">
-    {mark.feedback}
+    {(!details||!current)&&mark.feedback}
     <PageActions>
       {driving?<button className="btn" onClick={driver.close}>返回企业地图</button>:<>
       <button className="btn" onClick={()=>{note('');refresh()}} disabled={loading||retrying||picking}>刷新地图</button>
@@ -369,51 +371,65 @@ export function GlobalEnterpriseMap(){
           {focus&&<div className="geo-popup">
             <div><strong>{focus.company.name}</strong><button aria-label="关闭地点" className="icon-btn" onClick={()=>select(undefined)}><X size={15}/></button></div>
             <div className="geo-position-line"><small>{purposeLabels[focus.purpose]} · {precisionText[focus.precision]||'位置待核实'}</small>
-              <button className="btn btn--text btn--sm" onClick={()=>editSite(focus.company,focus)}>纠正位置</button></div>
+              <button className="btn btn--text btn--sm" onClick={()=>inspect(true)}>场所详情</button></div>
             {!focus.verified&&focus.matched&&focus.precision!=='address'&&
               <small className="geo-match">{focus.precision==='company_place'?'匹配依据':'匹配地点'} · {focus.matched}
                 {focus.supporting_name&&' · '+focus.supporting_name}
                 {focus.road_level==='road'&&!!focus.span_m&&' · 路段跨度 '+focus.span_m+' 米'}</small>}
             <p>{focus.address}</p><p>{focus.company.industry}</p><p>{focus.company.contact}</p>
-            <div><button className="btn btn--sm" onClick={()=>inspect(true)}>场所</button>
+            <div>
               {!!routing.length&&<button className="btn btn--sm" onClick={()=>focus.route_key?driveTo(focus):visitCompany(focus.company)}>去这里</button>}
-              {mark.action(focus.company.id,true)}
               <MapNavigation compact id={focus.company.id} address={focus.address}/>
-              <Link className="btn btn--primary btn--sm" to={detailLink(focus.company)}>详情</Link></div>
+              <Link className="btn btn--primary btn--sm" to={detailLink(focus.company)}>企业详情</Link></div>
           </div>}
         </MapCanvas>
         {picking&&<button className="geo-cancel" onClick={()=>pick(false)}>取消选点</button>}
       </div>
     </div>
-    <Drawer open={details&&!!current} title="企业位置" onClose={()=>inspect(false)}>
-      {current&&<div className="geo-info-panel">
-        <h3>{current.name}</h3><p>{countryLabels[current.country]} · {current.industry}</p>
-        <p>{current.addressLabel} · {current.address}</p><p>{current.contact}</p>
-        {current.stage&&<p>跟进状态 · {stages[current.stage as FollowUpStage]}</p>}
-        {current.freshness==='review'&&<small className="company-review">资料待核实</small>}
-        <div className="toolbar">{mark.action(current.id,true)}<Link className="btn" to={detailLink(current)}>查看完整企业详情</Link>
-          {!!routing.length&&!visibleLocations([current],null,'routable').length&&
-            <button className="btn" onClick={()=>visitCompany(current)}>去这里</button>}
-          <MapNavigation id={current.id} address={focus?.address}/></div>
-        {!current.locations.length&&<>
+    {details&&current&&<Drawer open key={current.id} width={562} onClose={()=>inspect(false)}
+      title={<RecordHeading icon={Building2} title="企业位置" name={current.name}>
+        <span>{countryLabels[current.country]}</span><span>{current.industry}</span>
+        {current.freshness==='review'&&<Tag tone="warning">资料待核实</Tag>}
+      </RecordHeading>}
+      footer={<>{mark.feedback}<RecordFooter secondary={<Link className="btn" to={detailLink(current)}>查看完整企业详情</Link>}>
+        {mark.action(current.id,!!current.freshness)}
+      </RecordFooter></>}>
+      <div className="geo-info-panel record-sheet">
+        <RecordSection icon={ContactRound} title="联系与拜访">
+          <RecordFacts rows={[
+            ['联系方式',current.contact],[current.addressLabel,current.address],
+            ['跟进状态',stages[current.stage as FollowUpStage]]
+          ]}/>
+          {(!placesFor(current).length||!!routing.length&&!visibleLocations([current],null,'routable').length)&&<div className="record-actions">
+            {!!routing.length&&!visibleLocations([current],null,'routable').length&&
+              <button className="btn" onClick={()=>visitCompany(current)}>去这里</button>}
+            {!placesFor(current).length&&<MapNavigation compact id={current.id} address={current.address}/>}
+          </div>}
+        </RecordSection>
+        {!current.locations.length&&<RecordSection icon={MapPin} title="标注场所">
           <p>暂无可确认的位置。可在地图上选点，或输入已核对的场所坐标。</p>
-          <div className="toolbar"><button className="btn btn--primary" onClick={()=>{editSite(current);pick(true)}}>在地图上标注</button>
+          <div className="record-actions"><button className="btn" onClick={()=>{editSite(current);pick(true)}}>在地图上标注</button>
             <button className="btn" onClick={()=>editSite(current)}>输入坐标</button></div>
-        </>}
+        </RecordSection>}
         {placesFor(current).map((p,i)=><div className="geo-site" key={i}>
           <strong>{purposeLabels[p.purpose]} · {precisionText[p.precision]||'来源坐标'}</strong>
           <p>{p.address}</p>
           {p.precision==='company_place'&&<small>地图地点与企业全名和所在区域相符，实际经营或生产用途尚待核实。</small>}
-          <small>{p.verified?'已核实':'未经人工核实'} · {p.source} {p.source_id} · {p.crs}</small>
-          <p>{p.lon.toFixed(6)}, {p.lat.toFixed(6)}</p>
-          {p.matched&&<small>匹配依据 · {p.matched}{p.supporting_name&&' · '+p.supporting_name}{p.span_m?' · 范围跨度 '+p.span_m+' 米':''}</small>}
-          <div className="toolbar"><button className="btn" onClick={()=>{inspect(false);open(current,p)}}>定位到此处</button>
-            {!!routing.length&&p.route_key&&<button className="btn" onClick={()=>driveTo({...p,company:current})}>去这里</button>}
-            <button className="btn" onClick={()=>editSite(current,p)}>纠正位置</button></div>
+          <small>{p.verified?'已核实':'未经人工核实'} · {p.source}</small>
+          <details><summary>定位依据与坐标</summary>
+            <p>{p.source_id} · {p.crs} · {p.lon.toFixed(6)}, {p.lat.toFixed(6)}</p>
+            {p.matched&&<p>匹配依据 · {p.matched}{p.supporting_name&&' · '+p.supporting_name}{p.span_m?' · 范围跨度 '+p.span_m+' 米':''}</p>}
+          </details>
+          <div className="record-actions">
+            <button className="btn btn--sm" onClick={()=>{inspect(false);open(current,p)}}>定位到此处</button>
+            {!!routing.length&&p.route_key&&<button className="btn btn--sm" onClick={()=>driveTo({...p,company:current})}>去这里</button>}
+            <MapNavigation compact id={current.id} address={p.address}/>
+            <button className="btn btn--text" onClick={()=>editSite(current,p)}>纠正位置</button>
+          </div>
         </div>)}
-        {!!current.locations.length&&<button className="btn btn--primary" onClick={()=>editSite(current)}>添加已知场所</button>}
-      </div>}
-    </Drawer>
+        {!!current.locations.length&&<button className="btn" onClick={()=>editSite(current)}>添加已知场所</button>}
+      </div>
+    </Drawer>}
     {edit&&<div className="geo-edit-host" hidden={picking}>
       <Drawer open title="标注企业位置" onClose={()=>{pick(false);change(undefined)}}>
         <MapCorrection edit={edit} close={()=>change(undefined)} pick={()=>pick(true)} save={()=>{
