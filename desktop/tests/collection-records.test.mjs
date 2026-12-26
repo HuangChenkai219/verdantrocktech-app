@@ -48,3 +48,16 @@ test('search matches localized titles, dates, plan identifiers and source detail
  assert.equal(filterRecords(list,{since:'2027-01-01'}).length,0)
  assert.equal(filterRecords(list,{mode:'exercise'}).length,0)
 })
+
+test('maintenance and one-shot reservations are not treated as newly created leads',()=>{
+ const check=row(1,{kind:'event',action:'check',provider:'lead_refresh',country:'',processed:413,pending:0})
+ const planned=row(2,{kind:'change',action:'reserve',country:'my',provider:'cidb',until:'2027-01-01T01:00:00Z'})
+ const receipt=row(3,{kind:'receipt',trigger:'maintenance',country:'cn',provider:'cn_gd_readymix',writes:78,requests:3,added:0})
+ assert.equal(recordTitle(check),'线索维护检查')
+ assert.equal(summaryText(check),'检查 413 家 · 临期 0 家')
+ assert.match(recordTitle(planned),/预约核验/)
+ assert.equal(recordTitle(receipt),'湛江住建名录')
+ assert.equal(summaryText(receipt),'更新 78 家 · 请求 3 次')
+ assert.deepEqual(filterRecords([check,planned,receipt],{text:'预约核验',country:'my'}),[planned])
+ assert.equal(recordTitle(row(4,{kind:'request',source:'vn_sites',country:'vn'})),'越南企业官网')
+})

@@ -279,6 +279,41 @@ def record_page(records,offset):
                 next_offset=offset+PAGE if offset+PAGE<len(records) else None)
 
 
+def refresh_records(state,allowed,section,existing):
+    """Read actual local check/configuration receipts; never infer runs from timestamps."""
+    providers={'my':'cidb','cn':'cn_gd_readymix','vn':'vn_provincial'}
+    out=[]
+    if section=='changes':
+        for item in state.get('configuration',[]):
+            cc=item.get('cc')
+            if cc and providers.get(cc) not in allowed:continue
+            if not cc and not set(providers.values())<=allowed:continue
+            if not uid(item.get('id')) or item.get('action') not in ('reserve','unreserve','settings'):continue
+            out.append(dict(kind='change',id=item['id'],country=cc or '',provider=providers.get(cc,'lead_refresh'),
+                at=item['at'],status='recorded',action=item['action'],until=item.get('until'),
+                enabled=item.get('enabled'),hours=item.get('hours'),days=item.get('days')))
+    elif section=='events':
+        for check in state.get('checks',[]):
+            markets=check['markets']
+            if not markets or not uid(check.get('id')) or any(providers.get(cc) not in allowed for cc in markets):continue
+            out.append(dict(kind='event',id=check['id'],at=check['at'],provider='lead_refresh',
+                country=markets[0] if len(markets)==1 else '',action='check',
+                status='completed' if check.get('expected',len(markets))==len(markets) else 'partial',
+                processed=check['checked'],pending=check['pending']))
+    elif section=='runs':
+        seen={row['id'] for row in existing}
+        for record in state.get('history',[]):
+            run=uid(record.get('run'))
+            cc=record['cc']
+            if not run or run in seen or providers.get(cc) not in allowed:continue
+            seen.add(run)
+            problems=record['failed']+record['review']
+            out.append(dict(kind='run',id=run,at=record['at'],country=cc,provider=providers[cc],
+                trigger='maintenance',requests=record['requests'],writes=record['success'],failures=record['failed'],
+                review=record['review'],status=('partial' if record['success'] else 'failed') if problems else 'completed'))
+    return out
+
+
 def install(app,ops,require,respond,*,bca_task):
     # Only future terminal events are appended. Reading history never dispatches work.
     for key,task in dict(ops.manual_tasks,bca=bca_task).items():
@@ -293,6 +328,10 @@ def install(app,ops,require,respond,*,bca_task):
                 current=ops.verify(db)
                 if not current or current['id']!=actor.employee_id:raise ApiError('owner_session_required',401)
                 rows=read_records(worker,db,actor,scope,section)
+            refresh=getattr(app.state,'lead_refresh',None)
+            if refresh and section in ('runs','changes','events'):
+                with refresh.lock:
+                    rows.extend(refresh_records(refresh.load(),scope,section,rows))
             rows.sort(key=lambda r:(r['at'],r['kind'],r['id']),reverse=True)
             return respond(record_page(rows,offset))
         except (sqlite3.Error,OSError,ValueError,TypeError,KeyError,WorkerError):

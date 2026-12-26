@@ -13,7 +13,7 @@ export type RecordRow={
   pending?:number;review?:number;excluded?:number;duplicates?:number;records?:number
   visited?:number;writes?:number;held?:number;failed_pages?:number;pending_pages?:number
   times?:string[];zone?:string;joint?:boolean;enabled?:boolean;workheads?:string[];cache_only?:boolean
-  quota?:number;until?:string;retention_days?:number;shard?:string
+  quota?:number;until?:string;retention_days?:number;shard?:string;hours?:number;days?:number
 }
 export type RecordPage={items:RecordRow[];offset:number;next_offset:number|null;total:number}
 export const rowKey=(r:RecordRow)=>r.kind+':'+r.id
@@ -40,6 +40,7 @@ export async function allRecords(read:(offset:number)=>Promise<RecordPage>){
 }
 
 export const providerLabels:Record<string,string>={
+  lead_refresh:'线索自动维护',
   sg_bca:'BCA 建筑企业名录',sg_acra:'ACRA 企业登记',osm:'OpenStreetMap',overture:'Overture Maps',
   myhijau:'MyHIJAU 绿色产品',cidb:'CIDB 建材认证',cream:'CREAM 与官网补全',
   vn_materials:'工贸部与建材公告',vn_provincial:'山罗省开放数据',vn_yellowpages:'越南黄页',
@@ -53,6 +54,7 @@ export const providerTitle=(key:string)=>providerLabels[key]||'其他登记来�
 const sourceTitles=new Map(sources.map(s=>[s.id,s.title]))
 export const regionName=(r:RecordRow)=>r.country?countryLabels[r.country]??'地区待核对':r.tool?'地图工具':'工作区'
 const changes:Record<string,string>={
+  settings:'维护设置',reserve:'预约核验',unreserve:'取消预约',
   rights:'登记使用范围',metadata:'目录读取',pilot:'样本审阅',once:'单次执行',download:'资料下载',
   identity:'企业身份核验',projection:'分片字段范围',lookup:'定向查询',range:'地点查询范围',
   batch:'批量范围',website:'官网核对',footer:'联系方式核对',
@@ -89,6 +91,8 @@ const reasons:Record<string,string>={
   authorization_revoked:'授权已撤销',authorization_missing:'尚未取得授权',revision_conflict:'记录已更新，请刷新核对',
 }
 export function recordTitle(r:RecordRow){
+  if(r.kind==='event'&&r.action==='check')return '线索维护检查'
+  if(r.trigger==='maintenance'&&r.provider==='cn_gd_readymix')return '湛江住建名录'
   if(r.kind==='audit')return actions[r.action??'']??'业务操作'
   if(r.kind==='event')return eventLabels[r.status]??reasons[r.status]??'运行事件'
   if(r.kind==='request'&&r.source&&sourceTitles.has(r.source))return sourceTitles.get(r.source)!
@@ -103,7 +107,7 @@ export function recordType(r:RecordRow){
   if(r.kind==='audit')return '业务事件'
   if(r.kind==='event')return '运行事件'
   if(r.kind==='request')return '来源请求'
-  if(r.kind==='receipt'&&r.trigger==='maintenance')return '线索维护'
+  if(r.trigger==='maintenance')return '线索维护'
   if(r.kind==='receipt')return '入库回执'
   if(r.preview)return '仅预览'
   if(r.trigger==='schedule')return '定时采集'
@@ -135,6 +139,11 @@ export function displayStatus(r:RecordRow):{label:string;tone:Tone;state:string}
   return status('待确认','muted','unclassified')
 }
 export function summaryText(r:RecordRow){
+  if(r.action==='check')return '检查 '+r.processed+' 家 · 临期 '+r.pending+' 家'
+  if(r.trigger==='maintenance')return '更新 '+(r.writes??'—')+' 家 · 请求 '+(r.requests??'—')+' 次'
+  if(r.action==='unreserve')return '已取消单次核验'
+  if(r.action==='reserve'&&r.until)return '一次核验 · '+new Date(r.until).toLocaleString('zh-CN',{hour12:false})
+  if(r.action==='settings')return (r.enabled?'运行':'停用或暂停')+' · 每 '+r.hours+' 小时 · 提前 '+r.days+' 天'
   if(r.kind==='event'||r.kind==='audit')return providerTitle(r.provider)
   if(r.kind==='change'){
     if(r.action==='schedule')return [r.enabled===false?'关闭':'定时',r.joint?'联合采集':'单一来源',...(r.times??[])].join(' · ')

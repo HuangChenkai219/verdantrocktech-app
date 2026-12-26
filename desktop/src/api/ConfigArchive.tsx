@@ -24,6 +24,7 @@ function asDraft(draft:Configuration):Entry{
 }
 function ArchiveDetail({entry}:{entry:Entry}){
   const d=entry.draft,r=entry.record
+  const maintenance=r?.action==='reserve'||r?.action==='unreserve'||r?.action==='settings'
   const [offset,setOffset]=useState(0)
   const history=useConfigRead<ApiPage<Record<string,unknown>>>(d?{operation:'history',id:d.id,offset}:null)
   const activation=useConfigRead<{effective:boolean;blocked_reasons:string[]}>(d?{operation:'activation',id:d.id}:null)
@@ -33,7 +34,7 @@ function ArchiveDetail({entry}:{entry:Entry}){
     <dl className="ops-facts">
       <div><dt>范围</dt><dd>{entry.region}</dd></div>
       <div><dt>记录时间</dt><dd>{displayTime(entry.at)}</dd></div>
-      <div><dt>类别</dt><dd>{d?kinds[entry.type as ConfigKind]+' · 通用配置':'授权或参数变更'}</dd></div>
+      <div><dt>类别</dt><dd>{d?kinds[entry.type as ConfigKind]+' · 通用配置':maintenance?'线索自动维护':'授权或参数变更'}</dd></div>
       {d&&<><div><dt>版本</dt><dd>{d.revision}</dd></div>
         <div><dt>运行状态</dt><dd>{(activation.data?.effective??d.effective)?'已生效':'未生效'}</dd></div>
         {Object.entries(labels).filter(([key])=>d.value[key]!=null).map(([key,name])=>
@@ -41,12 +42,13 @@ function ArchiveDetail({entry}:{entry:Entry}){
       {r?.action==='schedule'&&<><div><dt>计划状态</dt><dd>{r.enabled==null?'未记录':r.enabled?'启用':'关闭'}</dd></div>
         <div><dt>调度来源</dt><dd>{r.joint?'ACRA 与 Overture':'ACRA'}</dd></div>
         <div><dt>设定时间</dt><dd>{r.times?.join('、')||'未记录'} {r.zone}</dd></div></>}
-      {r?.action==='options'&&<div><dt>参数</dt><dd>{entry.summary}</dd></div>}
+      {(r?.action==='options'||r?.action==='settings')&&<div><dt>参数</dt><dd>{entry.summary}</dd></div>}
       {r?.quota!=null&&<div><dt>该次设置额度</dt><dd>{r.quota} 次</dd></div>}
-      {r?.until&&<div><dt>记录有效期至</dt><dd>{displayTime(r.until)}</dd></div>}
+      {r?.until&&<div><dt>{r.action==='reserve'?'计划执行时间':'记录有效期至'}</dt><dd>{displayTime(r.until)}</dd></div>}
       {r?.retention_days!=null&&<div><dt>留存上限</dt><dd>{r.retention_days} 天</dd></div>}
     </dl>
     <p>{d?'通用草稿与当前采集参数分别保存。演练内容不参与正式采集。':
+      maintenance?'这是操作时的设置记录。当前预约和最近执行结果请在「采集任务 → 定时采集」中核对。':
       r?.action==='navigation'?'仅限单家企业的地图导航。使用时重新核对有效期和所选场所，不传电脑位置。':
       '此处保留变更当时的记录。当前可用范围请在「采集范围」中查看。'}</p>
     {d&&<>
@@ -82,7 +84,7 @@ export function ConfigArchive({revision,initialKind,provider}:{revision:number;i
   const combined=useMemo(()=>{
     const rows:Entry[]=(changes.rows??[]).map(record=>({
       id:record.id,name:recordTitle(record),type:'change',at:record.at,region:regionName(record),
-      summary:record.action==='schedule'||record.action==='options'?summaryText(record):'历史记录',record
+      summary:['schedule','options','settings','reserve','unreserve'].includes(record.action??'')?summaryText(record):'历史记录',record
     }))
     return rows.concat((drafts??[]).map(asDraft)).sort((a,b)=>Date.parse(b.at)-Date.parse(a.at))
   },[changes.rows,drafts])

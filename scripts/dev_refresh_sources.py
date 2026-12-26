@@ -5,8 +5,8 @@ import json
 import os
 
 import d4_workspaces as ws
-from dev_cidb import stored_evidence
-from dev_company_records import complete, installed
+from dev_refresh_identity import (safe_match,compare,material_bytes,source_row,cidb_proof)
+from dev_company_records import installed
 from dev_refresh_review import (provider, decision, allowed, admissions, reference, anchor,
                                 ROUTES, LIMITS, REFS)
 from dev_vn_provincial_scan import project, _page_count
@@ -50,6 +50,14 @@ def zhanjiang(batch):
     return resolve(table+history,ROUTES['cn'])[0]
 
 
+def sonla_dataset(channel):
+    """Classify by the portal dataset, including the tax-number search alias."""
+    if channel.startswith('phone_'):
+        return 'enterprises'
+    group=channel.removeprefix('embedded_').removeprefix('search_').partition('_')[0]
+    return group if group in ('registration','conformity','enterprises') else None
+
+
 def sonla(batch):
     # Reacquire current public pages. Neither the retired production link nor the
     # fixed local sample can provide a new observation.
@@ -91,7 +99,7 @@ def sonla(batch):
     phones={r['tax_id'] for r in register if r['phone']}
     lookups={r['tax_id'] for r in register if len(r['tax_id'])==10 and r['tax_id'] not in phones
              and fingerprint(['VN',r['tax_id']]) in batch.by_anchor}
-    batch.p.authorized_lookups={'phone_'+tax for tax in lookups}
+    batch.p.authorized_lookups=set() if 'enterprises' in batch.unavailable else {'phone_'+tax for tax in lookups}
     for key in sorted(batch.p.authorized_lookups):
         read(key,'enterprises',1)
     unique={}
@@ -112,23 +120,6 @@ def sonla(batch):
     return list(result.values())
 
 
-def safe_match(cc,candidate,old,token):
-    if (candidate.get('country_code')!=cc.upper() or not complete(candidate) or not candidate.get('segments')
-            or anchor(candidate)!=token or any(candidate.get(k) for k in
-            ('held','identity_conflict','private','restricted','restricted_fields','private_fields'))):
-        return False
-    if cc=='vn' and not candidate.get('tax_id'):return False
-    if not old:return True
-    if any(old.get(k) and not candidate.get(k) for k in ('phone','email','tax_id','uscc')):return False
-    if cc=='my':
-        # A normalized name alone is not sufficient to move an admission.
-        pps=lambda r:{v['pps'] for v in r['cidb']['evidence']}
-        if not pps(old)&pps(candidate) and old['address']!=candidate['address']:return False
-    if cc=='cn' and not old.get('uscc') and old['address']!=candidate['address'] and old.get('phone')!=candidate.get('phone'):
-        return False
-    return True
-
-
 class Batch:
     def __init__(self,owner,connection,grant,cc,run,enabled):
         self.cc,self.run,self.enabled,self.grant=cc,run,enabled,grant
@@ -145,6 +136,7 @@ class Batch:
         self.halt=False
         self.challenges=set()
         self.unavailable=set()
+        self.identity_proofs={}
         if cc=='cn':
             p.plan(self.scope)
             p.endpoint=lambda k:ROUTES['cn'][k]
@@ -193,7 +185,7 @@ class Batch:
 
     def read(self,key,parse):
         if key in self.seen or self.full:return None
-        family=next((g for g in ('conformity','registration','enterprises') if g in key),'')
+        family=sonla_dataset(key) if self.cc=='vn' else None
         if family and family in getattr(self,'unavailable',set()):return None
         self.seen.add(key)
         try:
@@ -202,7 +194,7 @@ class Batch:
             code=exc.code
             status=self.receipts.get(key,{}).get('status')
             if status and status!=200:code='http_'+str(status)
-            if family and code in ('http_500','http_502','http_503','http_504','provider_error','task_timeout'):
+            if family and ((status and 500<=status<600) or code in ('provider_error','task_timeout')):
                 # One probe per dataset on host errors. Do not walk the broken family.
                 self.unavailable.add(family)
                 if len(self.unavailable)>=3:self.halt=True
@@ -232,36 +224,33 @@ class Batch:
     def material(self,cc,eid,row):
         ref=reference(cc,self.stored[eid])
         if ref['grant']!=self.scope['revision'] or self.stored[eid].get('held'):return None
-        current=datetime.fromisoformat(ref['until'])>self.now()
-        prev=None
-        if current:
-            raw=self.p.load_blob(self.scope,eid,ref['file'])
-            protected=self.p.path(ref['file']).read_bytes() if cc=='my' else raw
-            if sha256(protected).hexdigest()!=ref['sha256']:raise WorkerError('source_version_changed')
-            prev=json.loads(raw)
-        if not safe_match(cc,row,prev,self.sub['targets'][eid]['anchor']):return None
+        prev=source_row(self.p,cc,self.scope,eid,ref,self.now)
+        proof=ref.get('identity_proof') or getattr(self,'identity_proofs',{}).get(eid)
+        token=self.sub['targets'][eid]['anchor']
+        if not row.get('cidb') and cc=='my':return None
+        body=material_bytes(cc,row)
+        matched,changed=compare(cc,eid,row,token,ref,body,prev,proof)
+        if not matched:return None
         if cc=='my':
             urls={v['source'].split('#')[0] for v in row['cidb']['evidence']}
             if prev and not {v['source'].split('#')[0] for v in prev['cidb']['evidence']}<=urls:
                 return None
             channels=[k for k,url in ROUTES['my'].items() if url in urls]
             if len(channels)!=len(urls):return None
-            body=stored_evidence(row)
         else:
             urls=set(row['sources'])
             channels=[k for k in self.receipts if self.p.endpoint(k) in urls]
             if len(channels)!=len(urls):return None
-            body=json.dumps(row,sort_keys=True).encode()
         if not channels:return None
         proofs=[self.receipts[k] for k in channels]
-        if any(r['status']!=200 for r in proofs):return None
+        if any(r['status']!=200 or r['received']>self.now() or not r.get('digest') for r in proofs):return None
         received=min(r['received'] for r in proofs)
         until=min(received+timedelta(days=self.scope['retention_days']),datetime.fromisoformat(self.sub['end']))
         if until<=self.now() or until<=datetime.fromisoformat(ref['until']):return None
-        changed=prev is not None and (stored_evidence(prev) if cc=='my' else json.dumps(prev,sort_keys=True).encode())!=body
         original=ref.get('original_at',self.sub['targets'][eid]['until'])
         if 'original_at' not in ref:
-            original=(datetime.fromisoformat(original)-timedelta(days=30)).isoformat()
+            end=datetime.fromisoformat(original)
+            original=(end-timedelta(days=self.scope['retention_days'])).isoformat() if end<datetime.fromisoformat(self.sub['end']) else None
         return body,dict(grant=self.scope['revision'],run=self.run,until=until.isoformat(),
             original_at=original,received_at=received.isoformat(),changed=changed,
             versions=[p['version'] for p in proofs],
@@ -291,7 +280,9 @@ class Batch:
                 stamp=datetime.fromisoformat(ref['received_at']).timestamp()
                 os.utime(path,(stamp,stamp))
                 ref.update(file=path.stem,sha256=sha256(path.read_bytes() if cc=='my' else body).hexdigest())
-            if cc=='my':ref['book_hash']=ref['source_digest']
+            if cc=='my':
+                ref['book_hash']=ref['source_digest']
+                if not preview:ref['identity_proof']=cidb_proof(items[0],ref)
             if cc=='cn':
                 ref.update(enterprise_id=eid,country_code='CN',provider=p.source)
                 if 'zj_published_xls' in items[0]['channels']:ref['additional_grant']=self.sub['attachment']
@@ -301,10 +292,18 @@ class Batch:
         def commit(db):
             with p.worker.store.connect() as con:
                 p.worker._emergency_gate(con,p.source)
-                for receipt in self.receipts.values():
-                    if receipt['status']==200 and not con.execute(
-                        "SELECT 1 FROM provider_usage WHERE id=? AND provider=? AND run_id=? AND status='ok'",
-                        (receipt['ticket'],p.source,self.run)).fetchone():
+                used={ticket for record in refs.values() for ticket in record['usage']}
+                for channel,receipt in self.receipts.items():
+                    if receipt['ticket'] not in used:continue
+                    if not db.execute("""SELECT 1 FROM objects WHERE kind=? AND owner=?
+                            AND json_extract(value,'$.execution_id')=? AND json_extract(value,'$.usage_id')=?
+                            AND json_extract(value,'$.channel')=? AND json_extract(value,'$.http_status')=200
+                            AND json_extract(value,'$.body_sha256')=?""",
+                            (p.source+'_receive',self.actor.employee_id,self.run,receipt['ticket'],channel,receipt['digest'])).fetchone():
+                        raise WorkerError('source_version_changed')
+                    if receipt['status']!=200 or not con.execute(
+                        "SELECT 1 FROM provider_usage WHERE id=? AND provider=? AND run_id=? AND operation=? AND status='ok'",
+                        (receipt['ticket'],p.source,self.run,channel)).fetchone():
                         raise WorkerError('unsafe_resume')
             if not self.enabled():raise WorkerError('plan_paused')
             for eid,ref in refs.items():
@@ -317,6 +316,7 @@ class Batch:
                 p.management._update(db,p.management._row(old),value)
             return dict(id=self.run,maintenance=True,added=0,existing=len(refs),targets=len(wanted),
                         writes=len(refs),requests=len(self.attempts),partial=len(refs)<len(wanted),
-                        changed=sum(r['changed'] for r in refs.values()))
+                        changed=sum(r['changed'] is True for r in refs.values()),
+                        change_unknown=sum(r['changed'] is None for r in refs.values()))
         p.command(self.scope,self.actor,self.run,p.source+'_formal_admit',dict(refs=refs),commit)
         return refs

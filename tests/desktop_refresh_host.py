@@ -10,7 +10,7 @@ import socket
 import time
 import uvicorn
 import desktop_crm02_host as base
-from test_lead_refresh import Clocked
+from test_lead_refresh import Clocked,T
 from fastapi.responses import JSONResponse
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -18,7 +18,7 @@ ROOT=Path(__file__).resolve().parents[1]
 
 def run(folder):
     home,binding,_=base.provision(folder)
-    binary=ROOT/'.desktop-tools/refresh01/bin/verdantrock-desktop.exe'
+    binary=ROOT/'.desktop-tools/refresh011/bin/verdantrock-desktop.exe'
     assert binary.is_file() and binary.stat().st_nlink==1 and home.resolve().is_relative_to(folder)
     with socket.socket() as listener:
         listener.bind(('127.0.0.1',0))
@@ -29,7 +29,15 @@ def run(folder):
         base.ws.atomic_json(home/'settings.json',dict(settings,port=config['port']))
         base.ws.atomic_json(home/'desktop-connection.json',config)
         registry=base.RightsRegistry(base.ManagementService(home/'management.sqlite3',isolated_root=home),binding)
-        engine=Clocked(home)
+        class ReminderFixture(Clocked):
+            def grant(self):
+                decision=super().grant()
+                for cc in ('vn','my'):
+                    decision['sources'][cc]['end']=(self.t+timedelta(days=9)).isoformat()
+                return decision
+            def already_checked(self,cc,now):
+                return cc=='my' and now>T
+        engine=ReminderFixture(home)
         engine.behavior=dict(vn='partial')
         with patch('dev_lead_refresh.Engine',lambda ops:engine):
             app=base.create_safe_api(home,config,candidate_stores={'rights_registry':registry},operational=True)
@@ -56,10 +64,13 @@ def run(folder):
             for k in ('VERDANTROCK_ACRA_RIGHTS_ROOT','VERDANTROCK_DEV_ROOT','VERDANTROCK_DEV_ROLE',
                       'VERDANTROCK_DEV_CANDIDATE','WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS'):
                 env.pop(k,None)
-            print('Starting r78 isolated maintenance',flush=True)
+            print('Starting r80 isolated maintenance',flush=True)
             code=subprocess.call([str(binary)],cwd=ROOT/'desktop',env=env)
             print('native exit',code,'synthetic settings changes',engine.describe()['revision'],'synthetic calls',len(engine.calls))
             assert code==0
+            assert engine.calls[:3]==[('my',2),('vn',2),('cn',2)]
+            print('Source calls in order',engine.calls,'pending single check',bool(engine.load().get('reservation')))
+            assert not engine.load().get('manual') and not engine.load()['running']
         finally:
             engine.close()
             server.should_exit=True

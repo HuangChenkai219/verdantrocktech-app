@@ -201,6 +201,7 @@ export function BcaCollection(){
       <Tabs items={tabs} activeKey={tab} onChange={setTab}/>
       <button className="desk-link desk-safety" onClick={()=>show('safety')}><ShieldAlert size={16}/>{stopped?'已全局停止':'工作区安全控制'}</button>
     </div>
+    {tab!=='schedule'&&<LeadRefresh stopped={stopped} revision={revision} showSchedule={()=>setTab('schedule')}/>}
     <ErrorNotice error={gateError??error??desk.error}/>
     {stopped&&<p className="desk-reason" role="alert">全局急停已生效，已暂停新的采集派发。</p>}
     {uncertain&&<p className="desk-reason" role="alert">上次操作未确认，请核对原任务，避免重复派发。

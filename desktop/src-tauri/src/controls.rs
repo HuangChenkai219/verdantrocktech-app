@@ -102,8 +102,12 @@ pub(crate) fn route(r:&ControlRequest)->Result<(String,Vec<(String,String)>,Deli
   ControlRequest::MyhijauStatus{}=>"/v1/myhijau".into(),
   ControlRequest::LeadRefresh{}=>"/v1/lead-refresh".into(),
   ControlRequest::LeadRefreshChange{operation_id,body}=>{
-   if body.len()!=2 || !body.get("revision").is_some_and(Value::is_u64)
-       || !(body.get("settings").is_some_and(Value::is_object) || body.get("now")==Some(&Value::Bool(true))) {
+   let region=|k:&str| matches!(body.get(k).and_then(Value::as_str),Some("my"|"vn"|"cn"));
+   let immediate=body.get("now")==Some(&Value::Bool(true))
+       && (body.len()==2 || body.len()==3 && region("source"));
+   let config=body.len()==2 && (body.get("settings").is_some_and(Value::is_object)
+       || region("reserve") || region("unreserve"));
+   if !body.get("revision").is_some_and(Value::is_u64) || !(immediate || config) {
     return Err(fault("invalid_input",422));
    }
    write(operation_id,None,None,Value::Object(body.clone()),false)?;
@@ -290,6 +294,19 @@ pub async fn api_control(request:ControlRequest,state:tauri::State<'_,Bridge>)->
 #[cfg(test)]
 mod tests {
  use super::*;
+ #[test] fn maintenance_only_accepts_single_bound_sources(){
+  let key="00000000-0000-4000-8000-000000000001";
+  for (body,valid) in [
+     (json!({"revision":0,"now":true,"source":"my"}),true),
+     (json!({"revision":0,"now":true,"source":"yf"}),false),
+     (json!({"revision":0,"now":true,"url":"https://example.invalid"}),false),
+     (json!({"revision":0,"reserve":"cn"}),true),
+     (json!({"revision":0,"unreserve":"vn"}),true),
+     (json!({"revision":0,"now":true,"reserve":"my"}),false)]{
+      let req=serde_json::from_value(json!({"operation":"lead_refresh_change","operation_id":key,"body":body})).unwrap();
+      assert_eq!(route(&req).is_ok(),valid);
+  }
+ }
  #[test] fn collection_records_are_scoped_reads(){
   for section in ["runs","requests","events","changes"] {
    let req=serde_json::from_value(json!({"operation":"collection_records","section":section,"offset":500})).unwrap();

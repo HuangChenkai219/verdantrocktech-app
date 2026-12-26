@@ -19,3 +19,12 @@
 .lead-refresh .refresh-hint{display:block;margin:4px 0 0 25px;color:var(--warning,#925713)}
 .refresh-entry{padding:14px 0;border-top:1px solid var(--line)}
 .refresh-entry strong{display:block;margin-bottom:6px}
+
+.lead-refresh .desk-table time{display:grid;gap:2px;font-size:var(--font-size-sm);font-variant-numeric:tabular-nums}
+.lead-refresh .desk-table td:last-child{min-width:92px}
+.lead-refresh .desk-table .btn{white-space:nowrap}
+.refresh-warning{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.refresh-warning>div{flex:1;min-width:220px}
+.refresh-warning p{margin:4px 0}
+.refresh-warning small{color:var(--secondary)}
+.lead-refresh .desk-table td:first-child{width:25%}

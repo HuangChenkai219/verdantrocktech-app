@@ -1,0 +1,208 @@
+{
+  "stage": "LEAD-REFRESH-01.1",
+  "date": "2026-12-26",
+  "base": "d675a0d",
+  "regression": {
+    "original_file_sha256": "c1849a76abcb81063a929375a0f6e30a6a94c3120e7b8f634228e7eed4b9b4dd",
+    "same_file": true,
+    "before": {
+      "passed": 4,
+      "failed": 3,
+      "failures": [
+        "test_cn_expired_conflict",
+        "test_my_expired_conflict",
+        "test_phone_queries_obey_enterprises_stop"
+      ]
+    },
+    "after": {
+      "passed": 7,
+      "failed": 0,
+      "subtests": 4
+    },
+    "independent_scenarios_first_failed": 10
+  },
+  "tests": {
+    "python": 177,
+    "subtests": 4,
+    "desktop": 32,
+    "native_route": 1,
+    "synthetic_306": {
+      "encrypted": true,
+      "expired": true,
+      "identities": 306,
+      "merged_overlap": 42,
+      "unique_simulated_requests": 2,
+      "changed": 1,
+      "readback": 306,
+      "competing_writer": true,
+      "reader_during_contention": true
+    },
+    "intentional_outage_probes": 3,
+    "simulated_missed_slot": true,
+    "simulated_expiry_warning_days": 14
+  },
+  "real_local_comparison": {
+    "markets": {
+      "cn": {
+        "checked_pages": 3,
+        "outcomes": {
+          "current": 78,
+          "unchanged": 78,
+          "without_old": 78
+        },
+        "parse_skipped": 0,
+        "targets": 78
+      },
+      "my": {
+        "checked_pages": 2,
+        "outcomes": {
+          "current": 306,
+          "unchanged": 306,
+          "without_old": 306
+        },
+        "parse_skipped": 0,
+        "pps_reused": 5,
+        "same_book_hash": 306,
+        "targets": 306
+      },
+      "vn": {
+        "checked_pages": 53,
+        "outcomes": {
+          "changed": 2,
+          "current": 27,
+          "unchanged": 25,
+          "without_old": 27
+        },
+        "parse_skipped": 0,
+        "targets": 29
+      }
+    },
+    "edition_overlap": 42,
+    "historical_differences": {
+      "different_address": 25,
+      "different_email": 13,
+      "different_expiry": 42,
+      "different_name": 1,
+      "different_phone": 6,
+      "different_product": 3
+    },
+    "confirmed_new_observations": 0,
+    "old_projection_never_read_on_expired_path": true
+  },
+  "real_network": {
+    "original_provincial_early_retries": 0,
+    "cidb_downloads": 0,
+    "zhanjiang_downloads": 0,
+    "total": 3,
+    "cost_microusd": 0,
+    "bulletin": {
+      "bytes": 4288052,
+      "http": 200,
+      "identities_with_possible_signals": 7,
+      "pages": 435,
+      "signal_pages": {
+        "(False, True, False)": 9
+      },
+      "text_pages": 435,
+      "writes": 0
+    },
+    "construction": {
+      "requests": 1,
+      "result": [
+        {
+          "reason": "api_http_error",
+          "status": 500
+        }
+      ],
+      "writes": 0
+    },
+    "linked_site": {
+      "requests": 1,
+      "result": [
+        {
+          "reason": "task_timeout",
+          "status": null
+        }
+      ],
+      "writes": 0
+    }
+  },
+  "normal": {
+    "active_links": 2,
+    "audit": 4,
+    "checks": [
+      {
+        "at": "2026-12-26T13:51:23.817872+00:00",
+        "checked": 413,
+        "expected": 3,
+        "late": false,
+        "markets": [
+          "my",
+          "vn",
+          "cn"
+        ],
+        "mode": "startup",
+        "pending": 0
+      }
+    ],
+    "customers": 2,
+    "enabled": {
+      "days": 3,
+      "enabled": true,
+      "hours": 24,
+      "paused": false,
+      "sources": {
+        "cn": true,
+        "my": true,
+        "vn": true
+      }
+    },
+    "formal": 961,
+    "formal_daily": 955,
+    "hash": "abd4bcb06e421fb4303be4f0ecfab40a812343585dac88f90dea010a76f3bcd9",
+    "locations_and_ids_equal": true,
+    "long_term": 542,
+    "next": "2026-12-27T01:00:00+00:00",
+    "pending_equal": true,
+    "profile": "DEV_LOCAL_NORMAL",
+    "proofs": 306,
+    "requests_above_baseline": 3,
+    "reserved_my": "2026-12-27T01:00:00+00:00",
+    "road": 388,
+    "unchanged_core": true,
+    "version": "r80"
+  },
+  "native": {
+    "initial_fixture_appointment_cancelled": true,
+    "single_market_only": true,
+    "consolidated_warning_fixture": true,
+    "window_closed_api_alive": true,
+    "cold_restart": true,
+    "original_job_preserved": true,
+    "config_after_restart": true,
+    "record_counts": {
+      "runs": 127,
+      "events": 1976,
+      "changes": 107,
+      "requests": 1015
+    }
+  },
+  "totals": {
+    "denominator": 413,
+    "real_updates_cumulative": 78,
+    "real_updates_this_round": 0,
+    "scheduled_not_committed": 306,
+    "online_failed": 29,
+    "failed_without_sample": 27,
+    "sample_also_required": 2,
+    "identity_conflict_blocking_current_projections": 0
+  },
+  "remaining": [
+    "real_cidb_admission_after_quota_reset",
+    "son_la_online_outage",
+    "two_additional_production_sources",
+    "natural_due_execution",
+    "physical_power_cycle",
+    "repeat_actual_content_change"
+  ]
+}

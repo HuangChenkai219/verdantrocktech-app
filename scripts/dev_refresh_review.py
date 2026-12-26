@@ -46,7 +46,8 @@ def reference(cc,value):
 
 
 def anchor(row):
-    # No contact details, names, document text or raw tax numbers in the schedule.
+    # Keep the lookup key compatible with existing Owner decisions. An ID may be
+    # name-derived, so only the separate evidence comparison may admit a renewal.
     return fingerprint([row['country_code'],row.get('tax_id') or row['enterprise_id']])
 
 

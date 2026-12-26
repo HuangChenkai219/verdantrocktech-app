@@ -2889,6 +2889,18 @@
         }
       ],
       "archive_status": "唯一正文"
+    },
+    {
+      "task_id": "LEAD-REFRESH-01.1",
+      "category": "lead-collection",
+      "reports": [
+        {
+          "path": "docs/acceptance/lead-collection/LEAD-REFRESH-01.1_ACCEPTANCE_REPORT.md",
+          "status": "r80 已启用 · 独立回归通过 · CIDB 已预约 · 山罗省待恢复",
+          "verdict_quote": "2026-12-26（北京时间）。**r80 正常版已启用。独立回归 7 项通过，CIDB 306 家已预约未写回，山罗省 29 家仍待恢复，湛江 78 家原更新有效。**"
+        }
+      ],
+      "archive_status": "唯一正文"
     }
   ],
   "document_relocation": "docs/acceptance/platform/evidence/doc_archive_01/relocation-ledger.json",

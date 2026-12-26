@@ -9,6 +9,7 @@ import d4_workspaces as ws
 from dev_company_records import installed,seal,unseal
 from dev_refresh_review import MARKETS, allowed, decision, provider, admissions, reference, LIMITS
 from dev_refresh_sources import Batch
+from dev_refresh_identity import source_row,cidb_proof,eligible
 from dev_cidb import renewal_due
 from verdantrock_leads.api.auth import ApiError
 from verdantrock_leads.worker.contracts import WorkerError
@@ -46,6 +47,11 @@ def schedule(now,hours):
     return anchor+((now-anchor)//step+1)*step
 
 
+def next_quota_check(now,hours):
+    midnight=now.astimezone(UTC).replace(hour=0,minute=0,second=0,microsecond=0)+DAY
+    return schedule(midnight-timedelta(seconds=1),hours)
+
+
 def due(expiry,now,days):
     return renewal_due(expiry-30*DAY,now,datetime.max.replace(tzinfo=UTC),days)
 
@@ -58,7 +64,8 @@ def result(wanted,refs,errors,requests,now):
     remaining=len(wanted)-len(refs)
     reason=next((e for e in errors if e in MANUAL),errors[0] if errors else 'unmatched' if remaining else '')
     retry=bool(remaining and reason in TRANSIENT)
-    return dict(success=len(refs),changed=sum(ref['changed'] for ref in refs.values()),
+    return dict(success=len(refs),changed=sum(ref['changed'] is True for ref in refs.values()),
+                change_unknown=sum(ref['changed'] is None for ref in refs.values()),
                 failed=remaining if retry else 0,review=0 if retry else remaining,reason=reason,
                 requests=requests,at=now.isoformat(),retry=retry)
 
@@ -108,6 +115,7 @@ class Engine:
                    AND substr(created_at,1,10)=?""",(source,now.astimezone(UTC).date().isoformat())).fetchone()[0]>=LIMITS[cc]
 
     def inventory(self,grant,cc):
+        if cc=='my':self.prepare_identities(grant)
         p=provider(cc,self.ops.owner,self.ops.connection)
         scope,actor=p.authorize()
         section=allowed(p,cc,grant,scope)
@@ -125,6 +133,51 @@ class Engine:
             if ref.get('grant')==scope['revision']:subset[eid]=datetime.fromisoformat(ref['until'])
         return subset
 
+    def prepare_identities(self,grant):
+        """Upgrade legacy CIDB encrypted-file hashes while projections are still valid.
+
+        Only source-bound organization fingerprints enter the encrypted schedule.
+        Do not mutate the original decision, the observed time or admission records.
+        """
+        data=self.load()
+        if data.get('proof_revision')==grant['revision']:return
+        cc='my'
+        if not active(data['settings'],cc):return
+        p=provider(cc,self.ops.owner,self.ops.connection)
+        scope,actor=p.authorize()
+        sub=allowed(p,cc,grant,scope)
+        p.check(scope)
+        stored=admissions(p,cc,actor)
+        proofs={}
+        for eid,target in sub['targets'].items():
+            value=stored.get(eid)
+            if not value or value.get('held'):continue
+            ref=reference(cc,value)
+            if not ref or ref.get('identity_proof'):continue
+            row=source_row(p,cc,scope,eid,ref,p.worker.clock)
+            if row and eligible(cc,row,target['anchor']):
+                proofs[eid]=cidb_proof(row,ref)
+        p.check(scope)
+        with self.lock:
+            data=self.load()
+            if self.grant()['revision']!=grant['revision'] or not active(data['settings'],cc):return
+            data.update(proof_revision=grant['revision'],identity_proofs=proofs)
+            self.save(data)
+
+    def check_access(self,grant,cc,now):
+        if cc not in MARKETS:raise ValueError()
+        if now>=datetime.fromisoformat(grant['sources'][cc]['end']):
+            raise WorkerError('authorization_expired')
+
+    def warnings(self,grant,now):
+        notices=[]
+        for cc in MARKETS:
+            end=grant['sources'][cc]['end']
+            left=datetime.fromisoformat(end)-now
+            if left<=14*DAY:
+                notices.append(dict(cc=cc,end=end,expired=left.total_seconds()<=0))
+        return sorted(notices,key=lambda r:r['end'])
+
     def describe(self):
         with self.lock:
             data=self.load()
@@ -137,19 +190,30 @@ class Engine:
         if self.problem:data['problem']=self.problem
         cfg=data['settings']
         running=data['running']
+        now=self.clock()
+        reservation=data.get('reservation')
         sources={}
         for cc in MARKETS:
             group=data['sources'].get(cc,{})
             count=len(grant['sources'][cc]['targets']) if authorized else None
-            sources[cc]=dict(count=group.get('count',count),pending=group.get('pending'),held=len(group.get('held',[])),
+            valid=grant['sources'][cc]['end'] if authorized else None
+            available=bool(valid and now<datetime.fromisoformat(valid) and group.get('status') not in
+                           ('authorization_missing','authorization_revoked','authorization_expired','authorization_scope'))
+            quota=available and self.already_checked(cc,now)
+            can_reserve=bool(quota and not reservation and next_quota_check(now,cfg['hours'])<datetime.fromisoformat(valid))
+            reserved=reservation['at'] if reservation and reservation['cc']==cc and available and reservation['grant']==grant['revision'] else None
+            sources[cc]=dict(executable=available,exhausted=quota,reserved=reserved,can_reserve=can_reserve,
+                             checked_today=group.get('day')==now.astimezone(UTC).date().isoformat(),count=group.get('count',count),pending=group.get('pending'),held=len(group.get('held',[])),
                              expiry=group.get('expiry'),trigger=group.get('trigger'),checked=group.get('checked'),
                              last=group.get('last'),status=group.get('status'),limit=LIMITS[cc],
-                             valid=grant['sources'][cc]['end'] if authorized else None,
+                             valid=valid,
                              result=group.get('result'))
         return dict(authorized=authorized,settings=cfg,revision=data['revision'],last=data['last'],
+                    warnings=self.warnings(grant,now) if authorized else [],
+                    checks=[{k:v for k,v in row.items() if k!='id'} for row in data.get('checks',[])[-14:][::-1]],
                     next=data['next'] if active(cfg) and authorized else None,
                     running=running['cc'] if running else 'queued' if data['manual'] or self.checking else None,
-                    sources=sources,problem=data['problem'],history=data['history'][-12:][::-1])
+                    sources=sources,problem=data['problem'],history=[{k:v for k,v in row.items() if k!='run'} for row in data['history'][-12:][::-1]])
 
     def command(self,key,body):
         if str(UUID(key))!=key or not isinstance(body,dict):raise ValueError()
@@ -166,12 +230,46 @@ class Engine:
                 if active(cfg):self.grant()
                 data['settings']=cfg
                 data['manual']=None
+                # Recheck changed settings locally without running a pending
+                # next-day retry before its slot.
                 data['next']=None
-            elif set(body)=={'revision','now'} and body['now'] is True:
-                self.grant()
+                data.pop('manual_source',None)
+                pending=data.get('reservation')
+                if pending and (not cfg['enabled'] or not cfg['sources'][pending['cc']]):
+                    data.pop('reservation',None)
+            elif set(body) in ({'revision','now'},{'revision','now','source'}) and body['now'] is True:
+                grant=self.grant()
                 if not active(data['settings']) or data['manual'] or data['running'] or self.checking:raise WorkerError('plan_paused')
-                data.update(manual=key,next=None)
+                if 'source' in body:
+                    cc=body['source']
+                    self.check_access(grant,cc,self.clock())
+                    if not active(data['settings'],cc):raise WorkerError('plan_paused')
+                    data['manual_source']=cc
+                data['manual']=key
+            elif set(body)=={'revision','reserve'}:
+                # One requested verification, not a second repeating schedule or a ledger ticket.
+                cc=body['reserve']
+                now=self.clock()
+                grant=self.grant()
+                self.check_access(grant,cc,now)
+                if (not active(data['settings'],cc) or data.get('reservation') or self.checking
+                        or data['running'] or data['manual']):raise WorkerError('plan_paused')
+                if not self.already_checked(cc,now):raise WorkerError('invalid_input')
+                slot=next_quota_check(now,data['settings']['hours'])
+                self.check_access(grant,cc,slot)
+                data['reservation']=dict(cc=cc,at=slot.isoformat(),grant=grant['revision'],key=key)
+            elif set(body)=={'revision','unreserve'}:
+                if not data.get('reservation') or data['reservation']['cc']!=body['unreserve']:
+                    raise WorkerError('revision_conflict')
+                data.pop('reservation')
             else:raise ValueError()
+            if 'now' not in body:
+                action=next(k for k in ('reserve','unreserve','settings') if k in body)
+                cc=body.get('reserve') or body.get('unreserve')
+                item=dict(id=key,action=action,cc=cc,at=self.clock().isoformat())
+                if action=='reserve':item['until']=data['reservation']['at']
+                if action=='settings':item.update(enabled=active(data['settings']),hours=cfg['hours'],days=cfg['days'])
+                data['configuration']=(data.get('configuration',[])+[item])[-100:]
             data['revision']+=1
             data['commands'][key]=digest
             data['commands']=dict(list(data['commands'].items())[-64:])
@@ -187,6 +285,10 @@ class Engine:
     def dispatch(self,grant,cc,run,wanted,rev):
         batch=Batch(self.ops.owner,self.ops.connection,grant,cc,run,lambda:self.alive(cc,rev))
         try:
+            if cc=='my':
+                data=self.load()
+                if data.get('proof_revision')==grant['revision']:
+                    batch.identity_proofs=data.get('identity_proofs',{})
             rows=batch.collect()
             refs=batch.apply(rows,wanted)
             return refs,batch.errors,len(batch.attempts)
@@ -206,10 +308,16 @@ class Engine:
             rev=data['revision']
             manual=data['manual']
             if not active(cfg) and not data['running']:return
-            if not data['running'] and data['next'] and datetime.fromisoformat(data['next'])>now:return
+            if (not data['running'] and not manual and data['next'] and datetime.fromisoformat(data['next'])>now
+                    and 'checks' in data):return
             grant=self.grant()
             if data.get('grant')!=grant['revision']:
                 data.update(grant=grant['revision'],sources={},running=None)
+                if data.get('proof_revision')!=grant['revision']:
+                    data.pop('proof_revision',None)
+                    data.pop('identity_proofs',None)
+            if now>=datetime.fromisoformat(grant['sources']['my']['end']):
+                data.pop('identity_proofs',None)
             if data['running']:
                 # The outer OS lock proves the originating process released its lease.
                 # Never issue a second request for an indeterminate dispatch.
@@ -221,21 +329,39 @@ class Engine:
                 self.save(data)
             if not active(cfg):return
             self.checking=True
+            selected=data.pop('manual_source',None) if manual else None
+            prior_next=data['next']
+            reservation=data.get('reservation')
+            if reservation and (reservation['grant']!=grant['revision'] or
+                                now>=datetime.fromisoformat(grant['sources'][reservation['cc']]['end'])):
+                data.pop('reservation')
+                reservation=None
+            forecast_only=bool(not manual and prior_next and datetime.fromisoformat(prior_next)>now)
+            for group in data['sources'].values():
+                if prior_next and (group.get('result') or {}).get('retry') and 'retry_at' not in group:
+                    group['retry_at']=prior_next
             data.update(valid_through=max(s['end'] for s in grant['sources'].values()),
-                        manual=None,problem=None,next=None)
+                        manual=None,problem=None)
             self.save(data)
+        checked=[]
+        checked_count=0
         for cc in MARKETS:
-            if not active(cfg,cc):continue
+            if (selected and cc!=selected) or not active(cfg,cc):continue
             if not self.alive(cc,rev):
                 return
             try:
                 with ws.file_lock(self.root/'dev-standing-review.lock'):
-                    self.source(grant,cc,rev,cfg,manual)
+                    planned=bool(reservation and cc==reservation['cc'] and now>=datetime.fromisoformat(reservation['at']))
+                    self.check_access(grant,cc,now)
+                    self.source(grant,cc,rev,cfg,manual or planned,forecast_only=forecast_only,planned=planned)
+                    checked.append(cc)
+                    with self.lock:checked_count+=self.load()['sources'][cc]['count']
             except ws.WorkspaceError as exc:
                 if str(exc)=='workspace_busy':
                     with self.lock:
                         data=self.load()
                         if rev==data['revision']:
+                            if selected:data['manual_source']=selected
                             data.update(manual=manual,next=(now+timedelta(minutes=5)).isoformat(),problem='busy')
                             self.save(data)
                     return
@@ -254,10 +380,19 @@ class Engine:
         with self.lock:
             data=self.load()
             if data['revision']==rev:
-                data.update(last=self.clock().isoformat(),next=schedule(self.clock(),cfg['hours']).isoformat())
+                finished=self.clock()
+                next_slot=schedule(finished,cfg['hours']).isoformat()
+                if prior_next and (forecast_only or selected):next_slot=prior_next
+                data.update(last=finished.isoformat(),next=next_slot)
+                record=dict(id=str(uuid4()),at=finished.isoformat(),markets=checked,checked=checked_count,
+                            expected=sum(1 for cc in MARKETS if active(cfg,cc) and (not selected or selected==cc)),
+                            mode='manual' if manual else 'startup' if forecast_only else 'automatic',
+                            late=bool(not manual and prior_next and now-datetime.fromisoformat(prior_next)>timedelta(minutes=1)),
+                            pending=sum((data['sources'][cc].get('pending') or 0) for cc in checked))
+                data['checks']=(data.get('checks',[])+[record])[-30:]
                 self.save(data)
 
-    def source(self,grant,cc,rev,cfg,manual):
+    def source(self,grant,cc,rev,cfg,manual,*,forecast_only=False,planned=False):
         inventory=self.inventory(grant,cc)
         now=self.clock()
         waiting={k for k,t in inventory.items() if due(t,now,cfg['days'])}
@@ -272,14 +407,23 @@ class Engine:
             if data['revision']!=rev:return
             group=data['sources'].setdefault(cc,{})
             summary(group)
-            if not manual and group.get('result',{}).get('retry'):
+            if forecast_only:
+                self.save(data)
+                return
+            if planned:
+                data.pop('reservation',None)
+            if not manual and (group.get('result') or {}).get('retry'):
                 # A failed attended verification can precede the actual renewal window.
                 # Retry the missed identities once on the next UTC day. Keep their
                 # original deadline even when an early verification cannot complete.
                 retry_ids=group.get('retry_ids')
                 if retry_ids is None and group['result']['failed']==len(inventory):
                     retry_ids=list(inventory)
-                wanted.update(set(retry_ids or ()) & set(inventory))
+                planned_retry=group.get('retry_at')
+                if planned_retry and now<datetime.fromisoformat(planned_retry):
+                    wanted.difference_update(retry_ids or ())
+                else:
+                    wanted.update(set(retry_ids or ()) & set(inventory))
             if not manual:
                 wanted.difference_update(group.get('held',[]))
             if group.get('blocked') and not manual:
@@ -293,7 +437,7 @@ class Engine:
                     self.save(data)
                     return
             if not wanted:
-                group['status']='review' if group.get('held') else 'ready'
+                group['status']='review' if group.get('held') else ('retry' if (group.get('result') or {}).get('retry') else 'ready')
                 self.save(data)
                 return
             if group.get('day')==now.astimezone(UTC).date().isoformat() or self.already_checked(cc,now):
@@ -307,6 +451,7 @@ class Engine:
         refs,errors,requests=self.dispatch(grant,cc,run,wanted,rev)
         done=self.clock()
         receipt=result(wanted,refs,errors,requests,done)
+        receipt['one_shot']=planned
         with self.lock:
             data=self.load()
             group=data['sources'][cc]
@@ -329,10 +474,11 @@ class Engine:
                 else:
                     held.update(missing)
             group['retry_ids']=sorted(missing) if receipt['retry'] else []
+            group['retry_at']=next_quota_check(done,cfg['hours']).isoformat() if receipt['retry'] else None
             group.update(result=receipt,status='review' if held or blocked else 'retry' if receipt['retry'] else 'ready',
                          held=sorted(held),blocked=False,retries=retries+1 if receipt['retry'] else 0)
             data['running']=None
-            data['history']=(data['history']+[dict(cc=cc,manual=bool(manual),**receipt)])[-24:]
+            data['history']=(data['history']+[dict(cc=cc,manual=bool(manual),run=run,**receipt)])[-24:]
             self.save(data)
 
     def start(self):

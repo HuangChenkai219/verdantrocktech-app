@@ -55,7 +55,9 @@ def activity_key(provider, operation):
     if provider == 'vn_materials':
         if operation.startswith('asem'):
             return 'vn_moit'
-        if operation in ('institute','prices','camau'):
+        if operation.startswith('sonla_site_'):
+            return 'vn_sites'
+        if operation in ('institute','prices','camau') or operation.startswith('pdf_'):
             return 'vn_institute'
         return 'vn_notices'
     return provider
