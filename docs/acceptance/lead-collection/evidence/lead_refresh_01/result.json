@@ -1,0 +1,185 @@
+{
+  "stage": "LEAD-REFRESH-01",
+  "date": "2026-12-26",
+  "timezone": "Asia/Shanghai",
+  "baseline": "e761106",
+  "code_checkpoint": "53f95b4",
+  "release": {
+    "version": "r78",
+    "fallback": "r77",
+    "sha256": "6839e5d901dac6e2b7496ba05b57e4716018c3ae2d8b63117ddbfdbe95ff5a07",
+    "entry": "desktop/scripts/launch-windows-dev.cmd",
+    "mode": "DEV_LOCAL_NORMAL",
+    "previous_host_drained": true,
+    "window_closed_backend_healthy": true,
+    "cold_restart": true,
+    "retained_versions": [
+      "r77",
+      "r78"
+    ],
+    "post_restart_extra_requests": 0
+  },
+  "signed": {
+    "native_confirmation": true,
+    "scope": "existing_only",
+    "cost_microusd": 0,
+    "min_interval_seconds": 3,
+    "retention_at_most_days": 30,
+    "parents_preserved": true,
+    "markets": {
+      "my": {
+        "count": 306,
+        "daily": 2,
+        "end": "2027-03-15T15:05:50.170741+00:00"
+      },
+      "vn": {
+        "count": 29,
+        "daily": 80,
+        "end": "2027-03-20T11:44:22.675031+00:00"
+      },
+      "cn": {
+        "count": 78,
+        "daily": 3,
+        "end": "2027-03-20T13:14:52.705492+00:00"
+      }
+    }
+  },
+  "scheduled": {
+    "enabled": true,
+    "hours": 24,
+    "days": 3,
+    "paused": false,
+    "sources": {
+      "cn": true,
+      "my": true,
+      "vn": true
+    },
+    "startup_check": "2026-12-26T10:45:45.578655+00:00",
+    "checked": 413,
+    "due": 0,
+    "automatic_network_requests": 0,
+    "next": "2026-12-27T01:00:00+00:00",
+    "natural_due_dispatch_observed": false,
+    "missed_run_simulated": true,
+    "scheduled_network_simulated": true
+  },
+  "online": {
+    "requests": 24,
+    "distinct_operations": 24,
+    "receipts": 24,
+    "ok": 5,
+    "http_500": 19,
+    "cost_microusd": 0,
+    "matched": 384,
+    "new_observations": 78,
+    "changed_business_fields": 0,
+    "my": {
+      "trigger": "attended_original_scope",
+      "requests": 2,
+      "http_200": 2,
+      "bytes": [
+        44870369,
+        4597391
+      ],
+      "unchanged": 2,
+      "parsed_by_book": [
+        314,
+        72
+      ],
+      "existing_matches": [
+        285,
+        63
+      ],
+      "unique_existing": 306,
+      "primary_2025": 285,
+      "primary_2024": 21,
+      "normal_admission_writes": 0,
+      "repeat_downloads": 0,
+      "earliest_until": "2027-01-14T15:13:21.389518+00:00"
+    },
+    "vn": {
+      "trigger": "normal_ui_update_now",
+      "requests": 19,
+      "distinct": 19,
+      "http_500": 19,
+      "body_bytes": 0,
+      "originals_kept": 29,
+      "normal_admission_writes": 0,
+      "prior_valid_online_material_matches": 27,
+      "local_sample_dependent": 2,
+      "next_check_retry": true,
+      "earliest_until": "2027-01-16T00:00:00+08:00"
+    },
+    "cn": {
+      "trigger": "normal_ui_update_now",
+      "requests": 3,
+      "http_200": 3,
+      "unchanged": 3,
+      "normal_admission_writes": 78,
+      "single_source": 75,
+      "paired": 3,
+      "original_observed_day": "2026-12-20",
+      "changed_fields": 0,
+      "earliest_until": "2027-01-25T10:49:04.335035+00:00",
+      "yunfu_requests": 0
+    }
+  },
+  "protection": {
+    "before": {
+      "cn": 395,
+      "my": 352,
+      "vn": 138,
+      "sg": 70
+    },
+    "after": {
+      "cn": 395,
+      "my": 352,
+      "vn": 138,
+      "sg": 70
+    },
+    "ids_identical": 955,
+    "location_sets_identical": 955,
+    "road_or_above": 388,
+    "archive_count": 542,
+    "all_admission_keys": 961,
+    "history_or_held": 6,
+    "existing_customers": 2,
+    "active_links": 2,
+    "crm_audit": 4,
+    "crm_receipts": 2,
+    "new_customers": 0,
+    "crm_hash_unchanged": true,
+    "archive_hash_unchanged": true,
+    "leads_and_map_unchanged": true,
+    "management_integrity": "ok",
+    "outstanding_digest_unchanged": true,
+    "old_yunfu_reserved": 2,
+    "external_marketing": 0
+  },
+  "isolation": {
+    "python_passed": 141,
+    "host_additional_passed": 3,
+    "desktop_tests_passed": 23,
+    "windows_ui": true,
+    "settings_and_pause": true,
+    "automatic_fixture_runs": 3,
+    "immediate_fixture_runs": 3,
+    "native_default_days": 3,
+    "native_changed_days": 5,
+    "concurrency": true,
+    "expired_grant": true,
+    "after_expiry": true,
+    "repeated_periods": true,
+    "source_failure": true,
+    "synthetic_customer_writes": 0
+  },
+  "gaps": [
+    "natural_due_network_cycle",
+    "device_power_cycle",
+    "next_day_live_retry",
+    "live_replacement_of_cidb_projections",
+    "live_sonla_recovery",
+    "real_changed_publication",
+    "full_downgrade"
+  ]
+}

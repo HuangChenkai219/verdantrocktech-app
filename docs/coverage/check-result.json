@@ -1,11 +1,11 @@
 {
   "bookkeeping_passed": false,
   "business_acceptance": false,
-  "features": 171,
-  "controls": 1951,
+  "features": 172,
+  "controls": 1959,
   "api_operations": 250,
-  "source_files": 971,
-  "requirement_documents": 488,
+  "source_files": 976,
+  "requirement_documents": 489,
   "errors": [
     "WORKSPACE-DEVELOPMENT: invalid evidence {'path': 'desktop/evidence/ui03/final-normal.json'}: native claim needs JSON assertion",
     "LEAD-FUSION: invalid evidence {'path': 'desktop/evidence/ui03/final-normal.json'}: native claim needs JSON assertion",
@@ -755,7 +755,6 @@
     "sources: changed, review required desktop/src/pages/settings/AccountPage.tsx",
     "sources: changed, review required desktop/src/pages/settings/LeadsSettingsPage.tsx",
     "sources: changed, review required desktop/src/pages/settings/NotificationsPage.tsx",
-    "sources: changed, review required scripts/dev_acra_automation.py",
     "sources: changed, review required scripts/dev_acra_c_rights.py",
     "sources: changed, review required scripts/dev_cidb_review.py",
     "sources: changed, review required scripts/dev_cream.py",

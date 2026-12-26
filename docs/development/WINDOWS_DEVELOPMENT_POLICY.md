@@ -27,7 +27,7 @@ Windows 每次更新后自动清理旧版。通常只保留已验证的当前版
 
 D24 合成配置继续使用原 Worker。日常启动器在原默认委托自然到期后为新合成任务续发同范围委托，外部请求及费用上限为零。手工撤销继续有效，已有任务保留原委托、运行和回执。关闭自动只阻止后续自动时隙；停止任务和查询旧运行从采集任务页进入。
 
-日常启动器按 `config/windows_dev.json` 中的版本化路径及 SHA256 加载受管开发包的 `verdantrock-desktop.exe`。本轮 [CRM-03.1-LIVE](../acceptance/crm/CRM-03.1-LIVE_ACCEPTANCE_REPORT.md) 选用 r77，直接回退版为 r76。长期档案库与企业主键、原工作区及本人身份绑定。版本清理只处理受管程序目录，不得对长期档案、恢复包或旧业务库执行统一限期清理。重建时沿用项目 Tauri `--debug --no-bundle`，在独立目录构建并完成原生验收后再更新开发包及摘要。[原生构建与启动验收](../acceptance/platform/OWNER-DEV-BOOTSTRAP-NATIVE-PACKAGE_ACCEPTANCE_REPORT.md)
+日常启动器按 `config/windows_dev.json` 中的版本化路径及 SHA256 加载受管开发包的 `verdantrock-desktop.exe`。本轮 [LEAD-REFRESH-01](../acceptance/lead-collection/LEAD-REFRESH-01_ACCEPTANCE_REPORT.md) 选用 r78，直接回退版为 r77。自动维护沿用正常后台，关闭窗口后可继续检查。完整退出或关机时停运，下一次正常启动核对未决请求后补查。安全启动不派发。长期档案库与企业主键、原工作区及本人身份绑定。版本清理只处理受管程序目录，不得对长期档案、恢复包或旧业务库执行统一限期清理。重建时沿用项目 Tauri `--debug --no-bundle`，在独立目录构建并完成原生验收后再更新开发包及摘要。[原生构建与启动验收](../acceptance/platform/OWNER-DEV-BOOTSTRAP-NATIVE-PACKAGE_ACCEPTANCE_REPORT.md)
 
 D22 的 `RID 4096` 已追到工作区继承的 Low 文件标签。Explorer 即使是 Medium，低标签 Python 或 EXE 仍会以 Low 运行。`DEV_LOCAL` 允许原隔离上下文打开应用，因为该配置不装配真实 Owner。涉及真实身份的构建，应由本人在正常 Windows 用户上下文下，从已审阅源码和可信依赖在普通用户受保护位置构建。记录 EXE 摘要和完整性，按既有宿主契约处理绑定，再由本人验证凭据。普通用户构建位置须与 Low 可写的开发目录分离。仅当受信单个产物确实需要更正标签并通过变更审查时，才考虑最小范围变更。
 

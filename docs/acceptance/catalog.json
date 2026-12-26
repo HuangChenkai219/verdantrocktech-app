@@ -2877,6 +2877,18 @@
         }
       ],
       "archive_status": "唯一正文"
+    },
+    {
+      "task_id": "LEAD-REFRESH-01",
+      "category": "lead-collection",
+      "reports": [
+        {
+          "path": "docs/acceptance/lead-collection/LEAD-REFRESH-01_ACCEPTANCE_REPORT.md",
+          "status": "r78 检查 413 家 · 联网匹配 384 家 · 湛江写入 78 家 · 山罗省 500",
+          "verdict_quote": "2026-12-26（北京时间）。**r78 已在 Windows 正常工作区启用自动检查。413 家纳入范围，384 家完成真实联网匹配，其中湛江 78 家已写入新观察，山罗省 29 家待恢复。**"
+        }
+      ],
+      "archive_status": "唯一正文"
     }
   ],
   "document_relocation": "docs/acceptance/platform/evidence/doc_archive_01/relocation-ledger.json",
