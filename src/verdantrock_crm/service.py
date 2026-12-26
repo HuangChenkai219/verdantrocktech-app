@@ -133,7 +133,8 @@ class CrmService:
         valid = bool(leads and 'name' in fields and fields <= transferable)
         hidden = set() if valid else transferable.copy()
         unavailable = not valid
-        independent = valid and bool(value.get('independent_basis'))
+        shared_master=bool(source.get('field_digests') and source.get('evidence',{}).get('kind')=='company_facts')
+        independent = valid and (shared_master or bool(value.get('independent_basis')))
         for lead_id in leads:
             projection, status = self._display_projection(actor,lead_id)
             unavailable |= status == 'unavailable'
@@ -156,7 +157,10 @@ class CrmService:
                 continue
             allowed = projection.get('prefills', {})
             for key,digest in source.get('field_digests',{}).items():
-                if key in fields and key in allowed and field_digest(allowed[key])==digest:
+                # A verified master can update referenced facts, never private CRM fields or a legal ID.
+                live_field=shared_master and key in {'address','industry','website'} and (
+                    projection.get('provenance',{}).get('kind')=='company_facts')
+                if key in fields and key in allowed and (live_field or field_digest(allowed[key])==digest):
                     value[key]=allowed[key]
             hidden.update(key for key in fields if key not in allowed or allowed[key] != value.get(key))
             if any(key in fields and key in allowed and allowed[key]!=value.get(key)
@@ -611,6 +615,7 @@ class CrmService:
                                  ('已核准的字段证据' if field in projection.get('provenance',{}).get('profile_reviews',{})
                                   else '已核准的登记资料') for field in prefills},
                     duplicate_candidates=dict(reliable_identifier=reliable[:50],name_only=names[:50],partial=len(reliable)>50 or len(names)>50),
+                    company_record=projection.get('provenance',{}).get('kind')=='company_facts',
                     preview_revision=projection_revision(projection),
                     current_link=current)
 
@@ -698,7 +703,8 @@ class CrmService:
                         value.get('admission')!=p.get('provenance',{}).get('admission') or
                         value.get('enterprise_id') and p.get('enterprise_id')!=value['enterprise_id']):
                     status='restricted'
-                rows.append(dict(row,value=dict(value,owner_id=customer['value']['owner_id'],
+                contact=p.get('business_fields',{}) if status=='current' and value['active'] else {}
+                rows.append(dict(row,value=dict(value,owner_id=customer['value']['owner_id'],business_fields=contact,
                     customer_status=customer['value']['status'],current_eligible=status=='current',
                     directory_visible=status=='current' and p.get('directory_visible') is True,
                     source_status=status,

@@ -1,15 +1,20 @@
-import {useEffect,useState} from 'react'
+import {useEffect,useRef,useState} from 'react'
 import {createPortal} from 'react-dom'
-import {Link} from 'react-router-dom'
+import {Link,useNavigate} from 'react-router-dom'
+import {allowedCrmActions,crmCountries,type CrmSchema} from '../crm/access'
+import type {useLeadLinks} from '../crm/useLeadLinks'
+import {normalizeFault} from './client'
+import type {ApiFault} from './contracts'
 import {Modal} from '../components/ui/Modal'
 import {ErrorNotice,useConnection} from './connection'
-import {useCrmActions,useCrmRead,useCrmFlow,type CrmPage,type CrmRecord} from '../crm/client'
+import {crmApi,useCrmActions,useCrmRead,useCrmFlow,type CrmPage,type CrmRecord} from '../crm/client'
 import {FlowNotice,OwnerSelect,Paging,type Employee,type Customer,countryNames} from '../crm/components'
 import './lead-customer.css'
 
 type Association=CrmRecord<{customer_id:string;active:boolean}>
 type Match={id:string;name:string}
 interface Preview {
+ company_record?:boolean
  country_code:string;eligible:boolean;blocked_reasons:string[];permitted_prefills:Record<string,string>
  duplicate_candidates:{reliable_identifier:Match[];name_only:Match[];partial:boolean}
  current_link:Association|null;preview_revision:string
@@ -133,4 +138,89 @@ export function LeadCustomerPanel({leadId,compact=false}:{leadId:string;compact?
   {!compact&&<ErrorNotice error={links.error}/>}
   {open&&<LeadCustomerDialog leadId={leadId} close={()=>setOpen(false)}/>}
  </span>
+}
+
+
+export function markChoice(cc:string,p:Preview){
+ if(!p||p.country_code!==cc)return 'review'
+ if(p.current_link?.value.customer_id)return 'open'
+ if(!p.eligible||!p.preview_revision||!p.permitted_prefills.name||p.duplicate_candidates.partial)return 'review'
+ const {reliable_identifier,name_only}=p.duplicate_candidates
+ if(reliable_identifier.length===1)return 'link'
+ if(reliable_identifier.length||name_only.length)return 'review'
+ return 'create'
+}
+
+// The user's click is the decision to follow this company. Only ambiguous cases need a second step.
+export function useCompanyMark(links:ReturnType<typeof useLeadLinks>){
+ const connection=useConnection()
+ const {session}=connection
+ const navigate=useNavigate()
+ const {state,flow,locked}=useCrmFlow()
+ const schema=useCrmRead<CrmSchema>(links.normal?{operation:'schema'}:null)
+ const [dialog,setDialog]=useState('')
+ const [busy,setBusy]=useState('')
+ const [failure,fail]=useState<ApiFault|null>(null)
+ const guard=useRef(0)
+ const pending=useRef(false)
+ const scope=JSON.stringify([session?.employee_id,session?.role,session?.countries,session?.crm_countries,connection.generation])
+ useEffect(()=>{
+   setDialog('');fail(null);setBusy('');pending.current=false
+   return ()=>{guard.current++}
+ },[scope])
+ async function mark(id:string,fast:boolean){
+   if(!session||pending.current||locked)return
+   if(!fast){setDialog(id);return}
+   const current=++guard.current
+   pending.current=true;setBusy(id);fail(null)
+   try{
+     const p=(await crmApi.execute<Preview>({operation:'lead_preview',body:{lead_id:id}})).data
+     if(current!==guard.current)return
+     const cc=region(id)
+     const choice=markChoice(cc,p)
+     if(choice==='open'&&p.current_link){navigate(customerPath(cc,p.current_link.value.customer_id));return}
+     if(choice==='review'||!p.company_record){setDialog(id);return}
+     const target=choice==='link'?p.duplicate_candidates.reliable_identifier[0].id:null
+     await flow.submit({operation:'link_lead',operation_id:crypto.randomUUID(),expected_revision:'0',
+       body:{lead_id:id,customer_id:target,owner_id:target?null:session.employee_id,
+         preview_revision:p.preview_revision,confirmed:true,reason:'本人标记为潜在客户'}})
+     if(current!==guard.current)return
+     if(flow.state.error){fail(flow.state.error);links.refresh()}
+     else if(target&&!flow.state.pending)navigate(customerPath(cc,target))
+   }catch(error){if(current===guard.current)fail(normalizeFault(error))}
+   finally{if(current===guard.current){pending.current=false;setBusy('')}}
+ }
+ function action(id:string,map=false){
+   const cc=region(id)
+   if(!links.normal||!links.items||!crmCountries(session).includes(cc))return null
+   const customer=links.items[id]
+   const cls=map?'btn btn--sm':'lead-convert-action'
+   if(customer)return <Link className={cls} onClick={e=>e.stopPropagation()} to={customerPath(cc,customer)}>已转客户 · 查看档案</Link>
+   if(!allowedCrmActions(connection,cc,schema.data).has('link_lead'))return null
+   return <button className={cls+' btn btn--text'} disabled={!!busy||locked}
+     onClick={e=>{e.stopPropagation();void mark(id,session?.company_records===true)}}>
+     {busy===id?'正在核对…':session?.company_records?'标记为客户':'添加为客户'}</button>
+ }
+ const feedback=<>
+   {dialog&&<LeadCustomerDialog key={dialog+scope} leadId={dialog} close={()=>setDialog('')}/>}
+   {!dialog&&state.pending&&!state.busy&&<FlowNotice/>}
+   <ErrorNotice error={failure||schema.error}/>
+ </>
+ return {action,feedback}
+}
+
+export type CompanyInfo={
+ company_record?:boolean;verified_at?:string;first_seen?:string;freshness?:'current'|'review'
+ history?:{at:string;source:string}[]
+}
+export function CompanyTrace({info,country}:{info:CompanyInfo;country:string}){
+ if(!info.company_record)return null
+ const date=(stamp?:string)=>stamp?new Date(stamp).toLocaleDateString('zh-CN'):'待核实'
+ return <details className="company-trace">
+    <summary>{info.freshness==='review'?'资料待核实':'企业档案'} · 最近核实 {date(info.verified_at)}</summary>
+    <div>首次收录 {date(info.first_seen)}</div>
+    {country==='SG'&&<p>新加坡 BCA · Listing of Registered Contractors · <a href="https://data.gov.sg/open-data-licence" target="_blank" rel="noreferrer">新加坡开放数据许可</a></p>}
+    {(info.history?.length??0)>1&&<ol>{info.history?.map((r,i)=>
+      <li key={i}>{date(r.at)} · {i===0?'当前记录':'历史核实'}</li>)}</ol>}
+ </details>
 }

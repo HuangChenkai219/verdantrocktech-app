@@ -194,6 +194,21 @@ def grant_profile_fields(service, actor, key, items, expiry):
             service.review_profile_destination(actor, stable_id('bca_field', key, field.evidence_id), decision)
 
 
+def publish_admitted(owner,connection,service,actor,items):
+    """Snapshot only the committed, currently readable corporate fields. Never reissue admission."""
+    from dev_company_records import DB_NAME,installed,sg_business
+    if not (owner.directory/DB_NAME).is_file():return
+    archive=installed(owner.directory,owner.require_existing(connection))
+    if not archive:return
+    with owner.service.connect() as db:
+        for identity,source in items.items():
+            row=service._find(db,service._lead_id(identity))
+            if not row or not row['value'].get('complete_profile_admission'):continue
+            current=service._current_evidence(identity,lambda:source)
+            view=service._profile_view(db,actor,row,current)
+            sg_business(archive,service,db,actor,row,current,view)
+
+
 def grant_and_admit(service, actor, key, items, expiry):
     prior = previous_batch(service, actor, key)
     if prior:
@@ -537,6 +552,7 @@ def renew_signed_profiles(owner, worker, connection, scope, records, manifests, 
         return user if user and owner._reusable(db,user,connection,datetime.now(timezone.utc)) else None
     service=FormalLeadService(owner.service,items.get,verify_owner=verify,require_complete_profile=True)
     grant_profile_fields(service,actor,operation,items,expiry)
+    publish_admitted(owner,connection,service,actor,items)
     return len(items) if not decision else 0
 
 
@@ -616,6 +632,7 @@ def admit(owner, worker, connection, scope, records, manifests, execute, *, sele
     if on_approved:
         on_approved()
     admitted = admit_chunks(lambda chunk:bind(owner,chunk),actor,operation,items,intent['profiles'],expiry)
+    publish_admitted(owner,connection,bind(owner,items),actor,items)
     return dict(state='committed', operation=operation, admitted=admitted, replay=False)
 
 

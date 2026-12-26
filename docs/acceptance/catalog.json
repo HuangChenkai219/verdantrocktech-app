@@ -2853,6 +2853,18 @@
         }
       ],
       "archive_status": "唯一正文"
+    },
+    {
+      "task_id": "CRM-03.1",
+      "category": "crm",
+      "reports": [
+        {
+          "path": "docs/acceptance/crm/CRM-03.1_ACCEPTANCE_REPORT.md",
+          "status": "本机保护与 Windows 原生隔离验收通过 · 未迁移或切换",
+          "verdict_quote": "2026-12-26（北京时间）。**本机保护和 Windows 原生隔离验收通过，正式迁移与版本切换尚未执行。**"
+        }
+      ],
+      "archive_status": "唯一正文"
     }
   ],
   "document_relocation": "docs/acceptance/platform/evidence/doc_archive_01/relocation-ledger.json",

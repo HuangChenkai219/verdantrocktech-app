@@ -18,7 +18,7 @@ import {ErrorNotice,useConnection} from '../../api/connection';
 import {useCrmRead,useCrmFlow,type CrmPage,type CrmRecord} from '../../crm/client';
 import {CrmConnection,CountrySelect,CustomerForm,ExportPanel,countryNames,customerBody,emptyCustomer,label,useCountry,useReceiptRefresh,type Customer,type CustomerValue,type Statistics,canRecord,type Employee,type Opportunity} from '../../crm/components';
 interface History {id:number;actor:string;action:string;revision:string;at:string}
-interface LinkValue {country_code:string;active:boolean;current_eligible:boolean;directory_visible:boolean;lead_id:string;customer_id:string;source_status?:string}
+interface LinkValue {business_fields?:{phone?:string;email?:string;phones?:string[];website?:string;freshness?:string;verified_at?:string};country_code:string;active:boolean;current_eligible:boolean;directory_visible:boolean;lead_id:string;customer_id:string;source_status?:string}
 export default function CustDatabasePage(){
  const {session}=useConnection();
  const identity=session?.employee_id;
@@ -62,6 +62,8 @@ export default function CustDatabasePage(){
  const [entry,editActivity]=useState<Editor|null>(null)
  const active=detail.data
  const data=active?.value
+ const business=links.data?.items.find(r=>r.value.active&&r.value.current_eligible&&r.value.business_fields?.verified_at)?.value.business_fields
+ const phones=[...new Set([business?.phone,...business?.phones??[]].filter(Boolean))].join(' · ')
  // A form may outlive a source permission. Drop protected draft fields immediately
  // when the revalidated view narrows, including on a failed refresh.
  useEffect(()=>{
@@ -165,7 +167,11 @@ export default function CustDatabasePage(){
          <div className="crm-sections">{([['sites','生产基地',data.sites?.length||0],['contacts','联系人',data.contacts.length],['demands','产品需求',data.demands?.length||0]] as const).map(([id,title,n])=>
            <button key={id} onClick={()=>setTab(id)}>{title}<strong>{n}</strong></button>)}</div>
          <dl className="crm-facts">{[
-         ['企业名称',data.name],['登记号',data.registration_id],['企业地址',data.address],['企业网站',data.website],
+         ['企业名称',data.name],['登记号',data.registration_id],['企业地址',data.address],['企业网站',data.website||business?.website],
+         ...(business?[
+           ['企业电话',phones],['公共邮箱',business.email],
+           ['企业档案',business.freshness==='review'?'资料待核实':'最近核实 '+new Date(business.verified_at!).toLocaleDateString('zh-CN')]
+         ]:[]),
          ['资料来源',data.independent_basis||label(data.provenance?.kind||'待核实')],['建档时间',when(active.created_at)],
          ['最近更新',when(active.updated_at)],['备注',data.notes]
        ].map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v||'—'}</dd></div>)}</dl>

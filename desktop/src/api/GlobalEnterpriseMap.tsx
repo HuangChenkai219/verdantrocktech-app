@@ -21,10 +21,12 @@ import {areaLabel,blankFilters,citiesOf,countryBounds,coverage,detailLink,filter
   type LocationPurpose,type MapFilters,type MappedLead,type Position} from './enterprise-map'
 import {MapCanvas} from './MapCanvas'
 import {MapNavigation} from './MapNavigation'
+import {useCompanyMark} from './LeadCustomerPanel'
+import {useLeadLinks} from '../crm/useLeadLinks'
 import {useDriving,DrivingPanel} from './DrivingPanel'
 import './enterprise-map.css'
 
-type Directory={items:MappedLead[];total:number;packs:string[];routing?:string[];crs:string;valid_until:string;regions?:AreaShape[]}
+type Directory={items:MappedLead[];total:number;packs:string[];routing?:string[];crs:string;valid_until:string;local_layers?:boolean;regions?:AreaShape[]}
 const noShapes:AreaShape[]=[]
 const areaKey=(s:MapArea)=>s.country+':'+s.label
 const pageSize=20
@@ -75,8 +77,8 @@ function useMapDirectory(){
         if(!Array.isArray(current?.items)||current.total!==current.items.length||current.crs!=='WGS84'||
           new Set(current.items.map(r=>r.id)).size!==current.total)throw {code:'invalid_api_response'}
         window.clearTimeout(expiry)
-        const left=Date.parse(current.valid_until)-Date.now()
-        if(!Number.isFinite(left)||left<=0)throw {code:'authorization_expired'}
+        const left=current.local_layers?Infinity:Date.parse(current.valid_until)-Date.now()
+        if(!current.local_layers&&(!Number.isFinite(left)||left<=0))throw {code:'authorization_expired'}
         if(left<86400000)expiry=window.setTimeout(()=>{set(undefined);fail({code:'authorization_expired',status:403,request_id:'',fields:[]})},left)
         set(current);fail(null)
         if(connection.session?.countries.includes('SG')){
@@ -155,6 +157,8 @@ function MapCorrection({edit,pick,save,close}:{edit:Editing;pick:()=>void;save:(
 }
 
 export function GlobalEnterpriseMap(){
+  const links=useLeadLinks()
+  const mark=useCompanyMark(links)
   const [params,setParams]=useSearchParams()
   const target=params.get('focus')
   const visit=params.get('visit')==='1'
@@ -280,6 +284,7 @@ export function GlobalEnterpriseMap(){
     finally{retry(false)}
   }
   return <div className="geo-page" data-live-page="lead-fusion">
+    {mark.feedback}
     <PageActions>
       {driving?<button className="btn" onClick={driver.close}>返回企业地图</button>:<>
       <button className="btn" onClick={()=>{note('');refresh()}} disabled={loading||retrying||picking}>刷新地图</button>
@@ -372,6 +377,7 @@ export function GlobalEnterpriseMap(){
             <p>{focus.address}</p><p>{focus.company.industry}</p><p>{focus.company.contact}</p>
             <div><button className="btn btn--sm" onClick={()=>inspect(true)}>场所</button>
               {!!routing.length&&<button className="btn btn--sm" onClick={()=>focus.route_key?driveTo(focus):visitCompany(focus.company)}>去这里</button>}
+              {mark.action(focus.company.id,true)}
               <MapNavigation compact id={focus.company.id} address={focus.address}/>
               <Link className="btn btn--primary btn--sm" to={detailLink(focus.company)}>详情</Link></div>
           </div>}
@@ -384,7 +390,8 @@ export function GlobalEnterpriseMap(){
         <h3>{current.name}</h3><p>{countryLabels[current.country]} · {current.industry}</p>
         <p>{current.addressLabel} · {current.address}</p><p>{current.contact}</p>
         {current.stage&&<p>跟进状态 · {stages[current.stage as FollowUpStage]}</p>}
-        <div className="toolbar"><Link className="btn" to={detailLink(current)}>查看完整企业详情</Link>
+        {current.freshness==='review'&&<small className="company-review">资料待核实</small>}
+        <div className="toolbar">{mark.action(current.id,true)}<Link className="btn" to={detailLink(current)}>查看完整企业详情</Link>
           {!!routing.length&&!visibleLocations([current],null,'routable').length&&
             <button className="btn" onClick={()=>visitCompany(current)}>去这里</button>}
           <MapNavigation id={current.id} address={focus?.address}/></div>

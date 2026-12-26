@@ -10,6 +10,7 @@ export type Position={
   supporting_name?:string;evidence?:string
 }
 export type MappedLead={
+  freshness?:'current'|'review'
   id:string;enterprise_id:string;country:Country;name:string;industry:string;segments:string[]
   contact:string;address:string;addressLabel:string;sites:string[];city:string;cities:string[]
   province:string;stage:string;address_key:string;revision:number;locations:Position[]

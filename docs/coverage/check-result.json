@@ -2,10 +2,10 @@
   "bookkeeping_passed": false,
   "business_acceptance": false,
   "features": 171,
-  "controls": 1950,
+  "controls": 1951,
   "api_operations": 250,
-  "source_files": 967,
-  "requirement_documents": 486,
+  "source_files": 971,
+  "requirement_documents": 487,
   "errors": [
     "WORKSPACE-DEVELOPMENT: invalid evidence {'path': 'desktop/evidence/ui03/final-normal.json'}: native claim needs JSON assertion",
     "LEAD-FUSION: invalid evidence {'path': 'desktop/evidence/ui03/final-normal.json'}: native claim needs JSON assertion",

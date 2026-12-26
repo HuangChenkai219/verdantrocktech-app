@@ -4,6 +4,7 @@ from hashlib import sha256
 from uuid import UUID, uuid4
 import json
 import os
+import sqlite3
 import time
 
 import requests
@@ -380,8 +381,15 @@ def install(app, my, task, cidb, cidb_task, authorize, respond, *, cream=None, c
         # Read the task before its rows so a completed receipt never accompanies an earlier snapshot.
         my_state, cidb_state = task.status(), cidb_task.status()
         extra_state = cream_task.status() if cream_task else None
-        return respond(dict(task=my_state, cidb_task=cidb_state, cream_task=extra_state,
-                            **malaysia_directory(my,cidb,cream)))
+        archive=getattr(app.state,'business_directory',None)
+        if archive:
+            try:data=malaysia_directory(my,cidb,cream)
+            except (OSError,WorkerError,sqlite3.Error):
+                data=dict(items=[],authorized=False,myhijau_authorized=False,cidb_authorized=False,cream_authorized=False)
+            data['items']=archive.rows('my',live=data['items'])
+            data['authorized']=data['authorized'] or bool(data['items'])
+        else:data=malaysia_directory(my,cidb,cream)
+        return respond(dict(task=my_state, cidb_task=cidb_state, cream_task=extra_state,**data))
 
     @app.post('/v1/cidb')
     def collect(request: Request, body: dict = Body(default={})):

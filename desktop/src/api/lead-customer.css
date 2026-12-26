@@ -13,6 +13,10 @@
 .lead-convert__preview dl{display:grid;gap:5px;margin:8px 0}
 .lead-convert__preview dl>div{display:grid;grid-template-columns:6em 1fr;gap:8px}
 .lead-convert__preview strong{color:var(--brand)}
+.company-trace{margin:12px 0;padding:10px 12px;background:var(--subtle);border-radius:12px;color:var(--secondary);font-size:var(--font-size-sm)}
+.company-trace summary{color:var(--brand);cursor:pointer;font-weight:550}
+.company-trace[open] summary{margin-bottom:8px}
+.biz-scroll small.company-review,.company-review{color:var(--warning,#906015);font-size:var(--font-size-sm)}
 .biz-scroll .lead-convert-action{display:block;width:fit-content;font-size:var(--font-size-sm);padding:3px 0;line-height:1.4;text-decoration:none}
 .biz-leads .lead-convert-action:hover{text-decoration:underline}
 .modal:has(.lead-convert){display:flex;flex-direction:column;max-height:calc(100dvh - 48px);max-width:calc(100vw - 32px)}

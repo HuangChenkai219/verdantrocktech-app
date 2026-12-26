@@ -1,7 +1,8 @@
 import type {MalaysianLead} from './MyHijau'
 import type {ChinaLead} from './China'
 
-export type RegionalLead=MalaysianLead & Pick<ChinaLead,'uscc'|'sites'|'phones'|'evidence_type'|'province'|'city'|'cities'> & {
+import type {CompanyInfo} from './LeadCustomerPanel'
+export type RegionalLead=CompanyInfo & MalaysianLead & Pick<ChinaLead,'uscc'|'sites'|'phones'|'evidence_type'|'province'|'city'|'cities'> & {
   country_code?:'MY'|'VN'|'CN',sources?:string[],attribution?:string,tax_id?:string
   website?:string;site_types?:Record<string,string>
 }
@@ -27,6 +28,7 @@ export function regionalRow(row:RegionalLead){
     address:row.address,
     industry:row.company_type,
     contact:[...new Set([row.phone,...(row.phones??[]),row.email].filter(Boolean))].join(' · '),
+    freshness:row.freshness,
     regional:row,
   } as const
 }

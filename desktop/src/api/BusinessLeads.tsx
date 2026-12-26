@@ -9,9 +9,8 @@ import {ErrorNotice,useConnection} from './connection'
 import {connectionIdentity} from '../system/client'
 import {Drawer} from '../components/ui/Drawer'
 import {FormalFollowupDetails} from './FormalLeadPanel'
-import {LeadCustomerDialog} from './LeadCustomerPanel'
+import {CompanyTrace,useCompanyMark} from './LeadCustomerPanel'
 import {useLeadLinks} from '../crm/useLeadLinks'
-import {crmCountries} from '../crm/access'
 import {stages,priorities,addressNames} from './business-profile'
 import {PAGE_SIZE,useBusinessLeads} from './useBusinessLeads'
 import {useMyHijauStatus} from './MyHijau'
@@ -67,9 +66,7 @@ function BusinessTable(){
     provinceOf(market,row)===province&&(!city||matchesRegion(row,province,city))):regionalRows
   const needle=word.trim().toLowerCase()
   const links=useLeadLinks()
-  const [convert,setConvert]=useState('')
-  const scopeKey=JSON.stringify([session?.employee_id,session?.crm_countries,session?.countries,session?.role,health?.startup_profile])
-  useEffect(()=>{setConvert('')},[scopeKey])
+  const {action:customerAction,feedback}=useCompanyMark(links)
   const matches=stage||priority?[]:regionalItems.filter(row=>
     (view!=='converted'||!!links.items?.[regionalRow(row).id]) &&
     (!industry||row.segments?.includes(industry)) &&
@@ -104,14 +101,6 @@ function BusinessTable(){
       regionalItems.filter(r=>links.items?.[regionalRow(r).id]).length+
       (sgEnabled?Object.keys(links.items).filter(k=>!k.includes(':')).length:0)):
     sgEnabled?sg.converted??counts.converted:0
-  function customerAction(id:string){
-    const cc=id.includes(':')?id.slice(0,2).toUpperCase():'SG'
-    if(!canReadRegional||!links.items||!crmCountries(session).includes(cc))return null
-    const customer=links.items[id]
-    return customer?<Link className="lead-convert-action" to={'/customers/database?country='+cc+'&customer='+customer}
-      onClick={e=>e.stopPropagation()}>已转客户 · 查看档案</Link>:
-      <button className="lead-convert-action btn btn--text" onClick={e=>{e.stopPropagation();setConvert(id)}}>添加为客户</button>
-  }
   const all=sgAll==null||regionalLoading||regionalError?undefined:sgAll+regionalItems.length
   const saved=(sgEnabled?sgStars.length:0)+regionalItems.filter(r=>stars.includes(regionalRow(r).id)).length
   useEffect(()=>{
@@ -193,7 +182,7 @@ function BusinessTable(){
         <tbody>{rows.map(r=>{
           const isRegional='regional' in r
           return <tr key={r.id} onClick={()=>select(r.id)}>
-            <td><button className="biz-name" onClick={()=>select(r.id)}>{r.name}</button>{customerAction(r.id)}{!canReadRegional&&!isRegional&&r.state==='converted'&&<small>已转客户</small>}</td>
+            <td><button className="biz-name" onClick={()=>select(r.id)}>{r.name}</button>{r.freshness==='review'&&<small className="company-review">资料待核实</small>}{customerAction(r.id)}{!canReadRegional&&!isRegional&&r.state==='converted'&&<small>已转客户</small>}</td>
             <td><small>{countryLabels[isRegional?r.country:'sg']} · {r.addressLabel}
               {canReadRegional&&<Link className="lead-map-link" aria-label={'在地图查看'+r.name} title="在地图查看" to={mapLink(r.id)} onClick={e=>e.stopPropagation()}><MapPin size={14}/>地图</Link>}</small>{r.address}</td>
             <td>{r.industry}</td><td>{r.contact}</td>
@@ -215,6 +204,7 @@ function BusinessTable(){
     {current&&<Drawer open title="企业详情" width={538} onClose={closeDetail}><div className="biz-detail">
       <h2>{current.name}</h2>
       {customerAction(current.id)}
+      <CompanyTrace info={'regional' in current?current.regional:current} country={'regional' in current?current.country.toUpperCase():'SG'}/>
       {canReadRegional&&<div className="toolbar"><Link className="btn btn--text" to={mapLink(current.id)}><MapPin size={16}/>查看地图位置</Link>
         <Link className="btn btn--text" to={mapLink(current.id)+'&visit=1'}>去这里</Link>
         <MapNavigation id={current.id}/></div>}
@@ -249,6 +239,6 @@ function BusinessTable(){
         <details><summary>资料来源</summary>{current.profile_fields?.map(f=><p key={f.destination_review_id}>{f.address_type?addressNames[f.address_type]:f.field==='business_contact'?'联系方式':'业务类型'} · {f.source_provider} · {new Date(f.observed_at).toLocaleDateString()}</p>)}</details>
       </>}
     </div></Drawer>}
-    {convert&&canReadRegional&&<LeadCustomerDialog key={convert+scopeKey} leadId={convert} close={()=>setConvert('')}/>}
+    {feedback}
   </div>
 }

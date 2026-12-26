@@ -52,5 +52,19 @@ def current(owner,worker):
     return review.current(owner,worker,rules=sys.modules[__name__])
 
 
+def local_read(owner,worker):
+    """Only for already installed local layers. Original download and delivery grants stay separate."""
+    from datetime import datetime
+    from types import SimpleNamespace
+    binding=review.dev_standing.binding_for(owner,worker)
+    with owner.service.connect() as db:
+        value,actor=review._latest(db,SimpleNamespace(management=owner.service),KIND,ACTION)
+    if not value or actor!=binding['owner']:raise review.WorkerError('authorization_missing')
+    issued=datetime.fromisoformat(value['issued_at'])
+    if value!=policy(binding,value['revision'],issued) or issued>worker.clock():
+        raise review.WorkerError('authorization_scope')
+    return value
+
+
 def issue():
     return review.issue(rules=sys.modules[__name__])

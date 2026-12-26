@@ -131,7 +131,11 @@ class Directory:
             if not user or user['id']!=actor.employee_id:
                 raise ApiError('owner_session_required',401)
             return fn(db)
-        return retry_busy(lambda:self.writer._command(actor,key,None,action,None,payload,save,admin=True))
+        receipt=retry_busy(lambda:self.writer._command(actor,key,None,action,None,payload,save,admin=True))
+        if action.endswith('_formal_admit') and getattr(self,'publish_companies',None):
+            # Never replay a committed collection on an archive failure.
+            self.publish_companies()
+        return receipt
 
     def audit(self,scope,actor,key,kind,data):
         return self.command(scope,actor,key,kind,data,lambda db:

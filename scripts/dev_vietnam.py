@@ -414,8 +414,10 @@ def install(app,directory,task,authorize,respond):
             materials=directory.active()
             yellow=directory.yellow.active()
             provincial=directory.provincial.active()
-            return respond(dict(task=task.status(),items=directory.combined(materials,yellow,provincial),
-                                authorized=materials or yellow or provincial,materials=materials,yellow=yellow,provincial=provincial))
+            archive=getattr(app.state,'business_directory',None)
+            items=archive.rows('vn') if archive else directory.combined(materials,yellow,provincial)
+            return respond(dict(task=task.status(),items=items,
+                                authorized=materials or yellow or provincial or bool(items),materials=materials,yellow=yellow,provincial=provincial))
         except WorkerError as exc:
             if exc.code not in ('authorization_missing','authorization_expired','authorization_revoked'):
                 raise

@@ -207,6 +207,7 @@
 | CRM-02 | crm | Windows 原生隔离业务验收通过 · 真实四地使用待授权 | [CRM-02_ACCEPTANCE_REPORT.md](<crm/CRM-02_ACCEPTANCE_REPORT.md>) | 唯一正文 |
 | CRM-02-LIVE | crm | Windows 正常工作区启用及只读验收通过 · 首笔真实写入待验证 | [CRM-02-LIVE_ACCEPTANCE_REPORT.md](<crm/CRM-02-LIVE_ACCEPTANCE_REPORT.md>) | 唯一正文 |
 | CRM-03 | crm | Windows 原生隔离通过 · 正常 r76 只读 · 未真实转客 | [CRM-03_ACCEPTANCE_REPORT.md](<crm/CRM-03_ACCEPTANCE_REPORT.md>) | 唯一正文 |
+| CRM-03.1 | crm | 本机保护与 Windows 原生隔离验收通过 · 未迁移或切换 | [CRM-03.1_ACCEPTANCE_REPORT.md](<crm/CRM-03.1_ACCEPTANCE_REPORT.md>) | 唯一正文 |
 
 ## 任务报告与配套资料
 

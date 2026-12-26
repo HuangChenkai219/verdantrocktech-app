@@ -325,8 +325,10 @@ def install(app,directory,task,authorize,respond):
     def state(request:Request):
         authorize(request)
         active=directory.active()
-        return respond(dict(authorized=active,can_collect=directory.can_collect() if active else False,
-                            items=directory.read() if active else [],
+        archive=getattr(app.state,'business_directory',None)
+        items=archive.rows('cn') if archive else (directory.read() if active else [])
+        return respond(dict(authorized=active or bool(items),can_collect=directory.can_collect() if active else False,
+                            items=items,
                             task=task.status() if active else dict(state='idle',rows=0)))
 
     @app.post('/v1/china')

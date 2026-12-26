@@ -14,6 +14,7 @@ export interface HealthDto { status: string; api_version: string; lead_contract:
   startup_profile?:"SAFE_START"|"DEV_LOCAL_NORMAL"; acra_scheduler_host?:boolean; local_business_writes?:boolean }
 export interface SessionDto {
   employee_id: string; role: string; countries: string[]; crm_countries?: string[]
+  company_records?: boolean
   desktop_profile?: unknown
   startup_counts?: {formal_leads:number;converted_leads:number}|null
 }
@@ -86,6 +87,7 @@ export interface FusionPage {
   ruleset: string;
 }
 export interface FormalLeadDto {
+  company_record?:boolean;verified_at?:string;first_seen?:string;freshness?:'current'|'review';history?:{at:string;source:string}[]
   id: string;
   enterprise_id: string;
   country_code: string;

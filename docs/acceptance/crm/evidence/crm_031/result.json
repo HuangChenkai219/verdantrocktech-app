@@ -1,0 +1,249 @@
+{
+  "task": "CRM-03.1",
+  "date": "2026-12-26",
+  "base": "6614de5",
+  "normal_version": "r76",
+  "rollback": "r75",
+  "activated": false,
+  "normal_customer_writes": 0,
+  "real_new_collection": 0,
+  "real_migration": false,
+  "official_rule_change": false,
+  "readonly_checks": {
+    "official_directory": {
+      "cn": 395,
+      "sg": 70,
+      "my": 352,
+      "vn": 138
+    },
+    "admissions": {
+      "cn": 395,
+      "sg": 72,
+      "my": 353,
+      "vn": 141
+    },
+    "held_or_historical": {
+      "sg_industry": 1,
+      "sg_legacy_customer": 1,
+      "vn_held": 3,
+      "my_classification": 1
+    },
+    "crm_customers": 1,
+    "historical_active_links": 1,
+    "crm_integrity": "ok",
+    "points_road_or_above": {
+      "cn": 115,
+      "my": 155,
+      "vn": 52,
+      "sg": 66
+    },
+    "regional_verified": {
+      "cn": 395,
+      "cn_before_supplement": 53,
+      "myhijau": 32,
+      "cidb": 335,
+      "cream": 92,
+      "vn_materials": 101,
+      "vn_provincial": 29,
+      "vn_yellow": 12
+    },
+    "bca_verified": 17,
+    "sg_field_reviews": 213,
+    "earliest_bca_utc": "2027-01-12T02:53:49.543534Z",
+    "earliest_material_day_utc": {
+      "sg": "2027-01-12",
+      "my": "2027-01-14",
+      "vn": "2027-01-15",
+      "cn": "2027-01-19"
+    },
+    "cn_materials_by_day_utc": {
+      "2027-01-19": 78,
+      "2027-01-20": 267,
+      "2027-01-22": 50
+    },
+    "same_source_digests": true,
+    "same_connection_and_pointer": true,
+    "unchanged_point_files": 2
+  },
+  "recovery": {
+    "sealed": "Windows current-user DPAPI",
+    "verified_sections": [
+      "admissions",
+      "observations",
+      "regional",
+      "sg",
+      "map_points",
+      "crm_snapshot"
+    ],
+    "admissions": 961,
+    "regional_observations": 1049,
+    "sg_daily_profiles": 70,
+    "sg_held_supplement": 1,
+    "crm_in_memory_restore": "integrity_check_ok",
+    "map_files": 2
+  },
+  "preflight": {
+    "stage": "readonly_estimate_not_migrated",
+    "eligible": {
+      "cn": 317,
+      "sg": 70,
+      "my": 46,
+      "vn": 109
+    },
+    "matching_existing": 0,
+    "prior_marked_in_current_directory": 0,
+    "missing_official_number": {
+      "cn": 246,
+      "sg": 0,
+      "my": 46,
+      "vn": 97
+    },
+    "unresolved": {
+      "zhanjiang": 78,
+      "cidb_2025": 285,
+      "cidb_previous": 21,
+      "son_la": 29
+    }
+  },
+  "candidate": {
+    "synthetic": true,
+    "sha256": "2b513e6eda0f7d5720a68c869e2af47b912ac5bf488a7791ca9eceeb52d3541d",
+    "checks": {
+      "0": {
+        "visible": 5,
+        "master": 4,
+        "old_cache": true,
+        "location_preserved": true,
+        "stale": "current",
+        "active": 4,
+        "api": {
+          "('GET', 200)": 64,
+          "('POST', 200)": 8,
+          "('POST', 201)": 5
+        }
+      },
+      "30": {
+        "visible": 4,
+        "master": 4,
+        "old_cache": false,
+        "location_preserved": true,
+        "stale": "current",
+        "active": 4,
+        "api": {
+          "('GET', 200)": 145,
+          "('POST', 200)": 6,
+          "('POST', 201)": 3
+        }
+      },
+      "90": {
+        "visible": 4,
+        "master": 4,
+        "old_cache": false,
+        "location_preserved": true,
+        "stale": "review",
+        "active": 4,
+        "api": {
+          "('GET', 200)": 24
+        }
+      },
+      "365": {
+        "visible": 4,
+        "master": 4,
+        "old_cache": false,
+        "location_preserved": true,
+        "stale": "review",
+        "active": 3,
+        "api": {
+          "('GET', 200)": 24
+        }
+      }
+    },
+    "provider_usage": 0,
+    "history_survived": true,
+    "receipts": 13,
+    "customers": 4,
+    "relationships": 8,
+    "crm_integrity": "ok"
+  },
+  "crm02_regression": {
+    "synthetic": true,
+    "exe_sha256": "2b513e6eda0f7d5720a68c869e2af47b912ac5bf488a7791ca9eceeb52d3541d",
+    "checks": {
+      "create": {
+        "markets": {
+          "CN": 1,
+          "SG": 1,
+          "MY": 1,
+          "VN": 1
+        },
+        "cn_customers": 1,
+        "sites": 2,
+        "contacts": 2,
+        "demands": 2,
+        "cn_history": 4,
+        "visits_completed": 1,
+        "pending": 1,
+        "due": 0,
+        "other_site_activity": 0,
+        "sg_cancelled": 1,
+        "my_company_demand": true
+      },
+      "reopen": {
+        "markets": {
+          "CN": 1,
+          "SG": 1,
+          "MY": 1,
+          "VN": 1
+        },
+        "cn_customers": 1,
+        "sites": 2,
+        "contacts": 2,
+        "demands": 2,
+        "cn_history": 4,
+        "visits_completed": 1,
+        "pending": 1,
+        "due": 0,
+        "other_site_activity": 0,
+        "sg_cancelled": 1,
+        "my_company_demand": true
+      }
+    },
+    "provider_usage": 0,
+    "process_restarts": 1,
+    "api_restarts": 1,
+    "integrity": "ok",
+    "receipts": 10,
+    "separate_pagination": {
+      "seed_via_service": 36,
+      "windows_ui_writes": 0,
+      "pages": [
+        30,
+        7
+      ],
+      "counts": {
+        "pending": 37,
+        "today": 1,
+        "upcoming": 36,
+        "overdue": 1,
+        "due": 1
+      }
+    }
+  },
+  "tests": {
+    "backend": 301,
+    "desktop": 181
+  },
+  "supplementary_scale_test": {
+    "synthetic": true,
+    "visible": {
+      "0": 955,
+      "30": 542,
+      "90": 542,
+      "365": 542
+    },
+    "previews": 542,
+    "marked": 4,
+    "live_only_fixtures_removed_from_input": 413,
+    "actual_customer_data_used": false
+  }
+}

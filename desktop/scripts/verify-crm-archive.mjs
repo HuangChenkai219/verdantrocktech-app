@@ -1,0 +1,212 @@
+// Only run via tests/desktop_crm031_host.py. Real WebView2 UI and Tauri bridge; disposable credentials and DB.
+import {createRequire} from 'node:module'
+import {spawn} from 'node:child_process'
+import {createServer} from 'node:net'
+import {once} from 'node:events'
+import {fileURLToPath} from 'node:url'
+import {basename,resolve,dirname} from 'node:path'
+import {mkdir,realpath} from 'node:fs/promises'
+import assert from 'node:assert/strict'
+const desktop=resolve(dirname(fileURLToPath(import.meta.url)),'..')
+const config=await realpath(process.argv[2]),phase=process.argv[3]
+const fixture=resolve(dirname(config),'../../..')
+assert.match(basename(fixture),/^crm031-[\w-]+$/)
+assert.equal(dirname(fixture),resolve(desktop,'../.pytest-tmp'))
+assert.equal(basename(config),'desktop-connection.json')
+assert(['0','30','90','365'].includes(phase))
+const {chromium}=createRequire(resolve(process.env.CODEX_NODE_MODULES,'playwright/package.json'))('playwright')
+const out=resolve(desktop,'../.desktop-tools/crm031/native')
+await mkdir(out,{recursive:true})
+const reservation=createServer()
+reservation.listen(0,'127.0.0.1')
+await once(reservation,'listening')
+const port=reservation.address().port
+await new Promise(r=>reservation.close(r))
+const env={...process.env,VERDANTROCK_D13_CONFIG:config,WEBVIEW2_USER_DATA_FOLDER:resolve(fixture,'profile'),
+  WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS:'--remote-debugging-port='+port}
+for(const k of ['VERDANTROCK_ACRA_RIGHTS_ROOT','VERDANTROCK_DEV_ROOT','VERDANTROCK_DEV_ROLE','VERDANTROCK_DEV_CANDIDATE'])delete env[k]
+const child=spawn(resolve(out,'../bin/verdantrock-desktop.exe'),[],{cwd:desktop,env,stdio:['ignore','ignore','inherit']})
+const closed=once(child,'exit')
+const delay=ms=>new Promise(r=>setTimeout(r,ms))
+let browser,page
+let step='connect'
+const go=s=>{step=s;console.log(phase,s)}
+const failed=[],external=[]
+try{
+  console.log('Isolated desktop PID',child.pid)
+  for(let i=0;i<85&&!browser;i++){
+    try{browser=await chromium.connectOverCDP('http://127.0.0.1:'+port,{timeout:2500})}
+    catch(e){if(i===10||i===48||child.exitCode!=null)console.log('WebView startup',child.exitCode,String(e.message).slice(0,225));if(child.exitCode!=null)break;await delay(480)}
+  }
+  assert(browser,'No isolated native WebView')
+  const ctx=browser.contexts()[0]
+  page=ctx.pages()[0]||await ctx.waitForEvent('page')
+  page.on('pageerror',e=>failed.push(e.name))
+  await ctx.route('**/*',route=>{
+    const url=new URL(route.request().url())
+    if(!['tauri.localhost','ipc.localhost'].includes(url.hostname)&&!['data:','ipc:','blob:'].includes(url.protocol)){
+      external.push('rejected')
+      return route.abort()
+    }
+    return route.continue()
+  })
+  page.setDefaultTimeout(15000)
+  await page.waitForFunction(()=>location.origin==='http://tauri.localhost'&&!!window.__TAURI_INTERNALS__)
+  const exact=(name,scope=page)=>scope.getByText(name,{exact:true}).first()
+  const btn=(name,scope=page)=>scope.getByRole('button',{name,exact:true}).first()
+  const field=(name,scope=page)=>scope.getByLabel(name,{exact:true})
+  const tab=(name,scope=page)=>scope.getByRole('tab',{name,exact:true})
+  const drawer=page.getByRole('dialog').last()
+  const snap=async name=>{await delay(420);await page.screenshot({scale:'css',path:resolve(out,phase+'-'+name+'.png')})}
+  const navigate=async path=>{
+    const link=page.locator('[data-route="'+path+'"]').first()
+    if(!await link.isVisible())await exact(path.startsWith('/leads')?'线索采集':'客户管理').click()
+    await link.click()
+  }
+  const row=(name,n=0)=>page.locator('.biz-scroll tbody tr').filter({hasText:name}).nth(n)
+  const panel=page.locator('.modal:has(.lead-convert)')
+  const segment=view=>page.locator('.biz-segments button').filter({hasText:view})
+  const count=async n=>segment('已转客户').locator('small').getByText(String(n),{exact:true}).or(
+      segment('已转客户').locator('small').filter({hasText:new RegExp('^'+n+'$')})).first().waitFor()
+  const n=Number(phase)
+  const cn='合成华南管桩',my='MY Fixture Concrete',vn='VN Fixture Concrete',sg='SG Fixture Concrete'
+  await exact('线索采集').waitFor({timeout:35000})
+  const visibleTotal=async total=>exact('共 '+total+' 家').waitFor()
+  async function list(){
+    await navigate('/leads/database')
+    await visibleTotal(n===0?5:4)
+  }
+  const marked=(name)=>row(name).getByText('已转客户 · 查看档案')
+  async function mark(name,index,scope){
+    go('mark '+index)
+    await btn('标记为客户',scope||row(name)).click()
+    await marked(name).waitFor()
+    await count(index)
+    assert.equal(await panel.count(),0)
+  }
+  async function closeDrawer(){
+    await btn('关闭',drawer).click()
+    await drawer.waitFor({state:'hidden'})
+  }
+  async function map(){
+    await navigate('/leads/map')
+    await page.locator('.geo-company').filter({hasText:cn}).first().waitFor()
+    const item=page.locator('.geo-company').filter({hasText:my}).first()
+    await item.click()
+    await drawer.getByText(my,{exact:true}).waitFor()
+  }
+  await list()
+  go('directory and search')
+  const query=field('搜索企业')
+  await query.fill('合成华南')
+  await visibleTotal(1)
+  await row(cn).locator('.biz-name').click()
+  await drawer.locator('.company-trace').click()
+  await drawer.getByText(/首次收录/).first().waitFor()
+  if(n>=90)await drawer.getByText(/资料待核实/).first().waitFor()
+  await snap('company')
+  if(!n)await mark(cn,1,drawer)
+  await closeDrawer()
+  await query.fill('')
+  await visibleTotal(n===0?5:4)
+  if(!n){
+    await btn('标记为客户',row('合成受限企业')).click()
+    await exact('暂不能直接转入或关联',panel).waitFor()
+    await btn('取消',panel).click()
+    await mark(vn,2)
+    await mark(sg,3)
+    go('mark on map')
+    await map()
+    await btn('标记为客户',drawer).click()
+    await drawer.getByText('已转客户 · 查看档案').waitFor()
+    await closeDrawer()
+    await list()
+    await count(4)
+    await marked(cn).click()
+    await tab('来源关联',drawer).click()
+    await exact('解除关联',drawer).click()
+    await field('解除原因',drawer).fill('隔离验收')
+    await btn('确认解除关联',drawer).click()
+    await exact('已解除关联',drawer).waitFor()
+    await list()
+    await count(3)
+    go('reuse the existing customer after unlink')
+    await btn('标记为客户',row(cn)).click()
+    await tab('来源关联',drawer).waitFor()
+    await drawer.getByText('企业电话',{exact:true}).waitFor()
+    await drawer.getByText('Fixture only',{exact:true}).waitFor()
+    await closeDrawer()
+    await list()
+    await count(4)
+  }else{
+    await count(4)
+    if(n===30){
+      for(const [label,company] of [['SG',sg],['MY',my],['VN',vn]]){
+        go('unlink and relink '+label+' after cleanup')
+        await marked(company).click()
+        await tab('来源关联',drawer).click()
+        await exact('解除关联',drawer).click()
+        await field('解除原因',drawer).fill('合成取消，保留沟通历史')
+        await btn('确认解除关联',drawer).click()
+        await exact('已解除关联',drawer).waitFor()
+        await list()
+        await count(3)
+        await btn('标记为客户',row(company)).click()
+        await tab('来源关联',drawer).waitFor()
+        await closeDrawer()
+        await list()
+        await count(4)
+      }
+    }
+    if(n===90){
+      go('region filters with offline evidence')
+      await page.locator('.biz-country-trigger').click()
+      await page.locator('.biz-country-options').getByRole('checkbox',{name:'中国大陆',exact:true}).check()
+      await page.keyboard.press('Escape')
+      await visibleTotal(1)
+      await count(1)
+      await page.locator('.biz-country-trigger').click()
+      await page.locator('.biz-country-options').getByRole('checkbox',{name:'全部国家',exact:true}).check()
+      await page.keyboard.press('Escape')
+      await visibleTotal(4)
+      await count(4)
+    }
+    go('all four after removing caches')
+    await segment('已转客户').click()
+    await visibleTotal(4)
+    for(const name of [cn,my,vn,sg])await marked(name).waitFor()
+    assert.equal(await page.locator('.biz-scroll tbody tr').count(),4)
+    assert.equal(await page.locator('.biz-scroll .company-review').count(),n>=90?4:0)
+    await marked(cn).click()
+    await tab('跟进记录',drawer).click()
+    await drawer.getByText(/合成业务记录/).first().waitFor()
+    await tab('来源关联',drawer).click()
+    await exact('查看原始线索',drawer).click()
+    await drawer.getByText(cn,{exact:true}).waitFor()
+    await closeDrawer()
+    go('map after source expiry')
+    await map()
+    await drawer.getByText('已转客户 · 查看档案').waitFor()
+    await snap('map')
+    await closeDrawer()
+  }
+  assert.equal(failed.length,0,failed.join(','))
+  assert.equal(external.length,0)
+  console.log('Native checks passed:',phase)
+}catch(error){
+  console.error('Native failure at',step,String(error.message).slice(0,400))
+  if(page&&!page.isClosed()){
+    console.error('Isolated visible feedback:',(await page.locator('body').innerText()).slice(-550))
+    await page.screenshot({scale:'css',path:resolve(out,'failure.png')})
+  }
+  process.exitCode=1
+}finally{
+  if(page&&!page.isClosed())await page.locator('.modal__footer button').first().click({timeout:600}).catch(()=>{})
+  if(page&&!page.isClosed())await page.locator('.window-close').click({timeout:4000}).catch(()=>{})
+  if(browser)await browser.close().catch(()=>{})
+  if(child.exitCode===null){
+    await Promise.race([closed,delay(12000)])
+    if(child.exitCode===null){child.kill();throw Error('Isolated window did not exit normally')}
+  }
+  assert.equal(child.exitCode,0)
+}

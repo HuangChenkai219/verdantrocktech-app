@@ -30,6 +30,15 @@ test('CRM-01: route and authority use the current session and host',async()=>{
    assert.match(selected,/马来西亚.*未授权/);
    assert.match(selected,/越南.*未授权/);
    const {allowedCrmActions,preferredCountry,sourceLink}=await vite.ssrLoadModule('/src/crm/access.ts');
+   const {markChoice}=await vite.ssrLoadModule('/src/api/LeadCustomerPanel.tsx');
+   const ordinary={country_code:'CN',eligible:true,preview_revision:'current',permitted_prefills:{name:'示例企业'},
+     duplicate_candidates:{reliable_identifier:[],name_only:[],partial:false}};
+   assert.equal(markChoice('CN',ordinary),'create');
+   assert.equal(markChoice('SG',ordinary),'review');
+   assert.equal(markChoice('CN',{...ordinary,eligible:false}),'review');
+   assert.equal(markChoice('CN',{...ordinary,current_link:{value:{customer_id:'a'}}}),'open');
+   assert.equal(markChoice('CN',{...ordinary,duplicate_candidates:{...ordinary.duplicate_candidates,reliable_identifier:[{id:'a'}]}}),'link');
+   assert.equal(markChoice('CN',{...ordinary,duplicate_candidates:{...ordinary.duplicate_candidates,name_only:[{id:'b'}]}}),'review');
    const grants={countries:['SG','CN'],actions:['create_followup','link_lead','lead_preview','unlink']};
    assert.equal(preferredCountry(['SG','CN']),'CN');
    assert.equal(preferredCountry(['SG'],'CN'),'SG');

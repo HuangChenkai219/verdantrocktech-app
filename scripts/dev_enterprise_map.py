@@ -51,7 +51,7 @@ def regional_row(code,row):
         address=row['address'],addressLabel=row['address_type'],name=row['name'],industry=row['company_type'],
         contact=' · '.join(dict.fromkeys(v for v in values if v)),province=row.get('province',''),
         city=row.get('city',''),cities=row.get('cities',[]),segments=row.get('segments') or [],
-        sites=row.get('sites') or [],stage='',**supplemental)
+        sites=row.get('sites') or [],stage='',freshness=row.get('freshness'),**supplemental)
 
 
 def sg_row(row):
@@ -64,7 +64,7 @@ def sg_row(row):
     return dict(country='sg',id=row['id'],enterprise_id=row['enterprise_id'],name=row['name'],
         address=addr['value'],addressLabel=SG_LABELS[addr['address_type']],industry=industry,
         contact=fields['business_contact']['value'],province='',city='新加坡',cities=['新加坡'],
-        segments=list(segments(industry)),sites=[],stage=row.get('follow_up_stage') or 'new')
+        segments=list(segments(industry)),sites=[],freshness=row.get('freshness'),stage=row.get('follow_up_stage') or 'new')
 
 
 def locate(row,cache,version,search,*,retry=False):
@@ -399,7 +399,8 @@ class EnterpriseMap(Certification):
                     site['road_level']=grade
                     if grade:
                         site['route_key']=fingerprint([row['id'],key,row['revision'],site])
-        current={k:v for k,v in cache.items() if k in used}
+        # An unavailable directory is not an instruction to discard previously located points.
+        current=cache if getattr(self,'local_layers',False) else {k:v for k,v in cache.items() if k in used}
         if self.authorize()[0]!=scope:raise WorkerError('authorization_scope')
         # A one-row preview must neither prune the directory cache nor persist changes.
         if not single and (current!=previous or current and not cache_path.is_file()):
@@ -407,7 +408,7 @@ class EnterpriseMap(Certification):
             os.replace(file,cache_path)
         return dict(items=rows,packs=list(versions),context_countries=sorted(areas),total=len(rows),crs='WGS84',
                     routing=[pack for pack in sorted(versions) if graph(root,pack)],
-                    valid_until=scope['valid_until'],new_matches=len(used-set(previous)))
+                    local_layers=getattr(self,'local_layers',False),valid_until=scope['valid_until'],new_matches=len(used-set(previous)))
 
     def snapshot(self,retry=False):
         with self.lock:

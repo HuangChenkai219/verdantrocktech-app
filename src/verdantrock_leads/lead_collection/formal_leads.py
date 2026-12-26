@@ -136,6 +136,7 @@ class FormalLeadService:
         self.clock = clock or (lambda: datetime.now(timezone.utc))
         self.synthetic = synthetic
         self.crm_status = None
+        self.company_view = None
         self._linked_read = ContextVar('formal_linked_read', default=None)
         self._expiry = ContextVar('directory_expiry', default=None)
         self.directory = None
@@ -335,7 +336,13 @@ class FormalLeadService:
         many = source_many or self.source_many
         if not ids or many is None:
             return {identity: self._evidence(identity) for identity in ids}
-        observed = many(ids)
+        try:
+            observed = many(ids)
+        except OSError:
+            # No new admission or grant is inferred. Existing business views may
+            # resolve their own durable version while a source file is unavailable.
+            if self.company_view is None:raise
+            observed = {}
         return {identity: self._current_evidence(identity, lambda: observed.get(identity)) for identity in ids}
 
     @staticmethod
@@ -716,6 +723,8 @@ class FormalLeadService:
             source_provider=field.source_provider,source_url=field.fact.source_url,observed_at=field.fact.observed_at.isoformat(),
             evidence_id=field.evidence_id,destination_review_id=review_id)
             for field, review_id, _ in profile] if decision['eligible'] else []
+        if self.company_view:
+            return self.company_view(con,principal,row,evidence,view)
         return view
 
     def enable_directory(self, version, permitted, *, source_many=None):

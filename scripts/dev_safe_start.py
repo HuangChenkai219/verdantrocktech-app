@@ -307,7 +307,18 @@ def create_safe_api(directory, connection, *, candidate_stores=None, operational
         from dev_collection_records import install as install_collection_records
         install_collection_records(app,operations,require_owner,response,bca_task=task)
 
+        import dev_company_records as company
+        records=company.installed(directory,employee)
+        app.state.company_records=records
+        if records:
+            app.state.business_directory=company.make_directory(records,owner,verify_owner,cn,my,cidb,cream,vn)
+            formal.company_view=lambda db,who,row,evidence,view:company.sg_business(
+                records,formal,db,who,row,evidence,view)
+
         def regional_listings(only=None,*,map_context=False,only_ids=None):
+            if records:
+                return {cc:app.state.business_directory.rows(cc,map_context=map_context,only_ids=only_ids)
+                        for cc in ('my','vn','cn') if only in (None,cc)}
             # Read exactly the same currently authorized rows as the lead database.
             result={}
             if only in (None,'my'):
@@ -344,6 +355,10 @@ def create_safe_api(directory, connection, *, candidate_stores=None, operational
         app.state.enterprise_map=EnterpriseMap(owner,connection,verify_owner,formal,
             lambda only=None:regional_listings(only,map_context=True),
             selected=lambda cc,keys:regional_listings(cc,map_context=True,only_ids=keys))
+        if records:
+            from dev_map_review import local_read
+            app.state.enterprise_map.policy_reader=local_read
+            app.state.enterprise_map.local_layers=True
         install_map(app,app.state.enterprise_map,require_owner,response)
 
         try:
@@ -377,6 +392,15 @@ def create_safe_api(directory, connection, *, candidate_stores=None, operational
             return current
 
         def lead_projection(lead_id,actor,**options):
+            if records and records.has(lead_id):
+                cc=lead_id[:2].upper() if ':' in lead_id else 'SG'
+                if actor.role!='admin' or actor.employee_id!=expected or cc not in actor.countries:
+                    raise ValueError('scope_forbidden')
+                if cc!='SG':
+                    proof=app.state.business_directory.proofs(cc.lower()).get(lead_id[3:])
+                    if not proof or proof['held']:
+                        return dict(eligible=False,country_code=cc,blocked_reason='source_not_available',prefills={})
+                return records.projection(lead_id,options.get('purpose','crm'))
             if ':' in lead_id:
                 return transfer.project(lead_id,actor,regional_listings,
                     lambda key,row:transfer.permitted(owner,owner.require_existing(connection),key,row),**options)
@@ -425,6 +449,42 @@ def create_safe_api(directory, connection, *, candidate_stores=None, operational
             threading.Thread(target=read_counts,name='desktop-summary-read',daemon=True).start()
         app.state.warm_counts = warm_counts
 
+        # Newly admitted records are snapshotted before ordinary cache maintenance,
+        # even if no one has opened the directory. Reading a record never refreshes its date.
+        company_epoch=None
+        def refresh_companies():
+            nonlocal company_epoch
+            if not records:return
+            with owner.service.connect() as db:
+                if not verify_owner(db):return
+                stamp=tuple(tuple(r) for r in db.execute("""SELECT kind,count(*),max(updated_at),sum(revision)
+                    FROM objects WHERE kind IN ('formal_lead_admission','formal_lead_admission_cn',
+                    'formal_lead_admission_vn','formal_lead_admission_my') GROUP BY kind ORDER BY kind"""))
+            if stamp==company_epoch:return
+            for cc in ('cn','my','vn'):
+                app.state.business_directory.rows(cc)
+            if 'SG' in trusted_principal.countries:
+                with owner.service.connect() as db:
+                    current=db.execute("""SELECT * FROM objects WHERE kind='formal_lead_admission'
+                        AND json_extract(value,'$.complete_profile_admission')=1
+                        AND json_extract(value,'$.synthetic')=?""",(int(formal.synthetic),)).fetchall()
+                    for offset in range(0,len(current),100):
+                        formal._profiles(db,trusted_principal,current[offset:offset+100])
+            company_epoch=stamp
+            app.state.company_sync='ready'
+        app.state.refresh_companies=refresh_companies
+        if records:
+            def publish_region(cc):
+                from verdantrock_leads.worker.contracts import WorkerError
+                try:
+                    app.state.business_directory.rows(cc)
+                except (WorkerError,ApiError,LeadError,workspaces.WorkspaceError,sqlite3.Error,OSError,ValueError):
+                    app.state.company_sync='needs_review'
+            for market,services in [('cn',(cn.six,cn.legacy)),('my',(my,cream, cidb)),
+                                    ('vn',(vn,vn.yellow,vn.provincial))]:
+                for service in services:
+                    service.publish_companies=lambda cc=market:publish_region(cc)
+
         @app.get('/v1/dev-local/reopen-status')
         def reopen_status(request: Request):
             from dev_acra_automation import background_enabled, wide_background_enabled
@@ -444,6 +504,7 @@ def create_safe_api(directory, connection, *, candidate_stores=None, operational
                                   'acra-c-pilot-candidates','acra-c-pilot-protocol')
                      for suffix in ('','-wal')]
         resources.append(directory / 'source-cache')
+        if records:resources.append(records.path)
 
         def directory_version():
             versions = []
@@ -499,6 +560,7 @@ def create_safe_api(directory, connection, *, candidate_stores=None, operational
         identity = dict(employee_id=employee['id'], role='admin', countries=employee['value']['countries'])
         if operational:
             identity['crm_countries'] = crm_access.countries(owner,employee)
+            identity['company_records'] = app.state.company_records is not None
             identity['desktop_profile'] = public_profile(employee)
             identity['startup_counts'] = formal.directory.ready_counts(trusted_principal)
         return response(identity)
@@ -545,6 +607,7 @@ def serve_safe_start(directory, connection, launch_window=None, *, candidate_sto
         cleanup_stop = threading.Event()
 
         def maintain_evidence():
+            from verdantrock_leads.worker.contracts import WorkerError
             score_offset = 0
             first = True
             while not cleanup_stop.is_set():
@@ -552,8 +615,13 @@ def serve_safe_start(directory, connection, launch_window=None, *, candidate_sto
                 if directory_index is not None:
                     directory_index.expire()
                     app.state.bca_view.expire()
+                if app.state.company_records:
+                    try:
+                        app.state.company_records.enforce()
+                        app.state.refresh_companies()
+                    except (WorkerError,ApiError,LeadError,workspaces.WorkspaceError,sqlite3.Error,OSError,ValueError):
+                        app.state.company_sync='needs_review'
                 from dev_sg_bca_leads import maintain as maintain_bca
-                from verdantrock_leads.worker.contracts import WorkerError
                 try:
                     if hasattr(app.state,'myhijau'):
                         app.state.myhijau.cleanup()
