@@ -1,0 +1,460 @@
+{
+  "stage": "CRM-03.1-LIVE",
+  "date": "2026-12-26",
+  "baseline": "81d6fed",
+  "runtime_checkpoint": "cd14cf3",
+  "program": {
+    "version": "r77",
+    "mode": "DEV_LOCAL_NORMAL",
+    "sha256": "2b513e6eda0f7d5720a68c869e2af47b912ac5bf488a7791ca9eceeb52d3541d",
+    "fallback": "r76",
+    "safe_start_checked": true,
+    "old_host_retired": true,
+    "desktop_and_api_cold_restart": true,
+    "matching_readback": true
+  },
+  "rehearsal": {
+    "real_local_copy": true,
+    "encrypted": true,
+    "reopened": {
+      "actual_protected_copy": true,
+      "reopened": true,
+      "integrity": true,
+      "regions": {
+        "cn": {
+          "identities": 317,
+          "original_times": 317,
+          "fields_equal": 317,
+          "preview": 317,
+          "current": 317
+        },
+        "sg": {
+          "identities": 70,
+          "original_times": 70,
+          "fields_equal": 70,
+          "preview": 70,
+          "current": 70
+        },
+        "my": {
+          "identities": 46,
+          "original_times": 46,
+          "fields_equal": 46,
+          "preview": 46,
+          "current": 46
+        },
+        "vn": {
+          "identities": 109,
+          "original_times": 109,
+          "fields_equal": 109,
+          "preview": 109,
+          "current": 109
+        }
+      },
+      "unchanged_sources": true
+    },
+    "first_location_differences": 2,
+    "after_fix": {
+      "identities": {
+        "cn": {
+          "before": 395,
+          "matched": 395,
+          "archived": 317,
+          "remaining": 78
+        },
+        "my": {
+          "before": 352,
+          "matched": 352,
+          "archived": 46,
+          "remaining": 306
+        },
+        "vn": {
+          "before": 138,
+          "matched": 138,
+          "archived": 109,
+          "remaining": 29
+        },
+        "sg": {
+          "before": 70,
+          "matched": 70,
+          "archived": 70,
+          "remaining": 0
+        }
+      },
+      "unmigrated_unchanged": true,
+      "road_before": 388,
+      "road_after": 388,
+      "lost": 0,
+      "locations_changed": 0,
+      "archives_unchanged": true
+    },
+    "time_checks": {
+      "clock": "injected_read_only_isolated",
+      "by_age": {
+        "30": {
+          "cn": {
+            "readable": 317,
+            "needs_review": 0
+          },
+          "sg": {
+            "readable": 70,
+            "needs_review": 0
+          },
+          "my": {
+            "readable": 46,
+            "needs_review": 0
+          },
+          "vn": {
+            "readable": 109,
+            "needs_review": 0
+          }
+        },
+        "90": {
+          "cn": {
+            "readable": 317,
+            "needs_review": 317
+          },
+          "sg": {
+            "readable": 70,
+            "needs_review": 70
+          },
+          "my": {
+            "readable": 46,
+            "needs_review": 46
+          },
+          "vn": {
+            "readable": 109,
+            "needs_review": 109
+          }
+        },
+        "365": {
+          "cn": {
+            "readable": 317,
+            "needs_review": 317
+          },
+          "sg": {
+            "readable": 70,
+            "needs_review": 70
+          },
+          "my": {
+            "readable": 46,
+            "needs_review": 46
+          },
+          "vn": {
+            "readable": 109,
+            "needs_review": 109
+          }
+        }
+      },
+      "no_retime": true,
+      "no_source_fallback": true
+    }
+  },
+  "migration": {
+    "regions": {
+      "cn": {
+        "identities": 317,
+        "original_times": 317,
+        "fields_equal": 317,
+        "preview": 317,
+        "current": 317
+      },
+      "sg": {
+        "identities": 70,
+        "original_times": 70,
+        "fields_equal": 70,
+        "preview": 70,
+        "current": 70
+      },
+      "my": {
+        "identities": 46,
+        "original_times": 46,
+        "fields_equal": 46,
+        "preview": 46,
+        "current": 46
+      },
+      "vn": {
+        "identities": 109,
+        "original_times": 109,
+        "fields_equal": 109,
+        "preview": 109,
+        "current": 109
+      }
+    },
+    "owner_confirmation": "native_success",
+    "separate_archive": true,
+    "integrity": true,
+    "after_backup": {
+      "saved": true,
+      "integrity": "ok",
+      "restored_in_memory": 542,
+      "checked_file_unchanged": true
+    }
+  },
+  "visible": {
+    "cn": {
+      "before": 395,
+      "after": 395,
+      "matched": 395,
+      "not_migrated": 78,
+      "archive": 317,
+      "fields_changed": {}
+    },
+    "my": {
+      "before": 352,
+      "after": 352,
+      "matched": 352,
+      "not_migrated": 306,
+      "archive": 46,
+      "fields_changed": {}
+    },
+    "vn": {
+      "before": 138,
+      "after": 138,
+      "matched": 138,
+      "not_migrated": 29,
+      "archive": 109,
+      "fields_changed": {}
+    },
+    "sg": {
+      "before": 70,
+      "after": 70,
+      "matched": 70,
+      "not_migrated": 0,
+      "archive": 70,
+      "fields_changed": {}
+    }
+  },
+  "map": {
+    "identical": 955,
+    "total": 955,
+    "road_or_above": 388,
+    "roads_by_region": {
+      "sg": 66,
+      "my": 155,
+      "vn": 52,
+      "cn": 115
+    },
+    "packs": 3,
+    "routes": 3,
+    "local_layers": true
+  },
+  "navigation_read_only": {
+    "cn": true,
+    "my": true,
+    "vn": true,
+    "sg": true
+  },
+  "crm": {
+    "customers": {
+      "CN": {
+        "customers": 0,
+        "pending": 0,
+        "followups": 0
+      },
+      "SG": {
+        "customers": 1,
+        "pending": 0,
+        "followups": 0
+      },
+      "MY": {
+        "customers": 0,
+        "pending": 0,
+        "followups": 0
+      },
+      "VN": {
+        "customers": 0,
+        "pending": 0,
+        "followups": 0
+      }
+    },
+    "sg_history": {
+      "events": 1,
+      "active": 1,
+      "details_read": true,
+      "directory_visible": false
+    },
+    "actions": [
+      "change_followup",
+      "create_customer",
+      "create_followup",
+      "lead_preview",
+      "link_lead",
+      "unlink",
+      "update_customer"
+    ],
+    "creates": 0,
+    "link_writes": 0
+  },
+  "eligibility": {
+    "direct": {
+      "cn": 317,
+      "my": 46,
+      "vn": 109,
+      "sg": 70
+    },
+    "not_eligible": {
+      "cn": 78,
+      "vn": 29,
+      "my": 306
+    },
+    "read_only": true,
+    "reference_only": true
+  },
+  "risk": {
+    "local_cutoffs_utc_plus_8": {
+      "cn": {
+        "references": 78,
+        "first_material_local": "2027-01-19T21:15:46.880417+08:00",
+        "first_physical_local": "2027-01-19T21:15:46.880417+08:00",
+        "effective_days_local": {
+          "2027-01-19": 78
+        },
+        "earlier_file_than_reference": 0
+      },
+      "my": {
+        "references": 306,
+        "first_material_local": "2027-01-14T23:13:21.389518+08:00",
+        "first_physical_local": "2027-01-15T01:37:14.880263+08:00",
+        "effective_days_local": {
+          "2027-01-14": 306
+        },
+        "earlier_file_than_reference": 0
+      },
+      "vn": {
+        "references": 29,
+        "first_material_local": "2027-01-16T00:00:00+08:00",
+        "first_physical_local": "2027-01-16T00:00:00+08:00",
+        "effective_days_local": {
+          "2027-01-19": 26,
+          "2027-01-16": 3
+        },
+        "earlier_file_than_reference": 0
+      }
+    },
+    "evidence": {
+      "by_region": {
+        "cn": {
+          "unmigrated": 78,
+          "original_ref_utc": {
+            "2027-01-19": 78
+          },
+          "origins": {
+            "zhanjiang": 78
+          },
+          "coverage": {
+            "name": 78,
+            "classified_address": 78,
+            "business_type": 78,
+            "public_channel": 78,
+            "registration": 0
+          },
+          "domains_count": 1
+        },
+        "my": {
+          "unmigrated": 306,
+          "original_ref_utc": {
+            "2027-01-14": 306
+          },
+          "origins": {
+            "2024": 21,
+            "2025": 285
+          },
+          "coverage": {
+            "name": 306,
+            "classified_address": 306,
+            "business_type": 306,
+            "public_channel": 306,
+            "registration": 0
+          },
+          "domains_count": 1
+        },
+        "vn": {
+          "unmigrated": 29,
+          "original_ref_utc": {
+            "2027-01-15": 3,
+            "2027-01-19": 26
+          },
+          "origins": {
+            "provincial": 29
+          },
+          "coverage": {
+            "name": 29,
+            "classified_address": 29,
+            "business_type": 29,
+            "public_channel": 29,
+            "registration": 29
+          },
+          "domains_count": 3
+        }
+      },
+      "other_evidence": {
+        "my_cert_only": 71
+      }
+    }
+  },
+  "protection": {
+    "unchanged": {
+      "crm.sqlite3": true,
+      "desktop-connection.json": true,
+      "leads.sqlite3": true,
+      "management.sqlite3": true,
+      "material.sqlite3": true,
+      "osm_leads.sqlite3": true,
+      "windows-dev-local.json": true,
+      "worker.sqlite3": true
+    },
+    "unchanged_long_term_database": true,
+    "unchanged_original_points": true,
+    "admission_reference_count": 961,
+    "separate_historical_or_held": 6,
+    "unchanged_outstanding": {
+      "needs_reconciliation": 4,
+      "unknown_usage": 11,
+      "reserved_usage": 8
+    },
+    "no_automatic_retries": true
+  },
+  "native_ui_observed": {
+    "search": {
+      "cn": 117,
+      "my": 325,
+      "vn": 83,
+      "sg": 65
+    },
+    "regions_filtered": [
+      "cn",
+      "my",
+      "vn",
+      "sg"
+    ],
+    "details_read": [
+      "cn",
+      "my",
+      "vn",
+      "sg"
+    ],
+    "controls": [
+      "lead list",
+      "lead detail",
+      "map popup",
+      "map detail"
+    ],
+    "map_backlink": true,
+    "crm_pages": 5,
+    "original_link": true,
+    "unsaved_form_cancelled": true,
+    "road_level_filter_count": 388,
+    "end_directory": 955
+  },
+  "tests": {
+    "focused": 54,
+    "simulated_real_customer_writes": false
+  },
+  "not_run": [
+    "real_customer_mark",
+    "real_customer_mutation",
+    "actual_90_day_wait",
+    "external_navigation_delivery",
+    "r76_downgrade"
+  ]
+}

@@ -2,6 +2,10 @@
 
 核心架构原则状态：Accepted；正式批准日期：2026-10-14；依据 [Architecture Baseline v1.0](ARCHITECTURE_BASELINE.md)。稳定应用接口、统一Provider能力契约、许可/授权/预算安全边界和版本管理原则已接受。以下方法签名、路径、配置字段及具体实现是设计参考，不是已部署/最终冻结的运行API；补齐实施详规须契约验证，重大契约或安全模型变更须架构影响评估。具体部署、质量权重、常设参数/调度启用仍Undecided。旧CLI与现有适配器必须保持兼容。
 
+### CRM-03.1-LIVE 企业档案读取约定
+
+[企业长期档案与客户标记](DATA_GOVERNANCE.md#企业长期档案与客户标记)适用于本机已核准的企业事实。Provider、Worker、UsageLedger 继续管理外部执行和原始材料。正式档案使用独立存储、稳定企业键及原证据时间。临时响应清理或采集周期结束不级联删除正式档案。列表、地图与客户详情共用同一企业身份，各用途只读取准许的字段。“资料待核实”表示新鲜度。主体明确时复用已有确认和回执，不要求重复用途审批。个人、付费和受限字段以及营销、外发、导出仍按实际权利核实。
+
 ## 1. Country Source Router 与 Multi-Provider Planning
 
 输入：country_code、region_ref、industry_ref、purposes、语言、允许来源、部署约束、业务权限、RightsGrant、单次或Standing Execution Authorization、Provider Quality Profile和资源预算。purposes可包含多个职责：map_discovery、registry_identity、industrial_facility、contact_enrichment、live_map_view。部署位置/服务器OS/服务商为Undecided时只做逻辑规划；某来源必须确定地域才能准入时，将任务标为blocked_deployment_decision，不能猜部署地。

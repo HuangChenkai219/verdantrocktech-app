@@ -2865,6 +2865,18 @@
         }
       ],
       "archive_status": "唯一正文"
+    },
+    {
+      "task_id": "CRM-03.1-LIVE",
+      "category": "crm",
+      "reports": [
+        {
+          "path": "docs/acceptance/crm/CRM-03.1-LIVE_ACCEPTANCE_REPORT.md",
+          "status": "Windows r77 正常工作区已启用 · 真实迁移 542 家 · 未新增真实客户",
+          "verdict_quote": "2026-12-26（北京时间）。**Windows r77 已在 DEV_LOCAL_NORMAL 正式启用。542 家已迁入独立加密档案，955 家均可见，未新增真实客户。**"
+        }
+      ],
+      "archive_status": "唯一正文"
     }
   ],
   "document_relocation": "docs/acceptance/platform/evidence/doc_archive_01/relocation-ledger.json",
