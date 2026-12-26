@@ -362,3 +362,29 @@ def test_business_record_does_not_accept_unverified_registration_or_private_orig
     assert not org_fields('cn',row).get('uscc')
     assert not org_fields('vn',dict(example('vn'),tax_id='invalid')).get('tax_id')
     assert not org_fields('cn',dict(row,source='https://fixture.invalid/?token=blocked'))
+
+
+@pytest.mark.skipif(sys.platform!='win32',reason='Windows DPAPI')
+def test_live_directory_preserves_authorized_overlay_without_archiving_it(tmp_path):
+    from dev_company_records import CompanyRecords
+    from dev_enterprise_map import regional_row
+    store=CompanyRecords.create(tmp_path/'records.db','owner')
+    public=dict(example('my'),email='',source='https://fixture.invalid/contact')
+    live=dict(public,name='Current registered title',address='Directory plant',
+              address_type='Registered',email='directory@fixture.invalid',segments=['mix','precast'],
+              cidb={'address':'Directory plant'},field_sources={'email':'https://fixture.invalid/book'},
+              _official_site=(public['name'],public['address'],public['address_type']))
+    key='my:'+public['enterprise_id']
+    proofs={public['enterprise_id']:meta('my_official')}
+    rows=store.merge('my',[live],proofs,public=[public])
+    assert len(rows)==1 and rows[0]['company_record']
+    assert regional_row('my',rows[0])==regional_row('my',live)|{'freshness':rows[0]['freshness']}
+    assert rows[0]['field_sources']==live['field_sources']
+    assert store.get(key)['name']==public['name']
+    assert store.projection(key)['prefills']['address']==public['address']
+    assert not store.projection(key)['business_fields'].get('email')
+    expired=store.merge('my',[],proofs,public=[])
+    assert expired[0]['address']==public['address'] and 'cidb' not in expired[0]
+    store.restrict(key,['email'],'source withdrawal')
+    withdrawn=store.merge('my',[live],proofs,public=[public])[0]
+    assert not withdrawn.get('email') and 'cidb' not in withdrawn

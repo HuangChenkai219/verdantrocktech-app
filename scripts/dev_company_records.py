@@ -330,6 +330,11 @@ class CompanyRecords:
             live=visible.get(key,{})
             # Time-bound certificates and map-only context never become master fields.
             if not self.restricted(key):
+                if cc=='my' and live and public is not None:
+                    # Preserve the approved MY directory address and its provenance
+                    # together. Only public enters observe(); CRM reads that store.
+                    row={**{k:row[k] for k in ('company_record','freshness','history','verified_at','first_seen')},
+                         **{k:v for k,v in live.items() if k in BASIC or k in ('country_code','enterprise_id')}}
                 for aux in ('cidb','cream','_address_context','_official_site','listing_product'):
                     if aux in live:row[aux]=live[aux]
             visible[key]=row
