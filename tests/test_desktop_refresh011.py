@@ -483,3 +483,95 @@ def test_r80_first_slot_with_three_sources_and_pending_legacy_retry(tmp_path):
     restored.t+=DAY
     restored.tick()
     assert len(restored.calls)==2
+
+
+def ledger_engine(tmp_path):
+    """Clocked scheduler with actual SQLite reservations and no external transport."""
+    from verdantrock_leads.worker.service import WorkerService
+    from verdantrock_leads.multi_source.usage import UsageLedger
+    from verdantrock_leads.multi_source.config import Limits
+    e=Clocked(tmp_path)
+    e.t=NOW
+    e.dates={cc:{'1':NOW+20*DAY} for cc in review.MARKETS}
+    e.ops.worker=WorkerService.create(tmp_path/'worker.sqlite3')
+    e.already_checked=refresh.Engine.already_checked.__get__(e)
+    ledger=UsageLedger(e.ops.worker.path,initialize=False,clock=e.clock)
+    def reserve(provider,operation):
+        return ledger.reserve(provider,str(uuid4()),operation,'public',0,Limits(
+            max_requests_per_run=10,max_requests_per_day=80,min_interval_seconds=3,monthly_budget_usd=0))
+    return e,ledger,reserve
+
+
+def test_two_unresolved_books_cannot_queue_even_after_quota_rollover(tmp_path):
+    e,ledger,reserve=ledger_engine(tmp_path)
+    reserve('cidb','book')
+    other=reserve('cidb','book2024')
+    with ledger.connect() as con:
+        con.execute("UPDATE provider_usage SET status='UNKNOWN' WHERE id=?",(other,))
+    e.tick()
+    assert not e.describe()['sources']['my']['can_reserve']
+    for request in [dict(reserve='my'),dict(now=True,source='my')]:
+        with pytest.raises(WorkerError,match='unsafe_resume'):
+            e.command(str(uuid4()),dict(revision=0,**request))
+    e.t+=DAY
+    e.command(str(uuid4()),dict(revision=0,now=True))
+    e.tick()
+    assert e.calls==[('vn',1),('cn',1)]
+    assert not e.describe()['sources']['my']['executable']
+    assert ledger.summary('cidb')['requests']==2
+
+
+def test_ledger_ignores_unrelated_operations_and_preserves_partial_source_access(tmp_path):
+    e,ledger,reserve=ledger_engine(tmp_path)
+    reserve('cn_gd_readymix','unrelated')
+    reserve('cidb','book')
+    reserve('vn_provincial','conformity_1')
+    e.tick()
+    status=e.describe()['sources']
+    assert status['cn']['unconfirmed']==0
+    for cc in ['my','vn']:
+        assert status[cc]['unconfirmed']==1 and status[cc]['executable']
+    assert ledger.summary()['requests']==3
+
+
+def test_sonla_unsettled_later_pages_do_not_block_independent_entry_points(tmp_path):
+    e,_,reserve=ledger_engine(tmp_path)
+    for key in ('conformity_1','registration_143','embedded_enterprises_12'):
+        reserve('vn_provincial',key)
+    status=e.describe()['sources']['vn']
+    assert status['executable'] and status['unconfirmed']==3
+    for key in ('search_registration_concrete_1','search_enterprises_concrete_1'):
+        reserve('vn_provincial',key)
+    assert not e.describe()['sources']['vn']['executable']
+
+
+def test_sonla_unknown_does_not_fan_out_in_same_dataset():
+    b=Batch.__new__(Batch)
+    b.cc='vn';b.receipts={};b.attempts=[];b.seen=set();b.halt=False
+    b.errors=[];b.challenges=set();b.unavailable=set()
+    def fetch(key):
+        b.attempts.append(key)
+        raise WorkerError('unsafe_resume')
+    b.fetch=fetch
+    for key in ['search_enterprises_concrete_1','phone_5000005678','embedded_enterprises_12',
+                'search_registration_concrete_1','registration_143','conformity_1']:
+        assert b.read(key,bytes) is None
+    assert b.attempts==['search_enterprises_concrete_1','search_registration_concrete_1','conformity_1']
+    assert b.halt and not refresh.result({'k'},{},b.errors,3,NOW)['retry']
+
+
+def test_unconfirmed_usage_during_dispatch_is_not_a_generic_handler_failure(tmp_path,monkeypatch):
+    from verdantrock_leads.multi_source.config import Limits
+    e,ledger,_=ledger_engine(tmp_path)
+    run=str(uuid4())
+    class BrokenResponse:
+        def __init__(self,*args):
+            self.attempts=[]
+        def collect(self):
+            self.attempts.append(ledger.reserve('vn_provincial',run,'conformity_1','public',0,
+                Limits(max_requests_per_run=1,max_requests_per_day=80,min_interval_seconds=3,monthly_budget_usd=0)))
+            raise RuntimeError('private transport detail')
+    e.ops.connection={}
+    monkeypatch.setattr(refresh,'Batch',BrokenResponse)
+    assert refresh.Engine.dispatch(e,e.grant(),'vn',run,{'a'},0)==({},['unsafe_resume'],1)
+    assert ledger.summary('vn_provincial')['by_sku'][0]['status']=='reserved'

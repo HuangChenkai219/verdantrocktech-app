@@ -1,4 +1,4 @@
-"""Open only the isolated r78 WebView and synthetic maintenance schedule for native acceptance."""
+"""Open only an isolated WebView and synthetic maintenance schedule for native acceptance."""
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from datetime import timedelta
@@ -18,7 +18,9 @@ ROOT=Path(__file__).resolve().parents[1]
 
 def run(folder):
     home,binding,_=base.provision(folder)
-    binary=ROOT/'.desktop-tools/refresh011/bin/verdantrock-desktop.exe'
+    pending=os.environ.get('VERDANTROCK_PENDING_TEST')=='1'
+    path='live/bin' if pending else 'bin'
+    binary=ROOT/'.desktop-tools/refresh011'/path/'verdantrock-desktop.exe'
     assert binary.is_file() and binary.stat().st_nlink==1 and home.resolve().is_relative_to(folder)
     with socket.socket() as listener:
         listener.bind(('127.0.0.1',0))
@@ -38,7 +40,7 @@ def run(folder):
             def already_checked(self,cc,now):
                 return cc=='my' and now>T
         engine=ReminderFixture(home)
-        engine.behavior=dict(vn='partial')
+        engine.behavior=dict(my='unsafe_resume',vn='handler_failed') if pending else dict(vn='partial')
         with patch('dev_lead_refresh.Engine',lambda ops:engine):
             app=base.create_safe_api(home,config,candidate_stores={'rights_registry':registry},operational=True)
         assert app.state.lead_refresh is engine
@@ -57,6 +59,15 @@ def run(folder):
             assert server.started
             engine.tick()
             assert len(engine.calls)==3
+            if pending:
+                from uuid import uuid4
+                from verdantrock_leads.multi_source.usage import UsageLedger
+                from verdantrock_leads.multi_source.config import Limits
+                engine.ops.worker=base.WorkerService(home/'worker.sqlite3')
+                ledger=UsageLedger(engine.ops.worker.path,initialize=False,clock=engine.clock)
+                for source,key in [('cidb','book'),('cidb','book2024'),('vn_provincial','conformity_1')]:
+                    ledger.reserve(source,str(uuid4()),key,'public',0,Limits(max_requests_per_run=2,
+                        max_requests_per_day=80,min_interval_seconds=3,monthly_budget_usd=0))
             engine.t+=timedelta(days=1)
             engine.start()
             env=dict(os.environ,VERDANTROCK_D13_CONFIG=str(home/'desktop-connection.json'),
@@ -64,10 +75,13 @@ def run(folder):
             for k in ('VERDANTROCK_ACRA_RIGHTS_ROOT','VERDANTROCK_DEV_ROOT','VERDANTROCK_DEV_ROLE',
                       'VERDANTROCK_DEV_CANDIDATE','WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS'):
                 env.pop(k,None)
-            print('Starting r80 isolated maintenance',flush=True)
+            print('Starting isolated maintenance, pending fixture:',pending,flush=True)
             code=subprocess.call([str(binary)],cwd=ROOT/'desktop',env=env)
             print('native exit',code,'synthetic settings changes',engine.describe()['revision'],'synthetic calls',len(engine.calls))
             assert code==0
+            if pending:
+                assert len(engine.calls)==3 and not engine.load().get('reservation')
+                assert ledger.summary()['requests']==3
             assert engine.calls[:3]==[('my',2),('vn',2),('cn',2)]
             print('Source calls in order',engine.calls,'pending single check',bool(engine.load().get('reservation')))
             assert not engine.load().get('manual') and not engine.load()['running']

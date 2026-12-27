@@ -58,6 +58,17 @@ def sonla_dataset(channel):
     return group if group in ('registration','conformity','enterprises') else None
 
 
+SONLA_QUERIES={
+    'conformity':('',),
+    'registration':('concrete','cement','brick','mortar','du','hoa','binhan'),
+    'enterprises':('concrete','cement','du'),
+}
+
+
+def sonla_prefix(group,term):
+    return ('search_'+group+'_'+term if term else group)+'_'
+
+
 def sonla(batch):
     # Reacquire current public pages. Neither the retired production link nor the
     # fixed local sample can provide a new observation.
@@ -85,10 +96,9 @@ def sonla(batch):
             register.extend(r for row in rows if (r:=registration(row,url,contact=group=='enterprises')))
         return count
 
-    for group,terms in [('conformity',['']),('registration',['concrete','cement','brick','mortar','du','hoa','binhan']),
-                        ('enterprises',['concrete','cement','du'])]:
+    for group,terms in SONLA_QUERIES.items():
         for term in terms:
-            prefix=('search_'+group+'_'+term if term else group)+'_'
+            prefix=sonla_prefix(group,term)
             last=read(prefix+'1',group,1)
             for page in range(2,min(last,500)+1):
                 read(prefix+str(page),group,page)
@@ -194,8 +204,8 @@ class Batch:
             code=exc.code
             status=self.receipts.get(key,{}).get('status')
             if status and status!=200:code='http_'+str(status)
-            if family and ((status and 500<=status<600) or code in ('provider_error','task_timeout')):
-                # One probe per dataset on host errors. Do not walk the broken family.
+            if family and ((status and 500<=status<600) or code in ('provider_error','task_timeout','unsafe_resume')):
+                # Also stop sibling page and tax lookups after an indeterminate request.
                 self.unavailable.add(family)
                 if len(self.unavailable)>=3:self.halt=True
             if code=='response_format' and key in self.challenges:code='captcha'

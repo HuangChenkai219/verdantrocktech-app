@@ -151,7 +151,8 @@
     "user:DIRECTORY-R82": "修复企业地图横条。客户档案默认显示全部国家，提供本人及两位指定同事作为负责人选项，保留原账号和既有客户归属。",
     "user:MAP-R83": "提高四个采集市场的地图完整度，支持搜小区、标记和图层。按项目流程验证 OpenFreeMap，验证后提供限时手动试用。仅用公开地点验收。",
     "user:MAP-R84": "默认使用全球在线底图，慢请求和断网保留离线内容，取消试用次数和时长。本人逐次确认后才可检索公开地点或提交公开地点坐标算路。",
-    "user:UI-R85": "优先改变应用加载机制，切页后复用页面、地图及筛选。区分企业线索与客户图层，并切换区域着色。客户档案增加批量管理和可恢复删除。"
+    "user:UI-R85": "优先改变应用加载机制，切页后复用页面、地图及筛选。区分企业线索与客户图层，并切换区域着色。客户档案增加批量管理和可恢复删除。",
+    "user:LEAD-REFRESH-01.1-LIVE": "按原预约和真实回执复验 413 家。区分预留、响应和实际写回，保留未决请求并定向修复，不扩量。"
   },
   "features": [
     {
@@ -2107,7 +2108,8 @@
         "user:UI-LEAD-OVERVIEW-R59",
         "user:UI-COLLECTION-R70",
         "docs/acceptance/lead-collection/LEAD-REFRESH-01.1_ACCEPTANCE_REPORT.md",
-        "user:LEAD-REFRESH-01.1"
+        "user:LEAD-REFRESH-01.1",
+        "user:LEAD-REFRESH-01.1-LIVE"
       ],
       "backend": [
         "src/verdantrock_leads/worker/service.py",
@@ -2189,11 +2191,21 @@
           "path": "docs/acceptance/lead-collection/evidence/lead_refresh_011/result.json",
           "pointer": "/native/record_counts/runs",
           "value": 127
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_refresh_011/live.json",
+          "pointer": "/pages/runs",
+          "value": 129
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_refresh_011/live.json",
+          "pointer": "/review/distinct_original_runs",
+          "value": 2
         }
       ],
       "issue": "原运行状态与目标测试提交分别展示，可从原执行ID查询持久回执；不能把target commit当作Worker完成或生产业务成功。 D10：封闭OSM许可包分支已实现；仅pending准备与历史查询有原生证据，真实源正向待批。原功能状态不提升。 D12新接收能力另列SOURCE-ACRA-RECEPTION；不提升本项旧采集/真实新入库/生产状态。 长期要求：父任务/子运行及已保存结果可追溯，采集目标不视为完成数；此新增聚合未验收。 D18原子运行/日志链接及重启回读；累计处理与唯一离线记录单列，真实净新增始终0。 D24：重新打开后原生读取同一任务与六条子运行。真实采集、生产权限及D25故障复验不在本轮。 D25 原生重开读回原任务、运行和状态；配置修订保留，真实来源和正式发布未执行。 D26.5 原运行日志与历史详情入口接同一 Usage ID。 【r28】r26 共 101 次执行，100+1 翻页返回，单击打开执行 r70 正常工作区 Owner 只读 GET /v1/experience/collection-records 受原有范围约束，未留存的历史操作不推算。",
       "priority": "P2",
-      "task": "D7 / preserve historical evidence；后续：自主采集与长期运行（真实来源稳定后集中实施，尚未启动）；D18受影响离线控制整合，真实范围另审 / SG-LEAD-FINAL-ACCEPTANCE-01 / UI-LEAD-OVERVIEW-R59 / UI-COLLECTION-R70 / LEAD-REFRESH-01.1",
+      "task": "D7 / preserve historical evidence；后续：自主采集与长期运行（真实来源稳定后集中实施，尚未启动）；D18受影响离线控制整合，真实范围另审 / SG-LEAD-FINAL-ACCEPTANCE-01 / UI-LEAD-OVERVIEW-R59 / UI-COLLECTION-R70 / LEAD-REFRESH-01.1 / LEAD-REFRESH-01.1-LIVE",
       "product": {
         "updated": "2026-12-23",
         "dev_local": "normal",
@@ -2228,7 +2240,8 @@
         "user:LEAD-REFRESH-01",
         "docs/acceptance/lead-collection/LEAD-REFRESH-01_ACCEPTANCE_REPORT.md",
         "docs/acceptance/lead-collection/LEAD-REFRESH-01.1_ACCEPTANCE_REPORT.md",
-        "user:LEAD-REFRESH-01.1"
+        "user:LEAD-REFRESH-01.1",
+        "user:LEAD-REFRESH-01.1-LIVE"
       ],
       "backend": [
         "src/verdantrock_leads/worker/service.py",
@@ -2268,11 +2281,27 @@
           "path": "docs/acceptance/lead-collection/evidence/lead_refresh_011/result.json",
           "pointer": "/native/record_counts/events",
           "value": 1976
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_refresh_011/live.json",
+          "pointer": "/pages",
+          "value": {
+            "runs": 129,
+            "requests": 1019,
+            "events": 1977,
+            "changes": 107,
+            "duplicates": 0
+          }
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_refresh_011/live.json",
+          "pointer": "/review/duplicate_reservations",
+          "value": 0
         }
       ],
       "issue": "仅隔离已有计划/运行；不宣称真实Provider调度已获授权 D5补真实分页/过滤入口；原历史证据保留，新正向多页/全部游标分支未取得原生证据。 长期要求：实时进度需标更新时间、在途与断连状态，现有手动刷新/历史读取不能证明实时业务推送。 D18任务统一面板4秒轮询，带更新时间/断连写锁，原运行日志/结果链接；不是实时push或真实Provider健康证明。 D26.5 运行日志详情可读取原运行 Usage 与执行证据。 【r28】r26 有界日志页往返。末页空翻已修，r28 接口回归通过，最新窗口待复验 r70 正常工作区 Owner 只读 GET /v1/experience/collection-records 受原有范围约束，未留存的历史操作不推算。 LEAD-REFRESH-01 仅核对 r78 已有临时线索的维护范围，未扩展采集或 CRM 权限。",
       "priority": "P2",
-      "task": "D5隔离整合；剩余项待后续批准；后续：自主采集与长期运行（真实来源稳定后集中实施，尚未启动）；D18受影响离线控制整合，真实范围另审 / SG-LEAD-FINAL-ACCEPTANCE-01 / UI-COLLECTION-R70 / CN-LEAD-03 / LEAD-REFRESH-01 / LEAD-REFRESH-01.1",
+      "task": "D5隔离整合；剩余项待后续批准；后续：自主采集与长期运行（真实来源稳定后集中实施，尚未启动）；D18受影响离线控制整合，真实范围另审 / SG-LEAD-FINAL-ACCEPTANCE-01 / UI-COLLECTION-R70 / CN-LEAD-03 / LEAD-REFRESH-01 / LEAD-REFRESH-01.1 / LEAD-REFRESH-01.1-LIVE",
       "product": {
         "updated": "2026-12-23",
         "platforms": [
@@ -6174,7 +6203,8 @@
         "docs/acceptance/lead-collection/LEAD-REFRESH-01_ACCEPTANCE_REPORT.md",
         "docs/acceptance/lead-collection/LEAD-REFRESH-01.1_ACCEPTANCE_REPORT.md",
         "user:LEAD-REFRESH-01.1",
-        "user:MAP-R84"
+        "user:MAP-R84",
+        "user:LEAD-REFRESH-01.1-LIVE"
       ],
       "backend": [
         "src/verdantrock_leads/multi_source/usage.py",
@@ -6245,11 +6275,43 @@
           "path": "docs/acceptance/lead-collection/evidence/map_r84/result.json",
           "pointer": "/normal/cost",
           "value": 0
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_refresh_011/live.json",
+          "pointer": "/tickets",
+          "value": [
+            {
+              "id": 1016,
+              "source": "cidb",
+              "operation": "book",
+              "state": "reserved",
+              "http": null
+            },
+            {
+              "id": 1017,
+              "source": "cidb",
+              "operation": "book2024",
+              "state": "reserved",
+              "http": null
+            },
+            {
+              "id": 1018,
+              "source": "vn_provincial",
+              "operation": "conformity_1",
+              "state": "reserved",
+              "http": null
+            }
+          ]
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_refresh_011/live.json",
+          "pointer": "/review/reviewed_ledger_cost_microusd",
+          "value": 0
         }
       ],
       "issue": "已有可归属尝试费用只读接通；原生OSM账本读取、ACRA未知及researcher 403已验。官方剩余额度/全局消费统计、ACRA protocol费用整合未接，未知不填零；与Worker镜像不相加。 长期要求：来源/员工/父子任务用量与真实费用口径明确，额度未知不展示无限可用。 D26.3 合成请求区分预留、交接、确认、未知、释放和费用，旧来源镜像不重复扣减，真实费用和生产验收仍未取得。 D26.4 合成发送意图、交接和原结果分开计量，真实历史归属未知；不将历史未知当零。 D26.5 治理分项与旧记录分别展示，合成估算不作真实费用。 D26.5.1 合成 Usage 1 的预留、发送意图、交接、未知事件在 Windows 可读，重开后可回读；不产生真实发送或费用。 D26.5.2 独立合成 Windows 原生补验，详见 D26.5.2_ACCEPTANCE_REPORT.md；真实治理、真实 Provider 和生产权限未提升。 D26.6.1 只读Backup历史副本STRUCTURE_DRILL通过，原行/ID/旧reserved保留；原Store副本执行仍BLOCKED，未改变既有原生或生产状态。 D26.6.2 P0-07 FAIL：历史bc68711 WorkerService源码tick能改变受治理队列，Usage守卫仍拒绝旧消费写入；迁移事务子范围通过，旧EXE BLOCKED。不得据此进入D26.6.3或升级真实授权。 D26.6.2-Fix补充：上述P0-07历史源码写入缺陷已通过queue_guard.v1合成修复复测；原FAIL保留、旧EXE仍BLOCKED，本次无新增原生或真实授权。 D26.6.3.2：原Key恢复/回执绑定/受租约检查点补全已完成后端合成验收；本轮无Windows新原生证据、无真实来源或生产授权。 D26.6.3.3：18个原Key跨库P0节点最终合成集成通过，含17次真实子进程退出；显式补偿保留原If-Match，无业务源码/安全契约变更，不代表原生或真实业务授权。 【r28】r27 展开今日、累计和估算费用。r28 账本筛选隔离验证 LEAD-REFRESH-01 仅核对 r78 已有临时线索的维护范围，未扩展采集或 CRM 权限。",
       "priority": "P2",
-      "task": "D5隔离整合；剩余项待后续批准；后续：自主采集与长期运行（真实来源稳定后集中实施，尚未启动） / SG-LEAD-FINAL-ACCEPTANCE-01 / UI-COLLECTION-R58 / UI-LEAD-OVERVIEW-R59 / LEAD-REFRESH-01 / LEAD-REFRESH-01.1 / MAP-R84"
+      "task": "D5隔离整合；剩余项待后续批准；后续：自主采集与长期运行（真实来源稳定后集中实施，尚未启动） / SG-LEAD-FINAL-ACCEPTANCE-01 / UI-COLLECTION-R58 / UI-LEAD-OVERVIEW-R59 / LEAD-REFRESH-01 / LEAD-REFRESH-01.1 / MAP-R84 / LEAD-REFRESH-01.1-LIVE"
     },
     {
       "id": "PLAN-CATALOG",
@@ -9490,7 +9552,8 @@
         "docs/product/LEAD_COLLECTION_DAILY_OPERATIONS.md",
         "docs/acceptance/lead-collection/SG-LEAD-FINAL-ACCEPTANCE-01_ACCEPTANCE_REPORT.md",
         "docs/acceptance/lead-collection/LEAD-REFRESH-01.1_ACCEPTANCE_REPORT.md",
-        "user:LEAD-REFRESH-01.1"
+        "user:LEAD-REFRESH-01.1",
+        "user:LEAD-REFRESH-01.1-LIVE"
       ],
       "backend": [
         "src/verdantrock_leads/api/experience_routes.py",
@@ -9547,11 +9610,26 @@
           "path": "docs/acceptance/lead-collection/evidence/lead_refresh_011/result.json",
           "pointer": "/real_network/linked_site/result/0/reason",
           "value": "task_timeout"
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_refresh_011/live.json",
+          "pointer": "/review/actual_delivery",
+          "value": "unknown"
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_refresh_011/live.json",
+          "pointer": "/vn/result",
+          "value": "handler_failed"
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_refresh_011/live.json",
+          "pointer": "/my/result",
+          "value": "unsafe_resume"
         }
       ],
       "issue": "四来源配置与可归属历史已接；实时健康、来源版本/有效期、完整质量档案未知。新分页未取得多页原生证据，不将静态限额视为官方额度。 D6复用现有入口/权威；受影响范围与未验证动作见统一报告，不提升生产授权。 D9：真实MY地图DTO适配通过；无当前业务/HTTP/Worker准入，数量和字段不通过此API泄露。准备提案can_execute=false，费用口径非实时账单。 D11明确ACRA live Worker桥尚缺，SG离线资产URL/hash未确定；提案不可执行，来源价格/版本非实时核验。 D12新接收能力另列SOURCE-ACRA-RECEPTION；不提升本项旧采集/真实新入库/生产状态。 长期要求：日常运行显示来源准入、凭据到期及可执行阻断，不因适配器存在宣称已获许可。 【r28】r27 打开能力、运行、历史使用及质量口径，刷新质量样本",
       "priority": "P2",
-      "task": "D6统一整合 / 遗留按台账 / D9 scoped integration；后续：自主采集与长期运行（真实来源稳定后集中实施，尚未启动） / SG-LEAD-FINAL-ACCEPTANCE-01 / LEAD-REFRESH-01.1"
+      "task": "D6统一整合 / 遗留按台账 / D9 scoped integration；后续：自主采集与长期运行（真实来源稳定后集中实施，尚未启动） / SG-LEAD-FINAL-ACCEPTANCE-01 / LEAD-REFRESH-01.1 / LEAD-REFRESH-01.1-LIVE"
     },
     {
       "id": "QUALITY-READ",
@@ -12084,7 +12162,8 @@
         "user:LEAD-REFRESH-01",
         "docs/acceptance/lead-collection/LEAD-REFRESH-01_ACCEPTANCE_REPORT.md",
         "docs/acceptance/lead-collection/LEAD-REFRESH-01.1_ACCEPTANCE_REPORT.md",
-        "user:LEAD-REFRESH-01.1"
+        "user:LEAD-REFRESH-01.1",
+        "user:LEAD-REFRESH-01.1-LIVE"
       ],
       "backend": [
         "src/verdantrock_leads/api/formal_lead_routes.py",
@@ -12241,11 +12320,36 @@
           "path": "docs/acceptance/lead-collection/evidence/lead_refresh_011/result.json",
           "pointer": "/normal/long_term",
           "value": 542
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_refresh_011/live.json",
+          "pointer": "/cn/prior_admission_writes",
+          "value": 78
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_refresh_011/live.json",
+          "pointer": "/my/deadline_equal",
+          "value": 306
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_refresh_011/live.json",
+          "pointer": "/vn/deadline_equal",
+          "value": 29
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_refresh_011/live.json",
+          "pointer": "/review/new_writes",
+          "value": 0
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_refresh_011/live.json",
+          "pointer": "/integrity/locations_and_ids_same",
+          "value": true
         }
       ],
       "issue": "已验收一个真实主体的人工准入与原 CRM 关联。SG-LEAD-MULTISOURCE-CLOSURE-01 已暂停，阶段验收 PARTIAL。隔离验证四项门槛、历史回执、零请求补证及逐字段原生用途复核。准入前官网可依赖已独立核实且获准使用的登记主体。十条真实补证预览受当前 Owner 会话限制。缺少既有身份锚点的主体、Windows 界面实测和首批真实线索仍待完成。跟进另见 LEAD-FOLLOWUP。 【r28】r28 隔离两家正式回读。正式库 68 家，67 家四字段，3 家双证 r38 CIDB 2025 名录实测，实时续证查询受限。 r39 行业与国家联合筛选、过期仍可用，MyHIJAU 外部补查有一笔待核。 LEAD-REFRESH-01 仅核对 r78 已有临时线索的维护范围，未扩展采集或 CRM 权限。",
       "priority": "P1",
-      "task": "OSS-01.5.5 / SG-LEAD-FINAL-ACCEPTANCE-01 / MY-LEAD-MYHIJAU-02 / MY-LEAD-CIDB-01 / MY-LEAD-COVERAGE-02 / GLOBAL-LEAD-COVERAGE-03 / VN-LEAD-COVERAGE-02 / VN-LEAD-DIRECTORY-03 / VN-LEAD-PROVINCIAL-06 / CN-LEAD-01 / CN-LEAD-02 / CN-LEAD-03 / CRM-03.1 / CRM-03.1-LIVE / LEAD-REFRESH-01 / LEAD-REFRESH-01.1",
+      "task": "OSS-01.5.5 / SG-LEAD-FINAL-ACCEPTANCE-01 / MY-LEAD-MYHIJAU-02 / MY-LEAD-CIDB-01 / MY-LEAD-COVERAGE-02 / GLOBAL-LEAD-COVERAGE-03 / VN-LEAD-COVERAGE-02 / VN-LEAD-DIRECTORY-03 / VN-LEAD-PROVINCIAL-06 / CN-LEAD-01 / CN-LEAD-02 / CN-LEAD-03 / CRM-03.1 / CRM-03.1-LIVE / LEAD-REFRESH-01 / LEAD-REFRESH-01.1 / LEAD-REFRESH-01.1-LIVE",
       "product": {
         "updated": "2026-12-26",
         "platforms": [
@@ -12501,7 +12605,8 @@
         "docs/architecture/DATA_GOVERNANCE.md",
         "docs/architecture/CONTRACTS.md",
         "docs/acceptance/lead-collection/LEAD-REFRESH-01.1_ACCEPTANCE_REPORT.md",
-        "user:LEAD-REFRESH-01.1"
+        "user:LEAD-REFRESH-01.1",
+        "user:LEAD-REFRESH-01.1-LIVE"
       ],
       "backend": [
         "scripts/dev_lead_refresh.py",
@@ -12601,13 +12706,48 @@
           "path": "docs/acceptance/lead-collection/evidence/lead_refresh_011/result.json",
           "pointer": "/normal/next",
           "value": "2026-12-27T01:00:00+00:00"
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_refresh_011/live.json",
+          "pointer": "/schedule/checked",
+          "value": 413
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_refresh_011/live.json",
+          "pointer": "/business_acceptance",
+          "value": "BLOCKED"
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_refresh_011/live.json",
+          "pointer": "/partition",
+          "value": {
+            "cn_completed": 78,
+            "my_pending": 306,
+            "vn_pending_with_historical_support": 27,
+            "vn_pending_and_needs_production_evidence": 2
+          }
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_refresh_011/live.json",
+          "pointer": "/waiting",
+          "value": 335
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_refresh_011/live.json",
+          "pointer": "/regression/confirmed_no_rebooking",
+          "value": true
+        },
+        {
+          "path": "docs/acceptance/lead-collection/evidence/lead_refresh_011/live.json",
+          "pointer": "/regression/final_targeted_passed",
+          "value": 91
         }
       ],
-      "issue": "CIDB 两版额度已用，已预约下个 UTC 日核验。山罗省 29 家待恢复，其中 2 家另有样本依赖。未改期、未重发历史请求。",
+      "issue": "12-27 已补跑，1016、1017、1018 原预留未决。马来西亚 306 家、山罗省 29 家无新写回，其中 2 家另缺独立生产依据。",
       "priority": "P1",
-      "task": "LEAD-REFRESH-01 / LEAD-REFRESH-01.1",
+      "task": "LEAD-REFRESH-01 / LEAD-REFRESH-01.1 / LEAD-REFRESH-01.1-LIVE",
       "product": {
-        "updated": "2026-12-26",
+        "updated": "2026-12-27",
         "countries": [
           "MY",
           "VN",
@@ -12619,8 +12759,8 @@
         "deployment": "Windows 正常版 r85，回退版 r84。",
         "dev_local": "normal",
         "enablement": "conditional",
-        "current_status": "r80 正常版已核对 413 家，当前无需到期重取。湛江 78 家保留真实更新，CIDB 306 家待正式执行，山罗省沿用原有限重试。",
-        "remaining_scope": "真实新内容、自然临期、CIDB 首次写回以及山罗省平台恢复须按下一时段实际回执核验。"
+        "current_status": "检查 413 家，湛江 78 家已正式更新，另 335 家待核对。当前正常窗口 r85。未决提示和预约限制已在隔离测试包验证。",
+        "remaining_scope": "按原执行键核对未决结果，真实更新、自然临期、物理关机跨日、山罗省恢复和独立资料仍待验证。正常包未切换。"
       }
     }
   ],
@@ -38201,8 +38341,8 @@
         "COLLECT-LEAD-REFRESH",
         "SHELL-NAV"
       ],
-      "note": "LEAD-REFRESH-01 · 主体白名单、维护界面与实际回执。 LEAD-REFRESH-01.1 · 身份证据、数据集熔断、维护预约、提醒或回执核对。 UI-R85 · 页面生命周期、地图图层或客户批量管理验证。",
-      "signature": "e642d8934c99e4385cb8a88ed99b95a07c18202985e2127adf1792e4c000730e"
+      "note": "LEAD-REFRESH-01 · 主体白名单、维护界面与实际回执。 LEAD-REFRESH-01.1 · 身份证据、数据集熔断、维护预约、提醒或回执核对。 UI-R85 · 页面生命周期、地图图层或客户批量管理验证。 LEAD-REFRESH-01.1-LIVE · 未决账本、独立入口、故障停止及预约限制。",
+      "signature": "397f5ffe38ce0825cf6538c395b778a1a451e4d5e0c5a9448517efad6ef09f99"
     },
     "desktop/src/api/lead-refresh.css": {
       "features": [
@@ -38215,8 +38355,8 @@
       "features": [
         "COLLECT-LEAD-REFRESH"
       ],
-      "note": "LEAD-REFRESH-01 · 主体白名单、维护界面与实际回执。 LEAD-REFRESH-01.1 · 身份证据、数据集熔断、维护预约、提醒或回执核对。",
-      "signature": "ab0aa1635c124435b4bda45ccbd373cf2957dd4d1e07c35f85a4e7428e09f5b3"
+      "note": "LEAD-REFRESH-01 · 主体白名单、维护界面与实际回执。 LEAD-REFRESH-01.1 · 身份证据、数据集熔断、维护预约、提醒或回执核对。 LEAD-REFRESH-01.1-LIVE · 未决账本、独立入口、故障停止及预约限制。",
+      "signature": "bb96bb5134435fee7572d8ff94976f20c9d5ccb0fa3a4725065155d647d9accf"
     },
     "scripts/dev_refresh_review.py": {
       "features": [
@@ -38231,8 +38371,8 @@
         "QUALITY-DEDUPE",
         "LEAD-FORMAL-ADMISSION"
       ],
-      "note": "LEAD-REFRESH-01 · 主体白名单、维护界面与实际回执。 LEAD-REFRESH-01.1 · 身份证据、数据集熔断、维护预约、提醒或回执核对。",
-      "signature": "19d3a595972ca74538fc256204557e0b14c4c255c9354e28d7e822b336e8c0f2"
+      "note": "LEAD-REFRESH-01 · 主体白名单、维护界面与实际回执。 LEAD-REFRESH-01.1 · 身份证据、数据集熔断、维护预约、提醒或回执核对。 LEAD-REFRESH-01.1-LIVE · 未决账本、独立入口、故障停止及预约限制。",
+      "signature": "b3a0020661496d5d51bc0f93bef9f501fd0ad34dcf840edfa7c148b154487642"
     },
     "desktop/src/components/ui/RecordCard.tsx": {
       "features": [
@@ -38267,8 +38407,8 @@
       "features": [
         "COLLECT-LEAD-REFRESH"
       ],
-      "note": "LEAD-REFRESH-01.1 · 身份证据、数据集熔断、维护预约、提醒或回执核对。",
-      "signature": "76070ac011c30e4620f722cdb269ec1ca49eb39d2b7058c2cf2bf9cb167bd17d"
+      "note": "LEAD-REFRESH-01.1 · 身份证据、数据集熔断、维护预约、提醒或回执核对。 LEAD-REFRESH-01.1-LIVE · 未决账本、独立入口、故障停止及预约限制。",
+      "signature": "5b31a4a3dc0b92f7c05a91bb9c95656a60cbc8f213e06ea46e0ae853aed88e18"
     },
     "desktop/src/api/display-reads.ts": {
       "features": [
@@ -38944,8 +39084,8 @@
         "CRM-OPPS",
         "SHELL-NAV"
       ],
-      "signature": "2d9335780af758e1d93a046305d6eadc3d3ec617a4d77735fc18cc777f3433e6",
-      "note": "LEAD-MAP-04 道路级定位、纠正与日常维护。 UI-COLLECTION-R70 采集配置与日志的使用范围、记录分类及实测边界。 LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。 CN-LEAD-03 六城补充证据、字段归属及 r74 一键验收，其他授权和受限来源保持原边界。 CRM-03.1-LIVE · r77 正常工作区、长期企业事实与客户标记边界。 LEAD-REFRESH-01 · 临期维护、执行范围与线上实证。 UI-CARDS-R79 · 详情入口和桌面操作路径。 LEAD-REFRESH-01.1 · 阶段收尾与实际验收边界。 DISPLAY-R81 · 列表复用与企业地图。 MAP-R83 · 企业地图使用范围与试用限制。 MAP-R84 · 在线优先与公共地点确认范围。 UI-R85 · 页面保留、标准图层和回收站。"
+      "signature": "e683abea27319be17008da127c0e1996c05599711c0bc658240f80bbf069a991",
+      "note": "LEAD-MAP-04 道路级定位、纠正与日常维护。 UI-COLLECTION-R70 采集配置与日志的使用范围、记录分类及实测边界。 LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。 CN-LEAD-03 六城补充证据、字段归属及 r74 一键验收，其他授权和受限来源保持原边界。 CRM-03.1-LIVE · r77 正常工作区、长期企业事实与客户标记边界。 LEAD-REFRESH-01 · 临期维护、执行范围与线上实证。 UI-CARDS-R79 · 详情入口和桌面操作路径。 LEAD-REFRESH-01.1 · 阶段收尾与实际验收边界。 DISPLAY-R81 · 列表复用与企业地图。 MAP-R83 · 企业地图使用范围与试用限制。 MAP-R84 · 在线优先与公共地点确认范围。 UI-R85 · 页面保留、标准图层和回收站。 LEAD-REFRESH-01.1-LIVE · 12-27 真实复验和阻塞条件。"
     },
     "docs/d22/GOVERNANCE_POLICY.md": {
       "features": [
@@ -40380,7 +40520,7 @@
       "note": "DOC-ARCHIVE-01逐份审阅的历史归档副本；原件SHA匹配历史清单，仅适配登记URL；沿用原文功能映射，不改变任何业务实现、原生验收或授权状态。原件：docs/d26/D26_BASELINE_AUDIT.md"
     },
     "docs/acceptance/INDEX.md": {
-      "signature": "53607d462539030c08286d29362228e33a5dca8e7295fbe110e7dd4e4c545173",
+      "signature": "e827b2e72d27361ba8f1ec3477b692e3b3abc58d51c321e02c2eda95e1664ac2",
       "features": [
         "COVERAGE-GOVERNANCE",
         "SOURCE-CATALOG",
@@ -40407,7 +40547,7 @@
         "WORKSPACE-DEVELOPMENT",
         "COLLECT-LEAD-REFRESH"
       ],
-      "note": "LEAD-MAP-04 r69 原生复验。密集区域只排序选取编号，地图确认、隔离保存和重启回读见验收正文。 LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。 CN-LEAD-03 六城补充证据、字段归属及 r74 一键验收，其他授权和受限来源保持原边界。 CRM-01 · 业务范围、统一界面及隔离证据，正常 r74 和真实授权不变。 CRM-02 · 四地原生隔离业务、授权边界与后续启用条件。 CRM-02-LIVE · 四地正常启用、真实写入待验及版本回退。 CRM-03 · 四地转客隔离验收与 r76 真实只读资格分开。 CRM-03.1 · 本机保护及原生隔离验收事实。 CRM-03.1-LIVE · 真实迁移与冷重启结论。 LEAD-REFRESH-01 · 临期维护、执行范围与线上实证。 LEAD-REFRESH-01.1 · 阶段收尾与实际验收边界。"
+      "note": "LEAD-MAP-04 r69 原生复验。密集区域只排序选取编号，地图确认、隔离保存和重启回读见验收正文。 LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。 CN-LEAD-03 六城补充证据、字段归属及 r74 一键验收，其他授权和受限来源保持原边界。 CRM-01 · 业务范围、统一界面及隔离证据，正常 r74 和真实授权不变。 CRM-02 · 四地原生隔离业务、授权边界与后续启用条件。 CRM-02-LIVE · 四地正常启用、真实写入待验及版本回退。 CRM-03 · 四地转客隔离验收与 r76 真实只读资格分开。 CRM-03.1 · 本机保护及原生隔离验收事实。 CRM-03.1-LIVE · 真实迁移与冷重启结论。 LEAD-REFRESH-01 · 临期维护、执行范围与线上实证。 LEAD-REFRESH-01.1 · 阶段收尾与实际验收边界。 LEAD-REFRESH-01.1-LIVE · 12-27 真实复验和阻塞条件。"
     },
     "docs/acceptance/platform/DOC-ARCHIVE-01_ACCEPTANCE_REPORT.md": {
       "signature": "9d77adacb33e9eabc850062169c606b10e79c461f919cecfe3537faa204da2cc",
@@ -42839,8 +42979,8 @@
         "CONFIG-PROVIDER",
         "SHELL-NAV"
       ],
-      "signature": "099e01c558558798b14245130fd0d71616e30cb50c645668dfc2410f71144b8c",
-      "note": "LEAD-MAP-04 r69 原生复验。密集区域只排序选取编号，地图确认、隔离保存和重启回读见验收正文。 UI-COLLECTION-R70 采集配置与日志的使用范围、记录分类及实测边界。 LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。 CN-LEAD-03 六城补充证据、字段归属及 r74 一键验收，其他授权和受限来源保持原边界。 CRM-01 · 业务范围、统一界面及隔离证据，正常 r74 和真实授权不变。 Windows 更新 · r75 启动及版本回退核对。正式选用的新窗口可见后清理受管旧包，保留当前与上一可回退版，保护正在验证的更高版本和未知文件。 CRM-02 · 四地原生隔离业务、授权边界与后续启用条件。 CRM-02-LIVE · 四地正常启用、真实写入待验及版本回退。 CRM-03 · 四地转客隔离验收与 r76 真实只读资格分开。 CRM-03.1 · 本机保护及原生隔离验收事实。 CRM-03.1-LIVE · r77 正常工作区、长期企业事实与客户标记边界。 LEAD-REFRESH-01 · 临期维护、执行范围与线上实证。 UI-CARDS-R79 · 详情入口和桌面操作路径。 LEAD-REFRESH-01.1 · 阶段收尾与实际验收边界。 DISPLAY-R81 · 列表复用与企业地图。 DIRECTORY-R82 · 客户档案与地图显示。 MAP-R83 · 企业地图使用范围与试用限制。 MAP-R84 · 在线优先与公共地点确认范围。 UI-R85 · 页面保留、标准图层和回收站。"
+      "signature": "7590b41bf6acfe6761cdf7e98dfa29af36165502359a205a223c1cabb2655004",
+      "note": "LEAD-MAP-04 r69 原生复验。密集区域只排序选取编号，地图确认、隔离保存和重启回读见验收正文。 UI-COLLECTION-R70 采集配置与日志的使用范围、记录分类及实测边界。 LEAD-MAP-05 拜访导航、单家扫码及本机地点搜索。 CN-LEAD-03 六城补充证据、字段归属及 r74 一键验收，其他授权和受限来源保持原边界。 CRM-01 · 业务范围、统一界面及隔离证据，正常 r74 和真实授权不变。 Windows 更新 · r75 启动及版本回退核对。正式选用的新窗口可见后清理受管旧包，保留当前与上一可回退版，保护正在验证的更高版本和未知文件。 CRM-02 · 四地原生隔离业务、授权边界与后续启用条件。 CRM-02-LIVE · 四地正常启用、真实写入待验及版本回退。 CRM-03 · 四地转客隔离验收与 r76 真实只读资格分开。 CRM-03.1 · 本机保护及原生隔离验收事实。 CRM-03.1-LIVE · r77 正常工作区、长期企业事实与客户标记边界。 LEAD-REFRESH-01 · 临期维护、执行范围与线上实证。 UI-CARDS-R79 · 详情入口和桌面操作路径。 LEAD-REFRESH-01.1 · 阶段收尾与实际验收边界。 DISPLAY-R81 · 列表复用与企业地图。 DIRECTORY-R82 · 客户档案与地图显示。 MAP-R83 · 企业地图使用范围与试用限制。 MAP-R84 · 在线优先与公共地点确认范围。 UI-R85 · 页面保留、标准图层和回收站。 LEAD-REFRESH-01.1-LIVE · 12-27 真实复验和阻塞条件。"
     },
     "docs/acceptance/oss/OSS-01.5.6-LIVE_ACCEPTANCE_REPORT.md": {
       "features": [
@@ -43486,8 +43626,8 @@
         "SOURCE-DIAGNOSTICS",
         "WORKSPACE-DEVELOPMENT"
       ],
-      "note": "LEAD-REFRESH-01.1 · 阶段收尾与实际验收边界。",
-      "signature": "e7043372b06fe4ed83cea37aae5f4f2b821f7e3d6868c84a817015f3992b442a"
+      "note": "LEAD-REFRESH-01.1 · 阶段收尾与实际验收边界。 LEAD-REFRESH-01.1-LIVE · 12-27 真实复验和阻塞条件。",
+      "signature": "f0aab86715cbb0f1eee26f2cb6f0073147cbfefd2f507f06f21c26d59b7d4be5"
     }
   },
   "cli": {

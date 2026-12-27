@@ -1,0 +1,186 @@
+{
+  "task": "LEAD-REFRESH-01.1-LIVE",
+  "as_of": "2026-12-27T17:31:58+08:00",
+  "timezone": "Asia/Shanghai",
+  "business_acceptance": "BLOCKED",
+  "normal": {
+    "profile": "DEV_LOCAL_NORMAL",
+    "branch": "dev/customer-management",
+    "r80": "63a46c27a747660df1b173cc8976f9b18490c09b",
+    "review_base": "85a283e",
+    "version": "r85",
+    "rollback": "r84",
+    "review_external_requests": 0,
+    "review_business_writes": 0,
+    "review_changed_reservations": 0
+  },
+  "schedule": {
+    "scheduled": "2026-12-27T09:00:00+08:00",
+    "checked_at": "2026-12-27T12:38:24+08:00",
+    "late": true,
+    "checked": 413,
+    "due": 0,
+    "appointment_consumed": true,
+    "extra_retries_queued": 0,
+    "next_check": "2026-12-28T09:00:00+08:00",
+    "first_daily_slot_if_eligible": {
+      "2027-01-12": 306,
+      "2027-01-13": 3,
+      "2027-01-17": 26,
+      "2027-01-23": 78
+    }
+  },
+  "tickets": [
+    {
+      "id": 1016,
+      "source": "cidb",
+      "operation": "book",
+      "state": "reserved",
+      "http": null
+    },
+    {
+      "id": 1017,
+      "source": "cidb",
+      "operation": "book2024",
+      "state": "reserved",
+      "http": null
+    },
+    {
+      "id": 1018,
+      "source": "vn_provincial",
+      "operation": "conformity_1",
+      "state": "reserved",
+      "http": null
+    }
+  ],
+  "review": {
+    "duplicate_reservations": 0,
+    "distinct_original_runs": 2,
+    "new_fingerprints": 0,
+    "new_admission_receipts": 0,
+    "new_writes": 0,
+    "actual_delivery": "unknown",
+    "reviewed_ledger_cost_microusd": 0
+  },
+  "my": {
+    "result": "unsafe_resume",
+    "held": 306,
+    "deadline_equal": 306,
+    "old_and_current_deadline": "2027-01-14T23:13:21.389518+08:00",
+    "original_refs": 306,
+    "verified_identity_proofs": 306,
+    "reopened": 306,
+    "edition_2025_only": 243,
+    "edition_2024_only": 21,
+    "overlap": 42,
+    "historical_success_tickets": [
+      989,
+      990
+    ],
+    "new_writes": 0
+  },
+  "vn": {
+    "result": "handler_failed",
+    "root_cause": "unconfirmed",
+    "held": 29,
+    "reservations": {
+      "conformity": 1,
+      "registration": 0,
+      "enterprises": 0
+    },
+    "http_statuses_known": 0,
+    "new_writes": 0,
+    "deadline_equal": 29,
+    "reopened": 29,
+    "deadlines": {
+      "2027-01-16": 3,
+      "2027-01-19": 26
+    },
+    "historical_pages_without_sample": {
+      "conformity": 8,
+      "registration": 23,
+      "enterprises": 22
+    },
+    "historical_independent_matches": 27,
+    "local_business_only": [
+      "S38",
+      "S42"
+    ],
+    "real_three_dataset_probe": "NOT_VERIFIED",
+    "real_recovery": "NOT_VERIFIED"
+  },
+  "cn": {
+    "prior_usage": [
+      1010,
+      1011,
+      1012
+    ],
+    "verified_prior_observations": 78,
+    "prior_admission_writes": 78,
+    "reopened": 78,
+    "earliest_current_deadline": "2027-01-25T18:49:04.335035+08:00",
+    "new_requests": 0
+  },
+  "partition": {
+    "cn_completed": 78,
+    "my_pending": 306,
+    "vn_pending_with_historical_support": 27,
+    "vn_pending_and_needs_production_evidence": 2
+  },
+  "total": 413,
+  "waiting": 335,
+  "integrity": {
+    "admission_keys": 961,
+    "formal_visible": 955,
+    "archive": 542,
+    "locations_and_ids_same": true,
+    "located": 483,
+    "road_or_better": 388,
+    "crm_writes_during_check": 0,
+    "preserved_preexisting_links": 2,
+    "additional_link_after_check": 1,
+    "relationships": 3,
+    "active_customers": 1,
+    "recycled_after_check": 2,
+    "crm_quick_check": "ok",
+    "unrelated_reservations_preserved": [
+      915,
+      919
+    ]
+  },
+  "pages": {
+    "runs": 129,
+    "requests": 1019,
+    "events": 1977,
+    "changes": 107,
+    "duplicates": 0
+  },
+  "regression": {
+    "independent_sha256": "c1849a76abcb81063a929375a0f6e30a6a94c3120e7b8f634228e7eed4b9b4dd",
+    "r79_failed": 3,
+    "r79_passed": 4,
+    "r80_passed": 7,
+    "r80_subtests": 4,
+    "added_tests": 5,
+    "final_targeted_passed": 91,
+    "final_subtests": 4,
+    "isolated_desktop_sha256": "7eb3fad445f711e819ef4e4ef3a6323e5c4fda73d531cd92255b78e1b4d7f0e9",
+    "native_unconfirmed_counts": [
+      2,
+      1,
+      0
+    ],
+    "synthetic_settings_changes": 0,
+    "confirmed_no_rebooking": true,
+    "build_activated": false
+  },
+  "remaining": [
+    "original_receipt_reconciliation",
+    "two_cidb_responses_and_306_writes",
+    "son_la_live_availability_and_admissions",
+    "independent_production_for_two",
+    "natural_due_cycle",
+    "physical_power_cycle",
+    "actual_content_change"
+  ]
+}

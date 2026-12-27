@@ -44,6 +44,10 @@ class Clocked(Engine):
         return dict(revision='fixture',sources={cc:dict(targets=self.dates[cc],end=(T+90*DAY).isoformat())
                                                for cc in refresh.MARKETS})
 
+    def outstanding(self,cc,run=None):
+        if hasattr(self.ops.worker,'store'):return super().outstanding(cc,run)
+        return 0,False
+
     def already_checked(self,cc,now):
         return False
 

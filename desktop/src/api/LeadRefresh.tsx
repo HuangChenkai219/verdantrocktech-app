@@ -14,7 +14,7 @@ type Action={settings:RefreshSettings}|{now:true;source?:Region}|{reserve:Region
 export type RefreshCommand={revision:number}&Action
 type Outcome={success:number;changed:number;change_unknown?:number;failed:number;review:number;requests:number|null;at:string;reason:string;one_shot?:boolean}
 type Entry={count:number|null;held:number;pending:number|null;expiry?:string;trigger?:string;last?:string;valid?:string;limit:number;status:string;result?:Outcome;
-  executable:boolean;reserved?:string;exhausted:boolean;checked_today:boolean;can_reserve:boolean}
+  executable:boolean;unconfirmed?:number|null;reserved?:string;exhausted:boolean;checked_today:boolean;can_reserve:boolean}
 type Check={at:string;mode:'automatic'|'startup'|'manual';late:boolean;markets:Region[];pending:number;checked:number}
 type Status={authorized:boolean;settings:RefreshSettings;revision:number;next?:string;last?:string;problem?:string;
   running?:Region|'queued';sources:Record<Region,Entry>;history:(Outcome&{cc:Region;manual:boolean})[]
@@ -114,6 +114,7 @@ export function LeadRefresh({stopped,revision,showSchedule}:{stopped:boolean;rev
         <tbody>{regions.map(cc=>{
           const entry=sources[cc],r=entry.result
           const hint=running===cc?'正在从原来源获取':!cfg.sources[cc]?'此来源已关闭':entry.reserved?'一次核验 · '+displayTime(entry.reserved):
+            entry.unconfirmed?`有 ${entry.unconfirmed} 笔请求待核对，${entry.executable?'未决操作不会重发':'核对原回执后再更新'}`:
             !entry.executable?'请核对执行授权':entry.status==='frequency_limit'&&(entry.exhausted||entry.checked_today)?explain(entry.status):
             r?.reason?explain(r.reason)+(entry.status==='retry'?'，下个检查日重试':''):entry.held?'部分资料需要人工处理':null
           const reserve=entry.can_reserve
@@ -129,7 +130,7 @@ export function LeadRefresh({stopped,revision,showSchedule}:{stopped:boolean;rev
               <button className="btn btn--sm" disabled={muted||busy||!!running||!cfg.sources[cc]||!entry.executable||(!reserve&&!canRun(cc))}
                 aria-label={(reserve?'预约核验 ':'单独更新 ')+labels[cc]}
                 onClick={()=>void save(reserve?{reserve:cc}:{now:true,source:cc})}>
-                {reserve?'预约核验':entry.checked_today||entry.exhausted?'今日已查':'单独更新'}
+                {entry.unconfirmed&&!entry.executable?'待核对':reserve?'预约核验':entry.checked_today||entry.exhausted?'今日已查':'单独更新'}
               </button>}</td></tr>
         })}</tbody>
       </table>

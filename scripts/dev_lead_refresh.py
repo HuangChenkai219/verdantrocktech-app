@@ -7,14 +7,15 @@ import os
 from fastapi import Body,Request
 import d4_workspaces as ws
 from dev_company_records import installed,seal,unseal
-from dev_refresh_review import MARKETS, allowed, decision, provider, admissions, reference, LIMITS
-from dev_refresh_sources import Batch
+from dev_refresh_review import MARKETS, allowed, decision, provider, admissions, reference, LIMITS, ROUTES
+from dev_refresh_sources import Batch,SONLA_QUERIES,sonla_dataset,sonla_prefix
 from dev_refresh_identity import source_row,cidb_proof,eligible
 from dev_cidb import renewal_due
 from verdantrock_leads.api.auth import ApiError
 from verdantrock_leads.worker.contracts import WorkerError
 from verdantrock_leads.lead_collection.contracts import fingerprint
 
+PROVIDERS={'my':'cidb','vn':'vn_provincial','cn':'cn_gd_readymix'}
 UTC=timezone.utc
 DAY=timedelta(days=1)
 STATE='lead-refresh-v1.dpapi'
@@ -108,11 +109,26 @@ class Engine:
         return decision(self.ops.owner,self.ops.worker)
 
     def already_checked(self,cc,now):
-        source={'my':'cidb','vn':'vn_provincial','cn':'cn_gd_readymix'}[cc]
+        source=PROVIDERS[cc]
         with self.ops.worker.store.connect() as db:
             # Respect an attended online check earlier in the same UTC day.
             return db.execute("""SELECT count(*) FROM provider_usage WHERE provider=?
                    AND substr(created_at,1,10)=?""",(source,now.astimezone(UTC).date().isoformat())).fetchone()[0]>=LIMITS[cc]
+
+    def outstanding(self,cc,run=None):
+        """Unsettled tickets survive quota resets. Never expose operation names to the UI."""
+        with self.ops.worker.store.connect() as db:
+            operations=[r[0] for r in db.execute("""SELECT operation FROM provider_usage
+                WHERE provider=? AND status IN ('reserved','UNKNOWN') AND (? IS NULL OR run_id=?)""",
+                (PROVIDERS[cc],run,run))]
+        if cc=='vn':
+            groups=[sonla_dataset(key) for key in operations if key]
+            # A pending later page does not prevent an independent first request.
+            first={sonla_prefix(group,terms[0])+'1' for group,terms in SONLA_QUERIES.items()}
+            return sum(bool(group) for group in groups),first<=set(operations)
+        # Other tasks share the provider, e.g. Yunfu is not a Zhanjiang operation.
+        relevant=[key for key in operations if key in ROUTES[cc]]
+        return len(relevant),set(ROUTES[cc])<=set(relevant)
 
     def inventory(self,grant,cc):
         if cc=='my':self.prepare_identities(grant)
@@ -200,9 +216,10 @@ class Engine:
             available=bool(valid and now<datetime.fromisoformat(valid) and group.get('status') not in
                            ('authorization_missing','authorization_revoked','authorization_expired','authorization_scope'))
             quota=available and self.already_checked(cc,now)
-            can_reserve=bool(quota and not reservation and next_quota_check(now,cfg['hours'])<datetime.fromisoformat(valid))
+            count_open,fenced=self.outstanding(cc) if available else (None,False)
+            can_reserve=bool(quota and not fenced and not reservation and next_quota_check(now,cfg['hours'])<datetime.fromisoformat(valid))
             reserved=reservation['at'] if reservation and reservation['cc']==cc and available and reservation['grant']==grant['revision'] else None
-            sources[cc]=dict(executable=available,exhausted=quota,reserved=reserved,can_reserve=can_reserve,
+            sources[cc]=dict(executable=available and not fenced,unconfirmed=count_open,exhausted=quota,reserved=reserved,can_reserve=can_reserve,
                              checked_today=group.get('day')==now.astimezone(UTC).date().isoformat(),count=group.get('count',count),pending=group.get('pending'),held=len(group.get('held',[])),
                              expiry=group.get('expiry'),trigger=group.get('trigger'),checked=group.get('checked'),
                              last=group.get('last'),status=group.get('status'),limit=LIMITS[cc],
@@ -244,6 +261,7 @@ class Engine:
                     cc=body['source']
                     self.check_access(grant,cc,self.clock())
                     if not active(data['settings'],cc):raise WorkerError('plan_paused')
+                    if self.outstanding(cc)[1]:raise WorkerError('unsafe_resume')
                     data['manual_source']=cc
                 data['manual']=key
             elif set(body)=={'revision','reserve'}:
@@ -254,6 +272,7 @@ class Engine:
                 self.check_access(grant,cc,now)
                 if (not active(data['settings'],cc) or data.get('reservation') or self.checking
                         or data['running'] or data['manual']):raise WorkerError('plan_paused')
+                if self.outstanding(cc)[1]:raise WorkerError('unsafe_resume')
                 if not self.already_checked(cc,now):raise WorkerError('invalid_input')
                 slot=next_quota_check(now,data['settings']['hours'])
                 self.check_access(grant,cc,slot)
@@ -293,7 +312,11 @@ class Engine:
             refs=batch.apply(rows,wanted)
             return refs,batch.errors,len(batch.attempts)
         except Exception as exc:
-            return {},[getattr(exc,'code','handler_failed')],len(batch.attempts)
+            reason=getattr(exc,'code','handler_failed')
+            # A lost response and a local failure without a reservation need different follow-up.
+            if reason=='handler_failed' and self.outstanding(cc,run)[0]:
+                reason='unsafe_resume'
+            return {},[reason],len(batch.attempts)
 
     def tick(self):
         with ws.file_lock(self.root/'lead-refresh-run.lock'):
@@ -438,6 +461,12 @@ class Engine:
                     return
             if not wanted:
                 group['status']='review' if group.get('held') else ('retry' if (group.get('result') or {}).get('retry') else 'ready')
+                self.save(data)
+                return
+            if self.outstanding(cc)[1]:
+                # An all-source request or an earlier appointment cannot bypass reconciliation.
+                # Preserve the original history, execution key and receipt. No new attempt.
+                group['status']='review'
                 self.save(data)
                 return
             if group.get('day')==now.astimezone(UTC).date().isoformat() or self.already_checked(cc,now):
