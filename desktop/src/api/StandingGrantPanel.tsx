@@ -1,3 +1,4 @@
+import {usePageActivity} from '../layouts/page-activity'
 import {useEffect,useState} from 'react';
 import {ErrorNotice} from './connection';
 import {normalizeFault} from './client';
@@ -8,6 +9,7 @@ interface Catalog {items:StandingGrant[];next_after_id:string|null}
 interface History {items:unknown[];before_revision:string|null}
 
 export function StandingGrantPanel({enabled,onAction}:{enabled:boolean;onAction:(action:StandingAction,grant:StandingGrant)=>void}){
+ const activity=usePageActivity()
  const [cursor,setCursor]=useState<string|undefined>();
  const [catalog,setCatalog]=useState<Catalog|null>(null);
  const [selected,setSelected]=useState<{id:string;before?:string}|null>(null);
@@ -21,7 +23,7 @@ export function StandingGrantPanel({enabled,onAction}:{enabled:boolean;onAction:
   async function load(){
    if(busy)return;
    busy=true;
-   try{const {data}=await ownerApi.execute<Catalog>({operation:'standing_catalog',after_id:cursor});if(!cancelled){setCatalog(data);setError(null);}}
+   try{await activity.ready();if(cancelled)return;const {data}=await ownerApi.execute<Catalog>({operation:'standing_catalog',after_id:cursor});if(!cancelled){setCatalog(data);setError(null);}}
    catch(fault){if(!cancelled){setCatalog(null);setError(normalizeFault(fault));}}
    finally{busy=false;}
   }

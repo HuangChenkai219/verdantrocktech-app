@@ -1,3 +1,4 @@
+import {usePageActivity} from '../layouts/page-activity'
 import {useEffect,useMemo,useRef,useState} from 'react'
 import {Link,useSearchParams} from 'react-router-dom'
 import {Building2,ContactRound,Car,ChevronLeft,ChevronRight,MapPin,PanelLeftClose,PanelLeftOpen,RefreshCw,Search,X} from 'lucide-react'
@@ -24,6 +25,8 @@ import {areaLabel,blankFilters,citiesOf,countryBounds,coverage,detailLink,filter
   type LocationPurpose,type MapFilters,type MappedLead,type Position} from './enterprise-map'
 import type {City} from './map-atlas'
 import {useMapBook} from './map-book'
+import {useMapAccounts} from './useMapAccounts'
+import {accountMatches,companyKey,companyLayers,customerCoverage,defaultLayers,distinctRows,type LayerView} from './company-layers'
 import {MapCanvas} from './MapCanvas'
 import {MapNavigation} from './MapNavigation'
 import {useCompanyMark} from './LeadCustomerPanel'
@@ -35,6 +38,7 @@ type Directory={items:MappedLead[];total:number;packs:string[];routing?:string[]
 const noShapes:AreaShape[]=[]
 const noCities:City[]=[]
 const areaKey=(s:MapArea)=>s.country+':'+s.label
+const accountLink=(country:Country,id:string)=>'/customers/database?country='+country.toUpperCase()+'&customer='+encodeURIComponent(id)
 const pageSize=20
 const home:MapBounds=[99,1,119.8,25.5]
 type Selected={id:string;address?:string;site?:string}
@@ -71,6 +75,7 @@ function retain<T>(prior:T|undefined,next:T):T{
   return prior!==undefined&&(prior===next||JSON.stringify(prior)===JSON.stringify(next))?prior:next
 }
 function useMapDirectory(){
+  const activity=usePageActivity()
   const connection=useConnection()
   const [data,set]=useState<Directory>()
   const [fault,fail]=useState<ApiFault|null>(null)
@@ -81,6 +86,7 @@ function useMapDirectory(){
     let closed=false
     let timer:number,expiry:number
     const read=async(background=false)=>{
+      await activity.ready();if(closed)return
       if(!background)wait(true)
       try{
         const {data:current}=await displayRead(connection.session,'map:directory',
@@ -182,6 +188,8 @@ function MapCorrection({edit,pick,save,close}:{edit:Editing;pick:()=>void;save:(
 export function GlobalEnterpriseMap(){
   const links=useLeadLinks()
   const mark=useCompanyMark(links)
+  const crmDirectory=useMapAccounts(links.normal,links.completed)
+  const [layers,setLayers]=useState<LayerView>(defaultLayers)
   const [params,setParams]=useSearchParams()
   const target=params.get('focus')
   const visit=params.get('visit')==='1'
@@ -193,6 +201,12 @@ export function GlobalEnterpriseMap(){
   const hint=account.data?visitAddress(account.data,crm?site:destination?.site):null
   const {rows,loading,fault,refresh,partial,packs,shapes,provinces,routing,cities:cityLabels}=useMapDirectory()
   const coverageShapes=useMemo(()=>[...provinces,...shapes.filter(s=>s.country!=='cn')],[provinces,shapes])
+  const directory=useMemo(()=>companyLayers(rows,links.items,crmDirectory.accounts),[rows,links.items,crmDirectory.accounts])
+  const classified=!!directory.totals&&!loading&&!fault
+  const clients=useMemo(()=>customerCoverage(crmDirectory.accounts??[],directory.rows,coverageShapes),
+    [crmDirectory.accounts,directory.rows,coverageShapes])
+  const showing=useMemo(()=>directory.rows.filter(row=>!classified?layers.leads&&layers.customers:
+    row.customerId?layers.customers:layers.leads),[directory,classified,layers])
   const driver=useDriving(rows,!!hint&&!fault&&!!routing.length)
   const driving=driver.view
   const mapBook=useMapBook()
@@ -233,21 +247,30 @@ export function GlobalEnterpriseMap(){
   const cities=useMemo(()=>[...new Set(subset.filter(r=>!filters.province||regionOf(r)===filters.province).flatMap(citiesOf))]
     .sort((a,b)=>a.localeCompare(b,'zh-CN')),[subset,filters.province])
   const showingRegions=filters.status==='unlocated'
-  const filtered=useMemo(()=>filterMap(rows,filters,box),[rows,filters,box])
-  const regional=useMemo(()=>groupAreas(filtered,shapes),[filtered,shapes])
+  const filtered=useMemo(()=>filterMap(showing,filters,box),[showing,filters,box])
+  // Never turn the still-loading map into a transient list of standalone CRM links.
+  const noPoint=useMemo(()=>classified&&layers.customers?directory.unlocated.filter(c=>accountMatches(c,filters,box)):[],
+    [classified,layers.customers,directory,filters,box])
+  const regional=useMemo(()=>groupAreas(distinctRows(filtered),shapes),[filtered,shapes])
   const shownAreas=useMemo(()=>!showingRegions?null:area?regional.areas.filter(s=>areaKey(s)===area):regional.areas,[regional,showingRegions,area])
   const matches=useMemo(()=>!area||!showingRegions?filtered:area==='unknown'?regional.missing:
     filtered.filter(r=>r.country+':'+areaLabel(r)===area),[filtered,regional,area,showingRegions])
   const pins=useMemo(()=>visibleLocations(matches,box,filters.status),[matches,box,filters.status])
-  const statsRows=useMemo(()=>filters.status?filterMap(rows,{...filters,status:''},box):filtered,[rows,filters,box,filtered])
-  const totals=useMemo(()=>coverage(statsRows),[statsRows])
+  const entries=useMemo(()=>[...distinctRows(matches),...(!area||area==='unknown'?noPoint:[])],[matches,area,noPoint])
+  const statsRows=useMemo(()=>filters.status?filterMap(showing,{...filters,status:''},box):filtered,[showing,filters,box,filtered])
+  const totals=useMemo(()=>{
+    const result=coverage(distinctRows(statsRows))
+    if(classified&&layers.customers)result.unlocated+=directory.unlocated.filter(c=>accountMatches(c,{...filters,status:''},box)).length
+    return result
+  },[classified,statsRows,directory,layers.customers,filters,box])
+  const pendingRegion=regional.missing.length+noPoint.length
   const current=matches.find(r=>r.id===selection?.id)
   const focus=useMemo(()=>pins.find(p=>p.company.id===selection?.id&&(!selection.address||selection.address===p.address)
     &&(!selection.site||p.source_id===selection.site))??null,[pins,selection])
-  const pageCount=Math.max(1,Math.ceil(matches.length/pageSize))
+  const pageCount=Math.max(1,Math.ceil(entries.length/pageSize))
   const range=filters.country?countryBounds[filters.country as Country]:home
   const fitKey=JSON.stringify([filters,rows.length,area,!!driving])
-  const roadCount=useMemo(()=>new Set(visibleLocations(statsRows,box,'routable').map(p=>p.company.id)).size,[statsRows,box])
+  const roadCount=useMemo(()=>new Set(visibleLocations(statsRows,box,'routable').map(p=>companyKey(p.company))).size,[statsRows,box])
   function driveTo(pin?:typeof pins[number]){
     note('');select(undefined);inspect(false);driver.open(pin)
   }
@@ -267,6 +290,10 @@ export function GlobalEnterpriseMap(){
   function go(n:number){
     paginate(Math.max(0,n));scroll.current?.scrollTo({top:0})
   }
+  function selectLayers(next:LayerView){
+    if(next.primary!==layers.primary&&!mapBook.visible.coverage)mapBook.show({coverage:true})
+    setLayers(next);select(undefined);go(0);inspect(false);chooseArea('');note('')
+  }
   function update(next:Partial<MapFilters>){
     setFilters(current=>({...current,...next}));go(0);select(undefined);limit(null);inspect(false);note('');chooseArea('')
   }
@@ -277,7 +304,7 @@ export function GlobalEnterpriseMap(){
     const point=p??pins.find(item=>item.company.id===r.id)
     select({id:r.id,address:point?.address,site:point?.source_id})
     inspect(!point)
-    const i=matches.findIndex(x=>x.id===r.id)
+    const i=entries.findIndex(x=>'locations' in x&&companyKey(x)===companyKey(r))
     if(i>=0){
       paginate(Math.floor(i/pageSize))
       requestAnimationFrame(()=>scroll.current?.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'}))
@@ -287,6 +314,7 @@ export function GlobalEnterpriseMap(){
     if(target&&!loading&&!fault){
       const row=rows.find(r=>r.id===target)
       if(row){
+        setLayers(defaultLayers)
         setFilters({...blankFilters,country:row.country})
         select({id:target});inspect(!placesFor(row).length)
         if(visit&&routing.length)visitCompany(row)
@@ -312,7 +340,7 @@ export function GlobalEnterpriseMap(){
     {(!details||!current)&&mark.feedback}
     <PageActions>
       {driving?<button className="btn" onClick={driver.close}>返回企业地图</button>:<>
-      <button className="btn" onClick={()=>{note('');refresh()}} disabled={loading||retrying||picking}>刷新地图</button>
+      <button className="btn" onClick={()=>{note('');refresh();links.refresh();crmDirectory.refresh()}} disabled={loading||retrying||picking}>刷新地图</button>
       <button className="btn" disabled={loading||retrying||!!fault||!rows.length} title="只在本机重新核对未定位的企业地址" onClick={()=>void retryMissing()}>
         <RefreshCw size={15}/>{retrying?'正在核对…':'重新匹配'}</button>
       {!!routing.length&&<button className="btn btn--primary" disabled={loading||retrying||picking||!!edit} onClick={()=>driveTo()}>
@@ -324,7 +352,7 @@ export function GlobalEnterpriseMap(){
       <select value={filters.country} aria-label="国家或地区" onChange={e=>update({country:e.target.value,city:'',province:'',stage:''})}>
         <option value="">全部国家</option>{countries.map(k=><option key={k} value={k}>{countryLabels[k]}</option>)}
       </select>
-      {filters.country!=='sg'&&<>
+      {filters.country&&filters.country!=='sg'&&<>
         <select aria-label="省份筛选" value={filters.province} disabled={!filters.country} onChange={e=>update({province:e.target.value,city:''})}>
           <option value="">全部省份</option>{states.map(v=><option key={v}>{v}</option>)}</select>
         <select aria-label="城市筛选" value={filters.city} disabled={!filters.country} onChange={e=>update({city:e.target.value,province:e.target.value&&filters.country==='cn'?'广东省':filters.province})}>
@@ -339,12 +367,13 @@ export function GlobalEnterpriseMap(){
       <button className="btn btn--text" onClick={()=>update({...blankFilters})}>重置</button>
     </div>}
     <ErrorNotice error={fault}/>
+    {(links.error||crmDirectory.failed)&&<small role="status">客户归属暂时无法核对。请刷新地图后再查看分层结果。</small>}
     {notice&&<div className="geo-info" role="status">{notice}<button className="btn btn--text" onClick={()=>note('')}>知道了</button></div>}
     {partial&&<small>新加坡已有场所关联暂未完整读取。</small>}
     {packs&&packs.length<3&&<small>部分离线区域包未就绪，缺失区域仍可查阅企业。</small>}
     <div className="geo-work" data-collapsed={!list&&!driving} data-driving={!!driving}>
       {driving?<DrivingPanel book={mapBook} driver={driver} networks={routing} market={filters.country as Country||'cn'} visitAddress={destination?hint?.address:undefined}/>:list&&<aside className="geo-sidebar">
-        <div className="geo-head"><span>企业列表 <small>{loading||fault?'…':matches.length+' 家'}</small></span>
+        <div className="geo-head"><span>{layers.leads&&layers.customers?'企业列表':layers.customers?'企业客户':layers.leads?'企业线索':'企业列表'} <small>{loading||fault||!classified?'…':entries.length+' 家'}</small></span>
           <button className="icon-btn" aria-label="收起企业列表" onClick={()=>toggle(false)}><PanelLeftClose size={16}/></button></div>
         <div className="geo-counts" aria-label="按定位状态筛选">
           {(['verified','exact','approx','unlocated'] as const).map(key=>
@@ -359,23 +388,29 @@ export function GlobalEnterpriseMap(){
           onClick={()=>update({status:filters.status==='routable'?'':'routable'})}>
           <Car size={15}/>道路级及以上 <b>{roadCount} 家</b>{filters.status==='routable'&&<X size={14}/>}</button>}
         {showingRegions&&<label className="geo-region-picker">
-          <span>仅区域 {regional.covered} 家 · 区域待核实 {regional.missing.length} 家</span>
+          <span>仅区域 {regional.covered} 家 · 区域待核实 {pendingRegion} 家</span>
           <select aria-label="未定位企业区域" className="select" value={area} onChange={e=>selectArea(e.target.value)}>
-            <option value="">全部未定位企业 · {filtered.length} 家</option>
+            <option value="">全部未定位企业 · {regional.covered+pendingRegion} 家</option>
             {regional.areas.map(s=><option key={areaKey(s)} value={areaKey(s)}>{s.label} · {s.count} 家</option>)}
-            {!!regional.missing.length&&<option value="unknown">区域待核实 · {regional.missing.length} 家</option>}
+            {!!pendingRegion&&<option value="unknown">区域待核实 · {pendingRegion} 家</option>}
           </select>
         </label>}
         {box&&<button className="geo-scope" onClick={()=>{limit(null);go(0)}}>仅看当前区域 · 清除 <X size={13}/></button>}
         <div ref={scroll} className="geo-rows" tabIndex={0}>
-          {matches.slice(page*pageSize,(page+1)*pageSize).map(row=>
-            <button key={row.id} className="geo-company" aria-pressed={current?.id===row.id} onClick={()=>open(row)}>
-              <span><i className={topRank(row)}/><strong>{row.name}</strong><small>{
+          {entries.slice(page*pageSize,(page+1)*pageSize).map(row=>!('locations' in row)?
+            <Link className="geo-company geo-account" key={'account:'+row.id} to={accountLink(row.country,row.id)}>
+              <span><i className="customer-symbol"/><strong>{row.name}</strong><small>未定位</small></span>
+              <span><ContactRound size={13}/>{countryLabels[row.country]} · {row.address||'查看客户档案'}</span>
+            </Link>:
+            <button key={row.id} className="geo-company" aria-pressed={!!current&&companyKey(current)===companyKey(row)} onClick={()=>open(row)}>
+              <span><i className={row.customerId?'customer-symbol':classified?'lead-symbol':'unknown'}/><strong>{row.customerName||row.name}</strong><small>{
                 topRank(row)==='approx'&&row.locations.some(p=>p.road_level==='building')?'建筑附近':
                 topRank(row)==='approx'&&row.locations.some(p=>p.road_level==='road')?'道路附近':statusLabels[topRank(row)]}</small></span>
               <span><MapPin size={13}/>{!filters.country&&countryLabels[row.country]+' · '}{row.address}</span>
             </button>)}
-          {!matches.length&&<p className="geo-empty">{loading?'正在核对正式企业…':fault?'未能读取位置资料':'没有匹配的企业'}</p>}
+          {!entries.length&&<p className="geo-empty">{loading?'正在核对正式企业…':fault?'未能读取位置资料':
+            !layers.leads&&!layers.customers?'企业图层已隐藏':!classified?'正在核对客户归属…':'没有匹配的企业'}</p>}
+          {(!layers.leads||!layers.customers)&&<button className="btn btn--text btn--sm" onClick={()=>selectLayers(defaultLayers)}>显示全部企业</button>}
         </div>
         <div className="geo-pages">
           <button className="icon-btn" aria-label="上一页" disabled={!page} onClick={()=>go(page-1)}><ChevronLeft size={16}/></button>
@@ -384,8 +419,9 @@ export function GlobalEnterpriseMap(){
         </div>
       </aside>}
       <div className="geo-stage">
-        {!list&&!driving&&<button className="geo-reveal" aria-label="展开企业列表" onClick={()=>toggle(true)}><PanelLeftOpen size={16}/> {matches.length} 家</button>}
-        <MapCanvas cities={cityLabels} book={mapBook} market={filters.country as Country||'cn'}
+        {!list&&!driving&&<button className="geo-reveal" aria-label="展开企业列表" onClick={()=>toggle(true)}><PanelLeftOpen size={16}/> {classified?entries.length+' 家':'企业列表'}</button>}
+        <MapCanvas business={{layers,selectLayers,totals:loading||fault?null:directory.totals}} clients={clients}
+          cities={cityLabels} book={mapBook} market={filters.country as Country||'cn'}
           onUsePlace={routing.length?(side,stop)=>{note('');select(undefined);inspect(false);driver.openAt(side,stop)}:undefined}
           directory={rows} boundaries={coverageShapes} pins={pins} focus={driving?null:focus} fitKey={fitKey} home={range} picking={picking||!!driving?.choosing}
           pickBounds={picking&&edit&&!edit.point&&!edit.xy?correctionBounds(edit.company,shapes):undefined}
@@ -394,7 +430,7 @@ export function GlobalEnterpriseMap(){
           onSelect={pin=>open(pin.company,pin)} onClose={()=>select(undefined)}
           onArea={b=>{go(0);limit(b);toggle(true);select(undefined)}} onPick={xy=>{if(driving){driver.pick(xy);return}change(e=>e?{...e,xy}:e);pick(false)}}>
           {focus&&<div className="geo-popup">
-            <div><strong>{focus.company.name}</strong><button aria-label="关闭地点" className="icon-btn" onClick={()=>select(undefined)}><X size={15}/></button></div>
+            <div><strong>{focus.company.customerName||focus.company.name}</strong><button aria-label="关闭地点" className="icon-btn" onClick={()=>select(undefined)}><X size={15}/></button></div>
             <div className="geo-position-line"><small>{purposeLabels[focus.purpose]} · {precisionText[focus.precision]||'位置待核实'}</small>
               <button className="btn btn--text btn--sm" onClick={()=>inspect(true)}>场所详情</button></div>
             {!focus.verified&&focus.matched&&focus.precision!=='address'&&
@@ -405,7 +441,9 @@ export function GlobalEnterpriseMap(){
             <div>
               {!!routing.length&&<button className="btn btn--sm" onClick={()=>focus.route_key?driveTo(focus):visitCompany(focus.company)}>去这里</button>}
               <MapNavigation compact id={focus.company.id} address={focus.address}/>
-              <Link className="btn btn--primary btn--sm" to={detailLink(focus.company)}>企业详情</Link></div>
+              {focus.company.customerId?
+                <Link className="btn btn--primary btn--sm" to={accountLink(focus.company.country,focus.company.customerId)}>客户档案</Link>:
+                <Link className="btn btn--primary btn--sm" to={detailLink(focus.company)}>企业详情</Link>}</div>
           </div>}
         </MapCanvas>
         {picking&&<button className="geo-cancel" onClick={()=>pick(false)}>取消选点</button>}

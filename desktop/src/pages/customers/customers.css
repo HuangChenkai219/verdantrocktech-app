@@ -513,3 +513,18 @@
   .crm-buckets button{padding:6px 9px}
 }
 @media(max-width:700px){.crm-form-grid{grid-template-columns:minmax(0,1fr)}}
+
+.customer-batch-bar{display:flex;flex:none;align-items:center;gap:8px;padding:8px 14px;background:var(--soft);color:var(--brand);font-size:var(--font-size-sm);flex-wrap:wrap}
+.customer-batch-bar .toolbar__spacer{flex:1}
+.customer-batch-bar .batch-remove{color:#b13e36;border-color:#ebccc9;background:var(--panel)}
+.customer-batch-bar .batch-remove:not(:disabled):hover{background:#fff0ef}
+.customer-batch-confirm,.customer-bin{display:grid;gap:14px;min-width:0}
+.customer-batch-confirm label{display:grid;gap:6px}
+.customer-batch-confirm ul{list-style:none;margin:0;padding:0 12px;max-height:32vh;overflow:auto;border-radius:10px;background:var(--subtle)}
+.customer-batch-confirm li{display:flex;gap:12px;padding:10px 0;align-items:center;justify-content:space-between;overflow-wrap:anywhere}
+.customer-batch-confirm li+li{border-top:1px solid var(--line)}
+.customer-batch-confirm small{white-space:nowrap}
+.customer-batch-confirm p,.customer-bin p{color:var(--secondary);line-height:1.6;margin:0}
+.customer-bin .table-wrap{max-height:56vh;overflow:auto}
+.customer-bin .table td{white-space:normal;word-break:break-word}
+.crm-list input[type=checkbox],.customer-bin input[type=checkbox]{accent-color:var(--brand);width:15px;height:15px;cursor:pointer;vertical-align:middle}

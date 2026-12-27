@@ -1,0 +1,63 @@
+{
+  "task": "UI-R85",
+  "date": "2026-12-27",
+  "base": "7fed6b9",
+  "build": "a12556d14db15df0bac7aae9d05e26a4bb97f7338e1fcbc5d3f95a0a7ca28c35",
+  "rollback": "r84",
+  "tests": {
+    "python": 119,
+    "rust": 80,
+    "node": 66,
+    "archive_days": [
+      0,
+      30,
+      90,
+      365
+    ],
+    "native": "Tauri and WebView2, synthetic companies and isolated databases",
+    "retained": [
+      "leads/map",
+      "leads/database",
+      "leads/overview",
+      "customers/database",
+      "customers/follow",
+      "customers/analysis"
+    ],
+    "scroll": [
+      44,
+      44
+    ],
+    "isolated_refresh": true,
+    "retained_map": true,
+    "one_fixture_run_ms": {
+      "firstCustomerMs": 89,
+      "returnLeadMs": 93,
+      "returnCustomerMs": 84,
+      "returnMapMs": 99
+    },
+    "layers": true,
+    "batch_assign": true,
+    "recycle_restore": true,
+    "history_preserved": true,
+    "batch_scope": "Two synthetic customers assigned twice, cancelled deletion, recycled and restored, no production writes",
+    "openapi": "250 prior operations match baseline excluding only two added models; two new CRM endpoints"
+  },
+  "normal": {
+    "original_customers_preserved": true,
+    "original_links_preserved": true,
+    "additional_conversion_before_launch": 1,
+    "crm_writes_since_launch_at_check": 0,
+    "verified_live_batch_writes": 0,
+    "layers": {
+      "formal": 955,
+      "leads": 953,
+      "customers": 3,
+      "located_leads": 481,
+      "located_customers": 2,
+      "combined": 956,
+      "visible_lead_links": 2,
+      "road_or_better": 388
+    },
+    "coverage": "SG only for customers. Collection scope remains CN, MY, SG, VN for leads."
+  }
+}

@@ -1,3 +1,4 @@
+import {usePageActivity} from '../layouts/page-activity'
 import {useCallback,useEffect,useRef,useState} from 'react'
 import {CalendarClock,History,RefreshCw,ShieldAlert} from 'lucide-react'
 import {Drawer} from '../components/ui/Drawer'
@@ -45,8 +46,10 @@ export function LeadRefresh({stopped,revision,showSchedule}:{stopped:boolean;rev
   const [message,notify]=useState('')
   const [open,toggle]=useState(false)
   const serial=useRef(0)
+  const activity=usePageActivity()
   const read=useCallback(async()=>{
     const seq=++serial.current
+    await activity.ready();if(seq!==serial.current)return
     try{
       const response=await collectionApi.execute<Status>({operation:'lead_refresh'})
       if(seq===serial.current){set(response.data);notify('')}

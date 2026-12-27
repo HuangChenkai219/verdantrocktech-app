@@ -1,3 +1,4 @@
+import {usePageActivity} from '../layouts/page-activity'
 import {useEffect,useState} from 'react'
 import {useConnection} from './connection'
 import {displayRead,dropDisplays} from './display-reads'
@@ -11,6 +12,7 @@ export function useRegionalCollection<State extends DirectoryState>(
   operation:'vietnam_leads'|'china_leads',enabled:boolean,database=false
 ){
   const {session}=useConnection()
+  const activity=usePageActivity()
   const [data,setData]=useState<State>()
   const [failed,fail]=useState(false)
   const [revision,reload]=useState(0)
@@ -19,6 +21,7 @@ export function useRegionalCollection<State extends DirectoryState>(
     let closed=false
     let timer:number
     async function read(){
+      await activity.ready();if(closed)return
       try{
         const load=()=>collectionApi.execute<State>({operation})
         const response=database?await displayRead(session,operation,load,v=>!busy(v.data)):await load()

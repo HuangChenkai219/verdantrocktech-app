@@ -3,12 +3,12 @@ import json
 from uuid import UUID
 from typing import Literal
 from fastapi import Depends, Query, Request, Response
-from verdantrock_crm.models import CustomerWrite, FollowupWrite, FollowupChange, OpportunityWrite, ExportWrite, LeadKey, LeadLinkPreview, LeadLinkWrite, UnlinkWrite
+from verdantrock_crm.models import CustomerBatch,CustomerWrite, FollowupWrite, FollowupChange, OpportunityWrite, ExportWrite, LeadKey, LeadLinkPreview, LeadLinkWrite, UnlinkWrite
 from .auth import ApiError
 from .contracts import Envelope
 
 
-CRM_ACTIONS = frozenset({'create_customer','update_customer','create_followup','change_followup','create_opportunity',
+CRM_ACTIONS = frozenset({'customer_batch','create_customer','update_customer','create_followup','change_followup','create_opportunity',
                          'update_opportunity','create_export','save_export','lead_preview','link_lead','unlink'})
 
 
@@ -30,7 +30,7 @@ def install(app, *, require, ok, key_revision, write_actions=CRM_ACTIONS):
             code=str(error)
             if code=='not_found':status=404
             elif code=='revision_conflict':status=409
-            elif code in {'idempotency_conflict','lead_already_linked','link_inactive','terminal_stage','duplicate_customer',
+            elif code in {'idempotency_conflict','lead_already_linked','customer_recycled','link_inactive','terminal_stage','duplicate_customer',
                           'identity_conflict','same_name_review','terminal_plan','site_has_history'}:status=409
             elif code.endswith('_unavailable'):status=503
             elif 'forbidden' in code or 'rights' in code or code=='source_ineligible':status=403
@@ -50,6 +50,7 @@ def install(app, *, require, ok, key_revision, write_actions=CRM_ACTIONS):
     def schema(request:Request,principal=current):
         invoke('_role',principal)
         actions = CRM_ACTIONS.intersection(write_actions) if principal.role in {'admin','sales'} else set()
+        if principal.role!='admin':actions=actions-{'customer_batch'}
         return ok(request,dict(
             models={model.__name__:model.model_json_schema() for model in
                     [CustomerWrite,FollowupWrite,FollowupChange,OpportunityWrite,ExportWrite,LeadLinkPreview,LeadLinkWrite,UnlinkWrite]},
@@ -69,6 +70,19 @@ def install(app, *, require, ok, key_revision, write_actions=CRM_ACTIONS):
         action('create_customer')
         key,_=key_revision(request,needs_revision=False)
         return result(request,response,invoke('write_customer',principal,key,body))
+
+    @app.get('/v1/crm/recycle-bin',response_model=Envelope[dict])
+    def recycle_bin(request:Request,country_code:str=Query(pattern=r'^(?:[A-Z]{2}|ALL)$'),
+                    text:str=Query(default='',max_length=200),offset:int=Query(default=0,ge=0,le=10000),
+                    limit:int=Query(default=50,ge=1,le=100),principal=current):
+        action('customer_batch')
+        return ok(request,invoke('recycle_bin',principal,country_code=country_code,text=text,offset=offset,limit=limit))
+
+    @app.post('/v1/crm/customer-batches',response_model=Envelope[dict])
+    def customer_batch(body:CustomerBatch,request:Request,response:Response,principal=current):
+        action('customer_batch')
+        key,_=key_revision(request,needs_revision=False)
+        return result(request,response,invoke('customer_batch',principal,key,body))
 
     @app.get('/v1/crm/customers/{id}',response_model=Envelope[dict])
     def customer_detail(id:UUID,request:Request,response:Response,principal=current):return result(request,response,invoke('get_customer',principal,str(id)))

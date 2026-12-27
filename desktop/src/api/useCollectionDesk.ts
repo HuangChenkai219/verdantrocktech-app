@@ -1,3 +1,4 @@
+import {usePageActivity} from '../layouts/page-activity'
 import {useCallback,useEffect,useRef,useState} from 'react'
 import {collectionApi} from './collection-control'
 import {normalizeFault} from './client'
@@ -10,6 +11,7 @@ export type BatchStatus=AcraStandingStatus&{batch?:{state:string;actual_requests
 type WideStatus={state:string;valid_until?:string;daily_requests:number;used_requests:number;committed_shards?:number}
 export function useCollectionDesk({wide:withWide=true}:{wide?:boolean}={}){
   const {session,generation}=useConnection()
+  const activity=usePageActivity()
   const [data,setData]=useState<Summary>()
   const [error,setError]=useState<ApiFault|null>(null)
   const [revision,invalidate]=useState(0)
@@ -21,6 +23,7 @@ export function useCollectionDesk({wide:withWide=true}:{wide?:boolean}={}){
     const current=++version.current
     let timer:number
     const read=async()=>{
+      await activity.ready();if(current!==version.current)return
       try{
         const {data:d}=await collectionApi.execute<Summary>({operation:'bca_collection_summary'})
         if(current!==version.current)return

@@ -1,3 +1,4 @@
+import {usePageActivity} from '../layouts/page-activity'
 import {useEffect,useState} from 'react';
 import {useLeadTotal} from '../api/useLeadTotal';
 import {useConnection} from '../api/connection';
@@ -17,6 +18,7 @@ export interface MaterialStats {counts:Record<string,number>;active_projects:num
 interface Data {leads:ModuleSnapshot<Summary>;crm:ModuleSnapshot<Pick<Statistics,'customers'>>;followups:ModuleSnapshot<{items:Activity[]}>;opportunities:ModuleSnapshot<{items:Opportunity[]}>;material:ModuleSnapshot<MaterialStats>;plans:ModuleSnapshot<ApiPage<MaterialRecord>>;projects:ModuleSnapshot<ApiPage<MaterialRecord>>;notifications:ModuleSnapshot<ApiPage<Notification>>}
 
 export function useWorkbench(){
+    const activity=usePageActivity()
     const connection=useConnection(), identity=connectionIdentity(connection);
     // CRM has its own country grants. Directory approval alone must never grant CRM access.
     const countries=[...new Set(connection.session?.countries??[])];
@@ -65,6 +67,7 @@ export function useWorkbench(){
         // Other cards stay readable while a large authorised directory is being indexed.
         let timer:number|undefined;
         async function refreshLeadCount(){
+            await activity.ready()
             if(closed||!country)return;
             try{
                 const summary=(await controlApi.execute<Summary>({operation:'summary',country_code:country})).data;

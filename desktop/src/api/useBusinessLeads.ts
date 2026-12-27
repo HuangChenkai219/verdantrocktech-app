@@ -1,3 +1,4 @@
+import {usePageActivity} from '../layouts/page-activity'
 import {useEffect,useState} from 'react'
 import {api,normalizeFault} from './client'
 import {displayRead,dropDisplays} from './display-reads'
@@ -71,6 +72,7 @@ function request(key:string,filter:Filters){
 
 export function useBusinessLeads(filter:Filters, enabled=true){
  const connection=useConnection()
+ const activity=usePageActivity()
  const identity=connectionIdentity(connection)
  const allowed=Boolean(enabled&&connection.session?.countries.includes('SG')&&!connection.error)
  const [tick,setTick]=useState(0)
@@ -83,6 +85,7 @@ export function useBusinessLeads(filter:Filters, enabled=true){
   let timer:number|undefined
   let retried=false
   async function load(){
+   await activity.ready();if(closed)return
    try{
     const data=await displayRead(connection.session,'sg:'+key,
       ()=>request(JSON.stringify([key,connection.session?.display_revision]),filter),v=>!v.partial)

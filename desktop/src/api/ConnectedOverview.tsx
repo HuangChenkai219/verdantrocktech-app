@@ -1,3 +1,4 @@
+import {usePageActivity} from '../layouts/page-activity'
 import {useEffect,useState} from 'react'
 import {Link} from 'react-router-dom'
 import {ArrowUpRight,ChevronRight,Clock3,Database,FileClock,Plus,TriangleAlert} from 'lucide-react'
@@ -23,12 +24,14 @@ const shortTime=(s:string)=>new Date(s).toLocaleString('zh-CN',{
   month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false,
 })
 function useVisibleMetrics(){
+  const activity=usePageActivity()
   const [revision,refresh]=useState(0)
   const [view,setView]=useState<{data?:Totals;error?:ApiFault;loading:boolean}>({loading:true})
   useEffect(()=>{
     let closed=false
     let timer:number
     async function load(){
+      await activity.ready();if(closed)return
       let delay=60000
       try{
         const {data}=await controlApi.execute<OverviewResponse>({operation:'lead_overview'})

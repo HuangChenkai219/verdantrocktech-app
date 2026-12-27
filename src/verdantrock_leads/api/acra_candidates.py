@@ -120,7 +120,7 @@ def install(app, *, require, ok, bearer, verified_owner_session=False, candidate
             raise ApiError('acra_candidate_review_forbidden',403)
         workspace=app.state.settings.isolated_root.resolve()
         worker=(workspace/'worker.sqlite3').resolve()
-        if worker.parent!=workspace or not worker.is_file():
+        if worker.parent!=workspace or not worker.is_file() or not candidate_stores.get('candidate'):
             raise ApiError('candidate_store_unavailable',503)
         try:
             maximum=policy(registry)

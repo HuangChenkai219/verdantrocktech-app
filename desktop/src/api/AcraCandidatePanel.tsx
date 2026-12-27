@@ -1,3 +1,4 @@
+import {usePageActivity} from '../layouts/page-activity'
 import {useSearchParams} from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import { Table, type Column } from "../components/ui/Table";
@@ -54,8 +55,9 @@ export function AcraCandidatePanel({routeFilters=false}:{routeFilters?:boolean})
   const [search,setSearch]=useState(emptySearch);
   const [filters,setFilters]=useState(search);
   const [selected,setSelected]=useState<string|null>(null);
+  const activity=usePageActivity()
   const [clock,setClock]=useState(Date.now());
-  useEffect(()=>{const t=setInterval(()=>setClock(Date.now()),1000);return()=>clearInterval(t);},[]);
+  useEffect(()=>{const t=setInterval(()=>{if(activity.visible())setClock(Date.now())},1000);return()=>clearInterval(t);},[]);
   const list=useRead<{items:Row[];next_offset:number|null}>({operation:"acra_candidates",status:status||undefined,
     since:since||undefined,shard:source||undefined,offset,batch_id:filters.batch_id||undefined,
     code:filters.code||undefined,uen:filters.uen||undefined,name:filters.name.trim()||undefined,

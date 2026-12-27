@@ -1,3 +1,4 @@
+import {usePageActivity} from '../layouts/page-activity'
 import {useEffect,useRef,useState} from 'react';
 import {Modal} from '../components/ui/Modal';
 import {Tag} from '../components/ui/Tag';
@@ -21,6 +22,7 @@ function OwnerError({error}:{error:ApiFault|null}){
 }
 
 export default function OwnerGovernancePanel(){
+ const activity=usePageActivity()
  const connection=useConnection();
  const localStatus=useRead<{enrolled:boolean|null;native_host_configured:boolean}>({operation:'owner_desktop_status'});
  const [flow]=useState(()=>new OwnerFlow(ownerApi,pendingStorage('owner-governance-pending.v1')));
@@ -30,7 +32,7 @@ export default function OwnerGovernancePanel(){
  const [selected,setSelected]=useState<OwnerAction|null>(null),[input,setInput]=useState<OwnerActionInput>(emptyInput),[tick,setTick]=useState(0),[now,setNow]=useState(Date.now());
  const [standingGrant,setStandingGrant]=useState<StandingGrant|null>(null);
  const mounted=useRef(true),sequence=useRef(0);
- useEffect(()=>{mounted.current=true;const timer=window.setInterval(()=>setNow(Date.now()),1000);return()=>{mounted.current=false;sequence.current++;window.clearInterval(timer);};},[]);
+ useEffect(()=>{mounted.current=true;const timer=window.setInterval(()=>{if(activity.visible())setNow(Date.now())},1000);return()=>{mounted.current=false;sequence.current++;window.clearInterval(timer);};},[]);
  async function refresh(){
   localStatus.refresh();
   const current=++sequence.current;setReading(true);setError(null);setStatus(null);setMaterials(null);

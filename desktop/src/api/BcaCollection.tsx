@@ -1,3 +1,4 @@
+import {usePageActivity} from '../layouts/page-activity'
 import {ChevronRight, Database, Plus, Search, ShieldAlert, CalendarClock, SlidersHorizontal} from 'lucide-react'
 import {useEffect,useRef,useState} from 'react'
 import {Link,useNavigate,useSearchParams} from 'react-router-dom'
@@ -35,6 +36,7 @@ const issues:Record<string,string> = {authorization_missing:'请先由原 Owner 
 type Gate={stopped:boolean;can_stop:boolean;can_reopen:boolean;revision:string};
 
 export function BcaCollection(){
+  const activity=usePageActivity()
 
   const [status,setStatus]=useState<Status>();
   const [gate,setGate]=useState<Gate>();
@@ -44,6 +46,7 @@ export function BcaCollection(){
   const gateVersion=useRef(0);
   async function refreshGate(){
     const n=++gateVersion.current;
+    await activity.ready();if(n!==gateVersion.current)return
     try{
       const {data}=await collectionApi.execute<Gate>({operation:'collection_emergency_status'});
       if(n!==gateVersion.current)return;
@@ -80,6 +83,7 @@ export function BcaCollection(){
   async function load(start=false,action?:'pause'|'resume'|'stop'){
     if(action&&!status?.operation_id)return;
     const n=++version.current;
+    if(!start&&!action){await activity.ready();if(n!==version.current)return}
     if(start)setSending(true);
     try{
       const {data}=await collectionApi.execute<Status>(action&&status?.operation_id?

@@ -23,7 +23,8 @@ OUT=ROOT/'.desktop-tools'/('ui-cards/crm031' if os.environ.get('VERDANTROCK_CARD
 PERF=os.environ.get('VERDANTROCK_MAP_PERF_TEST')=='1'
 DIRECTORY_TEST=os.environ.get('VERDANTROCK_CRM_DIRECTORY_TEST')=='1'
 PLACE_TEST=os.environ.get('VERDANTROCK_PLACES_TEST')=='1'
-if PERF:OUT=ROOT/'.desktop-tools'/('perf84' if PLACE_TEST else 'perf82' if DIRECTORY_TEST else 'perf81')/'crm031'
+PAGES=os.environ.get('VERDANTROCK_PAGE_TEST')=='1'
+if PERF:OUT=ROOT/'.desktop-tools'/('perf85' if PAGES else 'perf84' if PLACE_TEST else 'perf82' if DIRECTORY_TEST else 'perf81')/'crm031'
 EXE=OUT/'bin/verdantrock-desktop.exe'
 
 
@@ -110,7 +111,7 @@ def run(folder,ui):
                             crs='WGS84',live_traffic=False,offsets=[12,23],geometry=[[13.39,52.5],[13.4,52.5]],
                             steps=[dict(instruction='沿测试道路行驶',roads=['测试道路'],turn=1,metres=680,
                                         seconds=180,from_index=0,to_index=1)]))
-                    if self.starts==3:raise ApiError('map_online_unavailable',503)
+                    if self.starts==(2 if PAGES else 3):raise ApiError('map_online_unavailable',503)
                     self.sent+=1
                     geom=bytes([9,20,20,10,192,62,192,62])
                     feature=bytes([24,2,34,len(geom)])+geom
@@ -247,11 +248,15 @@ def run(folder,ui):
         with base.closing(base.sqlite3.connect((home/'crm.sqlite3').as_uri()+'?mode=ro',uri=True)) as db:
             assert db.execute('pragma integrity_check').fetchone()[0]=='ok'
             assert db.execute('select count(*) from crm_active_links').fetchone()[0]==4
-            assert db.execute('select count(*) from crm_receipts').fetchone()[0]==13
+            if PAGES:
+                assert db.execute("select count(*) from crm_audit where action='customer.recycle'").fetchone()[0]==2
+                assert db.execute("select count(*) from crm_audit where action='customer.restore'").fetchone()[0]==2
+                assert db.execute("select count(*) from crm_audit where action='customer.assign'").fetchone()[0]==4
+            assert db.execute('select count(*) from crm_receipts').fetchone()[0]==(17 if PAGES else 13)
             assert db.execute("select count(*) from crm_objects where kind='customer'").fetchone()[0]==4
             assert db.execute("select count(*) from crm_objects where kind='lead_link'").fetchone()[0]==8
         result=dict(synthetic=True,sha256=sha256(EXE.read_bytes()).hexdigest(),checks=results,
-                provider_usage=0,history_survived=True,receipts=13,customers=4,relationships=8,crm_integrity='ok')
+                provider_usage=0,history_survived=True,receipts=17 if PAGES else 13,customers=4,relationships=8,crm_integrity='ok')
         (OUT/'result.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf8')
 
 

@@ -1,11 +1,13 @@
 import {useEffect,useRef,useState} from 'react'
 import type * as L from 'leaflet'
-import {ArrowLeft,Check,Eye,EyeOff,Layers,MapPin,MapPinPlus,Pencil,Plus,Search,Trash2,X} from 'lucide-react'
+import {ArrowLeft,Building2,ContactRound,Globe2,Map as MapIcon,MapPinned,Check,Eye,EyeOff,Layers,MapPin,MapPinPlus,Pencil,Plus,Search,Trash2,X} from 'lucide-react'
 import {countryLabels,countries,type Country} from './lead-routes'
-import {findPublicPlaces,markedStop,palette,type Layer,type MapBook,type Mark,type Shade,type Visibility} from './map-book'
+import {defaultLayers,layerView,type LayerControls} from './company-layers'
+import {findPublicPlaces,markedStop,palette,type Layer,type MapBook,type Mark,type Shade} from './map-book'
 import type {City} from './map-atlas'
 import type {Coordinates} from './place-map'
 import type {Side,Stop} from './driving'
+import {useForeground} from '../layouts/page-activity'
 import {WorldSearch} from './WorldSearch'
 import './map-tools.css'
 
@@ -13,6 +15,7 @@ type View='find'|'layers'|'pick'|'detail'|'edit'|'group'
 type Place={stop:Stop;mark?:Mark}
 type Props={
   cities:City[]
+  business:LayerControls
   live?:{L:typeof import('leaflet');map:L.Map}
   book:MapBook
   blocked:boolean
@@ -21,12 +24,12 @@ type Props={
   closePin:()=>void
 }
 const legend:Record<Shade,string>={blue:'蓝色',green:'绿色',amber:'橙色',plum:'紫色',rose:'玫红'}
-const switches:[keyof Visibility,string][]=[['companies','企业点位'],['coverage','采集范围'],
-  ['buildings','建筑与用地'],['places','公共地标'],['roads','道路与路名']]
 const titles:Record<View,string>={find:'搜索地点',layers:'地图图层',pick:'在地图上标记',detail:'地点详情',edit:'保存地点',group:'自定义图层'}
 const coordinate=([x,y]:Coordinates)=>x.toFixed(6)+', '+y.toFixed(6)
 
-export function MapTools({live,cities,book,blocked,market,route,closePin}:Props){
+export function MapTools({live,cities,book,business,blocked,market,route,closePin}:Props){
+  const active=useForeground()
+  const {layers:standard,totals,selectLayers}=business
   const [view,setView]=useState<View>()
   const [selected,select]=useState<Place>()
   const [query,type]=useState('')
@@ -85,13 +88,13 @@ export function MapTools({live,cities,book,blocked,market,route,closePin}:Props)
   useEffect(()=>{change(market)},[market])
   useEffect(()=>{if(blocked)close()},[blocked])
   useEffect(()=>{
-    if(!view)return
+    if(!view||!active)return
     function escape(e:KeyboardEvent){
       if(e.key==='Escape'&&!e.isComposing&&!book.busy)close()
     }
     window.addEventListener('keydown',escape)
     return()=>window.removeEventListener('keydown',escape)
-  },[view,book.busy])
+  },[view,book.busy,active])
   useEffect(()=>{
     receive([]);note('')
     if(global||view!=='find'||needle.length<2)return
@@ -214,18 +217,47 @@ export function MapTools({live,cities,book,blocked,market,route,closePin}:Props)
         <button className="btn btn--sm" onClick={startPick}><MapPinPlus size={15}/>在地图上标记</button>
       </>}
       {view==='layers'&&<>
-        {book.network&&<div className="book-world">
-          <div className="book-row"><strong>{book.world?'全球在线底图':'本机离线底图'}</strong>
-            <small>{book.world?'离线备用':'仅本机'}</small></div>
-          <p>OpenFreeMap 可见网络地址和浏览区域。慢速或缺失图块使用本机地图。</p>
-          {book.world?<button className="btn btn--sm" onClick={()=>book.stopWorld()}>切换为离线地图</button>:
-            <button className="btn btn--sm" disabled={book.connecting} onClick={()=>void book.startWorld()}>
-              {book.connecting?'正在连接…':'切换为全球在线地图'}</button>}
-        </div>}
-        <h4>显示内容</h4>
-        {switches.map(([key,title])=><label className="book-toggle" key={key}>
-          {title}<input type="checkbox" checked={book.visible[key]} onChange={e=>book.show({...book.visible,[key]:e.target.checked})}/>
-        </label>)}
+        <div className="book-row standard-head">
+          <h4>标准图层</h4>
+          <button className="btn btn--sm btn--text" disabled={!totals}
+            aria-pressed={standard.leads&&standard.customers} onClick={()=>selectLayers(defaultLayers)}>全部显示</button>
+        </div>
+        <div className="standard-list">
+          {(['leads','customers'] as const).map(k=>{
+            const title=k==='leads'?'企业线索':'企业客户'
+            const Icon=k==='leads'?Building2:ContactRound
+            const State=standard[k]?Eye:EyeOff
+            const stats=totals?.[k]
+            return <div key={k} data-group={k} data-on={standard[k]} className="standard-layer">
+              <button className="layer-focus" aria-label={title+'图层'} title={'只看'+title}
+                disabled={!stats} aria-pressed={standard[k]&&standard.primary===k}
+                onClick={()=>selectLayers(layerView(standard,k,'select'))}>
+                <span className="layer-icon"><Icon size={18}/></span>
+                <span><strong>{title}</strong>
+                  <small>{stats?'已定位 '+stats.located+' 家 · 共 '+stats.total+' 家':'正在核对'}</small></span>
+              </button>
+              <button type="button" className="icon-btn" aria-label={(standard[k]?'隐藏':'显示')+title}
+                title={standard[k]?'隐藏'+title:'显示'+title} disabled={!stats}
+                onClick={()=>selectLayers(layerView(standard,k,'toggle'))}><State size={17}/></button>
+            </div>
+          })}
+        </div>
+        {(standard.leads||standard.customers)&&<label className="book-toggle area-switch">
+          <MapPinned size={16}/><span>{standard.primary==='customers'?'客户分布着色':'采集范围着色'}</span>
+          <input type="checkbox" checked={book.visible.coverage}
+            onChange={e=>book.show({coverage:e.target.checked})}/>
+        </label>}
+        {book.network&&<>
+          <h4>底图</h4>
+          <div className="book-tabs map-base-choice">
+            <button aria-label="切换为全球在线地图" aria-pressed={!!book.world}
+              disabled={book.connecting} onClick={()=>{if(!book.world)void book.startWorld()}}>
+              <Globe2 size={15}/>{book.connecting?'连接中':'全球在线'}</button>
+            <button aria-label="切换为离线地图" aria-pressed={!book.world} disabled={book.connecting}
+              onClick={()=>{if(book.world)book.stopWorld()}}><MapIcon size={15}/>本机离线</button>
+          </div>
+          <small>{book.world?'OpenFreeMap 可见浏览区域，缺图时使用本机地图。':'仅查看本机地图和已保存地点。'}</small>
+        </>}
         <h4>我的图层</h4>
         {layers.map(g=>{
           const children=marks.filter(m=>m.layer===g.id)
@@ -240,7 +272,6 @@ export function MapTools({live,cities,book,blocked,market,route,closePin}:Props)
           </div>
         })}
         <button className="btn btn--sm" disabled={!canWrite||layers.length>=24} onClick={()=>editGroup()}><Plus size={15}/>添加图层</button>
-        <p>我的图层用于分类保存标记。建筑、地标和道路随缩放级别显示。</p>
       </>}
       {view==='detail'&&selected&&<>
         <strong className="book-title">{selected.stop.name}</strong>

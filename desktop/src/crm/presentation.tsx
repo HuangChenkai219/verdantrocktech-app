@@ -67,6 +67,7 @@ export function PageFooter({page,offset,setOffset,note}:{page:CrmPage<unknown>|n
 
 const events:Record<string,string>={
   'customer.create':'建立档案','customer.convert':'从线索建档','customer.update':'更新资料',
+  'customer.assign':'批量分配负责人','customer.recycle':'移入回收站','customer.restore':'恢复档案',
   'owner.transfer':'变更负责人','opportunity.create':'新建商机','opportunity.update':'更新商机',
 }
 export function HistoryRows({rows}:{rows?:{id:number;action:string;at:string}[]}){

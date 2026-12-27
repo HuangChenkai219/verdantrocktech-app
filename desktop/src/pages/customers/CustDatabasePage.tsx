@@ -1,3 +1,4 @@
+import {useCustomerBatch} from '../../crm/CustomerBatch'
 import {appendCustomerItem,checkCustomer} from '../../crm/CustomerForm'
 import {CustomerSections,CustomerTimeline} from '../../crm/CustomerDaily'
 import {ActivityEditor,BusinessError,type Editor} from '../../crm/agenda'
@@ -6,7 +7,7 @@ import {useCrmActions} from '../../crm/client';
 import {PageActions} from '../../layouts/PageActions';
 import {useEffect,useRef,useState} from 'react';
 import {crmCountries,preferredCountry,sourceLink} from '../../crm/access';
-import {Link,useSearchParams} from 'react-router-dom';
+import {Link,useLocation,useSearchParams} from 'react-router-dom';
 import {Table,type Column} from '../../components/ui/Table';
 import {Drawer} from '../../components/ui/Drawer';
 import {Tabs} from '../../components/ui/Tabs';
@@ -31,6 +32,7 @@ export default function CustDatabasePage(){
  const all=country==='ALL'
  const defaultCountry=all?preferredCountry(markets):country
  const selectedQuery=query.get("customer");
+ const {key:openKey}=useLocation()
  const [category,setCategory]=useState("");
  const [status,setStatus]=useState(()=>['prospect','active','inactive'].includes(query.get('status')||'')?query.get('status')!:'');
  const [owner,setOwner]=useState("");
@@ -89,12 +91,15 @@ export default function CustDatabasePage(){
  },[editing,form,data])
  const stats=useCrmRead<Statistics>(country&&!all?{operation:'stats',country_code:country}:null)
  const automatic=actions.has('create_customer')
+ const batch=useCustomerBatch(session?.role==='admin'&&actions.has('customer_batch'),
+   list.data?.items??[],employees.data?.items??[],JSON.stringify([country,category,owner,status,text,offset]))
+ useEffect(()=>{if(offset&&list.data?.total!=null&&offset>=list.data.total)setOffset(0)},[offset,list.data?.total])
  const assignees=employees.data?.items.filter(e=>all||e.countries.includes(country))??[]
  const person=(id:string)=>{
    const entry=employees.data?.items.find(e=>e.id===id)
    return entry?ownerLabel(entry,identity):id===identity?'本人':'姓名待核'
  }
- useEffect(()=>{setSelected(selectedQuery);setTab('basic');setUnlink(null);editActivity(null)},[selectedQuery])
+ useEffect(()=>{setSelected(selectedQuery);setTab('basic');setUnlink(null);editActivity(null)},[selectedQuery,openKey])
  useEffect(()=>{setForm(null);setExporting(false);editActivity(null)},[identity,country])
  useEffect(()=>{
    const timer=setTimeout(()=>{setSearch(text.trim());setOffset(0)},250)
@@ -137,6 +142,7 @@ export default function CustDatabasePage(){
  return <div className="page crm-work" data-crm-page="database">
    <PageActions>
      <button className="btn" type="button" onClick={()=>{refresh();stats.refresh()}} aria-label="刷新后台记录">刷新记录</button>
+     {batch.controls}
      {!all&&actions.has('create_export')&&<button className="btn" type="button" onClick={()=>setExporting(v=>!v)}>导出</button>}
      {automatic&&<button className="btn btn--primary" disabled={locked||!country} onClick={()=>{
        markSent(false);setEditing(false);setForm({...emptyCustomer(defaultCountry),owner_id:identity||''})
@@ -164,12 +170,15 @@ export default function CustDatabasePage(){
        </select>
        {(!all||text||category||owner||status)&&<button type="button" className="btn btn--text" onClick={reset}>重置</button>}
      </form>
-     <Table columns={columns} data={list.data?.items||[]} rowKey={r=>r.id} onRowClick={openCustomer} resizable
+     {batch.bar}
+     <Table<Customer> columns={columns} data={list.data?.items||[]} rowKey={r=>r.id} {...batch.tableProps}
+       onRowClick={batch.selected?undefined:openCustomer} resizable
        emptyTitle={list.loading?'正在读取客户…':list.error?'客户资料暂不可用':'暂无匹配的客户'}
        emptyDesc={list.error?'请刷新重试。':'可切换地区或调整筛选条件。'}/>
      <PageFooter page={list.data} offset={offset} setOffset={setOffset}/>
    </section>
    <CrmConnection/>
+   {batch.dialogs}
    {!all&&actions.has('create_export')&&exporting&&<ExportPanel country={country}/>}
    <Drawer key={selected||'empty'} open={!!selected&&!form&&!entry} width={692}
      title={data?<RecordHeading icon={Building2} title="客户档案" name={data.name}>

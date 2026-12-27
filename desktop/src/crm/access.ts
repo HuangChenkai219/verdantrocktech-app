@@ -19,6 +19,7 @@ export function allowedCrmActions(
     !schema?.countries?.includes(country) || !Array.isArray(schema.actions)) return new Set();
   if(!session.countries.includes(country)){
     const allowed=['create_customer','update_customer','create_followup','change_followup'];
+    if(session.role==='admin')allowed.push('customer_batch')
     if(schema.regional_preview&&session.role==='admin')allowed.push('lead_preview','link_lead','unlink');
     return new Set(schema.actions.filter(a=>allowed.includes(a)));
   }

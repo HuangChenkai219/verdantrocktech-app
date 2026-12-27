@@ -10,6 +10,7 @@ export type Position={
   supporting_name?:string;evidence?:string
 }
 export type MappedLead={
+  customerId?:string;customerName?:string
   freshness?:'current'|'review'
   id:string;enterprise_id:string;country:Country;name:string;industry:string;segments:string[]
   contact:string;address:string;addressLabel:string;sites:string[];city:string;cities:string[]
@@ -126,7 +127,7 @@ export function filterMap(rows:MappedLead[],f:MapFilters,box:MapBounds|null){
     &&(!f.stage||r.stage===f.stage)&&(!f.status||topRank(r)===f.status||
       (Object.prototype.hasOwnProperty.call(detailStatuses,f.status)&&placesFor(r).some(p=>byPrecision(p,f.status)&&contains(p,box))))
     &&(!box||placesFor(r).some(p=>contains(p,box)))
-    &&(!word||[r.name,r.address,...r.sites,...r.locations.map(p=>p.address)].some(v=>plain(v).includes(word))))
+    &&(!word||[r.name,r.customerName??'',r.address,...r.sites,...r.locations.map(p=>p.address)].some(v=>plain(v).includes(word))))
 }
 export function visibleLocations(rows:MappedLead[],box:MapBounds|null,status=''):Pin[]{
   return rows.flatMap(company=>placesFor(company).filter(p=>contains(p,box)&&byPrecision(p,status)).map(p=>({...p,company})))

@@ -7,6 +7,8 @@ use crate::bridge::{Bridge,Fault,fault,identifier};
 #[serde(tag="operation",rename_all="snake_case",deny_unknown_fields)]
 pub enum CrmRequest {
  Schema{},Employees{},ActiveLinks{},
+ CustomerBatch{operation_id:String,body:Map<String,Value>},
+ RecycleBin{country_code:String,text:Option<String>,offset:Option<u32>},
  Customers{country_code:String,text:Option<String>,offset:Option<u32>,industry:Option<String>,status:Option<String>,owner_id:Option<String>},Customer{id:String},CustomerHistory{id:String},
  Followups{country_code:String,customer_id:Option<String>,offset:Option<u32>},
  Agenda{country_code:Option<String>,customer_id:Option<String>,site_id:Option<String>,bucket:String,offset:Option<u32>,limit:Option<u8>},
@@ -62,6 +64,24 @@ pub(crate) fn route(r:&CrmRequest)->Result<(String,Vec<(String,String)>,Delivery
    format!("/v1/crm/followups/{id}/change")
   },
   CrmRequest::Schema{}=>"/v1/crm/schema".into(),CrmRequest::Employees{}=>"/v1/crm/employees".into(),
+  CrmRequest::CustomerBatch{operation_id,body}=>{
+   if !matches!(body.get("action").and_then(Value::as_str),Some("assign"|"recycle"|"restore")) ||
+      body.get("confirmed")!=Some(&Value::Bool(true)) ||
+      !body.get("items").and_then(Value::as_array).is_some_and(|items|(1..=100).contains(&items.len())){
+      return Err(fault("invalid_input",422));
+   }
+   command(operation_id,"",body)?;
+   "/v1/crm/customer-batches".into()
+  },
+  CrmRequest::RecycleBin{country_code,text,offset}=>{
+   if country_code=="ALL"{page_scope(&mut query,country_code,*offset)?;}
+   else{scope(&mut query,country_code,*offset)?;}
+   if let Some(t)=text{
+    if t.chars().count()>200{return Err(fault("invalid_input",422));}
+    query.push(("text".into(),t.clone()));
+   }
+   "/v1/crm/recycle-bin".into()
+  },
   CrmRequest::Customers{country_code,text,offset,industry,status,owner_id}=>{
    if country_code=="ALL"{page_scope(&mut query,country_code,*offset)?;}
    else{scope(&mut query,country_code,*offset)?;}if let Some(t)=text{if t.chars().count()>200{return Err(fault("invalid_input",422));}query.push(("text".into(),t.clone()));}if let Some(v)=industry{if v.chars().count()>150{return Err(fault("invalid_input",422));}query.push(("industry".into(),v.clone()));}if let Some(v)=status{if !["prospect","active","inactive"].contains(&v.as_str()){return Err(fault("invalid_input",422));}query.push(("status".into(),v.clone()));}if let Some(v)=owner_id{query.push(("owner_id".into(),identifier(v)?.into()));}"/v1/crm/customers".into()},

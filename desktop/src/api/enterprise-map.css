@@ -111,3 +111,16 @@
   .geo-work{grid-template-columns:240px minmax(0,1fr)}
   .geo-head,.geo-counts,.geo-company{padding-inline:11px}
 }
+
+.geo-legend .geo-scope.client,.geo-map .geo-legend .geo-scope.client{color:#225c9f;background:#e8f1fc}
+.geo-legend .geo-scope.client::before{background:#6697cf;border-color:#265991}
+.geo-work i.lead-symbol{background:#047548}
+.geo-work i.customer-symbol{background:#266aba;border-radius:2px;transform:rotate(45deg);margin-inline:1px}
+.geo-company.geo-account{text-decoration:none;box-sizing:border-box;font-size:inherit}
+.geo-marker.client{background:#2067b4;border-radius:5px;box-shadow:0 2px 6px #2243644f,0 0 0 3px #2472cc38}
+.geo-marker.client:not(.group){transform-origin:center}
+.geo-marker.client:not(.group):before{content:"";display:block;background:white;width:6px;height:6px;border-radius:50%}
+.geo-marker.client.chosen:not(.group)::after{display:none}
+.geo-marker.group.client{background:#205faa;border-radius:50%}
+.geo-marker.group.mixed{background:#09663d;box-shadow:0 0 0 3px #3175bb,0 2px 8px #19365955}
+.geo-marker.group.mixed::before{content:"";position:absolute;top:-3px;right:-3px;width:9px;height:9px;border:1.5px solid white;background:#266aba;border-radius:3px}

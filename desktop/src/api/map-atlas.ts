@@ -4,7 +4,7 @@ import type {AreaShape} from './enterprise-map'
 import type {Coordinates} from './place-map'
 import {provinceZoom,type mapCoverage} from './map-coverage'
 
-type Coverage=ReturnType<typeof mapCoverage>
+type Coverage=ReturnType<typeof mapCoverage>&{customers?:boolean}
 export type City=[string,string,string,number,number,number]
 export function cityPoints(cities:City[]){
   return cities.map(([,name,,x,y,level])=>({name,level,xy:world([x,y])}))
@@ -98,8 +98,9 @@ export function drawAtlas(ctx:CanvasRenderingContext2D,tile:{x:number;y:number;z
     if(l>size+2||r< -2||t>size+2||b< -2||r-l<.5||b-t<.5)return
     const configured=p.country&&coverage.countries.has(p.country)
     const active=shade&&configured&&(!detailed||p.country==='sg'||local&&coverage.provinces.has(p.key))
-    const fill=local?(active?(z<=8?'#75ad98':z<=10?'#aecfbb':'#dceade'):null):
-      active?(z<9?'#76ad99':z<=10?'#aecfbb':'#dceade'):configured&&shade?'#e3eee6':'#f6f5ef'
+    const tint=coverage.customers?(z<=8?'#6697cf':z<=10?'#a2c5ec':'#d7e7fa'):
+      (z<=8?'#75ad98':z<=10?'#aecfbb':'#dceade')
+    const fill=active?tint:local?null:configured&&shade&&!coverage.customers?'#e3eee6':'#f6f5ef'
     const path=new Path2D()
     for(const ring of p.points){
       let lastX=Infinity,lastY=Infinity
@@ -118,7 +119,8 @@ export function drawAtlas(ctx:CanvasRenderingContext2D,tile:{x:number;y:number;z
       masks.set(p.country,mask)
     }
     if(fill){ctx.fillStyle=fill;ctx.fill(path,'evenodd')}
-    ctx.strokeStyle=active?'#306c5b':local?'#91a99e':configured?'#537f70':'#98aaa5'
+    ctx.strokeStyle=active?(coverage.customers?'#265991':'#306c5b'):local?'#91a99e':
+      configured&&shade?(coverage.customers?'#5b7ea2':'#537f70'):'#98aaa5'
     ctx.lineWidth=local?(active?1.25:.85):configured?1.5:1
     ctx.stroke(path)
     if(local&&z<=10&&p.label&&p.anchor&&p.country!=='sg'&&r-l>54&&b-t>32)
@@ -152,7 +154,7 @@ export function drawAtlas(ctx:CanvasRenderingContext2D,tile:{x:number;y:number;z
     placed.push([x,y,half])
     ctx.font=(highlight||!detailed?'600 ':'500 ')+(detailed?'12':'14')+'px "Microsoft YaHei", sans-serif'
     ctx.strokeStyle='rgba(255,255,255,.92)';ctx.strokeText(name,x,y)
-    ctx.fillStyle=highlight?'#144e40':'#425e58';ctx.fillText(name,x,y)
+    ctx.fillStyle=highlight?(coverage.customers?'#184c86':'#144e40'):'#425e58';ctx.fillText(name,x,y)
   }
   return placed
 }

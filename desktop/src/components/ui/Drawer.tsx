@@ -1,4 +1,5 @@
 import { useEffect, useId, type ReactNode } from "react";
+import {useForeground} from '../../layouts/page-activity'
 import { CloseIcon } from "./icons";
 
 interface DrawerProps {
@@ -16,8 +17,9 @@ interface DrawerProps {
  */
 export function Drawer({ open, title, width = 520, onClose, children, footer }: DrawerProps) {
   const titleId = useId();
+  const foreground=useForeground()
   useEffect(() => {
-    if (!open) return;
+    if (!open||!foreground) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape" || e.defaultPrevented || e.isComposing) return;
       // A customizable select receives Escape in the document before its picker closes.
@@ -27,7 +29,7 @@ export function Drawer({ open, title, width = 520, onClose, children, footer }: 
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+  }, [open, onClose,foreground]);
 
   if (!open) return null;
 

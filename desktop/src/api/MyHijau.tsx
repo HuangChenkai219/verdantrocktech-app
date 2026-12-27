@@ -1,3 +1,4 @@
+import {usePageActivity} from '../layouts/page-activity'
 import {useEffect,useState} from 'react';
 import {useConnection} from './connection'
 import {displayRead,dropDisplays} from './display-reads'
@@ -10,6 +11,7 @@ const running=(task:Task)=>!['completed','idle','stopped','blocked'].includes(ta
 
 export function useMyHijauStatus(enabled:boolean, database=false){
  const {session}=useConnection()
+ const activity=usePageActivity()
  const [data,setData]=useState<State>();
  const [readError,setReadError]=useState(false);
  const [revision,reload]=useState(0);
@@ -17,6 +19,7 @@ export function useMyHijauStatus(enabled:boolean, database=false){
    if(!enabled){setData(undefined);setReadError(false);return;}
    let closed=false;let timer:number;
    async function read(){
+     await activity.ready();if(closed)return
      try{
        const load=()=>collectionApi.execute<State>({operation:'malaysia_leads'})
        const response=database?await displayRead(session,'malaysia_leads',load,({data})=>

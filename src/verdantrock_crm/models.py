@@ -123,3 +123,15 @@ class LeadLinkWrite(Dto):
 
 class UnlinkWrite(Dto):
     reason: str = Field(min_length=1,max_length=1000)
+
+
+class CustomerTarget(Dto):
+    id: UUID
+    revision: UUID
+
+
+class CustomerBatch(Dto):
+    action: Literal['assign','recycle','restore']
+    items: list[CustomerTarget] = Field(min_length=1,max_length=100)
+    owner_id: UUID | None = None
+    confirmed: bool = Field(strict=True)

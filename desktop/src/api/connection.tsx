@@ -1,10 +1,17 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import {usePageActivity} from '../layouts/page-activity'
 import { connectDisplays,resetDisplays } from './display-reads'
 import { api, normalizeFault } from "./client";
 import type { ApiFault, HealthDto, ReadRequest, SessionDto } from "./contracts";
 
 interface ConnectionState { session:SessionDto|null; health:HealthDto|null; error:ApiFault|null; checking:boolean; generation:number; reconnect:()=>void }
 const Context=createContext<ConnectionState>({session:null,health:null,error:null,checking:true,generation:0,reconnect:()=>{}});
+export function ConnectionSnapshot({active,children}:{active:boolean;children:ReactNode}){
+  const connection=useContext(Context)
+  const snapshot=useRef(connection)
+  if(active)snapshot.current=connection
+  return <Context.Provider value={snapshot.current}>{children}</Context.Provider>
+}
 export function ConnectionProvider({children}:{children:ReactNode}) {
   const [session,setSession]=useState<SessionDto|null>(null);
   const [health,setHealth]=useState<HealthDto|null>(null);
@@ -44,6 +51,7 @@ export const useConnection=()=>useContext(Context);
 
 export function useRead<T>(request:ReadRequest|null, revalidateMs?:number) {
   const connection=useConnection();
+  const page=usePageActivity()
   const key=JSON.stringify(request);
   const [state,setState]=useState<{data:T|null;error:ApiFault|null;loading:boolean;requestId:string;validatedAt?:number}>({data:null,error:null,loading:!!request,requestId:""});
   const [revision,setRevision]=useState(0);
@@ -58,6 +66,7 @@ export function useRead<T>(request:ReadRequest|null, revalidateMs?:number) {
       if(busy)return;
       busy=true;
       try{
+        await page.ready();if(cancelled)return
         const result=await api.read<T>(request);
         if(!cancelled)setState({data:result.data,error:null,loading:false,requestId:result.request_id,validatedAt:Date.now()});
       }catch(e){if(!cancelled)setState({data:null,error:normalizeFault(e),loading:false,requestId:""});}
@@ -75,7 +84,7 @@ export function useRead<T>(request:ReadRequest|null, revalidateMs?:number) {
 export function ErrorNotice({error}:{error:ApiFault|null}){
  if(!error)return null;
  const offline=error.code==='safe_start_route_unavailable'||error.code==='dev_local_safe_start_read_only'
- const message=offline?'当前为安全模式，请在正常模式下使用此功能。':
+ const message=error.code==='customer_recycled'?'客户在回收站，请到客户档案恢复后再操作。':offline?'当前为安全模式，请在正常模式下使用此功能。':
  /unknown|receipt|unconfirmed|pending|reconcil/.test(error.code)?'结果尚未确认，请先查询原记录，避免重复提交。':
  error.status===401?'登录已过期，请重新打开工作区。':
  error.status===403?'当前账号没有此操作权限。':

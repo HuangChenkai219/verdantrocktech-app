@@ -35,3 +35,19 @@ test('CRM-02 recovers superseding follow-up from its original key without accept
   assert.equal(afterRestart.state.receipt?.id,'next');
   assert.equal(saved.read(),null);
 });
+
+test('a customer batch reconciles the original receipt without resubmitting a delete',async()=>{
+  const calls=[]
+  const receipt={...row,kind:'customer_batch',value:{action:'recycle',count:2,ids:['a','b']}}
+  const client={execute:async r=>{
+    calls.push(r.operation)
+    assert.equal(r.operation_id,operation_id)
+    if(r.operation==='receipt')return envelope({status:'committed',operation_id,result:receipt})
+    throw {status:0,code:'api_timeout'}
+  }}
+  const flow=new CrmFlow(client,storage())
+  await flow.submit({operation:'customer_batch',operation_id,body:{action:'recycle',confirmed:true}})
+  assert.deepEqual(calls,['customer_batch','receipt'])
+  assert.equal(flow.state.pending,null)
+  assert.equal(flow.state.receipt.value.count,2)
+})

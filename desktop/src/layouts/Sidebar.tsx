@@ -21,9 +21,9 @@ export function RailIcon(){
   </svg>;
 }
 
-type Props={nav:Navigation;save:(next:Navigation)=>void;workspaceSlot?:(node:HTMLDivElement|null)=>void}
+type Props={remembered?:Map<string,string>;nav:Navigation;save:(next:Navigation)=>void;workspaceSlot?:(node:HTMLDivElement|null)=>void}
 
-export function Sidebar({nav,save,workspaceSlot}:Props){
+export function Sidebar({nav,save,workspaceSlot,remembered}:Props){
   const {pathname,key}=useLocation()
   const path=pathname.replace(/\/$/,'')
   const active=pages.find(page=>page.to===path)
@@ -73,7 +73,7 @@ export function Sidebar({nav,save,workspaceSlot}:Props){
     const Icon=pinned?Pin:page.icon
     const current=path===page.to
     return <Link key={page.to} className={'sub-link'+(current?' active':'')} data-route={page.to}
-        to={page.to} aria-current={current?'page':undefined} onClick={closeFlyout}>
+        to={page.to+(remembered?.get(page.to)??'')} aria-current={current?'page':undefined} onClick={closeFlyout}>
       <Icon size={15}/><span>{page.label}</span>
     </Link>
   }

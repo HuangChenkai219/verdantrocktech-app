@@ -1,3 +1,4 @@
+import {usePageActivity} from '../layouts/page-activity'
 import {useEffect,useMemo,useState,useSyncExternalStore} from 'react';
 import {Link} from 'react-router-dom';
 import {Modal} from '../components/ui/Modal';
@@ -26,6 +27,7 @@ function CollectionContents(){
  return <OfflineCollectionContents/>;
 }
 function OfflineCollectionContents(){
+ const activity=usePageActivity()
  const c=useConnection();const employee=c.session?.employee_id||'disconnected';const flow=useMemo(()=>{let f=flows.get(employee);if(!f){f=new CollectionFlow(collectionApi,pendingStorage<CollectionPending>('d18.collection.pending.v1:'+employee));flows.set(employee,f);}return f;},[employee]);const state=useSyncExternalStore(flow.subscribe,()=>flow.state);
  const [viewReady,setViewReady]=useState(false);useEffect(()=>{flow.clearView();setViewReady(true);},[flow]);
  const [catalog,setCatalog]=useState<CollectionCatalog|null>(null),[tasks,setTasks]=useState<CollectionTask[]>([]),[error,setError]=useState<ApiFault|null>(null),[formError,setFormError]=useState<ApiFault|null>(null),[updated,setUpdated]=useState<number|null>(null),[observed,setObserved]=useState(Date.now),[tick,setTick]=useState(0),[tab,setTab]=useState('tasks');
@@ -33,7 +35,7 @@ function OfflineCollectionContents(){
  const [grantEmployee,setGrantEmployee]=useState(''),[grantCountries,setGrantCountries]=useState<string[]>([]),[grantProviders,setGrantProviders]=useState<string[]>([]),[grantEnd,setGrantEnd]=useState(''),[grantRequests,setGrantRequests]=useState(10),[grantDaily,setGrantDaily]=useState(10),[grantCost,setGrantCost]=useState(0),[grantDailyCost,setGrantDailyCost]=useState(0),[grantRuns,setGrantRuns]=useState(10);
  const stale=updated!==null&&observed-updated>12000;
  const locked=stale||!c.session||!!c.error||state.busy||!!state.pending||state.error?.code==='collection_storage_unavailable'||!!error||!catalog;
- useEffect(()=>{let closed=false,busy=false;const load=async()=>{if(!closed)setObserved(Date.now());if(closed||busy||!c.session||c.error)return;busy=true;try{const [cat,list]=await Promise.all([collectionApi.execute<CollectionCatalog>({operation:'collection_catalog'}),collectionApi.execute<{items:CollectionTask[]}>({operation:'collection_tasks'})]);if(!closed){setCatalog(cat.data);setTasks(list.data.items);setError(null);setUpdated(Date.now());}}catch(e){if(!closed){setError(normalizeFault(e));}}finally{busy=false;}};void load();const timer=window.setInterval(()=>void load(),4000);return()=>{closed=true;clearInterval(timer);};},[c.session?.employee_id,c.error,c.generation,tick]);
+ useEffect(()=>{let closed=false,busy=false;const load=async()=>{if(closed||busy||!c.session||c.error)return;busy=true;try{await activity.ready();if(closed)return;setObserved(Date.now());const [cat,list]=await Promise.all([collectionApi.execute<CollectionCatalog>({operation:'collection_catalog'}),collectionApi.execute<{items:CollectionTask[]}>({operation:'collection_tasks'})]);if(!closed){setCatalog(cat.data);setTasks(list.data.items);setError(null);setUpdated(Date.now());}}catch(e){if(!closed){setError(normalizeFault(e));}}finally{busy=false;}};void load();const timer=window.setInterval(()=>void load(),4000);return()=>{closed=true;clearInterval(timer);};},[c.session?.employee_id,c.error,c.generation,tick]);
  useEffect(()=>{if(state.receipt){setDefinition(null);setConfirm(null);setGrantOpen(false);setTick(v=>v+1);}},[state.receipt]);
  const task=tasks.find(row=>row.task_id===selected);const capabilities=catalog?.capabilities;
  const canCreate=capabilities?.can_execute===true&&catalog?.worker_execution_available!==false;

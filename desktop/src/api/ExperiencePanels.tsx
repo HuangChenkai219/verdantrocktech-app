@@ -1,3 +1,4 @@
+import {usePageActivity} from '../layouts/page-activity'
 import {useEffect,useState,useRef} from 'react';
 import {Link} from 'react-router-dom';
 import {Table} from '../components/ui/Table';
@@ -12,12 +13,14 @@ import type {ApiPage,ApiFault} from './contracts';
 import {planningContextKey,providerPurposes,scopedValue,type ScopedValue} from './d5-planning';
 export interface Summary {candidate_count:number|null;pending_review:number|null;today_added:number|null;active_runs:number|null;partial:boolean;observed_candidates:number|null;worker_partial:boolean;candidate_basis?:'authorized_acra_cases';formal_leads?:number|null;converted_leads?:number|null;formal_counts_partial?:boolean;directory_building?:boolean;needs_reconciliation?:number|null;daily_acra_budget?:{maximum:number;used:number;remaining:number;resets_at:string}|null;review_items:{id:string;candidate_id:string;status:string;confirmations:Record<string,string>}[];alerts:{execution_id:string;status:string;error_code:string;provider?:string;created_at?:string}[];recent_runs:{execution_id:string;plan_id:string;status:string;created_at:string;provider?:string}[]}
 export function useSummary(){
+ const activity=usePageActivity()
  const c=useConnection(),country=c.session?.countries[0]||'SG'
  const summary=useControlRead<Summary>({operation:'summary',country_code:country})
  useEffect(()=>{
   if(!summary.data?.directory_building||summary.loading)return
-  const timer=window.setTimeout(summary.refresh,3000)
-  return()=>window.clearTimeout(timer)
+ let closed=false
+ const timer=window.setTimeout(async()=>{await activity.ready();if(!closed)summary.refresh()},3000)
+ return()=>{closed=true;clearTimeout(timer)}
  },[summary.data,summary.loading])
  return summary
 }

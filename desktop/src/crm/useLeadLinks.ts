@@ -1,3 +1,4 @@
+import {usePageActivity} from '../layouts/page-activity'
 import {useEffect} from 'react'
 import {useConnection} from '../api/connection'
 import {useCrmFlow,useCrmRead} from './client'
@@ -8,10 +9,11 @@ export function useLeadLinks(){
  const normal=health?.startup_profile==='DEV_LOCAL_NORMAL'&&session?.role==='admin'
  const {state}=useCrmFlow()
  const request=useCrmRead<{items:Record<string,string>}>(normal?{operation:'active_links'}:null)
- const refresh=request.refresh
+ const activity=usePageActivity()
+ const refresh=()=>{if(activity.visible())request.refresh()}
  useEffect(()=>{
    if(!normal)return
-   if(state.completed)refresh()
+   if(state.completed)request.refresh()
    const timer=window.setInterval(refresh,120000)
    window.addEventListener('focus',refresh)
    return ()=>{window.clearInterval(timer);window.removeEventListener('focus',refresh)}

@@ -2,7 +2,7 @@ import type * as L from 'leaflet'
 import {VectorTile,type VectorTileFeature} from '@mapbox/vector-tile'
 import {PbfReader} from 'pbf'
 import {controlApi} from './control-client'
-import type {MapStatus,Visibility} from './map-book'
+import type {MapStatus} from './map-book'
 
 type Coord={x:number;y:number;z:number}
 export type WorldSession={view:string}
@@ -16,7 +16,7 @@ export function vectorCell(c:Coord){
   return {z,x,y,factor,left:(c.x-x*factor)*512,top:(c.y-y*factor)*512}
 }
 
-function draw(ctx:CanvasRenderingContext2D,c:Coord,tile:VectorTile,v:Visibility,occupied:number[][]){
+function draw(ctx:CanvasRenderingContext2D,c:Coord,tile:VectorTile,occupied:number[][]){
   const cell=vectorCell(c)
   const z=c.z
   let budget=320000
@@ -47,7 +47,6 @@ function draw(ctx:CanvasRenderingContext2D,c:Coord,tile:VectorTile,v:Visibility,
     }
   }
   if(z>=9)for(const layer of ['landcover','landuse','park','water','building']){
-    if(!v.buildings&&['building','landuse'].includes(layer))continue
     each(layer,(f,k,s)=>{
       if(f.type!==3)return
       const fill=layer==='water'?'#cce6ed':layer==='building'?'#dcdad1':
@@ -65,7 +64,7 @@ function draw(ctx:CanvasRenderingContext2D,c:Coord,tile:VectorTile,v:Visibility,
     if(f.type!==2||Number(f.properties.admin_level)>6)return
     path(f,s);ctx.lineWidth=1.05;ctx.setLineDash([4,4]);ctx.strokeStyle='#66857faa';ctx.stroke();ctx.setLineDash([])
   })
-  if(v.roads&&z>=7){
+  if(z>=7){
     const ways:[VectorTileFeature,number,number][]=[]
     each('transportation',(f,k,s)=>{
       if(f.type!==2)return
@@ -85,8 +84,7 @@ function draw(ctx:CanvasRenderingContext2D,c:Coord,tile:VectorTile,v:Visibility,
   const seen=new Set<string>()
   ctx.textAlign='center';ctx.textBaseline='middle'
   for(const key of ['place','poi','transportation_name','water_name']){
-    if((!v.places&&key==='poi')||(!v.roads&&key==='transportation_name')||
-      (key==='poi'&&z<14)||(key==='transportation_name'&&z<12))continue
+    if((key==='poi'&&z<14)||(key==='transportation_name'&&z<12))continue
     each(key,(f,k,s)=>{
       if(k==='country'||k==='state'&&z<=8)return
       const p=f.properties
@@ -108,7 +106,7 @@ function draw(ctx:CanvasRenderingContext2D,c:Coord,tile:VectorTile,v:Visibility,
   }
 }
 
-export function worldLayer(L:typeof import('leaflet'),map:L.Map,session:WorldSession,initial:Visibility,
+export function worldLayer(L:typeof import('leaflet'),map:L.Map,session:WorldSession,
   paintBase:(ctx:CanvasRenderingContext2D,coords:L.Coords)=>number[][],report:(value:MapStatus)=>void){
   type Job={coords:L.Coords;target:HTMLCanvasElement;done:L.DoneCallback}
   const queued:Job[]=[]
@@ -116,7 +114,7 @@ export function worldLayer(L:typeof import('leaflet'),map:L.Map,session:WorldSes
   const pending=new Map<string,Promise<VectorTile>>()
   const removed=new WeakSet<HTMLElement>()
   const misses=new Set<HTMLElement>(),ready=new Set<HTMLElement>()
-  let closed=false,active=0,options=initial,failures=0,blockedUntil=0
+  let closed=false,active=0,failures=0,blockedUntil=0
   function announce(){
     if(closed)return
     if(misses.size)report(ready.size?'partial':'unavailable')
@@ -151,7 +149,7 @@ export function worldLayer(L:typeof import('leaflet'),map:L.Map,session:WorldSes
       const ctx=target.getContext('2d')!
       ctx.scale(target.width/512,target.height/512)
       const occupied=paintBase(ctx,coords)
-      draw(ctx,coords,tile,options,occupied)
+      draw(ctx,coords,tile,occupied)
       failures=0;ready.add(target)
       done(undefined,target)
     }catch{
@@ -165,7 +163,7 @@ export function worldLayer(L:typeof import('leaflet'),map:L.Map,session:WorldSes
     }finally{active--;announce();pump()}
   }
   function pump(){
-    if(closed)return
+    if(closed||!map.getContainer().isConnected||document.hidden)return
     while(queued.length&&active<3){
       const job=queued.shift()!
       if(removed.has(job.target)||job.coords.z!==Math.round(map.getZoom()))continue
@@ -186,16 +184,14 @@ export function worldLayer(L:typeof import('leaflet'),map:L.Map,session:WorldSes
     removed.add(tile);misses.delete(tile);ready.delete(tile);announce()
   })
   const recover=()=>{
-    if(!closed&&misses.size){failures=blockedUntil=0;overlay.redraw()}
+    if(!closed&&map.getContainer().isConnected&&misses.size){failures=blockedUntil=0;overlay.redraw()}
   }
   window.addEventListener('online',recover)
+  document.addEventListener('visibilitychange',pump)
   overlay.addTo(map)
   return {
-    update(next:Visibility){
-      const redraw=next.places!==options.places||next.roads!==options.roads||next.buildings!==options.buildings
-      options=next
-      if(redraw)overlay.redraw()
-    },
-    close(){closed=true;window.removeEventListener('online',recover);queued.length=0;cache.clear();overlay.remove()}
+    resume:pump,
+    redraw(){if(!closed)overlay.redraw()},
+    close(){closed=true;window.removeEventListener('online',recover);document.removeEventListener('visibilitychange',pump);queued.length=0;cache.clear();overlay.remove()}
   }
 }

@@ -93,12 +93,13 @@ class CrmService:
         self._role(actor)
         if row is None:raise ValueError('not_found')
         value=row['value'];self._country(actor,value['country_code'])
+        if row['kind']=='customer' and value.get('recycled_at'):raise ValueError('not_found')
         if (value['country_code'] not in getattr(actor,'shared_countries',actor.countries)
                 and row['kind'] not in {'customer','followup','lead_link'}):
             raise ValueError('scope_forbidden')
         if row['kind']=='lead_link':
             customer=self.repository.get(con,value['customer_id'])
-            if not customer or actor.role=='sales' and customer['value']['owner_id']!=actor.employee_id:raise ValueError('not_found')
+            if not customer or customer['value'].get('recycled_at') or actor.role=='sales' and customer['value']['owner_id']!=actor.employee_id:raise ValueError('not_found')
             return row
         if actor.role=='sales' and value.get('owner_id')!=actor.employee_id:raise ValueError('not_found')
         return row
@@ -248,6 +249,13 @@ class CrmService:
             return result
 
     def _read_receipt(self,con,actor,result):
+        if result.get('kind')=='customer_batch':
+            if actor.role!='admin':raise ValueError('crm_forbidden')
+            for identity in result['value']['ids']:
+                row=self.repository.get(con,identity)
+                if not row or row['kind']!='customer':raise ValueError('not_found')
+                self._country(actor,row['value']['country_code'])
+            return result
         if result.get('value',{}).get('provenance',{}).get('field_digests'):
             self._owned(con,actor,self.repository.get(con,result['id']))
             return self._customer_view(actor,result)
@@ -313,14 +321,70 @@ class CrmService:
                     raise ValueError('identity_conflict')
             customer=self._save(con,actor,self._customer(con,actor,incoming,old),'customer.update' if old else 'customer.create')
             if old and old['value']['owner_id']!=value['owner_id']:
-                for kind in ['followup','opportunity','lead_link']:
-                    for child in self.repository.rows(con,kind):
-                        if child['value'].get('customer_id')!=customer['id']:continue
-                        if kind=='lead_link' and not child['value']['active']:continue
-                        updated=self._new(kind,dict(child['value'],owner_id=value['owner_id']),child)
-                        self._save(con,actor,updated,'owner.transfer')
+                self._transfer_children(con,actor,{customer['id']},value['owner_id'])
             return self._customer_view(actor,customer)
         return self._command(actor,key,'customer.write',[identity,revision,value],work)
+
+    def _transfer_children(self,con,actor,identities,owner):
+        for kind in ('followup','opportunity','lead_link'):
+            for child in self.repository.rows(con,kind):
+                if child['value'].get('customer_id') not in identities:continue
+                if kind=='lead_link' and not child['value']['active']:continue
+                updated=self._new(kind,dict(child['value'],owner_id=owner),child)
+                self._save(con,actor,updated,'owner.transfer')
+
+    def customer_batch(self,actor,key,body):
+        """Validate every target inside the same transaction. Never purge customer history."""
+        if actor.role!='admin':raise ValueError('crm_forbidden')
+        if not body.confirmed:raise ValueError('confirmation_required')
+        if (body.action=='assign')!=(body.owner_id is not None):raise ValueError('invalid_input')
+        if len({t.id for t in body.items})!=len(body.items):raise ValueError('invalid_input')
+        def work(con):
+            targets=[]
+            markets=set()
+            for target in body.items:
+                row=self.repository.get(con,target.id)
+                if not row or row['kind']!='customer':raise ValueError('not_found')
+                value=row['value']
+                self._country(actor,value['country_code'])
+                self._revision(row,str(target.revision))
+                if bool(value.get('recycled_at'))!=(body.action=='restore'):
+                    raise ValueError('revision_conflict')
+                if body.action=='assign':
+                    self._daily_account(con,actor,row['id'])
+                    markets.add(value['country_code'])
+                targets.append(row)
+            for country in markets:self._owner(actor,body.owner_id,country)
+            changed=set()
+            for old in targets:
+                value=dict(old['value'])
+                if body.action=='recycle':value['recycled_at']=now()
+                elif body.action=='restore':value.pop('recycled_at')
+                else:
+                    if value['owner_id']==str(body.owner_id):continue
+                    value['owner_id']=str(body.owner_id)
+                self._save(con,actor,self._new('customer',value,old),'customer.'+body.action)
+                changed.add(old['id'])
+            if body.action=='assign' and changed:self._transfer_children(con,actor,changed,str(body.owner_id))
+            return self._new('customer_batch',dict(action=body.action,count=len(changed),ids=[r['id'] for r in targets]))
+        return self._command(actor,key,'customer.batch',body.model_dump(mode='json'),work)
+
+    def recycle_bin(self,actor,*,country_code,offset=0,limit=50,text=''):
+        if actor.role!='admin':raise ValueError('crm_forbidden')
+        if country_code!='ALL':self._country(actor,country_code)
+        rows=[]
+        with self.repository.connect() as con:
+            for row in self.repository.rows(con,'customer'):
+                value=row['value']
+                if not value.get('recycled_at') or value['country_code'] not in actor.countries:continue
+                if country_code!='ALL' and country_code!=value['country_code']:continue
+                current=self._customer_view(actor,row)
+                if text and daily.canonical(text) not in daily.search_values(current['value']):continue
+                # Only the minimum display fields are available until restored.
+                rows.append(dict(current,value={k:current['value'].get(k) for k in
+                    ('name','country_code','owner_id','recycled_at')}))
+        rows.sort(key=lambda r:r['value']['recycled_at'],reverse=True)
+        return page(rows,offset,limit)
 
     def _customer(self,con,actor,value,old=None,provenance=None):
         identifier=registration(value)
@@ -337,6 +401,7 @@ class CrmService:
             if other.get('provenance',{}).get('field_digests'):
                 other_id=registration(self._customer_view(actor,existing)['value'])
             if identifier and identifier==other_id:
+                if other.get('recycled_at') and actor.role=='admin':raise ValueError('customer_recycled')
                 raise ValueError('duplicate_customer')
             if any(site['id'] in sites for site in other.get('sites',[])):
                 raise ValueError('duplicate_site')
@@ -478,6 +543,7 @@ class CrmService:
                     parent=self.repository.get(con,cid)
                     if not parent or parent['kind']!='customer' or parent['value']['country_code']!=v['country_code']:
                         raise ValueError('customer_record_unavailable')
+                    if parent['value'].get('recycled_at'):continue
                     if actor.role=='sales' and parent['value']['owner_id']!=actor.employee_id:
                         continue
                     parents[cid]=self._owned(con,actor,parent)
@@ -619,6 +685,9 @@ class CrmService:
             current=None
             if active:
                 row=self.repository.get(con,active['link_id'])
+                if actor.role=='admin' and row and row['value']['country_code'] in actor.countries:
+                    parent=self.repository.get(con,row['value']['customer_id'])
+                    if parent and parent['value'].get('recycled_at'):raise ValueError('customer_recycled')
                 try:self._access(con,actor,row);current=row
                 except ValueError:pass
         return dict(country_code=projection.get('country_code'), eligible=bool(projection.get('eligible')),
@@ -709,7 +778,7 @@ class CrmService:
                 value=row['value']
                 if lead_id and value['lead_id']!=str(lead_id) or customer_id and value['customer_id']!=str(customer_id):continue
                 customer=self.repository.get(con,value['customer_id'])
-                if value['country_code'] not in actor.countries or not customer or actor.role=='sales' and customer['value']['owner_id']!=actor.employee_id:continue
+                if value['country_code'] not in actor.countries or not customer or customer['value'].get('recycled_at') or actor.role=='sales' and customer['value']['owner_id']!=actor.employee_id:continue
                 # Link metadata is system-owned and contains no provider fields.
                 p,status=self._display_projection(actor,value['lead_id'])
                 if status=='current' and (p.get('country_code')!=value['country_code'] or
@@ -755,6 +824,8 @@ class CrmService:
                 v=row['value']
                 if v['country_code']!=value['country_code'] or (actor.role=='sales' and v['owner_id']!=actor.employee_id):continue
                 if value['customer_id'] and (row['id'] if kind=='customer' else v.get('customer_id'))!=value['customer_id']:continue
+                parent=row if kind=='customer' else self.repository.get(con,v['customer_id'])
+                if parent and parent['value'].get('recycled_at'):continue
                 self._access(con,actor,row,'export');rows.append(row)
             if len(rows)>value['limit']:raise ValueError('export_scope_too_large')
             fields={'customer':['name','country_code','registration_id','website','address','industry','status','owner_id'], 'followup':['customer_id','content','due_at','status','owner_id'], 'opportunity':['customer_id','title','amount','currency','stage','close_reason','owner_id']}[kind]

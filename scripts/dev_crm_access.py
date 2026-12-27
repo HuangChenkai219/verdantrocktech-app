@@ -33,7 +33,7 @@ PROMPT = (
     '不导入任何线索，不写入测试客户。\n\n'
     '授权重启后有效，直至本人撤销或绑定失效。是否同意？')
 DAILY_ROUTES = frozenset({
-    'schema','employees','customers','customer_create','customer_update','customer_detail',
+    'schema','employees','customers','customer_create','customer_update','customer_detail','customer_batch','recycle_bin',
     'customer_history','followups','followup_create','followup_change','agenda','stats','operation',
     'preview','link_create','links','active_links','unlink',
 })

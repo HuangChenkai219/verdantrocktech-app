@@ -1,3 +1,4 @@
+import {usePageActivity} from '../layouts/page-activity'
 import {useEffect,useState,useSyncExternalStore} from 'react';
 import {displayRead,dropDisplays} from '../api/display-reads'
 import {fault,normalizeFault} from '../api/client';
@@ -8,9 +9,10 @@ import {crmFlow,isCrmRecord,type CrmRead,type CrmWrite} from './flow';
 export type {CrmRead,CrmWrite,CrmRecord} from './flow';
 export interface CrmPage<T>{items:T[];total:number|null;next_offset:number|null;partial:boolean;offset?:number;limit?:number}
 export const crmApi={async execute<T=unknown>(request:CrmRead|CrmWrite):Promise<Envelope<T>>{try{if('operation_id' in request)dropDisplays()
-if(!window.__TAURI_INTERNALS__)throw fault('native_crm_required');const r=await window.__TAURI_INTERNALS__.invoke('api_crm',{request}) as Envelope<unknown>;if(!r||r.api_version!=='lead-http.v1'||typeof r.request_id!=='string'||!('data'in r))throw fault('invalid_api_response');if(['agenda','customers','followups','opportunities','exports','customer_history','opportunity_history','export_history','links','employees'].includes(request.operation)){const p=r.data as CrmPage<unknown>;if(!p||!Array.isArray(p.items)||typeof p.partial!=='boolean'||p.total!==null&&!Number.isInteger(p.total)||p.next_offset!==null&&(!Number.isInteger(p.next_offset)||p.next_offset<0||'offset'in request&&p.next_offset<=(request.offset||0)))throw fault('invalid_api_response');if(['agenda','customers','followups','opportunities','exports','links'].includes(request.operation)&&!p.items.every(isCrmRecord))throw fault('invalid_api_response');}if(['customer','opportunity','export'].includes(request.operation)&&!isCrmRecord(r.data))throw fault('invalid_api_response');if('operation_id' in request)dropDisplays()
+if(!window.__TAURI_INTERNALS__)throw fault('native_crm_required');const r=await window.__TAURI_INTERNALS__.invoke('api_crm',{request}) as Envelope<unknown>;if(!r||r.api_version!=='lead-http.v1'||typeof r.request_id!=='string'||!('data'in r))throw fault('invalid_api_response');if(['recycle_bin','agenda','customers','followups','opportunities','exports','customer_history','opportunity_history','export_history','links','employees'].includes(request.operation)){const p=r.data as CrmPage<unknown>;if(!p||!Array.isArray(p.items)||typeof p.partial!=='boolean'||p.total!==null&&!Number.isInteger(p.total)||p.next_offset!==null&&(!Number.isInteger(p.next_offset)||p.next_offset<0||'offset'in request&&p.next_offset<=(request.offset||0)))throw fault('invalid_api_response');if(['recycle_bin','agenda','customers','followups','opportunities','exports','links'].includes(request.operation)&&!p.items.every(isCrmRecord))throw fault('invalid_api_response');}if(['customer','opportunity','export'].includes(request.operation)&&!isCrmRecord(r.data))throw fault('invalid_api_response');if('operation_id' in request)dropDisplays()
 return r as Envelope<T>;}catch(e){const error=normalizeFault(e);if(error.status===401)window.dispatchEvent(new CustomEvent('d13:identity-invalid',{detail:error}));throw error;}}};
 export function useCrmRead<T>(request:CrmRead|null){
+ const activity=usePageActivity()
  const c=useConnection();
  const key=JSON.stringify(request);
  const scope=JSON.stringify([key,c.session?.employee_id,c.session?.role,c.session?.countries,c.session?.crm_countries,c.generation,c.health?.startup_profile,c.error?.code]);
@@ -21,6 +23,7 @@ export function useCrmRead<T>(request:CrmRead|null){
    let cancelled=false;
    let timer:ReturnType<typeof setTimeout>|undefined;
    async function read(current:CrmRead,retry=true){
+     await activity.ready();if(cancelled)return
      try{
        const readNow=()=>crmApi.execute<T>(current)
        const result=['customer','customers','links','active_links','stats','employees'].includes(current.operation)
@@ -41,7 +44,7 @@ export function useCrmRead<T>(request:CrmRead|null){
        setState({scope,data:null,error});
      }
      // A long-open drawer must recheck rights, including after a failed read.
-     if(!cancelled&&['agenda','customer','customers','links','schema','stats','lead_preview'].includes(current.operation)){
+     if(!cancelled&&['recycle_bin','agenda','customer','customers','links','schema','stats','lead_preview'].includes(current.operation)){
        timer=setTimeout(()=>void read(current),current.operation==='agenda'?15000:30000);
      }
    }

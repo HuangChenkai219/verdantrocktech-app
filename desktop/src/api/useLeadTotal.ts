@@ -1,3 +1,4 @@
+import {usePageActivity} from '../layouts/page-activity'
 import {useEffect,useState} from 'react'
 import {useConnection} from './connection'
 import {normalizeFault} from './client'
@@ -10,6 +11,7 @@ type LeadTotal={total:number|null;partial:boolean}
 // Session startup counts and /experience/summary belong to one country.
 // Never show either as a global total, even during startup or a failed refresh.
 export function useLeadTotal(revision:number){
+    const activity=usePageActivity()
     const connection=useConnection()
     const enabled=connection.health?.startup_profile==='DEV_LOCAL_NORMAL'&&connection.session?.role==='admin'&&!connection.error
     const token=JSON.stringify([connectionIdentity(connection),connection.health?.startup_profile,revision])
@@ -19,6 +21,7 @@ export function useLeadTotal(revision:number){
         let closed=false
         let timer:number|undefined
         async function load(){
+            await activity.ready();if(closed)return
             let delay=30000
             try{
                 const {data}=await controlApi.execute<LeadTotal>({operation:'workbench_lead_total'})

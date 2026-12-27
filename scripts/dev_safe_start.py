@@ -134,6 +134,7 @@ def create_safe_api(directory, connection, *, candidate_stores=None, operational
         ('POST','/v1/crm/lead-links/preview'):'lead_preview',
         ('POST','/v1/crm/lead-links'):'link_lead',
         ('POST','/v1/crm/customers'):'create_customer',
+        ('POST','/v1/crm/customer-batches'):'customer_batch',
         ('PUT',r'/v1/crm/customers/[a-f0-9-]{36}'):'update_customer',
         ('POST','/v1/crm/followups'):'create_followup',
         ('POST',r'/v1/crm/followups/[a-f0-9-]{36}/change'):'change_followup',

@@ -70,3 +70,26 @@
 .drive-global-pair{margin:8px 12px 0;background:var(--soft);border-radius:12px;padding:10px}
 .drive-global-pair strong{color:var(--brand)}
 .drive-global-pair .btn{white-space:normal}
+
+/* Fixed business layers, followed by the basemap and the user's own places. */
+.book-panel .standard-head{justify-content:space-between;margin-bottom:-3px}
+.book-panel .standard-head .btn{flex:none;padding:4px 7px;font-size:12px}
+.standard-head .btn[aria-pressed=true]{color:var(--brand);background:var(--soft)}
+.standard-list{display:grid;gap:7px}
+.standard-layer{--tone:var(--brand);--tint:var(--soft);display:flex;gap:4px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:11px;padding-right:7px}
+.standard-layer[data-group=customers]{--tone:#2366ab;--tint:#e8f1fc}
+.standard-layer:has([aria-pressed=true]){background:color-mix(in srgb,var(--tint) 55%,var(--panel));border-color:color-mix(in srgb,var(--tone) 34%,var(--line))}
+.layer-focus{min-width:0;flex:1;display:flex;align-items:center;gap:10px;text-align:left;background:transparent;border:0;color:var(--ink);padding:10px;font:inherit;border-radius:10px}
+.layer-focus strong{font-weight:600;display:block}
+.layer-focus small{font-variant-numeric:tabular-nums;line-height:1.4;margin-top:3px}
+.layer-icon{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:10px;background:var(--tint);color:var(--tone)}
+.standard-layer .icon-btn{color:var(--tone);height:30px;width:30px;flex:none}
+.standard-layer[data-on=false] :is(.icon-btn,.layer-focus,.layer-icon){color:var(--muted)}
+.standard-layer[data-on=false] .layer-icon{background:var(--subtle)}
+.standard-layer:hover{border-color:var(--tone)}
+.standard-layer:focus-within{outline:2px solid var(--tone);outline-offset:2px}
+.book-panel .area-switch{justify-content:start;gap:7px;font-size:13px;padding:2px 4px 10px;border-bottom:1px solid var(--line)}
+.area-switch span{flex:1}
+.area-switch svg{color:var(--secondary)}
+.book-panel .map-base-choice button{display:flex;align-items:center;justify-content:center;gap:5px}
+.book-panel .map-base-choice+small{margin-top:-4px}

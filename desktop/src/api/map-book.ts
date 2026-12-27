@@ -15,8 +15,8 @@ type Edit={command:'layer';id:string|null;name:string;color:Shade;visible:boolea
  |{command:'mark';id:string|null;name:string;point:Coordinates;layer:string}
  |{command:'remove_layer'|'remove_mark';id:string}
 export type BookCommand=Edit&{action:'notebook';revision:number}
-export type Visibility={companies:boolean;coverage:boolean;buildings:boolean;places:boolean;roads:boolean}
-export const initialVisibility:Visibility={companies:true,coverage:true,buildings:true,places:true,roads:true}
+export type Visibility={coverage:boolean}
+export const initialVisibility:Visibility={coverage:true}
 
 type Network={default_online:boolean;public:boolean}
 export type MapStatus='loading'|'online'|'partial'|'unavailable'

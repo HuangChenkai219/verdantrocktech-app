@@ -18,7 +18,8 @@ const {chromium}=createRequire(resolve(process.env.CODEX_NODE_MODULES,'playwrigh
 const perf=process.env.VERDANTROCK_MAP_PERF_TEST==='1'
 const directoryTest=process.env.VERDANTROCK_CRM_DIRECTORY_TEST==='1'
 const placeTest=process.env.VERDANTROCK_PLACES_TEST==='1'
-const out=resolve(desktop,'../.desktop-tools',perf?(placeTest?'perf84':directoryTest?'perf82':'perf81'):process.env.VERDANTROCK_CARD_TEST==='1'?'ui-cards':'','crm031/native')
+const pagesTest=process.env.VERDANTROCK_PAGE_TEST==='1'
+const out=resolve(desktop,'../.desktop-tools',perf?(pagesTest?'perf85':placeTest?'perf84':directoryTest?'perf82':'perf81'):process.env.VERDANTROCK_CARD_TEST==='1'?'ui-cards':'','crm031/native')
 await mkdir(out,{recursive:true})
 const reservation=createServer()
 reservation.listen(0,'127.0.0.1')
@@ -141,12 +142,19 @@ try{
       }
       await exact('已配置国家').waitFor()
       await snap('countries')
+      const mapNode=await stage.elementHandle()
+      const sessionsBefore=await page.locator('.leaflet-map-pane').count()
       await list()
       const back=Date.now()
       await navigate('/leads/map')
       await located.waitFor()
       await exact('已配置国家').waitFor()
       await stage.locator('.leaflet-tile-loaded').first().waitFor()
+      if(pagesTest){
+        assert(await mapNode.evaluate(n=>n.isConnected))
+        assert.equal(await page.locator('.leaflet-map-pane').count(),sessionsBefore)
+        go('same real map DOM retained across visits')
+      }
       go('returned to the same zoom in '+(Date.now()-back)+'ms')
       await btn('放大地图').click()
       await exact('已采集或配置的省州').waitFor()
@@ -184,8 +192,21 @@ try{
         await btn('紫色',pane).click()
         await btn('保存图层',pane).click()
         await btn('隐藏例行拜访',pane).waitFor()
-        await field('企业点位',pane).uncheck()
-        await field('企业点位',pane).check()
+        await btn('企业客户图层',pane).click()
+        await exact('客户所在国家').waitFor()
+        assert.equal(await page.locator('.geo-company').count(),3)
+        await snap('customer-layer')
+        await btn('放大地图').click()
+        await delay(360)
+        await btn('企业线索图层',pane).click()
+        assert.equal(await page.locator('.geo-company').count(),2)
+        await btn('隐藏企业线索',pane).click()
+        assert.equal(await page.locator('.geo-company').count(),0)
+        await btn('全部显示',pane).click()
+        assert.equal(await page.locator('.geo-company').count(),5)
+        await btn('缩小地图').click()
+        await delay(350)
+        go('customer, lead and hidden layers with linked coverage')
         await snap('layers')
         await btn('搜地点').click()
         await field('搜索地图地点',pane).fill('样例花园')
@@ -322,6 +343,11 @@ try{
     await closeDrawer()
     await list()
     await count(4)
+    if(pagesTest){
+      await drawer.getByRole('heading',{name:cn,exact:true}).waitFor()
+      await closeDrawer()
+      go('returned to original lead detail, closed it before window shutdown')
+    }
   }else{
     await count(4)
     if(n===30){
@@ -341,6 +367,10 @@ try{
         await closeDrawer()
         await list()
         await count(4)
+        if(pagesTest){
+          await drawer.getByRole('heading',{name:company,exact:true}).waitFor()
+          await closeDrawer()
+        }
       }
     }
     if(n===90){
@@ -352,11 +382,29 @@ try{
           return Date.now()-start
         }
         const first=await customers()
+        const customerTable=await page.locator('[data-crm-page="database"] table').first().elementHandle()
         go('start repeat list visits')
         const start=Date.now()
         await list()
         const leadMs=Date.now()-start
         const second=await customers()
+        if(pagesTest){
+          assert(await customerTable.evaluate(n=>n.isConnected))
+          const word=field('搜索客户')
+          await word.fill('合成华南')
+          await delay(480)
+          await page.locator('[data-crm-page="database"] .crm-name').filter({hasText:cn}).waitFor()
+          await navigate('/leads/database')
+          const leadTable=await page.locator('.biz-scroll table').first().elementHandle()
+          await customers()
+          assert.equal(await word.inputValue(),'合成华南')
+          assert(await customerTable.evaluate(n=>n.isConnected))
+          await word.fill('')
+          await page.locator('[data-crm-page="database"] tbody tr').nth(3).waitFor()
+          await list()
+          assert(await leadTable.evaluate(n=>n.isConnected))
+          go('verified retained list nodes and search text')
+        }
         await list()
         await count(4)
         go('end repeat list visits '+JSON.stringify({firstCustomerMs:first,returnLeadMs:leadMs,returnCustomerMs:second}))
@@ -397,6 +445,43 @@ try{
           await drawer.getByText('负责人 · 测试甲（本人）',{exact:true}).waitFor()
           await closeDrawer()
           go('verified all countries and three owner choices')
+          if(pagesTest){
+            go('customer batch verification')
+            const chooseTwo=async()=>{
+              await btn('批量管理').click()
+              await field('选择行',db).nth(0).check()
+              await field('选择行',db).nth(1).check()
+              await exact('已选 2 家',db).waitFor()
+            }
+            const modal=page.locator('.modal[role=dialog]').last()
+            for(const to of [names[1],names[0]]){
+              await chooseTwo()
+              await btn('分配负责人',db).click()
+              await field('新负责人',modal).selectOption({label:to})
+              await btn('确认分配',modal).click()
+              await btn('批量管理').waitFor()
+              await db.locator('tbody tr').first().getByText(to,{exact:true}).waitFor()
+            }
+            await chooseTwo()
+            await btn('删除客户',db).click()
+            await btn('移入回收站',modal).waitFor()
+            await snap('batch-confirm')
+            await btn('取消',modal).click()
+            assert.equal(await db.locator('tbody tr').count(),4)
+            await btn('删除客户',db).click()
+            await btn('移入回收站',modal).click()
+            await btn('批量管理').waitFor()
+            await page.waitForFunction(()=>document.querySelectorAll('[data-crm-page="database"] tbody tr').length===2)
+            await btn('回收站').click()
+            await drawer.locator('tbody tr').nth(1).waitFor()
+            await field('全选本页',drawer).check()
+            await btn('恢复客户',drawer).click()
+            await btn('确认恢复',modal).click()
+            await exact('回收站为空',drawer).waitFor()
+            await closeDrawer()
+            await db.locator('tbody tr').nth(3).waitFor()
+            go('two assignments, cancelled delete, recycled and recovered two customers')
+          }
           await list()
           await count(4)
         }
@@ -432,6 +517,41 @@ try{
     await snap('map')
     await closeDrawer()
   }
+  if(pagesTest&&n===365){
+    go('verify preserved menu pages and refresh isolation')
+    const existing=await page.locator('.geo-container').elementHandle()
+    const samples=['/leads/database','/customers/database','/customers/follow','/customers/analysis','/leads/overview']
+    const nodes=[]
+    for(const path of samples){
+      await navigate(path)
+      const section=page.locator('main[data-route-path="'+path+'"] .body-inner')
+      await section.waitFor()
+      assert.equal(await page.locator('main .body-inner').count(),1)
+      nodes.push(await section.elementHandle())
+      if(path==='/leads/database'){
+        await page.locator('.biz-scroll tbody tr').first().waitFor()
+        await page.locator('.biz-scroll').evaluate(n=>{n.style.minHeight='0';n.style.maxHeight='60px';n.style.overflowY='auto';n.scrollTop=48})
+        await page.waitForFunction(()=>document.querySelector('.biz-scroll').scrollTop>0)
+        go('scroll offset before switch '+await page.locator('.biz-scroll').evaluate(n=>n.scrollTop))
+      }
+    }
+    for(const [idx,path] of samples.entries()){
+      await navigate(path)
+      assert(await nodes[idx].evaluate(n=>n.isConnected))
+      if(idx===0){
+        const y=await page.locator('.biz-scroll').evaluate(n=>n.scrollTop)
+        go('scroll offset after return '+y)
+        assert(y>0)
+      }
+      assert.equal(await page.locator('main .body-inner').count(),1)
+    }
+    await btn('刷新当前页面').click()
+    await delay(350)
+    assert.equal(await nodes.at(-1).evaluate(n=>n.isConnected),false)
+    await navigate('/leads/map')
+    assert(await existing.evaluate(n=>n.isConnected))
+    go('kept 6 pages, restored scroll, refreshed only one')
+  }
   assert.equal(failed.length,0,failed.join(','))
   assert.equal(external.length,0)
   console.log('Native checks passed:',phase)
@@ -444,7 +564,11 @@ try{
   process.exitCode=1
 }finally{
   if(page&&!page.isClosed())await page.locator('.modal__footer button').first().click({timeout:600}).catch(()=>{})
-  if(page&&!page.isClosed())await page.locator('.window-close').click({timeout:4000}).catch(()=>{})
+  if(page&&!page.isClosed()&&await page.locator('aside.drawer').count())await page.locator('aside.drawer').last().getByRole('button',{name:'关闭',exact:true}).click({timeout:2000}).catch(()=>{})
+  if(page&&!page.isClosed())await page.locator('.window-close').click({timeout:4000}).catch(e=>console.log('Window button',String(e.message).slice(0,240)))
+  // Keep the debugger attached until the Tauri window has processed its close IPC.
+  if(child.exitCode===null)await Promise.race([closed,delay(1800)])
+  if(page&&!page.isClosed()&&child.exitCode===null)await page.screenshot({path:resolve(out,phase+'-closing.png')}).catch(()=>{})
   if(browser)await browser.close().catch(()=>{})
   if(child.exitCode===null){
     await Promise.race([closed,delay(12000)])
