@@ -1,5 +1,6 @@
 import {useEffect,useState} from 'react'
 import {api,normalizeFault} from './client'
+import {displayRead,dropDisplays} from './display-reads'
 import {useConnection} from './connection'
 import type {FormalLeadDto,ApiFault,FollowUpStage,FollowUpPriority} from './contracts'
 import {connectionIdentity} from '../system/client'
@@ -59,7 +60,7 @@ async function readPage(filter:Filters):Promise<Result>{
   industries:page.industries??Array.from(new Set(rows.map(r=>r.industry)))}
 }
 
-// Only share a request while in flight. No disk cache or cross-identity reads.
+// Share simultaneous reads even on older hosts without a display generation.
 function request(key:string,filter:Filters){
  const active=pending.get(key)
  if(active)return active
@@ -83,7 +84,8 @@ export function useBusinessLeads(filter:Filters, enabled=true){
   let retried=false
   async function load(){
    try{
-    const data=await request(key,filter)
+    const data=await displayRead(connection.session,'sg:'+key,
+      ()=>request(JSON.stringify([key,connection.session?.display_revision]),filter),v=>!v.partial)
     if(closed)return
     setState({key,data})
     timer=window.setTimeout(load,data.partial?2500:120000)
@@ -102,10 +104,10 @@ export function useBusinessLeads(filter:Filters, enabled=true){
   else void load()
   return()=>{closed=true;window.clearTimeout(timer)}
   // The serialized key includes all filter fields and the connection identity.
- },[key,allowed,skip,tick])
+ },[key,allowed,skip,tick,connection.session?.display_revision])
  const current=state?.key===key&&allowed&&!skip?state:undefined
  const data=current?.data??empty
  return {...data,allowed,tick,error:current?.error??connection.error,
   loading:!skip&&!current&&(allowed||connection.checking),
-  refresh:()=>{pending.delete(key);setTick(v=>v+1)}}
+  refresh:()=>{dropDisplays('sg:');pending.delete(JSON.stringify([key,connection.session?.display_revision]));setTick(v=>v+1)}}
 }

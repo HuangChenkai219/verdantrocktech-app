@@ -255,18 +255,20 @@ class CompanyRecords:
                         db.execute('UPDATE facts SET sealed=? WHERE seq=?',(self.protect(key+':'+rev,doc),seq))
                         self.cache.pop(key,None)
 
-    def _read(self,db,key,at,crm):
+    def _read(self,db,key,at,crm,restricted=None):
         data=db.execute('SELECT revision,sealed FROM facts WHERE key=? ORDER BY seq DESC LIMIT 1',(key,)).fetchone()
         if not data:return None
         rev,blob=data
         token=sha256(blob).digest()
         if key not in self.cache or self.cache[key][0]!=token:
             version=self.open(key+':'+rev,blob)
-            history=[self.open(key+':'+version_id,payload) for version_id,payload in db.execute(
+            history=[version if version_id==rev else self.open(key+':'+version_id,payload) for version_id,payload in db.execute(
                 'SELECT revision,sealed FROM facts WHERE key=? ORDER BY seq DESC LIMIT 12',(key,))]
             self.cache[key]=(token,version,[dict(at=v['verified'],source=v['source']) for v in history])
         _,version,history=self.cache[key]
-        fields=redact(version['fields'],self._denied(db,key,at,crm))
+        denied=self._denied(db,key,at,crm)
+        if restricted is not None and denied:restricted.add(key)
+        fields=redact(version['fields'],denied)
         if not fields.get('name') or not crm and not complete(fields):return None
         cc=key[:2] if ':' in key else 'sg'
         return dict(fields,country_code=cc.upper(),enterprise_id=version['entity'],company_record=True,
@@ -276,13 +278,13 @@ class CompanyRecords:
     def get(self,key,*,at=None,crm=False):
         with self.connect() as db:return self._read(db,key,at or self.clock(),crm)
 
-    def directory(self,cc,ids=None):
+    def directory(self,cc,ids=None,*,restricted=None):
         result={}
         with self.connect() as db:
             at=self.clock()
             for key, in db.execute('SELECT DISTINCT key FROM facts WHERE market=? ORDER BY key',(cc,)):
                 if ids is not None and key.split(':')[-1] not in ids:continue
-                result[key]=self._read(db,key,at,False)
+                result[key]=self._read(db,key,at,False,restricted)
         return result
 
     def projection(self,key,purpose='crm'):
@@ -322,14 +324,15 @@ class CompanyRecords:
             if protected and not self.has(key):continue
             clean=redact(item,protected)
             if complete(clean):visible[company_key(cc,item)]=clean
-        for key,row in self.directory(cc,ids).items():
+        restricted=set()
+        for key,row in self.directory(cc,ids,restricted=restricted).items():
             identity=key[3:]
             if not row or proofs.get(identity,{}).get('held'):
                 visible.pop(key,None)
                 continue
             live=visible.get(key,{})
             # Time-bound certificates and map-only context never become master fields.
-            if not self.restricted(key):
+            if key not in restricted:
                 if cc=='my' and live and public is not None:
                     # Preserve the approved MY directory address and its provenance
                     # together. Only public enters observe(); CRM reads that store.
@@ -368,7 +371,10 @@ class CompanyRecords:
         return self.observe('sg',[(data,info)]) if data else 0
 
     def sg_view(self,key):
-        current=self.get(key)
+        return self._sg_fields(self.get(key))
+
+    @staticmethod
+    def _sg_fields(current):
         if not current:return None
         profile=[f for k,items in current['profile_meta'].items() if current.get(k) for f in items]
         if len(profile)<3:return None
@@ -459,14 +465,27 @@ def sg_business(store,service,db,principal,row,evidence,view):
         updated=max([row['created_at'],*(f['observed_at'] for f in view['profile_fields'])],key=time_value)
         proof=dict(source='sg_bca',revision=evidence.source_revision,first=row['created_at'],verified=updated)
         store.observe_sg(view,proof,evidence.uen)
-    if not store.has(key):return view
     if evidence and (evidence.identity_conflict or evidence.qualification_conflict):return view
-    data=store.sg_view(key)
+    # Read the display mask and CRM eligibility from the same snapshot.
+    # The two purposes still have independent field restrictions.
+    with store.connect() as archive:
+        at=store.clock()
+        current=store._read(archive,key,at,False)
+        if not current and not archive.execute('SELECT 1 FROM facts WHERE key=? LIMIT 1',(key,)).fetchone():
+            return view
+        data=store._sg_fields(current)
+        eligible=bool(data and store._read(archive,key,at,True))
     if not data:
         return dict(view,profile_fields=[],state='needs_recheck',name=None,crm_eligible=False,customer_id=None)
-    linked=service.crm_status(principal,key) if service.crm_status else None
-    events=service._followup_rows(db,key)
-    last=service._followup_current(events[0] if events else None)
+    # _view already resolved both fields for a current eligible lead. Only
+    # do the second lookup when the archive restored an otherwise hidden row.
+    linked=view.get('customer_id') if view.get('crm_eligible') else (
+        service.crm_status(principal,key) if service.crm_status else None)
+    if view.get('state') in ('prospect','converted'):
+        last=dict(stage=view['follow_up_stage'],priority=view['follow_up_priority'])
+    else:
+        events=service._followup_rows(db,key)
+        last=service._followup_current(events[0] if events else None)
     return dict(view,**data,state='converted' if linked else 'prospect',blocked_reason=None,
-                customer_id=linked,crm_eligible=store.projection(key)['eligible'],
+                customer_id=linked,crm_eligible=eligible,
                 follow_up_stage=last['stage'],follow_up_priority=last['priority'])

@@ -7,7 +7,7 @@ import {Drawer} from '../components/ui/Drawer'
 import {Tabs} from '../components/ui/Tabs'
 import {ErrorNotice} from './connection'
 import {countryLabels,type Country} from './lead-routes'
-import {activityOf,settingGroups,sources,tasks,type SettingGroup} from './collection-catalog'
+import {activityOf,collectionCountries,settingGroups,sources,tasks,type SettingGroup} from './collection-catalog'
 import {displayTime,grantName,useCollectionDesk,type Desk} from './useCollectionDesk'
 import {industryLabels} from './BusinessLeads'
 import {LeadOperations} from './LeadOperations'
@@ -18,7 +18,7 @@ import {ConfigArchive} from './ConfigArchive'
 import './collection-desk.css'
 import './collection-pages.css'
 
-const areas:Country[]=['cn','sg','my','vn']
+const areas:Country[]=collectionCountries
 const tabs=[{key:'scope',label:'采集范围'},{key:'industry',label:'行业与准入'},
   {key:'plans',label:'定时与计划'},{key:'archive',label:'配置记录'}]
 const purpose:Record<string,string>={

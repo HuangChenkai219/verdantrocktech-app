@@ -4,7 +4,7 @@
   "features": 172,
   "controls": 1963,
   "api_operations": 250,
-  "source_files": 980,
+  "source_files": 992,
   "requirement_documents": 490,
   "errors": [
     "WORKSPACE-DEVELOPMENT: invalid evidence {'path': 'desktop/evidence/ui03/final-normal.json'}: native claim needs JSON assertion",
@@ -730,7 +730,6 @@
     "sources: changed, review required desktop/src-tauri/src/workspaces.rs",
     "sources: changed, review required desktop/src/api/acraAutomation.ts",
     "sources: unreviewed added/removed desktop/src/api/business-profile.ts",
-    "sources: changed, review required desktop/src/api/connection.tsx",
     "sources: unreviewed added/removed desktop/src/components/icons/SettingsIcon.tsx",
     "sources: unreviewed added/removed desktop/src/components/icons/WorkbenchIcon.tsx",
     "sources: changed, review required desktop/src/components/ui/Table.tsx",

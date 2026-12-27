@@ -39,7 +39,11 @@
 .geo-stage{isolation:isolate;z-index:0}
 .geo-map .geo-container{background:#e7efed;font:inherit;z-index:0;isolation:isolate}
 .geo-map.picking .geo-container{cursor:crosshair}
-.geo-surface{pointer-events:none;position:absolute;left:0;top:0}
+.geo-map .leaflet-tile{pointer-events:none}
+.geo-map .geo-legend{max-width:calc(100% - 24px);row-gap:5px;background:color-mix(in srgb,var(--panel) 96%,transparent)}
+.geo-legend .geo-scope{color:var(--brand);font-weight:550}
+.geo-legend .geo-scope::before{content:"";width:14px;height:10px;border-radius:3px;border:1px solid #307160;background:#79af99}
+.geo-legend .geo-scope+.geo-rank{border-left:1px solid var(--line);padding-left:11px}
 .geo-marker{display:grid;place-items:center;box-sizing:border-box;border-radius:50%;border:2px solid white;background:#047548;box-shadow:0 2px 7px #23393147;color:white;font:600 13px/1 "Segoe UI",sans-serif}
 .geo-marker.group{background:#09663d}
 .geo-marker.chosen{outline:5px solid #10804e42}

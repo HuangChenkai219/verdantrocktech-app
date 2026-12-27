@@ -15,7 +15,8 @@ assert.equal(dirname(fixture),resolve(desktop,'../.pytest-tmp'))
 assert.equal(basename(config),'desktop-connection.json')
 assert(['0','30','90','365'].includes(phase))
 const {chromium}=createRequire(resolve(process.env.CODEX_NODE_MODULES,'playwright/package.json'))('playwright')
-const out=resolve(desktop,'../.desktop-tools',process.env.VERDANTROCK_CARD_TEST==='1'?'ui-cards':'','crm031/native')
+const perf=process.env.VERDANTROCK_MAP_PERF_TEST==='1'
+const out=resolve(desktop,'../.desktop-tools',perf?'perf81':process.env.VERDANTROCK_CARD_TEST==='1'?'ui-cards':'','crm031/native')
 await mkdir(out,{recursive:true})
 const reservation=createServer()
 reservation.listen(0,'127.0.0.1')
@@ -105,6 +106,51 @@ try{
     await navigate('/leads/map')
     const located=page.locator('.geo-company').filter({hasText:cn}).first()
     await located.waitFor()
+    if(perf&&!n){
+      go('stable map tiles and pins')
+      const stage=page.locator('.geo-container')
+      await stage.locator('.leaflet-tile-loaded').first().waitFor()
+      await stage.locator('.geo-marker').first().waitFor()
+      await delay(700)
+      const b=await stage.boundingBox()
+      assert(b&&b.width>220&&b.height>210)
+      const x=b.x+b.width*.65,y=b.y+b.height*.58
+      const original=await stage.locator('.geo-marker').first().elementHandle()
+      const canvas=await stage.locator('.leaflet-tile-loaded').first().elementHandle()
+      async function pan(from,to){
+        await page.mouse.move(from,y)
+        await page.mouse.down()
+        await page.mouse.move(to,y,{steps:14})
+        await delay(130)
+        await page.mouse.up()
+        await delay(250)
+      }
+      await pan(x,x-92)
+      await pan(x-92,x)
+      assert(await original.evaluate(node=>node.isConnected))
+      assert(await canvas.evaluate(node=>node.isConnected))
+      await btn('缩小地图').click()
+      await delay(480)
+      await exact('已采集或配置的省州').waitFor()
+      await snap('area-detail')
+      for(let i=0;i<10&&await exact('已采集或配置的省州').isVisible();i++){
+        await btn('缩小地图').click()
+        await delay(350)
+      }
+      await exact('已配置国家').waitFor()
+      await snap('countries')
+      await list()
+      const back=Date.now()
+      await navigate('/leads/map')
+      await located.waitFor()
+      await exact('已配置国家').waitFor()
+      await stage.locator('.leaflet-tile-loaded').first().waitFor()
+      go('returned to the same zoom in '+(Date.now()-back)+'ms')
+      await btn('放大地图').click()
+      await exact('已采集或配置的省州').waitFor()
+      await snap('province')
+      go('pan retained original tile and marker, zoom changed scope')
+    }
     if(!n){
       await located.click()
       const popup=page.locator('.geo-popup')
@@ -207,6 +253,23 @@ try{
       }
     }
     if(n===90){
+      if(perf){
+        async function customers(){
+          const start=Date.now()
+          await navigate('/customers/database')
+          await page.locator('[data-crm-page="database"] tbody tr').first().waitFor()
+          return Date.now()-start
+        }
+        const first=await customers()
+        go('start repeat list visits')
+        const start=Date.now()
+        await list()
+        const leadMs=Date.now()-start
+        const second=await customers()
+        await list()
+        await count(4)
+        go('end repeat list visits '+JSON.stringify({firstCustomerMs:first,returnLeadMs:leadMs,returnCustomerMs:second}))
+      }
       go('region filters with offline evidence')
       await page.locator('.biz-country-trigger').click()
       await page.locator('.biz-country-options').getByRole('checkbox',{name:'中国大陆',exact:true}).check()

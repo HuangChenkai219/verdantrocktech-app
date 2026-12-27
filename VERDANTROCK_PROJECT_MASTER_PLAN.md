@@ -725,6 +725,8 @@ untracked 文件；暂存为空。21 个定向保护对象和 23
 
 ### 13.1 已有基础
 
+**2026-12-27 · Windows r81 日常使用，r80 回退。** 线索库、客户档案和企业地图在同一会话内复用读取结果，数据修订、权限和有效期仍由后台核对。地图复用本机图块，按缩放层级显示配置国家及省州范围。地图着色不参与定位、业务准入或授权。[本机验收摘要](docs/acceptance/lead-collection/evidence/display_r81/result.json)。
+
 **2026-12-26 · Windows r80 日常使用，r79 回退。** [LEAD-REFRESH-01.1](docs/acceptance/lead-collection/LEAD-REFRESH-01.1_ACCEPTANCE_REPORT.md) 修复过期后同名误匹配和山罗省税号补查未随数据集停止的问题。支持单独更新、下个额度日一次核验、检查回执及维护授权到期汇总。保留原单一负责人及所有来源边界。
 
 **r79 卡片调整。** [企业与客户卡片](docs/product/LEAD_COLLECTION_DAILY_OPERATIONS.md#企业卡片与客户档案)统一采用线索采集样式。列表和地图浮窗用于查找、定位和查看状态。标记客户须先打开详情卡片。资料编辑、业务跟进与解除关联按操作对象分区。

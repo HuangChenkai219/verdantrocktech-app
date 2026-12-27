@@ -2,7 +2,6 @@
 from array import array
 from contextlib import closing
 from functools import lru_cache
-import json
 import math
 import sqlite3
 
@@ -48,15 +47,30 @@ def coordinates(binary):
     return [(x/SCALE,y/SCALE) for x,y in zip(xy[::2],xy[1::2])]
 
 
+def display_line(points,spacing):
+    # Radial-distance simplification on a subpixel scale. Retain both endpoints
+    # for adjoining ways. The routing and matching indices are never changed.
+    if len(points)<4:return points
+    out=[points[0]]
+    x,y=points[0]
+    squared=spacing*spacing
+    for a,b in points[1:-1]:
+        if (a-x)*(a-x)+(b-y)*(b-y)>=squared:
+            out.append((a,b))
+            x,y=a,b
+    if out[-1]!=points[-1] or len(out)==1:out.append(points[-1])
+    return out
+
+
 def features(db,box,zoom,*,general=False):
     west,south,east,north=box
     labels=[]
     roads=[]
-    budget=40000
-    road_rank=0 if zoom<=6 else 1 if zoom<=8 else 2 if zoom<=10 else 3 if zoom==11 else 5 if zoom<=13 else 7
+    budget=14000 if zoom<=12 else 28000 if zoom==13 else 40000
+    road_rank=0 if zoom<=6 else 1 if zoom<=8 else 2 if zoom<=10 else 3 if zoom<=12 else 5 if zoom<=13 else 7
     name_rank=0 if zoom<=7 else 2 if zoom<=9 else 5 if zoom<=11 else 7 if zoom<=13 else 9
     # Sort only row IDs by display priority. Read the large point arrays
-    # afterwards, in order, and stop at the same vertex budget as before.
+    # afterwards, in order. Subpixel bends do not need individual GEOS objects.
     q="""SELECT g.kind,g.priority,g.label,g.x,g.y,g.points FROM (
             SELECT f.id FROM bounds b CROSS JOIN geometry f ON b.id=f.id
             WHERE b.x2>=? AND b.y2>=? AND b.x1<=? AND b.y1<=? AND
@@ -72,7 +86,7 @@ def features(db,box,zoom,*,general=False):
         pts=coordinates(blob)
         if len(pts)<2:continue
         if zoom<=12 and not general and len(pts)>5:
-            pts=list(shapely.LineString(pts).simplify(0.00018 if zoom>10 else .0009).coords)
+            pts=display_line(pts,.62*360/(256*2**zoom))
         if len(pts)>budget:continue
         budget-=len(pts)
         roads.append([priority,label if zoom>=11 else '',pts])
@@ -97,7 +111,7 @@ def ramps(root,pack,box,zoom):
                 (*box,2 if zoom<12 else 4)):
             pts=coordinates(blob)
             if zoom<13 and len(pts)>4:
-                pts=list(shapely.LineString(pts).simplify(.00015).coords)
+                pts=display_line(pts,.5*360/(256*2**zoom))
             if len(pts)>budget:break
             budget-=len(pts)
             result.append([rank+1,name if zoom>=13 else '',pts])
@@ -106,21 +120,20 @@ def ramps(root,pack,box,zoom):
 
 @lru_cache(maxsize=1)
 def land(path,stamp):
-    data=json.loads(path.read_bytes())
+    features=shapely.from_geojson(path.read_bytes())
     geom=[]
-    for feature in data['features']:
-        area=shape(feature['geometry'])
-        for polygon in shapely.get_parts(area):
+    for feature in shapely.get_parts(features):
+        for polygon in shapely.get_parts(feature):
             if overlaps(polygon.bounds,(78,-13,140,40)):
-                geom.append(polygon)
+                geom.append((polygon.bounds,polygon))
     return geom
 
 
 def land_shapes(path,box,zoom):
     resolution=0.65*360/(256*2**zoom)
     output=[]
-    for polygon in land(path,path.stat().st_mtime_ns):
-        if not overlaps(box,polygon.bounds):continue
+    for extent,polygon in land(path,path.stat().st_mtime_ns):
+        if not overlaps(box,extent):continue
         part=shapely.clip_by_rect(polygon,*box)
         if part.is_empty:continue
         simplified=shapely.simplify(part,resolution,preserve_topology=False)
@@ -165,6 +178,18 @@ def outlines(root,cc,box,zoom):
 
 
 def layer(root,box,zoom):
+    # Only geographic data, after service.authorize(). Never cache business pins,
+    # route selections, error responses or the result of a permission check.
+    version=[]
+    for path in root.iterdir():
+        if path.name=='land.geojson' or path.suffix=='.sqlite3':
+            stat=path.stat()
+            version.append((path.name,stat.st_mtime_ns,stat.st_size,stat.st_ino))
+    return _scene(root,tuple(sorted(version)),tuple(box),zoom)
+
+
+@lru_cache(maxsize=16)
+def _scene(root,version,box,zoom):
     result=dict(land=[],roads=[],labels=[],packs=[],outlines=[])
     if not 2<=zoom<=20:
         raise ValueError('invalid zoom')
@@ -177,12 +202,12 @@ def layer(root,box,zoom):
         path=root/(pack+'-'+REV+'.sqlite3')
         if not path.is_file():continue
         low=root/(pack+'-low-'+REV+'.sqlite3')
-        general=zoom<=10 and low.is_file()
+        general=zoom<=11 and low.is_file()
         with closing(_open_layer(low if general else path)) as db:
             page=features(db,box,zoom,general=general)
         result['packs'].append(pack)
         result['roads'].extend(page['roads'])
-        result['roads'].extend(ramps(root,pack,box,zoom))
+        if not general:result['roads'].extend(ramps(root,pack,box,zoom))
         result['labels'].extend(page['labels'])
         if pack in ('guangdong','malaysia'):
             result['outlines'].extend(outlines(root,'CN' if pack=='guangdong' else 'MY',box,zoom))

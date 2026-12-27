@@ -1,8 +1,10 @@
 # 开发交接
 
-更新于 2026-12-26（北京时间）。本文件记录最新可恢复检查点。接管时先查当前任务，涉及功能范围时再定位[总台账](coverage/FEATURE_REGISTER.md)对应条目。历史实施、长期规划和正式验收分别查阅 [项目总基线](../VERDANTROCK_PROJECT_MASTER_PLAN.md)、[项目规则](../AGENTS.md) 和 [正式验收索引](acceptance/INDEX.md)。
+更新于 2026-12-27（北京时间）。本文件记录最新可恢复检查点。接管时先查当前任务，涉及功能范围时再定位[总台账](coverage/FEATURE_REGISTER.md)对应条目。历史实施、长期规划和正式验收分别查阅 [项目总基线](../VERDANTROCK_PROJECT_MASTER_PLAN.md)、[项目规则](../AGENTS.md) 和 [正式验收索引](acceptance/INDEX.md)。
 
 ## 当前任务
+
+**2026-12-27 · 企业地图与读取性能 r81**。本机 `dev/customer-management` 已从 `63a46c2` 更新桌面，回退 r80，保持原工作区和维护计划。[验证摘要](acceptance/lead-collection/evidence/display_r81/result.json)。省界补充通过一次原生签发和一笔用量回执完成，复读使用已有本机地图和摘要，勿重发。下次检查以正常工作区原账本和回执为准。12 月 27 日维护中的马来西亚和越南未决记录保持原操作键，未在本轮重试。
 
 **2026-12-26 · [LEAD-REFRESH-01.1 阶段收尾](acceptance/lead-collection/LEAD-REFRESH-01.1_ACCEPTANCE_REPORT.md)**。本机 `dev/customer-management` 从 `d675a0d` 更新至 r80，r79 回退。继续使用统一 Windows 入口。本人已批准的来源、上限和可用日期不变。未启动 CRM-04。
 

@@ -1,0 +1,224 @@
+{
+  "date": "2026-12-27",
+  "task": "DISPLAY-R81",
+  "base": "63a46c2",
+  "build": "8786e5a2593c1f5c9ba527e343fec76ade670ce12bbb61f8d321c4dfaba7ad7d",
+  "rollback": "r80",
+  "tests": {
+    "frontend": 56,
+    "backend": 235,
+    "backend_subtests": 4,
+    "fixture": "isolated Tauri / WebView2 with synthetic data and roads",
+    "archive_days": [
+      0,
+      30,
+      90,
+      365
+    ],
+    "pan_stable": true,
+    "zoom_return": true,
+    "test_return_ms": 204,
+    "repeat_visits": {
+      "fixture": "day 90, four synthetic leads, one customer per country",
+      "new_directory_GETs": 0,
+      "counted": "China, Vietnam, Malaysia, Singapore formal leads, CRM customer list and map directory. Excludes session, other checks and off-screen tasks.",
+      "measured_ms": {
+        "firstCustomerMs": 1517,
+        "returnLeadMs": 353,
+        "returnCustomerMs": 351
+      },
+      "map_second_run_ms": 187
+    }
+  },
+  "normal": {
+    "scope": "DEV_LOCAL_NORMAL, local read-only comparisons. No production or business writes.",
+    "same_ids": true,
+    "same_locations": true,
+    "unchanged_crm": true,
+    "unchanged_records": true,
+    "unchanged_leads": true,
+    "unchanged_connection": true,
+    "unchanged_schedule": true,
+    "companies": 955,
+    "road_or_better": 388,
+    "admin": {
+      "cn": 31,
+      "my": 16,
+      "vn": 34,
+      "sg": "country"
+    },
+    "public_admin": {
+      "name": "Natural Earth Admin 1, 10m",
+      "downloaded_bytes": 14909524,
+      "requests": 1,
+      "cost": 0,
+      "http": 200,
+      "sha256": "efc59726337323058f9446210adc96673179cd344e053666ee3d28cb58ba2b05"
+    },
+    "samples": "Three sequential rounds of local API reads per build, includes JSON decoding. OS and process caches may be warm. SG first page of 50. CRM SG list. Times are not frame rates or full UI load durations.",
+    "milliseconds": {
+      "CN": {
+        "r80": [
+          2652.6,
+          1456.7,
+          3631.1
+        ],
+        "r81": [
+          131.9,
+          268.7,
+          169.5
+        ]
+      },
+      "CRM": {
+        "r80": [
+          575.4,
+          786.6,
+          516.9
+        ],
+        "r81": [
+          1323.6,
+          1046.3,
+          545.1
+        ]
+      },
+      "MY": {
+        "r80": [
+          1941.1,
+          1455.2,
+          1148.4
+        ],
+        "r81": [
+          137.6,
+          58.2,
+          58.9
+        ]
+      },
+      "SG": {
+        "r80": [
+          2836.7,
+          705.1,
+          685.4
+        ],
+        "r81": [
+          2025.5,
+          1239.1,
+          809.7
+        ]
+      },
+      "VN": {
+        "r80": [
+          890.8,
+          1018.9,
+          796.3
+        ],
+        "r81": [
+          121.2,
+          152.6,
+          441.8
+        ]
+      },
+      "asia": {
+        "r80": [
+          590.6,
+          859.4,
+          385.7
+        ],
+        "r81": [
+          2402.2,
+          153.2,
+          153.3
+        ]
+      },
+      "city": {
+        "r80": [
+          2645.2,
+          2189.6,
+          1181.0
+        ],
+        "r81": [
+          2122.4,
+          206.8,
+          132.9
+        ]
+      },
+      "gd": {
+        "r80": [
+          357.8,
+          464.3,
+          312.0
+        ],
+        "r81": [
+          792.0,
+          130.1,
+          117.1
+        ]
+      },
+      "links": {
+        "r80": [
+          193.8,
+          188.7,
+          119.4
+        ],
+        "r81": [
+          242.2,
+          380.3,
+          141.4
+        ]
+      },
+      "map": {
+        "r80": [
+          6777.5,
+          10170.4,
+          5346.6
+        ],
+        "r81": [
+          326.9,
+          215.8,
+          273.4
+        ]
+      },
+      "street": {
+        "r80": [
+          280.6,
+          674.6,
+          400.1
+        ],
+        "r81": [
+          539.7,
+          246.2,
+          211.0
+        ]
+      }
+    },
+    "additional_same_revision_ms": {
+      "CRM": [
+        1061.8,
+        1394.3,
+        947.7,
+        550.5,
+        1401.8
+      ],
+      "SG": [
+        1331.9,
+        1049.1,
+        1359.7,
+        562.0,
+        1133.3
+      ],
+      "map": [
+        331.7,
+        300.3,
+        217.3,
+        195.3,
+        196.7
+      ]
+    },
+    "verified_ui": [
+      "country zoom",
+      "province zoom",
+      "coastline clipping",
+      "955 directory total",
+      "388 road or better"
+    ]
+  }
+}

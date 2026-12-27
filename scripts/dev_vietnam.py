@@ -415,7 +415,8 @@ def install(app,directory,task,authorize,respond):
             yellow=directory.yellow.active()
             provincial=directory.provincial.active()
             archive=getattr(app.state,'business_directory',None)
-            items=archive.rows('vn') if archive else directory.combined(materials,yellow,provincial)
+            items=(app.state.browse('vn')['items'] if hasattr(app.state,'browse')
+                   else archive.rows('vn') if archive else directory.combined(materials,yellow,provincial))
             return respond(dict(task=task.status(),items=items,
                                 authorized=materials or yellow or provincial or bool(items),materials=materials,yellow=yellow,provincial=provincial))
         except WorkerError as exc:

@@ -336,12 +336,35 @@ def create_safe_api(directory, connection, *, candidate_stores=None, operational
                 result['cn']=app.state.china.read() if only_ids is None else app.state.china.read(only_ids=only_ids)
             return result
 
+        from verdantrock_leads.worker.contracts import WorkerError
+
+        def browse(cc):
+            # Only the read-only display surfaces share these projections. CRM
+            # eligibility, mutations and navigation recheck their own sources.
+            def build():
+                if cc=='my':
+                    data=malaysia_directory(my,cidb,cream,map_context=True)
+                    data['items']=app.state.business_directory.rows(cc,live=data['items'])
+                    data['authorized']=bool(data['items']) or data['authorized']
+                    return data
+                return dict(items=app.state.business_directory.rows(cc,map_context=True))
+            try:
+                return app.state.display.read(cc,build)
+            except (OSError,sqlite3.Error,WorkerError):
+                # Keep independently readable facts available, never cache a degraded view.
+                return dict(items=app.state.business_directory.rows(cc,live=[]),authorized=False,
+                            myhijau_authorized=False,cidb_authorized=False,cream_authorized=False)
+
+        def display_rows(only=None):
+            if not records:return regional_listings(only,map_context=True)
+            return {cc:browse(cc)['items'] for cc in ('my','vn','cn') if only in (None,cc)}
+
         def lead_metrics(request,*,trend):
             from dev_lead_overview import visible_counts
             from verdantrock_leads.worker.contracts import WorkerError
             principal=require_owner('read')(request)
             try:
-                return response(visible_counts(formal,principal,regional_listings,trend=trend))
+                return response(visible_counts(formal,principal,display_rows,trend=trend))
             except (WorkerError,LeadError,workspaces.WorkspaceError,sqlite3.Error,OSError,ValueError):
                 raise ApiError('directory_unavailable',503) from None
 
@@ -355,7 +378,7 @@ def create_safe_api(directory, connection, *, candidate_stores=None, operational
 
         from dev_enterprise_map import EnterpriseMap,install as install_map
         app.state.enterprise_map=EnterpriseMap(owner,connection,verify_owner,formal,
-            lambda only=None:regional_listings(only,map_context=True),
+            display_rows,
             selected=lambda cc,keys:regional_listings(cc,map_context=True,only_ids=keys))
         if records:
             from dev_map_review import local_read
@@ -464,7 +487,7 @@ def create_safe_api(directory, connection, *, candidate_stores=None, operational
                     'formal_lead_admission_vn','formal_lead_admission_my') GROUP BY kind ORDER BY kind"""))
             if stamp==company_epoch:return
             for cc in ('cn','my','vn'):
-                app.state.business_directory.rows(cc)
+                browse(cc)
             if 'SG' in trusted_principal.countries:
                 with owner.service.connect() as db:
                     current=db.execute("""SELECT * FROM objects WHERE kind='formal_lead_admission'
@@ -524,6 +547,17 @@ def create_safe_api(directory, connection, *, candidate_stores=None, operational
         from dev_sg_bca_leads import DailyBcaProfiles
         def session_current():
             return owner.reusable(connection)
+        if records:
+            from dev_display_cache import DisplayWindow,contents,next_boundary
+            folders=[obj.cache for obj in (my,cidb,cream,vn,vn.yellow,vn.provincial,cn.six,cn.legacy,app.state.enterprise_map)]
+            def display_version():
+                geo=directory/'geography'
+                layers=[p for p in geo.iterdir() if p.is_dir()] if geo.is_dir() else []
+                return directory_version(),contents([*folders,*layers])
+            app.state.display=DisplayWindow(display_version,session_current,
+                    lambda at:next_boundary(owner,records,at),clock=lambda:records.clock())
+            app.state.browse=browse
+            app.state.enterprise_map.display=app.state.display
         app.state.bca_view = DailyBcaProfiles(owner,directory_version,session_current)
         formal.enable_directory(directory_version, session_current,
             source_many=lambda ids:formal_sources(ids,app.state.bca_view.read))
@@ -565,6 +599,9 @@ def create_safe_api(directory, connection, *, candidate_stores=None, operational
         if operational:
             identity['crm_countries'] = crm_access.countries(owner,employee)
             identity['company_records'] = app.state.company_records is not None
+            if hasattr(app.state,'display'):
+                token,deadline=app.state.display.state()
+                identity.update(display_revision=token,display_until=deadline.isoformat())
             identity['desktop_profile'] = public_profile(employee)
             identity['startup_counts'] = formal.directory.ready_counts(trusted_principal)
         return response(identity)
@@ -621,6 +658,7 @@ def serve_safe_start(directory, connection, launch_window=None, *, candidate_sto
                     app.state.bca_view.expire()
                 if app.state.company_records:
                     try:
+                        app.state.display.expire()
                         app.state.company_records.enforce()
                         app.state.refresh_companies()
                     except (WorkerError,ApiError,LeadError,workspaces.WorkspaceError,sqlite3.Error,OSError,ValueError):
@@ -648,6 +686,13 @@ def serve_safe_start(directory, connection, launch_window=None, *, candidate_sto
                         app.state.warm_counts()
                         if cleanup_stop.wait(6):
                             return
+                        # Use the existing one-off maintenance pass to prewarm the
+                        # authorized directory and boundaries before the first pan.
+                        if hasattr(app.state,'display'):
+                            try:app.state.enterprise_map.sync_if_changed()
+                            except (WorkerError,ApiError,LeadError,workspaces.WorkspaceError,
+                                    sqlite3.Error,OSError,ValueError,KeyError):
+                                app.state.map_sync='unavailable'
                     try:
                         score_offset = app.state.refresh_formal_scores(score_offset)
                     except (ApiError,CandidateError,LeadError,workspaces.WorkspaceError,sqlite3.Error,OSError):

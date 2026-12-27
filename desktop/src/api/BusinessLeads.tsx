@@ -1,5 +1,5 @@
 import {PageActions} from '../layouts/PageActions'
-import {useEffect,useRef,useState,type ReactNode} from 'react'
+import {useEffect,useMemo,useRef,useState,type ReactNode} from 'react'
 import {Link,useSearchParams} from 'react-router-dom'
 import {countries,countryLabels,selectedCountries,type Country} from './lead-routes'
 import {Search,Star,ChevronLeft,ChevronRight,MapPin,Building2,ClipboardList,BadgeCheck,ContactRound,Route} from 'lucide-react'
@@ -59,21 +59,22 @@ function BusinessTable(){
   const vnEnabled=includes('vn')
   const vn=useVietnam(vnEnabled,true)
   const cn=useChina(cnEnabled,true)
-  const regionalRows:RegionalLead[]=[
+  const regionalRows=useMemo<RegionalLead[]>(()=>[
     ...(my.data?.authorized?my.data.items:[]),
     ...(vn.data?.authorized?vn.data.items:[]),
     ...(cn.data?.authorized?cn.data.items:[]),
-  ]
-  const regionalItems=market&&province?regionalRows.filter(row=>
-    provinceOf(market,row)===province&&(!city||matchesRegion(row,province,city))):regionalRows
+  ],[my.data,vn.data,cn.data])
+  const regionalItems=useMemo(()=>market&&province?regionalRows.filter(row=>
+    provinceOf(market,row)===province&&(!city||matchesRegion(row,province,city))):regionalRows,[market,province,city,regionalRows])
   const needle=word.trim().toLowerCase()
   const links=useLeadLinks()
   const {action:customerAction,feedback}=useCompanyMark(links)
-  const matches=stage||priority?[]:regionalItems.filter(row=>
-    (view!=='converted'||!!links.items?.[regionalRow(row).id]) &&
+  const keys=useMemo(()=>new Map(regionalItems.map(row=>[row,regionalRow(row).id])),[regionalItems])
+  const matches=useMemo(()=>stage||priority?[]:regionalItems.filter(row=>
+    (view!=='converted'||!!links.items?.[keys.get(row)!]) &&
     (!industry||row.segments?.includes(industry)) &&
-    (view!=='saved'||stars.includes(regionalRow(row).id)) &&
-    matchesRegional(row,needle))
+    (view!=='saved'||stars.includes(keys.get(row)!)) &&
+    matchesRegional(row,needle)),[stage,priority,regionalItems,view,links.items,keys,industry,stars,needle])
   const start=page*PAGE_SIZE
   // Offset the paged SG result by the filtered regional rows.
   const sgStars=stars.filter(id=>!id.startsWith('my:')&&!id.startsWith('vn:')&&!id.startsWith('cn:'))
@@ -100,11 +101,11 @@ function BusinessTable(){
   const sgAll=sgEnabled?sg.all??counts.all:0
   const converted=canReadRegional?
     (!links.items||regionalLoading||regionalError||sg.partial||sg.error?null:
-      regionalItems.filter(r=>links.items?.[regionalRow(r).id]).length+
+      regionalItems.filter(r=>links.items?.[keys.get(r)!]).length+
       (sgEnabled?Object.keys(links.items).filter(k=>!k.includes(':')).length:0)):
     sgEnabled?sg.converted??counts.converted:0
   const all=sgAll==null||regionalLoading||regionalError?undefined:sgAll+regionalItems.length
-  const saved=(sgEnabled?sgStars.length:0)+regionalItems.filter(r=>stars.includes(regionalRow(r).id)).length
+  const saved=(sgEnabled?sgStars.length:0)+regionalItems.filter(r=>stars.includes(keys.get(r)!)).length
   useEffect(()=>{
     if(pageCount!==null&&page>=pageCount)setPage(pageCount-1)
   },[pageCount,page])

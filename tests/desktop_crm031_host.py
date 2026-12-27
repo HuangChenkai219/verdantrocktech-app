@@ -20,6 +20,8 @@ from verdantrock_leads.lead_collection.formal_leads import DestinationReview,Adm
 from verdantrock_crm.models import FollowupWrite
 
 OUT=ROOT/'.desktop-tools'/('ui-cards/crm031' if os.environ.get('VERDANTROCK_CARD_TEST')=='1' else 'crm031')
+PERF=os.environ.get('VERDANTROCK_MAP_PERF_TEST')=='1'
+if PERF:OUT=ROOT/'.desktop-tools/perf81/crm031'
 EXE=OUT/'bin/verdantrock-desktop.exe'
 
 
@@ -89,6 +91,14 @@ def run(folder,ui):
                         await asyncio.sleep(3.5)
                         print('Synthetic slow association check completed',flush=True)
                 return await call_next(request)
+        if ui and PERF and day[0]==90:
+            @app.middleware('http')
+            async def count_reads(request,call_next):
+                if request.method=='GET' and request.url.path in (
+                    '/v1/enterprise-map','/v1/formal-leads','/v1/crm/customers','/v1/china',
+                    '/v1/vietnam','/v1/malaysia-leads'):
+                    print('isolated list read',request.url.path,flush=True)
+                return await call_next(request)
         store=app.state.company_records
         store.clock=lambda:clock[0]
         formal=app.state.formal_leads
@@ -121,6 +131,13 @@ def run(folder,ui):
                 ('dev_cidb.read_available',lambda obj:listing('my') if type(obj) is Directory else {}),
                 ('desktop_crm02_host.create_safe_api',factory)]:
             stack.enter_context(patch(target,func))
+        if PERF:
+            # Disposable local tiles only. No access to installed real-world packs.
+            def tile(root,bbox,zoom):
+                left,bottom,right,top=bbox
+                return dict(land=[],roads=[[3,'示例路',[(left,bottom),(right,top)]]],
+                            labels=[],packs=['fixture'],outlines=[])
+            stack.enter_context(patch('dev_enterprise_map.layer',tile))
         for days in (0,30,90,365):
             day[0]=days
             clock[0]=datetime.now(timezone.utc)+timedelta(days=days)

@@ -393,7 +393,11 @@ def install(app, my, task, cidb, cidb_task, authorize, respond, *, cream=None, c
         my_state, cidb_state = task.status(), cidb_task.status()
         extra_state = cream_task.status() if cream_task else None
         archive=getattr(app.state,'business_directory',None)
-        if archive:
+        if hasattr(app.state,'browse'):
+            data=app.state.browse('my').copy()
+            data['items']=[{k:v for k,v in row.items() if not k.startswith('_')} for row in data['items']]
+            data['authorized']=bool(data['items']) or data['authorized']
+        elif archive:
             try:data=malaysia_directory(my,cidb,cream)
             except (OSError,WorkerError,sqlite3.Error):
                 data=dict(items=[],authorized=False,myhijau_authorized=False,cidb_authorized=False,cream_authorized=False)

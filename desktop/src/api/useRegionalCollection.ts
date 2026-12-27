@@ -1,4 +1,6 @@
 import {useEffect,useState} from 'react'
+import {useConnection} from './connection'
+import {displayRead,dropDisplays} from './display-reads'
 import {collectionApi} from './collection-control'
 
 type DirectoryState={task:{state:string}}
@@ -8,6 +10,7 @@ export const busy=(value?:DirectoryState)=>!!value&&!['completed','idle','blocke
 export function useRegionalCollection<State extends DirectoryState>(
   operation:'vietnam_leads'|'china_leads',enabled:boolean,database=false
 ){
+  const {session}=useConnection()
   const [data,setData]=useState<State>()
   const [failed,fail]=useState(false)
   const [revision,reload]=useState(0)
@@ -17,7 +20,8 @@ export function useRegionalCollection<State extends DirectoryState>(
     let timer:number
     async function read(){
       try{
-        const response=await collectionApi.execute<State>({operation})
+        const load=()=>collectionApi.execute<State>({operation})
+        const response=database?await displayRead(session,operation,load,v=>!busy(v.data)):await load()
         if(closed)return
         setData(response.data)
         fail(false)
@@ -26,6 +30,6 @@ export function useRegionalCollection<State extends DirectoryState>(
     }
     void read()
     return()=>{closed=true;window.clearTimeout(timer)}
-  },[operation,enabled,database,revision])
-  return {data:enabled?data:undefined,loading:enabled&&!data&&!failed,readError:enabled&&failed,refresh:()=>reload(n=>n+1)}
+  },[operation,enabled,database,revision,database&&session?.display_revision])
+  return {data:enabled?data:undefined,loading:enabled&&!data&&!failed,readError:enabled&&failed,refresh:()=>{dropDisplays(operation);reload(n=>n+1)}}
 }

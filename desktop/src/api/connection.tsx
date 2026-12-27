@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { connectDisplays,resetDisplays } from './display-reads'
 import { api, normalizeFault } from "./client";
 import type { ApiFault, HealthDto, ReadRequest, SessionDto } from "./contracts";
 
@@ -10,11 +11,11 @@ export function ConnectionProvider({children}:{children:ReactNode}) {
   const [error,setError]=useState<ApiFault|null>(null);
   const [checking,setChecking]=useState(true);
   const [generation,setGeneration]=useState(0);
-  const reconnect=useCallback(()=>{setSession(null);setHealth(null);setError(null);setChecking(true);setGeneration(v=>v+1);},[]);
+  const reconnect=useCallback(()=>{resetDisplays();setSession(null);setHealth(null);setError(null);setChecking(true);setGeneration(v=>v+1);},[]);
   useEffect(()=>{
-    const invalidate=(event:Event)=>{setSession(null);setHealth(null);setError((event as CustomEvent<ApiFault>).detail);setChecking(false);};
+    const invalidate=(event:Event)=>{resetDisplays();setSession(null);setHealth(null);setError((event as CustomEvent<ApiFault>).detail);setChecking(false);};
     window.addEventListener("d13:identity-invalid",invalidate);
-    return()=>window.removeEventListener("d13:identity-invalid",invalidate);
+    return()=>{resetDisplays();window.removeEventListener("d13:identity-invalid",invalidate)};
   },[]);
   useEffect(()=>{
     let cancelled=false;
@@ -25,8 +26,13 @@ export function ConnectionProvider({children}:{children:ReactNode}) {
         const result=await api.read<SessionDto>({operation:"session"});
         const checked=(result as {desktop_health?:HealthDto}).desktop_health
         const heartbeat=checked??(await api.read<HealthDto>({operation:"health"})).data
-        if(!cancelled){setSession(result.data);setHealth(heartbeat);setError(null);}
-      } catch(e){if(!cancelled){setSession(null);setHealth(null);setError(normalizeFault(e));}}
+        if(!cancelled){
+          connectDisplays(result.data)
+          setSession(prev=>JSON.stringify(prev)===JSON.stringify(result.data)?prev:result.data)
+          setHealth(prev=>JSON.stringify(prev)===JSON.stringify(heartbeat)?prev:heartbeat)
+          setError(null)
+        }
+      } catch(e){if(!cancelled){resetDisplays();setSession(null);setHealth(null);setError(normalizeFault(e));}}
       finally{busy=false;if(!cancelled)setChecking(false);}
     };
     void check();const timer=window.setInterval(check,10000);

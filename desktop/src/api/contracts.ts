@@ -15,6 +15,8 @@ export interface HealthDto { status: string; api_version: string; lead_contract:
 export interface SessionDto {
   employee_id: string; role: string; countries: string[]; crm_countries?: string[]
   company_records?: boolean
+  display_revision?:string
+  display_until?:string
   desktop_profile?: unknown
   startup_counts?: {formal_leads:number;converted_leads:number}|null
 }

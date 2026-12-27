@@ -106,6 +106,12 @@ export const settingGroups=[
   group('provincial','山罗省开放数据','登记信息、许可和产品公示',['vn_provincial']),
 ]
 export type SettingGroup=typeof settingGroups[number]
+export const collectionCountries=[...new Set(settingGroups.map(group=>group.country))]
+// Only groups with an explicit subnational scope. National directories are
+// resolved from the unfiltered, authorized lead directory on the map.
+export const collectionRegions:Record<string,string>={
+  cn:'广东省',zj:'广东省',yf:'广东省',provincial:'山罗省',
+}
 export const variants=[
   {id:'materials',grant:'vn_materials',name:'工贸部与建材公告'},
   {id:'provincial',grant:'vn_provincial',name:'越南省级名录'},

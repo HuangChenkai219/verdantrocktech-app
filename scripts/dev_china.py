@@ -329,7 +329,7 @@ def install(app,directory,task,authorize,respond):
         authorize(request)
         active=directory.active()
         archive=getattr(app.state,'business_directory',None)
-        items=archive.rows('cn') if archive else (directory.read() if active else [])
+        items=app.state.browse('cn')['items'] if hasattr(app.state,'browse') else (archive.rows('cn') if archive else (directory.read() if active else []))
         return respond(dict(authorized=active or bool(items),can_collect=directory.can_collect() if active else False,
                             items=items,
                             task=task.status() if active else dict(state='idle',rows=0)))

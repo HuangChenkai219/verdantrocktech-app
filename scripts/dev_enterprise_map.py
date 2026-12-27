@@ -413,7 +413,12 @@ class EnterpriseMap(Certification):
     def snapshot(self,retry=False):
         with self.lock:
             scope,actor=self.authorize()
-            return self._reconcile(scope,actor,self.rows(actor),retry=retry)
+            def build():
+                return self._reconcile(scope,actor,self.rows(actor),retry=retry)
+            if hasattr(self,'display'):
+                if retry:self.display.clear()
+                else:return self.display.read('map',build)
+            return build()
 
     def sync_if_changed(self):
         # Reuse the host maintenance loop; neither new nor changed rows cause external dispatch.
@@ -423,7 +428,7 @@ class EnterpriseMap(Certification):
                 'formal_lead_admission_vn','formal_lead_admission_my',?) GROUP BY kind ORDER BY kind""",(review.KIND,)))
         if stamp!=self.epoch and self.lock.acquire(blocking=False):
             try:
-                self.snapshot()
+                directory_view(self)
                 self.epoch=stamp
             finally:self.lock.release()
 
@@ -464,6 +469,18 @@ class EnterpriseMap(Certification):
             return self.command(scope,actor,operation,'map_site_review',data,commit)
 
 
+def directory_view(service):
+    from dev_map_regions import regions
+    from dev_map_provinces import provinces
+    result=dict(service.snapshot())
+    if result['items']:
+        scope,_=service.authorize()
+        markets={row['country'] for row in result['items']}
+        result['regions']=regions(service.root(scope),markets)
+        result['provinces']=provinces(service,scope,result['regions'])
+    return result
+
+
 def install(app,service,require,respond):
     def safe(fn):
         try:return respond(fn())
@@ -477,15 +494,7 @@ def install(app,service,require,respond):
 
     @app.get('/v1/enterprise-map')
     def directory(request:Request,principal=Depends(require('read'))):
-        def read():
-            from dev_map_regions import regions
-            result=service.snapshot()
-            if result['items']:
-                scope,_=service.authorize()
-                markets={row['country'] for row in result['items']}
-                result['regions']=regions(service.root(scope),markets)
-            return result
-        return safe(read)
+        return safe(lambda:directory_view(service))
 
     @app.get('/v1/enterprise-map/layer')
     def geographic_layer(request:Request,bbox:str=Query(max_length=100),zoom:int=Query(ge=2,le=20),

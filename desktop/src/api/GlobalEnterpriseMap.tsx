@@ -10,6 +10,7 @@ import {RecordHeading,RecordSection,RecordFacts,RecordFooter} from '../component
 import {Tag} from '../components/ui/Tag'
 import {ErrorNotice,useConnection} from './connection'
 import {api,normalizeFault} from './client'
+import {displayRead,dropDisplays} from './display-reads'
 import {controlApi} from './control-client'
 import {countryLabels,countries,type Country} from './lead-routes'
 import {industryLabels} from './BusinessLeads'
@@ -28,7 +29,7 @@ import {useLeadLinks} from '../crm/useLeadLinks'
 import {useDriving,DrivingPanel} from './DrivingPanel'
 import './enterprise-map.css'
 
-type Directory={items:MappedLead[];total:number;packs:string[];routing?:string[];crs:string;valid_until:string;local_layers?:boolean;regions?:AreaShape[]}
+type Directory={items:MappedLead[];total:number;packs:string[];routing?:string[];crs:string;valid_until:string;local_layers?:boolean;regions?:AreaShape[];provinces?:AreaShape[]}
 const noShapes:AreaShape[]=[]
 const areaKey=(s:MapArea)=>s.country+':'+s.label
 const pageSize=20
@@ -61,6 +62,11 @@ async function existingLocations(){
   }
 }
 
+// Preserve the mounted layers when a rights heartbeat returns the same rows.
+// Equality is checked only on a new response, never while panning.
+function retain<T>(prior:T|undefined,next:T):T{
+  return prior!==undefined&&(prior===next||JSON.stringify(prior)===JSON.stringify(next))?prior:next
+}
 function useMapDirectory(){
   const connection=useConnection()
   const [data,set]=useState<Directory>()
@@ -74,7 +80,10 @@ function useMapDirectory(){
     const read=async(background=false)=>{
       if(!background)wait(true)
       try{
-        const {data:current}=await controlApi.execute<Directory>({operation:'enterprise_map'})
+        const {data:current}=await displayRead(connection.session,'map:directory',
+          ()=>controlApi.execute<Directory>({operation:'enterprise_map'}),r=>r.data.local_layers===true&&
+            Array.isArray(r.data.items)&&r.data.total===r.data.items.length&&r.data.crs==='WGS84'&&
+            new Set(r.data.items.map(row=>row.id)).size===r.data.total)
         if(closed)return
         if(!Array.isArray(current?.items)||current.total!==current.items.length||current.crs!=='WGS84'||
           new Set(current.items.map(r=>r.id)).size!==current.total)throw {code:'invalid_api_response'}
@@ -82,9 +91,17 @@ function useMapDirectory(){
         const left=current.local_layers?Infinity:Date.parse(current.valid_until)-Date.now()
         if(!current.local_layers&&(!Number.isFinite(left)||left<=0))throw {code:'authorization_expired'}
         if(left<86400000)expiry=window.setTimeout(()=>{set(undefined);fail({code:'authorization_expired',status:403,request_id:'',fields:[]})},left)
-        set(current);fail(null)
+        set(prior=>!prior||prior===current?current:{...current,
+          items:retain(prior.items,current.items),regions:retain(prior.regions,current.regions),
+          provinces:retain(prior.provinces,current.provinces)})
+        fail(null)
         if(connection.session?.countries.includes('SG')){
-          void existingLocations().then(v=>{if(!closed)save(v)},()=>{if(!closed)save({partial:true,sites:new Map()})})
+          const update=(value:Awaited<ReturnType<typeof existingLocations>>)=>{
+            if(!closed)save(prev=>prev&&prev.partial===value.partial&&
+              (value===prev||JSON.stringify([...prev.sites])===JSON.stringify([...value.sites]))?prev:value)
+          }
+          void displayRead(connection.session,'map:sites',existingLocations,v=>!v.partial)
+            .then(update,()=>update({partial:true,sites:new Map()}))
         }
       }catch(e){
         if(!closed){fail(normalizeFault(e));set(undefined);save(undefined)}
@@ -92,17 +109,18 @@ function useMapDirectory(){
         if(!closed){wait(false);timer=window.setTimeout(()=>void read(true),90000)}
       }
     }
-    void read()
+    if(!connection.session||connection.error){set(undefined);save(undefined);fail(connection.error);return}
+    void read(!!data)
     return()=>{closed=true;window.clearTimeout(timer);window.clearTimeout(expiry)}
-  },[revision,connection.generation])
-  const rows=useMemo(()=>data?.items.map(row=>{
+  },[revision,connection.generation,connection.session?.employee_id,connection.session?.display_revision,connection.error])
+  const rows=useMemo(()=>!legacy?.sites.size?data?.items??empty:data?.items.map(row=>{
     const linked=row.country==='sg'?legacy?.sites.get(row.enterprise_id):null
     if(!linked?.length)return row
     const manual=row.locations.filter(p=>p.precision.startsWith('manual'))
     return {...row,locations:[...manual,...linked.filter(p=>!manual.some(m=>m.address===p.address)),
       ...row.locations.filter(p=>!p.precision.startsWith('manual'))]}
-  })??empty,[data,legacy])
-  return {rows,loading,fault,partial:legacy?.partial,refresh:()=>reload(r=>r+1),packs:data?.packs,routing:data?.routing??[],shapes:data?.regions??noShapes}
+  })??empty,[data?.items,legacy])
+  return {rows,loading,fault,partial:legacy?.partial,refresh:()=>{dropDisplays('map:');reload(r=>r+1)},packs:data?.packs,routing:data?.routing??[],shapes:data?.regions??noShapes,provinces:data?.provinces??noShapes}
 }
 
 function MapCorrection({edit,pick,save,close}:{edit:Editing;pick:()=>void;save:()=>void;close:()=>void}){
@@ -170,7 +188,8 @@ export function GlobalEnterpriseMap(){
   const requested=crm||destination?.id
   const account=useCrmRead<Customer>(requested?{operation:'customer',id:requested}:null)
   const hint=account.data?visitAddress(account.data,crm?site:destination?.site):null
-  const {rows,loading,fault,refresh,partial,packs,shapes,routing}=useMapDirectory()
+  const {rows,loading,fault,refresh,partial,packs,shapes,provinces,routing}=useMapDirectory()
+  const coverageShapes=useMemo(()=>[...provinces,...shapes.filter(s=>s.country!=='cn')],[provinces,shapes])
   const driver=useDriving(rows,!!hint&&!fault&&!!routing.length)
   const driving=driver.view
   const [filters,setFilters]=useState<MapFilters>({...blankFilters})
@@ -362,7 +381,7 @@ export function GlobalEnterpriseMap(){
       </aside>}
       <div className="geo-stage">
         {!list&&!driving&&<button className="geo-reveal" aria-label="展开企业列表" onClick={()=>toggle(true)}><PanelLeftOpen size={16}/> {matches.length} 家</button>}
-        <MapCanvas pins={pins} focus={driving?null:focus} fitKey={fitKey} home={range} picking={picking||!!driving?.choosing}
+        <MapCanvas directory={rows} boundaries={coverageShapes} pins={pins} focus={driving?null:focus} fitKey={fitKey} home={range} picking={picking||!!driving?.choosing}
           pickBounds={picking&&edit&&!edit.point&&!edit.xy?correctionBounds(edit.company,shapes):undefined}
           route={driving} regions={driving?null:shownAreas} onRegion={r=>selectArea(areaKey(r))}
           onShowRegions={()=>{update({status:'unlocated'});toggle(true)}} onLeaveRegions={()=>update({status:''})}

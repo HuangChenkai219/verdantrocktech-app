@@ -37,6 +37,10 @@ def asset_path(directory,scope,key):
 class MapAssets(Directory):
     policy_reader=staticmethod(policy.current)
     source=policy.SOURCE
+    path_for=staticmethod(asset_path)
+    allowance=staticmethod(allowance)
+    permitted_url=staticmethod(policy.permitted_url)
+    single_download=False
 
     def check(self,scope):
         if self.authorize()[0]!=scope:
@@ -46,7 +50,7 @@ class MapAssets(Directory):
 
     def verify_local(self,key):
         scope,actor=self.authorize()
-        path=asset_path(self.owner.directory,scope,key)
+        path=self.path_for(self.owner.directory,scope,key)
         with self.management.connect() as db:
             receipts=db.execute("""SELECT json_extract(value,'$.body_sha256') FROM objects
                 WHERE kind=? AND owner=? AND json_extract(value,'$.grant')=?
@@ -63,7 +67,7 @@ class MapAssets(Directory):
         with workspaces.file_lock(self.owner.directory/'dev-standing-review.lock'):
             scope,actor=self.authorize()
             self.check(scope)
-            path=asset_path(self.owner.directory,scope,key)
+            path=self.path_for(self.owner.directory,scope,key)
             if path.is_file():
                 self.verify_local(key)
                 return 'cached'
@@ -72,6 +76,9 @@ class MapAssets(Directory):
                           min_interval_seconds=scope['interval'],monthly_budget_usd=0)
             def guard(db,provider,run,operation,cost):
                 self.worker._emergency_gate(db,self.source)
+                if self.single_download and db.execute('SELECT 1 FROM provider_usage WHERE provider=? AND operation=?',
+                                                      (provider,operation)).fetchone():
+                    raise WorkerError('unsafe_resume')
                 if db.execute("SELECT 1 FROM provider_usage WHERE provider=? AND operation=? AND status IN ('reserved','UNKNOWN')",(self.source,key)).fetchone():
                     raise WorkerError('unsafe_resume')
             ledger=UsageLedger(self.worker.path,initialize=False,reservation_guard=guard)
@@ -81,7 +88,7 @@ class MapAssets(Directory):
                 session.trust_env=False
                 session.headers.update({'User-Agent':'VerdantRock-LocalMap/1.0 (internal offline extracts)','Accept-Encoding':'identity'})
                 for _ in range(3):
-                    if not policy.permitted_url(key,url):
+                    if not self.permitted_url(key,url):
                         raise WorkerError('authorization_scope')
                     with self.management.connect() as db:
                         used=db.execute("""SELECT coalesce(sum(json_extract(value,'$.body_bytes')),0)
@@ -92,7 +99,7 @@ class MapAssets(Directory):
                         if any(r[0] in ('reserved','UNKNOWN') for r in db.execute(
                                 'SELECT status FROM provider_usage WHERE provider=?',(self.source,))):
                             raise WorkerError('unsafe_resume')
-                    cap=allowance(key,used,prior)
+                    cap=min(scope['bytes'],self.allowance(key,used,prior))
                     ticket=ledger.reserve(self.source,run,key,'public',0,limits)
                     print(key,'reserved',ticket,flush=True)
                     time.sleep(ledger.wait_seconds(ticket))
@@ -151,7 +158,7 @@ class MapAssets(Directory):
                         if state=='complete' and status in (301,302,307,308) and location:
                             target=urljoin(url,location)
                             print(key,'redirect',urlsplit(target).hostname,urlsplit(target).path[:110],flush=True)
-                            if policy.permitted_url(key,target) and target!=url:
+                            if self.permitted_url(key,target) and target!=url:
                                 url=target
                                 continue
                         return 'refused' if status in (401,403,429) else reason
