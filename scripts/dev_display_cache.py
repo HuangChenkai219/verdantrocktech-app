@@ -106,3 +106,28 @@ class DisplayWindow:
                             self.items[key]=(token,data)
                             return data
             raise ApiError('formal_directory_changing',503)
+
+
+def worker_revision(path):
+    """Exclude foreground view traffic, never grants, stop flags or collection work."""
+    from hashlib import sha256
+    from contextlib import closing
+    digest=sha256()
+    with closing(sqlite3.connect(path.as_uri()+'?mode=ro',uri=True,timeout=3)) as db:
+        db.execute('BEGIN')
+        tables={s for s, in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        for name in ('worker_meta','worker_sources','worker_authorizations','worker_collection_grants','worker_emergency'):
+            if name in tables:
+                for row in db.execute('SELECT * FROM '+name):
+                    digest.update(repr(row).encode())
+        if 'provider_usage' in tables:
+            for row in db.execute("""SELECT id,status FROM provider_usage
+                    WHERE provider NOT IN ('openfreemap','photon_interactive','valhalla_interactive','geonames_cities')
+                    ORDER BY id"""):
+                digest.update(repr(row).encode())
+        for name in ('worker_plans','worker_runs','worker_provider_runs','worker_collection_tasks'):
+            if name in tables:
+                for row in db.execute('SELECT id,revision FROM '+name if name=='worker_plans'
+                                      else 'SELECT count(*) FROM '+name):
+                    digest.update(repr(row).encode())
+    return digest.digest()

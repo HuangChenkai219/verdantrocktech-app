@@ -3,7 +3,7 @@ import {isCoordinate,type Coordinates} from './place-map.ts'
 
 export type Step={instruction:string;roads:string[];turn:number;metres:number;seconds:number;from_index:number;to_index:number}
 export type Journey={crs:'WGS84';engine:string;geometry:Coordinates[];steps:Step[];offsets:[number,number];metres:number;seconds:number;live_traffic:false}
-export type Stop={xy:Coordinates;name:string;detail:string;pin?:Pin;visit?:MappedLead;device?:boolean}
+export type Stop={xy:Coordinates;name:string;detail:string;public_id?:string;pin?:Pin;visit?:MappedLead;device?:boolean}
 export type Side='start'|'end'
 export type RouteView={start?:Stop;end?:Stop;choosing?:Side;journey?:Journey;step?:number;view:number
   preview?:{side:Side;stop:Stop};resolve?:MappedLead}

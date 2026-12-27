@@ -18,43 +18,45 @@ export type BookCommand=Edit&{action:'notebook';revision:number}
 export type Visibility={companies:boolean;coverage:boolean;buildings:boolean;places:boolean;roads:boolean}
 export const initialVisibility:Visibility={companies:true,coverage:true,buildings:true,places:true,roads:true}
 
-type Trial={until:string;remaining:number}
+type Network={default_online:boolean;public:boolean}
+export type MapStatus='loading'|'online'|'partial'|'unavailable'
+let preferOffline=false
 function endTrial(session:WorldSession){
   void controlApi.execute({operation:'map_edit',operation_id:crypto.randomUUID(),
     body:{action:'global_close',view:session.view}}).catch(()=>{})
 }
 
 export function useMapBook(){
-  const [trial,availability]=useState<Trial>()
+  const [network,availability]=useState<Network>()
   const [world,setWorld]=useState<WorldSession>()
   const [worldNote,notify]=useState('')
   const [connecting,start]=useState(false)
+  const [mode,setMode]=useState<MapStatus>('loading')
   const opening=useRef(false)
   const alive=useRef(true)
-  const stopWorld=useCallback((why='')=>{setWorld(undefined);notify(why)},[])
-  const quota=useCallback((n:number)=>availability(prev=>prev&&{...prev,remaining:n}),[])
+  const stopWorld=useCallback(()=>{
+    preferOffline=true
+    setWorld(undefined);notify('')
+  },[])
   useEffect(()=>{alive.current=true;return()=>{alive.current=false}},[])
-  useEffect(()=>{
-    if(!world)return
-    const id=window.setTimeout(()=>stopWorld('本次试用已结束，已返回离线地图。'),
-      Math.max(0,Date.parse(world.until)-Date.now()))
-    return ()=>{window.clearTimeout(id);endTrial(world)}
-  },[world,stopWorld])
-  async function startWorld(){
-    if(!trial||opening.current||world)return
-    opening.current=true;start(true);notify('')
+  useEffect(()=>{if(world)return ()=>endTrial(world)},[world])
+  const startWorld=useCallback(async()=>{
+    if(opening.current)return
+    opening.current=true;start(true);notify('');preferOffline=false
     try{
       const operation_id=crypto.randomUUID()
       const {data:reply}=await controlApi.execute<WorldSession&{status:string;operation_id:string}>({
         operation:'map_edit',operation_id,body:{action:'global_open',confirmed:true}
       })
-      if(reply.operation_id!==operation_id||reply.status!=='ready'||!reply.view||!(Date.parse(reply.until)>Date.now()))
-        throw Error('trial')
-      if(alive.current)setWorld(reply)
+      if(reply.operation_id!==operation_id||reply.status!=='ready'||!reply.view)throw Error('map unavailable')
+      if(alive.current&&!preferOffline){setMode('loading');setWorld(reply)}
       else endTrial(reply)
-    }catch{notify('全球底图试用暂不可用，保留离线地图。请检查授权和今日余量。')}
+    }catch{notify('在线地图暂不可用，已显示离线地图。点击重连')}
     finally{opening.current=false;start(false)}
-  }
+  },[])
+  useEffect(()=>{
+    if(network?.default_online&&!preferOffline)void startWorld()
+  },[network?.default_online,startWorld])
   const [data,set]=useState<Book>()
   const [busy,wait]=useState(false)
   const [error,fail]=useState('')
@@ -65,10 +67,10 @@ export function useMapBook(){
     if(guard.current)return
     const token=++sequence.current
     try{
-      const {data}=await controlApi.execute<Book&{trial?:Trial}>({operation:'map_notebook'})
+      const {data}=await controlApi.execute<Book&{network?:Network}>({operation:'map_notebook'})
       if(sequence.current!==token)return
       if(!data?.layers?.length||!Array.isArray(data.marks))throw Error('book')
-      availability(data.trial);set(data);fail('')
+      availability(data.network);set(data);fail('')
     }catch{
       if(sequence.current===token){set(undefined);fail('暂时无法读取我的地点，请刷新后再试。')}
     }
@@ -100,7 +102,7 @@ export function useMapBook(){
       return false
     }finally{guard.current=false;wait(false)}
   }
-  return {data,busy,error,commit,reload,visible,show,trial,connecting,world,startWorld,stopWorld,quota,worldNote}
+  return {data,busy,error,commit,reload,visible,show,network,connecting,world,startWorld,stopWorld,mode,setMode,worldNote}
 }
 export type MapBook=ReturnType<typeof useMapBook>
 

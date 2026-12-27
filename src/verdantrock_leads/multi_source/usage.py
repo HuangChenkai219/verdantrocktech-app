@@ -2,6 +2,7 @@
 from datetime import datetime, timezone
 from decimal import Decimal
 from pathlib import Path
+from uuid import UUID
 import sqlite3
 import time
 from .config import Limits
@@ -43,9 +44,25 @@ class UsageLedger:
     def connect(self):
         return sqlite3.connect(self.path, timeout=30)
 
+    def reserve_map_view(self, run_id: str, operation: str) -> int:
+        """Only for a signed, foreground OpenFreeMap renderer. Not a collection allowance."""
+        if self.reservation_guard is None or operation not in ('view','metadata','style'):
+            raise ProviderError('map_scope_required')
+        try:
+            if str(UUID(run_id))!=run_id:raise ValueError
+        except (ValueError,TypeError,AttributeError):
+            raise ProviderError('invalid_run_id') from None
+        return self._reserve('openfreemap',run_id,operation,'interactive',0,
+            Limits(max_requests_per_run=1,min_interval_seconds=.10,monthly_budget_usd=0),interactive=True)
+
     def reserve(self, provider: str, run_id: str, operation: str, sku: str,
                 cost: int, limits: Limits) -> int:
         """Reserve before sending even retries. SQLite immediate transaction avoids race overspend."""
+        return self._reserve(provider,run_id,operation,sku,cost,limits)
+
+    def _reserve(self,provider,run_id,operation,sku,cost,limits,*,interactive=False):
+        if interactive and (provider!='openfreemap' or sku!='interactive' or cost!=0 or self.reservation_guard is None):
+            raise ProviderError('map_scope_required')
         if cost < 0:
             raise ProviderError("invalid_price")
         observed = self.clock().astimezone(timezone.utc) if self.clock else datetime.now(timezone.utc)
@@ -66,7 +83,7 @@ class UsageLedger:
                                   (provider, now[:7])).fetchone()[0]
             if count >= limits.max_requests_per_run:
                 raise ProviderError("run_quota")
-            if daily >= limits.max_requests_per_day:
+            if not interactive and daily >= limits.max_requests_per_day:
                 raise ProviderError("daily_quota")
             if Decimal(monthly + cost) > Decimal(str(limits.monthly_budget_usd)) * 1000000:
                 raise ProviderError("monthly_budget")

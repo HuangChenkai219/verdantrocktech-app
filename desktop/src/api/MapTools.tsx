@@ -6,6 +6,7 @@ import {findPublicPlaces,markedStop,palette,type Layer,type MapBook,type Mark,ty
 import type {City} from './map-atlas'
 import type {Coordinates} from './place-map'
 import type {Side,Stop} from './driving'
+import {WorldSearch} from './WorldSearch'
 import './map-tools.css'
 
 type View='find'|'layers'|'pick'|'detail'|'edit'|'group'
@@ -29,6 +30,7 @@ export function MapTools({live,cities,book,blocked,market,route,closePin}:Props)
   const [view,setView]=useState<View>()
   const [selected,select]=useState<Place>()
   const [query,type]=useState('')
+  const [global,setGlobal]=useState(false)
   const [country,change]=useState(market)
   const [results,receive]=useState<Stop[]>([])
   const [status,note]=useState('')
@@ -51,7 +53,7 @@ export function MapTools({live,cities,book,blocked,market,route,closePin}:Props)
     setView(next)
     panel.current?.scrollTo(0,0)
   }
-  function close(){show();select(undefined);move(false);type('')}
+  function close(){show();select(undefined);move(false);type('');setGlobal(false)}
   function goTo(place:Place){
     closePin();select(place);show('detail')
     if(!live)return
@@ -92,7 +94,7 @@ export function MapTools({live,cities,book,blocked,market,route,closePin}:Props)
   },[view,book.busy])
   useEffect(()=>{
     receive([]);note('')
-    if(view!=='find'||needle.length<2)return
+    if(global||view!=='find'||needle.length<2)return
     let stale=false
     note('正在搜索本机地图…')
     const timer=window.setTimeout(async()=>{
@@ -105,7 +107,7 @@ export function MapTools({live,cities,book,blocked,market,route,closePin}:Props)
       }catch{if(!stale)note('搜索暂不可用，可在地图上标记。')}
     },250)
     return()=>{stale=true;window.clearTimeout(timer)}
-  },[view,needle,country])
+  },[global,view,needle,country])
   useEffect(()=>{
     if(!live||blocked)return
     const {map,L}=live
@@ -182,6 +184,12 @@ export function MapTools({live,cities,book,blocked,market,route,closePin}:Props)
       </div>
       {book.error&&<p className="book-warning" role="status">{book.error} {!book.data&&<button className="btn btn--sm" onClick={()=>void book.reload()}>刷新我的地点</button>}</p>}
       {view==='find'&&<>
+        <div className="book-tabs">
+          <button aria-pressed={!global} onClick={()=>setGlobal(false)}>本机地点</button>
+          <button aria-pressed={global} onClick={()=>setGlobal(true)}>全球地点</button>
+        </div>
+        {global?<WorldSearch title="搜索" allowed={!!book.world&&!!book.network?.public} select={stop=>goTo({stop})}
+          locate={city=>{live?.map.setView([city[4],city[3]],11,{animate:false});close()}}/>:<>
         <div className="book-search">
           <select className="select" aria-label="地点搜索地区" value={country} onChange={e=>change(e.target.value as Country)}>
             {countries.map(c=><option key={c} value={c}>{countryLabels[c]}</option>)}
@@ -200,20 +208,19 @@ export function MapTools({live,cities,book,blocked,market,route,closePin}:Props)
         {results.map((s,i)=><button key={i} className="book-line" onClick={()=>goTo({stop:s})}>
           <MapPin size={15}/><span>{s.name}<small>{s.detail}</small></span></button>)}
         {status&&!references.length&&<p role="status">{status}</p>}
-        <small>本机搜地点覆盖广东、新加坡、马来西亚和越南。全球底图只提供浏览。</small>
+        <small>详细离线地点覆盖广东、新加坡、马来西亚和越南。其他地区可使用全球地点。</small>
         {needle.length<2&&<p>输入至少两个字，可加城市和区名。也可以右键点击地图，将位置设为起点或终点。</p>}
+        </>}
         <button className="btn btn--sm" onClick={startPick}><MapPinPlus size={15}/>在地图上标记</button>
       </>}
       {view==='layers'&&<>
-        {book.trial&&<div className="book-world">
+        {book.network&&<div className="book-world">
           <div className="book-row"><strong>{book.world?'全球在线底图':'本机离线底图'}</strong>
-            <small>今日余量 {book.trial.remaining}</small></div>
-          {book.world?<button className="btn btn--sm" onClick={()=>book.stopWorld()}>切换为离线地图</button>:<>
-            <p>OpenFreeMap · 免费试用。服务商可见网络地址与浏览区域，地点搜索和标记保留在本机。</p>
-            <button className="btn btn--sm" disabled={book.connecting||book.trial.remaining<=0||Date.parse(book.trial.until)<=Date.now()}
-              onClick={()=>void book.startWorld()}>{book.connecting?'正在确认…':'试用全球底图 · 15 分钟'}</button>
-          </>}
-          <small>试用截至 {new Date(book.trial.until).toLocaleString('zh-CN',{hour12:false})}</small>
+            <small>{book.world?'离线备用':'仅本机'}</small></div>
+          <p>OpenFreeMap 可见网络地址和浏览区域。慢速或缺失图块使用本机地图。</p>
+          {book.world?<button className="btn btn--sm" onClick={()=>book.stopWorld()}>切换为离线地图</button>:
+            <button className="btn btn--sm" disabled={book.connecting} onClick={()=>void book.startWorld()}>
+              {book.connecting?'正在连接…':'切换为全球在线地图'}</button>}
         </div>}
         <h4>显示内容</h4>
         {switches.map(([key,title])=><label className="book-toggle" key={key}>

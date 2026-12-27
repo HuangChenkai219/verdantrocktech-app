@@ -2,10 +2,10 @@ import type * as L from 'leaflet'
 import {VectorTile,type VectorTileFeature} from '@mapbox/vector-tile'
 import {PbfReader} from 'pbf'
 import {controlApi} from './control-client'
-import type {Visibility} from './map-book'
+import type {MapStatus,Visibility} from './map-book'
 
 type Coord={x:number;y:number;z:number}
-export type WorldSession={view:string;until:string}
+export type WorldSession={view:string}
 
 // Leaflet's world is 256·2^z pixels wide. Our 512px tiles therefore use
 // vector level z-1. Overscale the original vector geometry beyond level 14.
@@ -16,7 +16,7 @@ export function vectorCell(c:Coord){
   return {z,x,y,factor,left:(c.x-x*factor)*512,top:(c.y-y*factor)*512}
 }
 
-function draw(ctx:CanvasRenderingContext2D,c:Coord,tile:VectorTile,v:Visibility){
+function draw(ctx:CanvasRenderingContext2D,c:Coord,tile:VectorTile,v:Visibility,occupied:number[][]){
   const cell=vectorCell(c)
   const z=c.z
   let budget=320000
@@ -82,7 +82,7 @@ function draw(ctx:CanvasRenderingContext2D,c:Coord,tile:VectorTile,v:Visibility)
       ctx.stroke()
     }
   }
-  const occupied:number[][]=[],seen=new Set<string>()
+  const seen=new Set<string>()
   ctx.textAlign='center';ctx.textBaseline='middle'
   for(const key of ['place','poi','transportation_name','water_name']){
     if((!v.places&&key==='poi')||(!v.roads&&key==='transportation_name')||
@@ -109,42 +109,68 @@ function draw(ctx:CanvasRenderingContext2D,c:Coord,tile:VectorTile,v:Visibility)
 }
 
 export function worldLayer(L:typeof import('leaflet'),map:L.Map,session:WorldSession,initial:Visibility,
-  remaining:(n:number)=>void,failed:()=>void){
+  paintBase:(ctx:CanvasRenderingContext2D,coords:L.Coords)=>number[][],report:(value:MapStatus)=>void){
   type Job={coords:L.Coords;target:HTMLCanvasElement;done:L.DoneCallback}
   const queued:Job[]=[]
   const cache=new Map<string,VectorTile>()
+  const pending=new Map<string,Promise<VectorTile>>()
   const removed=new WeakSet<HTMLElement>()
-  let closed=false,running=false,options=initial
-  async function pump(){
-    if(closed||running)return
-    running=true
+  const misses=new Set<HTMLElement>(),ready=new Set<HTMLElement>()
+  let closed=false,active=0,options=initial,failures=0,blockedUntil=0
+  function announce(){
+    if(closed)return
+    if(misses.size)report(ready.size?'partial':'unavailable')
+    else report(ready.size?'online':'loading')
+  }
+  async function request(key:string,z:number,x:number,y:number){
+    const prior=cache.get(key)
+    if(prior){cache.delete(key);cache.set(key,prior);return prior}
+    const loading=pending.get(key)
+    if(loading)return loading
+    if(Date.now()<blockedUntil)throw Error('offline')
+    const operation_id=crypto.randomUUID()
+    const next=controlApi.execute<{packet:string;operation_id:string}>({
+      operation:'map_edit',operation_id,body:{action:'global_tile',view:session.view,z,x,y}
+    }).then(({data})=>{
+      if(closed||data.operation_id!==operation_id||typeof data.packet!=='string'||data.packet.length>5600000)throw Error('tile')
+      const bytes=Uint8Array.from(atob(data.packet),ch=>ch.charCodeAt(0))
+      const tile=new VectorTile(new PbfReader(bytes))
+      if(cache.size>=36)cache.delete(cache.keys().next().value!)
+      cache.set(key,tile)
+      return tile
+    }).finally(()=>pending.delete(key))
+    pending.set(key,next)
+    return next
+  }
+  async function run({coords,target,done}:Job){
+    active++
+    const {z,x,y}=vectorCell(coords)
     try{
-      while(queued.length&&!closed){
-        const {coords,target,done}=queued.shift()!
-        if(removed.has(target)||coords.z!==Math.round(map.getZoom()))continue
-        if(Date.now()>=Date.parse(session.until))throw Error('expired')
-        const {z,x,y}=vectorCell(coords),key=[z,x,y].join('/')
-        let tile=cache.get(key)
-        if(!tile){
-          const operation_id=crypto.randomUUID()
-          const {data}=await controlApi.execute<{packet:string;remaining:number;operation_id:string}>({
-            operation:'map_edit',operation_id,body:{action:'global_tile',view:session.view,z,x,y}
-          })
-          if(closed)return
-          if(data.operation_id!==operation_id||typeof data.packet!=='string'||data.packet.length>2700000)throw Error('tile')
-          remaining(data.remaining)
-          const bytes=Uint8Array.from(atob(data.packet),ch=>ch.charCodeAt(0))
-          tile=new VectorTile(new PbfReader(bytes))
-          if(cache.size>=24)cache.delete(cache.keys().next().value!)
-          cache.set(key,tile)
-        }
-        if(removed.has(target))continue
-        const ctx=target.getContext('2d')!
-        ctx.scale(target.width/512,target.height/512)
-        draw(ctx,coords,tile,options)
+      const tile=await request([z,x,y].join('/'),z,x,y)
+      if(closed||removed.has(target))return
+      const ctx=target.getContext('2d')!
+      ctx.scale(target.width/512,target.height/512)
+      const occupied=paintBase(ctx,coords)
+      draw(ctx,coords,tile,options,occupied)
+      failures=0;ready.add(target)
+      done(undefined,target)
+    }catch{
+      if(!closed&&!removed.has(target)){
+        if(++failures>=3)blockedUntil=Date.now()+12000
+        // Preserve the already-painted local streets under each failed cell.
+        target.getContext('2d')?.clearRect(0,0,target.width,target.height)
+        misses.add(target)
         done(undefined,target)
       }
-    }catch{if(!closed)failed()}finally{running=false}
+    }finally{active--;announce();pump()}
+  }
+  function pump(){
+    if(closed)return
+    while(queued.length&&active<3){
+      const job=queued.shift()!
+      if(removed.has(job.target)||job.coords.z!==Math.round(map.getZoom()))continue
+      void run(job)
+    }
   }
   class World extends L.GridLayer{
     protected createTile(coords:L.Coords,done:L.DoneCallback){
@@ -156,7 +182,13 @@ export function worldLayer(L:typeof import('leaflet'),map:L.Map,session:WorldSes
     }
   }
   const overlay=new World({tileSize:512,noWrap:true,keepBuffer:1,updateWhenIdle:true,zIndex:3})
-  overlay.on('tileunload',({tile}:L.TileEvent)=>removed.add(tile))
+  overlay.on('tileunload',({tile}:L.TileEvent)=>{
+    removed.add(tile);misses.delete(tile);ready.delete(tile);announce()
+  })
+  const recover=()=>{
+    if(!closed&&misses.size){failures=blockedUntil=0;overlay.redraw()}
+  }
+  window.addEventListener('online',recover)
   overlay.addTo(map)
   return {
     update(next:Visibility){
@@ -164,6 +196,6 @@ export function worldLayer(L:typeof import('leaflet'),map:L.Map,session:WorldSes
       options=next
       if(redraw)overlay.redraw()
     },
-    close(){closed=true;queued.length=0;cache.clear();overlay.remove()}
+    close(){closed=true;window.removeEventListener('online',recover);queued.length=0;cache.clear();overlay.remove()}
   }
 }

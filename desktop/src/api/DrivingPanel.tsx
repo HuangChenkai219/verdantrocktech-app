@@ -3,6 +3,7 @@ import {ArrowDownUp,ArrowLeft,Building2,Car,LocateFixed,Search,MapPin,Maximize,R
 import {controlApi} from './control-client'
 import {normalizeFault} from './client'
 import {countryLabels,countries,type Country} from './lead-routes'
+import {WorldSearch} from './WorldSearch'
 import {MapNavigation} from './MapNavigation'
 import {plain} from './enterprise-map'
 import type {MappedLead,Pin} from './enterprise-map'
@@ -14,6 +15,9 @@ import './driving.css'
 
 const sideLabel={start:'起点',end:'终点'}
 const errors:Record<string,string>={
+  public_point_missing:'公共地点已失效，请重新搜索并选取。',
+  map_public_quota:'今日公共路线额度已用完，可在已覆盖地区使用本机路线。',
+  map_online_unavailable:'全球路线暂不可用。请检查网络或尝试本机路线。',
   route_snap_too_far:'附近没有足够近的可行车道路，请放大地图重新选点。',
   route_graph_missing:'这一区域的驾车路网尚未安装。',
   route_graph_unavailable:'暂时无法加载本机路网，请检查本地安装。',
@@ -84,19 +88,30 @@ export function useDriving(rows:MappedLead[],localVisit=false){
         code==='timeout'?'定位超时。':'设备暂时无法定位。')+'可搜索地点、选择企业或在地图选点。')
     }
   }
-  async function plan(){
+  async function plan(global=false){
     if(!view?.start||!view.end||busy)return
     const seq=++request.current
     const {start,end}=view
     pending(true);note('');set({start,end,view:0})
     try{
-      const {data}=await controlApi.execute<Journey>({operation:'map_route',operation_id:crypto.randomUUID(),
-        start:waypoint(start),end:waypoint(end)})
+      let data:Journey
+      if(global){
+        if(!start.public_id||!end.public_id||start.device||end.device||start.pin||end.pin||start.visit||end.visit)throw Error('private')
+        const operation_id=crypto.randomUUID()
+        const result=await controlApi.execute<{operation_id:string;journey:Journey}>({
+          operation:'map_edit',operation_id,body:{action:'public_route',confirmed:true,start:start.public_id,end:end.public_id}
+        })
+        if(result.data?.operation_id!==operation_id)throw Error('incomplete')
+        data=result.data.journey
+      }else{
+        data=(await controlApi.execute<Journey>({operation:'map_route',operation_id:crypto.randomUUID(),
+          start:waypoint(start),end:waypoint(end)})).data
+      }
       if(seq!==request.current)return
       if(!validJourney(data))throw Error('incomplete')
       set({start,end,journey:data,view:1})
     }catch(e){
-      if(seq===request.current)note(errors[normalizeFault(e).code]||'未能取得完整的本机驾车路线，请检查路网和选点后重试。')
+      if(seq===request.current)note(errors[normalizeFault(e).code]||(global?'公共路线未返回完整结果，请检查所选地点。':'未能取得完整的本机驾车路线，请检查路网和选点后重试。'))
     }finally{
       if(seq===request.current)pending(false)
     }
@@ -122,6 +137,7 @@ function StopPicker({side,driver,market,hint,book}:{side:Side;driver:Driver;mark
   const selected=driver.view?.[side]
   const resolving=side==='end'?driver.view?.resolve:undefined
   const [word,search]=useState('')
+  const [world,setWorld]=useState(false)
   const [active,focus]=useState(false)
   const [index,highlight]=useState(0)
   const [country,region]=useState(resolving?.country||market)
@@ -185,6 +201,12 @@ function StopPicker({side,driver,market,hint,book}:{side:Side;driver:Driver;mark
       <button className="drive-method" type="button" disabled={driver.busy} aria-pressed={choosing} onClick={()=>{focus(false);driver.choose(side)}}>
         <MapPin size={14}/>{choosing?'取消':'选点'}</button>
     </div>}
+    {!selected&&!resolving&&!hint&&book.network?.public&&!!book.world&&
+      <div className="drive-global">
+        <button className="btn btn--text btn--sm" type="button" disabled={driver.busy} aria-expanded={world}
+          onClick={()=>{focus(false);setWorld(!world)}}>{world?'收起全球搜索':'全球搜'+title}</button>
+        {world&&<WorldSearch title={title} allowed select={stop=>{setWorld(false);driver.preview(side,stop)}}/>}
+      </div>}
     {hint&&!resolving&&!selected&&<div className="drive-resolve">
       <strong>拜访地址</strong><small>{hint}</small>
       <button type="button" onClick={()=>chooseMode(false,hint.slice(0,140))}>在本机搜地址</button>
@@ -239,10 +261,14 @@ export function DrivingPanel({driver,networks,market,visitAddress,book}:{book:Ma
   const {start,end,journey,choosing,preview}=view
   const visit=end?.visit||view.resolve
   const endPin=end?.pin
+  const publicPair=!!(book.world&&book.network?.public&&start?.public_id&&end?.public_id&&
+    !start.visit&&!end.visit&&!start.pin&&!end.pin&&!start.device&&!end.device)
+  const localPair=!!(start&&end&&[[109.4,20,117.4,25.6],[99.4,.7,119.8,7.65],[101.9,8,109.8,23.6]]
+    .some(([w,s,e,n])=>[start,end].every(({xy:[x,y]})=>w<=x&&x<=e&&s<=y&&y<=n)))
   const names:Record<string,string>={guangdong:'广东',malaysia:'马来西亚及新加坡',vietnam:'越南'}
   const near=endPin&&['road','building'].includes(endPin.road_level||'')
   const caution=[start,end].some(s=>s?.pin?.road_level==='road')
-  return <aside className="geo-sidebar drive-sidebar" aria-label="本机驾车路线">
+  return <aside className="geo-sidebar drive-sidebar" aria-label={publicPair?"全球驾车路线":"本机驾车路线"}>
     <div className="drive-heading"><button className="icon-btn" aria-label="返回企业列表" onClick={driver.close}><ArrowLeft size={17}/></button>
       <strong>驾车路线</strong>
       <button className="btn btn--text btn--sm" onClick={()=>driver.open()}>清除路线</button>
@@ -261,17 +287,23 @@ export function DrivingPanel({driver,networks,market,visitAddress,book}:{book:Ma
         <button className="btn btn--sm" onClick={()=>driver.choose(preview.side)}>调整位置</button>
         <button className="btn btn--sm" onClick={driver.cancelPreview}>取消</button></div>
     </div>}
-    <div className="drive-submit">
-      <button className="btn btn--primary" disabled={!start||!end||busy||!!choosing||!!preview||driver.locating} onClick={()=>void driver.plan()}>
-        {journey?<RefreshCw size={15}/>:<Car size={16}/>}{busy?'正在规划…':journey?'重新规划':'规划路线'}</button>
+    {publicPair&&!choosing&&!preview&&journey?.engine!=='Valhalla Global'&&<div className="drive-global-pair">
+      <strong>全球驾车 · 公开地点</strong>
+      <p>{start?.name} → {end?.name}</p>
+      <small>仅向 Valhalla 公共服务发送以上两点的经纬度。对方可能记录请求。</small>
+      <button className="btn btn--primary btn--sm" disabled={busy} onClick={()=>void driver.plan(true)}>确认发送坐标并规划</button>
+    </div>}
+    {(!publicPair||localPair)&&<div className="drive-submit">
+      <button className={publicPair?'btn':'btn btn--primary'} disabled={!start||!end||busy||!!choosing||!!preview||driver.locating} onClick={()=>void driver.plan()}>
+        {journey?<RefreshCw size={15}/>:<Car size={16}/>}{busy?'正在规划…':publicPair?'本机规划':journey?'重新规划':'规划路线'}</button>
       {visit&&<MapNavigation compact id={visit.id}/>}
       {endPin&&<MapNavigation compact id={endPin.company.id} address={endPin.address} preferRoute/>}
-    </div>
+    </div>}
     {message&&<p className="drive-error" role="alert">{message}</p>}
     {preview?null:journey?<div className="drive-scroll" tabIndex={0}>
       <div className="drive-result">
         <div role="status"><strong>{journeyLength(journey.metres)}</strong><b>约 {journeyTime(journey.seconds)}</b></div>
-        <small>普通驾车 · 无实时路况</small>
+        <small>{journey.engine==='Valhalla Global'?'全球路线 · Valhalla / FOSSGIS · © OpenStreetMap':'本机路线 · 普通驾车'} · 无实时路况</small>
         <p>{near?'路线到达目的地附近。':caution?'起点为道路附近。':'路线止于可通行道路。'}
           {near||caution?'位置可能有偏差，请核对实际入口。':'请核对实际出入口。'}</p>
         {near&&!!endPin.span_m&&<small>终点{endPin.road_level==='road'?'匹配路段':'场所范围'}跨度约 {journeyLength(endPin.span_m)}</small>}
@@ -286,8 +318,8 @@ export function DrivingPanel({driver,networks,market,visitAddress,book}:{book:Ma
         </span>
       </button>)}
     </div>:!message&&<div className="drive-help" role="status">
-      <strong>{busy?'正在本机查找可通行道路':choosing?'请在地图上点选'+sideLabel[choosing]:'选择拜访起点和目的地'}</strong>
-      <p>{choosing?'再点一次选点按钮可取消。':'起点可用我的位置、本机地点、企业或地图选点。定位仅在点击后获取，不保存。手机扫码使用手机当前位置。'}</p>
+      <strong>{busy?'正在查找可通行道路':choosing?'请在地图上点选'+sideLabel[choosing]:'选择拜访起点和目的地'}</strong>
+      <p>{choosing?'再点一次选点按钮可取消。':'使用全球驾车时，请在起点和终点分别选择公开地标。企业、私人标记和设备位置只用于本机规划。'}</p>
       <small>本机路网 · {networks.map(n=>names[n]).join('、')}</small>
     </div>}
   </aside>

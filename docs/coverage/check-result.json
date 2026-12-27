@@ -2,9 +2,9 @@
   "bookkeeping_passed": false,
   "business_acceptance": false,
   "features": 172,
-  "controls": 1993,
+  "controls": 2001,
   "api_operations": 250,
-  "source_files": 1004,
+  "source_files": 1010,
   "requirement_documents": 490,
   "errors": [
     "WORKSPACE-DEVELOPMENT: invalid evidence {'path': 'desktop/evidence/ui03/final-normal.json'}: native claim needs JSON assertion",

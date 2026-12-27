@@ -15,7 +15,7 @@ MAX_SNAP=450
 MAX_VERTICES=160000
 
 
-def decode_shape(shape):
+def decode_shape(shape,*,global_route=False):
     """Decode Valhalla's lossless polyline6 into WGS84 [longitude, latitude]."""
     if not isinstance(shape,str) or not 4<=len(shape)<=2_000_000:raise ValueError('shape')
     point=[0,0];i=0;result=[]
@@ -31,17 +31,17 @@ def decode_shape(shape):
                 shift+=5
             point[axis]+=~(code>>1) if code&1 else code>>1
         xy=[point[1]/1e6,point[0]/1e6]
-        if not inside((97,-1,121,28),*xy):raise ValueError('geometry outside supported regions')
+        if not inside((-180,-85.051129,180,85.051129) if global_route else (97,-1,121,28),*xy):raise ValueError('geometry outside supported regions')
         result.append(xy)
         if len(result)>MAX_VERTICES:raise ValueError('too many vertices')
     return result
 
 
-def directions(trip,start,end):
+def directions(trip,start,end,*,global_route=False):
     try:
         if trip['status']!=0 or trip['units']!='kilometers' or len(trip['legs'])!=1:raise ValueError
         leg=trip['legs'][0]
-        line=decode_shape(leg['shape'])
+        line=decode_shape(leg['shape'],global_route=global_route)
         if len(line)<2:raise ValueError
         distance=round(trip['summary']['length']*1000)
         seconds=round(trip['summary']['time'])
@@ -60,7 +60,7 @@ def directions(trip,start,end):
         offsets=[round(1000*km(start,line[0])),round(1000*km(end,line[-1]))]
         if max(offsets)>MAX_SNAP:raise ApiError('route_snap_too_far',422)
         return dict(geometry=line,steps=steps,metres=distance,seconds=seconds,offsets=offsets,
-                    crs='WGS84',engine='Valhalla '+ENGINE,live_traffic=False)
+                    crs='WGS84',engine='Valhalla Global' if global_route else 'Valhalla '+ENGINE,live_traffic=False)
     except (KeyError,ValueError,IndexError,TypeError,OverflowError,AttributeError):
         raise ApiError('route_result_unusable',503) from None
 

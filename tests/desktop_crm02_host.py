@@ -93,7 +93,7 @@ def host(home,binding,*,test_notebook=False):
                 # Only the disposable fixture may exercise its notebook and stub tile host.
                 if not (test_notebook and request.method=='POST' and request.url.path=='/v1/enterprise-map'
                         and (await request.json()).get('action') in (
-                            ('notebook','global_open','global_tile','global_close')
+                            ('notebook','global_open','global_tile','global_close','public_search','public_route')
                             if getattr(app.state,'mock_world_tiles',False) else ('notebook',))):
                     return JSONResponse({'error':{'code':'isolated_fixture_only'}},403)
             response=await call_next(request)

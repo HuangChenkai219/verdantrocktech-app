@@ -23,7 +23,7 @@ OUT=ROOT/'.desktop-tools'/('ui-cards/crm031' if os.environ.get('VERDANTROCK_CARD
 PERF=os.environ.get('VERDANTROCK_MAP_PERF_TEST')=='1'
 DIRECTORY_TEST=os.environ.get('VERDANTROCK_CRM_DIRECTORY_TEST')=='1'
 PLACE_TEST=os.environ.get('VERDANTROCK_PLACES_TEST')=='1'
-if PERF:OUT=ROOT/'.desktop-tools'/('perf83' if PLACE_TEST else 'perf82' if DIRECTORY_TEST else 'perf81')/'crm031'
+if PERF:OUT=ROOT/'.desktop-tools'/('perf84' if PLACE_TEST else 'perf82' if DIRECTORY_TEST else 'perf81')/'crm031'
 EXE=OUT/'bin/verdantrock-desktop.exe'
 
 
@@ -88,14 +88,29 @@ def run(folder,ui):
                 starts=0
                 sent=0
                 def available(self):
-                    return dict(until=(datetime.now(timezone.utc)+timedelta(minutes=30)).isoformat(),remaining=256)
+                    return dict(default_online=True,public=True)
                 def submit(self,key,body):
                     response=dict(operation_id=key)
                     if body['action']=='global_open':
                         self.starts+=1
-                        return dict(response,status='ready',view=uid(),until=self.available()['until'])
+                        print('isolated foreground map',self.starts,flush=True)
+                        return dict(response,status='ready',view=uid(),default_online=True)
                     if body['action']=='global_close':return dict(response,status='closed')
-                    if self.starts!=1:raise ApiError('trial_unavailable',503)
+                    if body['action']=='public_search':
+                        assert set(body)=={'action','query','confirmed'} and body['confirmed'] is True
+                        assert body['query'] in ('样例公园','样例博物馆')
+                        print('isolated public search confirmation',flush=True)
+                        n=int(body['query']=='样例博物馆')
+                        return dict(response,items=[dict(name=body['query'],public_id='place'+str(n),
+                            xy=[13.39+n*.01,52.5],detail='合成公共地标')])
+                    if body['action']=='public_route':
+                        assert body==dict(start='place0',end='place1',confirmed=True,action='public_route')
+                        print('isolated public route confirmation',flush=True)
+                        return dict(response,journey=dict(engine='Valhalla Global',metres=680,seconds=180,
+                            crs='WGS84',live_traffic=False,offsets=[12,23],geometry=[[13.39,52.5],[13.4,52.5]],
+                            steps=[dict(instruction='沿测试道路行驶',roads=['测试道路'],turn=1,metres=680,
+                                        seconds=180,from_index=0,to_index=1)]))
+                    if self.starts==3:raise ApiError('map_online_unavailable',503)
                     self.sent+=1
                     geom=bytes([9,20,20,10,192,62,192,62])
                     feature=bytes([24,2,34,len(geom)])+geom
@@ -103,7 +118,7 @@ def run(folder,ui):
                     layer=bytes([120,2,10,len(name)])+name+bytes([18,len(feature)])+feature
                     raw=bytes([26,len(layer)])+layer
                     return dict(response,remaining=256-self.sent,packet=base64.b64encode(raw).decode())
-            app.state.enterprise_map.trial=Preview()
+            app.state.enterprise_map.online=Preview()
             app.state.mock_world_tiles=True
         if ui and day[0]==0 and os.environ.get('VERDANTROCK_CARD_TEST')=='1':
             # One read failure and a slow successful read, only for this isolated fixture.

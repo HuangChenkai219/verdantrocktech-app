@@ -164,8 +164,8 @@ class EnterpriseMap(Certification):
         self.epoch=None
         self.contexts={}
         self.driver=LocalDriver()
-        from dev_global_basemap import Trial
-        self.trial=Trial(self)
+        from dev_map_online import OnlineMap
+        self.online=OnlineMap(self)
 
     def root(self,scope):
         return workspaces.safe_path(self.owner.directory/'geography'/str(UUID(scope['revision'])))
@@ -503,7 +503,7 @@ def install(app,service,require,respond):
     @app.get('/v1/enterprise-map/notebook')
     def notebook(principal=Depends(require('read'))):
         from dev_map_book import read
-        return safe(lambda:dict(read(service),trial=service.trial.available()))
+        return safe(lambda:dict(read(service),network=service.online.available()))
 
     @app.get('/v1/enterprise-map/layer')
     def geographic_layer(request:Request,bbox:str=Query(max_length=100),zoom:int=Query(ge=2,le=20),
@@ -514,8 +514,11 @@ def install(app,service,require,respond):
         return safe(read)
 
     @app.get('/v1/enterprise-map/places')
-    def visit_places(country:str=Query(pattern='^(cn|my|sg|vn)$'),q:str=Query(min_length=2,max_length=140),
+    def visit_places(country:str=Query(pattern='^(cn|my|sg|vn|world)$'),q:str=Query(min_length=2,max_length=140),
                      principal=Depends(require('read'))):
+        if country=='world':
+            from dev_world_cities import search as cities
+            return safe(lambda:cities(service,q))
         from dev_visit_search import search
         return safe(lambda:search(service,country,q))
 
@@ -531,8 +534,8 @@ def install(app,service,require,respond):
         def submit():
             operation=request.headers.get('idempotency-key','')
             if str(UUID(operation))!=operation:raise ValueError('operation')
-            if body.get('action') in ('global_open','global_tile','global_close'):
-                return service.trial.submit(operation,body)
+            if body.get('action') in ('global_open','global_tile','global_close','public_search','public_route'):
+                return service.online.submit(operation,body)
             if body.get('action')=='notebook':
                 from dev_map_book import save
                 return save(service,operation,body)

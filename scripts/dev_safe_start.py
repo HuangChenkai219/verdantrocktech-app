@@ -534,15 +534,27 @@ def create_safe_api(directory, connection, *, candidate_stores=None, operational
         resources.append(directory / 'source-cache')
         if records:resources.append(records.path)
 
+        from dev_display_cache import worker_revision
+        from functools import lru_cache
+        @lru_cache(maxsize=2)
+        def authority_version(stamp):
+            return worker_revision(directory/'worker.sqlite3')
+
         def directory_version():
             versions = []
+            worker_files=[]
             for path in resources:
                 try:
                     stat = path.stat()
                 except FileNotFoundError:
                     versions.append(None)
                 else:
-                    versions.append((stat.st_ino,stat.st_size,stat.st_mtime_ns))
+                    value=(stat.st_ino,stat.st_size,stat.st_mtime_ns)
+                    if records and path.name in ('worker.sqlite3','worker.sqlite3-wal'):
+                        worker_files.append(value)
+                    else:versions.append(value)
+            if worker_files:
+                versions.append((worker_files[0][0],authority_version(tuple(worker_files))))
             return tuple(versions)
 
         from dev_sg_bca_leads import DailyBcaProfiles

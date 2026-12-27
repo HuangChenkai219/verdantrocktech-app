@@ -725,6 +725,8 @@ untracked 文件；暂存为空。21 个定向保护对象和 23
 
 ### 13.1 已有基础
 
+**2026-12-27 · Windows r84 日常使用，r83 回退。** 企业地图在绑定工作区默认在线，支持离线备用和手动切换。OpenFreeMap 按本次独立签发许可使用，无每日或会话时长上限，仅限正常前台浏览。全球城市本机检索与逐次确认的公共搜索、路线分离。保留账本、急停、终端及数据外发限制。[核查摘要](docs/acceptance/lead-collection/evidence/map_r84/result.json)。
+
 **2026-12-27 · Windows r83 日常使用，r82 回退。** 企业地图复用广东、马新和越南本机地理数据，支持独立搜地点、设为起终点、管理手动标记和图层。OpenFreeMap 全球底图按本人签发的限期零费用试用执行，默认关闭。未接入外部地址检索，详细资料和驾车路网仍按本机实际覆盖。[验收摘要](docs/acceptance/lead-collection/evidence/map_r83/result.json)。
 
 **2026-12-27 · Windows r82 日常使用，r81 回退。** 客户档案默认跨已授权地域查询和分页，具体客户仍按实际国家核权。负责人名单沿用本人账号，另外两位只用于业务分配。地图修正跨日期变更线的边界连接。[本机验证摘要](docs/acceptance/crm/evidence/directory_r82/result.json)。

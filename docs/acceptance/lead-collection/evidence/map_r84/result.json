@@ -1,0 +1,74 @@
+{
+  "task": "MAP-R84",
+  "date": "2026-12-27",
+  "base": "1e36170",
+  "build": "8d0578a73dda7fab4df989792d33b226980a14d9b7e675895a792144b377746a",
+  "rollback": "r83",
+  "tests": {
+    "python": 95,
+    "rust": 80,
+    "node": 60,
+    "archive_days": [
+      0,
+      30,
+      90,
+      365
+    ],
+    "native": "isolated Tauri with simulated tiles, public locations and route",
+    "online_default": true,
+    "switch_and_reconnect": true,
+    "separate_public_confirmations": true,
+    "privacy": "no automatic forwarding of enterprise data, saved points or device fixes"
+  },
+  "normal": {
+    "profile": "DEV_LOCAL_NORMAL",
+    "companies": 955,
+    "road_or_better": 388,
+    "business_stores_unchanged": true,
+    "default_online": true,
+    "owner_approved": true,
+    "public_route_metres_steps_offsets": [
+      6065,
+      11,
+      [
+        79,
+        78
+      ]
+    ],
+    "search_first_live_candidates": 0,
+    "public_search_note": "First online search returned HTTP 200 but no usable candidates. R84 now accepts named public landmarks classified at house level with a qualifying OSM tag. Verified on isolated fixtures only.",
+    "offline_cities": 238033,
+    "offline_city_samples": 12,
+    "old_view_reservation_to_receipt_seconds": [
+      1.77,
+      28.72,
+      15.49
+    ],
+    "new_view_network_ms": [
+      395,
+      324,
+      1450,
+      1388,
+      270,
+      204,
+      304,
+      365,
+      181,
+      641,
+      463,
+      1551,
+      1781,
+      627,
+      676,
+      520,
+      215,
+      1103
+    ],
+    "median_ms": 491.5,
+    "view_samples": "Two normal foreground opens. Network header and body timing excludes local rendering. Old reservation times include local bookkeeping. Not a controlled benchmark.",
+    "successful_view_tiles": 18,
+    "errors_on_new_start": 0,
+    "verified_first_requests": 23,
+    "cost": 0
+  }
+}

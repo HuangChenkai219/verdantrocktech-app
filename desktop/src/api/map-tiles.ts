@@ -229,14 +229,17 @@ export function installTiles(L:typeof import('leaflet'),map:L.Map,initial:Surfac
   return {
     setWorld(enabled:boolean){
       online=enabled
-      if(enabled){roads.remove();status('')}
-      else if(!map.hasLayer(roads)){roads.addTo(map);report()}
+      if(enabled)status('')
+      else if(!closed)report()
+    },
+    paintBase(ctx:CanvasRenderingContext2D,coords:L.Coords){
+      return drawAtlas(ctx,coords,surface.boundaries,surface.coverage,surface.shade,surface.cities)
     },
     setSurface(next:Surface){
       const prev=surface
       surface=next
       if(prev.cities!==next.cities||prev.boundaries!==next.boundaries||prev.coverage!==next.coverage||prev.shade!==next.shade)base.redraw()
-      if(!online&&style(prev.visible)!==style(next.visible))roads.redraw()
+      if(style(prev.visible)!==style(next.visible))roads.redraw()
     },
     retry(){if(errors.size){errors.clear();roads.redraw();report()}},
     close(){closed=true;jobs.clear();map.off('moveend',report)}

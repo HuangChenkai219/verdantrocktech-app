@@ -131,7 +131,7 @@ pub(crate) fn route(r:&ControlRequest)->Result<(String,Vec<(String,String)>,Deli
   ControlRequest::EnterpriseMap{}=>"/v1/enterprise-map".into(),
   ControlRequest::MapNotebook{}=>"/v1/enterprise-map/notebook".into(),
   ControlRequest::MapPlaces{country,query}=>{
-   if !matches!(country.as_str(),"cn"|"my"|"sg"|"vn") || !(2..=140).contains(&query.trim().chars().count())
+   if !matches!(country.as_str(),"cn"|"my"|"sg"|"vn"|"world") || !(2..=140).contains(&query.trim().chars().count())
        || query.chars().any(char::is_control){return Err(fault("invalid_input",422));}
    q.push(("country".into(),country.clone()));
    q.push(("q".into(),query.trim().to_string()));
@@ -170,7 +170,7 @@ pub(crate) fn route(r:&ControlRequest)->Result<(String,Vec<(String,String)>,Deli
    "/v1/enterprise-map/layer".into()
   },
   ControlRequest::MapEdit{operation_id,body}=>{
-   if !matches!(body.get("action").and_then(Value::as_str),Some("save"|"retry"|"notebook"|"global_open"|"global_tile"|"global_close")){return Err(fault("invalid_input",422));}
+   if !matches!(body.get("action").and_then(Value::as_str),Some("save"|"retry"|"notebook"|"global_open"|"global_tile"|"global_close"|"public_search"|"public_route")){return Err(fault("invalid_input",422));}
    write(operation_id,None,None,Value::Object(body.clone()),false)?;
    "/v1/enterprise-map".into()
   },

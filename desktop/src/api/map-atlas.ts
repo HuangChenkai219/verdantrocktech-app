@@ -154,4 +154,5 @@ export function drawAtlas(ctx:CanvasRenderingContext2D,tile:{x:number;y:number;z
     ctx.strokeStyle='rgba(255,255,255,.92)';ctx.strokeText(name,x,y)
     ctx.fillStyle=highlight?'#144e40':'#425e58';ctx.fillText(name,x,y)
   }
+  return placed
 }

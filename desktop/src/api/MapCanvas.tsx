@@ -89,7 +89,7 @@ export function MapCanvas(props:Props){
   const coverage=useMemo(()=>mapCoverage(props.directory),[props.directory])
   const cities=useMemo(()=>cityPoints(props.cities),[props.cities])
   const outlines=useMemo(()=>boundaries(props.boundaries),[props.boundaries])
-  const {visible,world,stopWorld,quota,worldNote}=props.book
+  const {visible,world,stopWorld,mode,setMode,startWorld,worldNote}=props.book
   const worldRef=useRef<ReturnType<typeof worldLayer>>()
   const shade=visible.coverage&&!props.regions&&!props.picking&&!props.route
   const surface=useMemo(()=>({boundaries:outlines,coverage,shade,visible,cities}),[outlines,coverage,shade,visible,cities])
@@ -140,12 +140,11 @@ export function MapCanvas(props:Props){
   useEffect(()=>{
     if(!live||!world)return
     live.tiles.setWorld(true)
-    const layer=worldLayer(live.L,live.map,world,latest.current.book.visible,quota,
-      ()=>stopWorld('全球图块不可用，已自动切换回离线地图。'))
+    const layer=worldLayer(live.L,live.map,world,latest.current.book.visible,live.tiles.paintBase,setMode)
     worldRef.current=layer
     return ()=>{layer.close();worldRef.current=undefined
       if(live.map.getContainer().isConnected)live.tiles.setWorld(false)}
-  },[live,world,stopWorld,quota])
+  },[live,world,setMode])
   useEffect(()=>{live?.tiles.retry()},[live,props.directory])
   useEffect(()=>{
     if(!live||!props.picking||!props.pickBounds)return
@@ -291,16 +290,19 @@ export function MapCanvas(props:Props){
       {coincident.map((p,i)=><button className="geo-choice" key={i} onClick={()=>{setCoincident([]);props.onSelect(p)}}>{p.company.name}<small>{p.address}</small></button>)}
       <button className="btn btn--sm" onClick={()=>setCoincident([])}>关闭</button>
     </div>}
-    {world&&<button className="book-online" onClick={()=>stopWorld()} title="切回本机地图">全球在线 · 返回离线</button>}
-    {worldNote&&<button className="book-online" onClick={()=>stopWorld()}>{worldNote} ×</button>}
+    {world&&<button className="book-online" onClick={()=>mode==='partial'||mode==='unavailable'?void startWorld():stopWorld()}>
+      {mode==='partial'?'部分区域离线 · 重试':mode==='unavailable'?'离线备用 · 重试':mode==='loading'?'在线加载中 · 切换离线':'全球在线 · 切换离线'}
+    </button>}
+    {worldNote&&<button className="book-online" onClick={()=>void startWorld()}>{worldNote}</button>}
     {status&&!world&&!worldNote&&<p role="status" className="geo-loading">{status}</p>}
-    <div className="geo-legend">{route?<span>{route.journey?'驾车路线 · Valhalla · 无实时路况':'本机驾车规划'}</span>:props.regions?<span>区域内的未定位企业 · 不代表企业地址</span>:<>
+    <div className="geo-legend">{route?<span>{route.journey?'驾车路线 · Valhalla · 无实时路况':'驾车路线规划'}</span>:props.regions?<span>区域内的未定位企业 · 不代表企业地址</span>:<>
       {shade&&<span className="geo-scope">{zoom>=provinceZoom?'已采集或配置的省州':'已配置国家'}</span>}
       {visible.companies?<><span className="geo-rank"><i className="verified"/>已核实</span><span><i className="exact"/>门牌匹配</span><span><i className="approx"/>近似位置</span></>:<span>企业点位已隐藏</span>}</>}</div>
     <button className="geo-attribution" onClick={()=>showCredit(!credit)}>{world?'OpenFreeMap © OpenMapTiles · Data from OpenStreetMap · GeoNames · Natural Earth':'© OpenStreetMap contributors · GeoNames · Natural Earth'}</button>
     {credit&&<div className="geo-credit">
       <strong>{world?'全球在线底图':'离线地图'} · WGS84</strong>
-      {world&&<p>openfreemap.org · © openmaptiles.org · openstreetmap.org/copyright。在线图块仅供显示，搜索和路线使用本机资料。</p>}
+      {world&&<p>openfreemap.org · © openmaptiles.org · openstreetmap.org/copyright。在线图块仅供显示。公共地点查询和路线需另行确认。</p>}
+      <p>全球地点由 Photon 提供，在线驾车路线使用 FOSSGIS 的 Valhalla 服务。地图纠错入口 www.openstreetmap.org/fixthemap 。</p>
       <p>道路、区划及地点 © OpenStreetMap contributors · Geofabrik · ODbL 1.0 · openstreetmap.org/copyright</p>
       <p>地名 © GeoNames · CC BY 4.0 · geonames.org<br/>海岸线与行政区 Natural Earth · 公共领域 · world-atlas</p>
       <p>深绿色表示采集配置覆盖的国家。放大后，标出明确配置或已有正式线索的省、州及直辖市。新加坡按国家显示。区域着色不代表企业位置。</p>
