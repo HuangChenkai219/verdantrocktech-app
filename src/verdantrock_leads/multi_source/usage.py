@@ -1,4 +1,5 @@
 """Process-safe quota reservation. Attempt costs are upper estimates, not invoices."""
+from contextlib import closing
 from datetime import datetime, timezone
 from decimal import Decimal
 from pathlib import Path
@@ -35,7 +36,7 @@ class UsageLedger:
         self.reservation_recorder = reservation_recorder
         if initialize:
             self.path.parent.mkdir(parents=True, exist_ok=True)
-            with self.connect() as con:
+            with closing(self.connect()) as con, con:
                 con.execute("CREATE TABLE IF NOT EXISTS provider_usage (id INTEGER PRIMARY KEY AUTOINCREMENT, "
                             "provider TEXT NOT NULL, run_id TEXT NOT NULL, created_at TEXT NOT NULL, "
                             "operation TEXT NOT NULL, sku TEXT NOT NULL, cost_microusd INTEGER NOT NULL, status TEXT NOT NULL, "
@@ -68,7 +69,7 @@ class UsageLedger:
         observed = self.clock().astimezone(timezone.utc) if self.clock else datetime.now(timezone.utc)
         now = observed.isoformat()
         request_time = observed.timestamp()
-        with self.connect() as con:
+        with closing(self.connect()) as con, con:
             con.execute("BEGIN IMMEDIATE")
             _require_legacy_writer(con)
             # Optional owning application gate shares this reservation transaction.
@@ -97,18 +98,25 @@ class UsageLedger:
             return ticket
 
     def wait_seconds(self, reservation: int) -> float:
-        with self.connect() as con:
+        with closing(self.connect()) as con, con:
             slot = con.execute("SELECT scheduled_at FROM provider_usage WHERE id=?",(reservation,)).fetchone()[0]
         request_time = self.clock().timestamp() if self.clock else time.time()
         return max(0, slot - request_time)
 
-    def finish(self, reservation: int, status: str) -> None:
+    def finish(self, reservation: int, status: str, *, expected: tuple[str,str,str] | None = None) -> None:
         if status not in {"ok", "http_error", "network_error", "format_error", "response_limit"}:
             raise ProviderError("invalid_usage_status")
-        with self.connect() as con:
+        with closing(self.connect()) as con, con:
             con.execute("BEGIN IMMEDIATE")
             _require_legacy_writer(con)
-            con.execute("UPDATE provider_usage SET status=? WHERE id=?", (status, reservation))
+            if expected is None:
+                con.execute("UPDATE provider_usage SET status=? WHERE id=?", (status, reservation))
+            else:
+                # A late receipt may settle only its own still-reserved operation.
+                changed=con.execute("""UPDATE provider_usage SET status=? WHERE id=? AND status='reserved'
+                    AND provider=? AND run_id=? AND operation=?""",(status,reservation,*expected))
+                if changed.rowcount!=1:
+                    raise ProviderError('usage_reservation_conflict')
 
     def summary(self, provider: str | None = None, run_id: str | None = None) -> dict:
         clauses, args = [], []
@@ -117,7 +125,7 @@ class UsageLedger:
                 clauses.append(f"{key}=?")
                 args.append(value)
         where = " WHERE " + " AND ".join(clauses) if clauses else ""
-        with self.connect() as con:
+        with closing(self.connect()) as con, con:
             requests, cost = con.execute("SELECT count(*),coalesce(sum(cost_microusd),0) FROM provider_usage" + where, args).fetchone()
             rows = con.execute("SELECT provider,sku,status,count(*),sum(cost_microusd) FROM provider_usage" + where +
                                " GROUP BY provider,sku,status", args).fetchall()

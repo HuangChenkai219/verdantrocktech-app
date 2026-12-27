@@ -130,6 +130,57 @@ def sonla(batch):
     return list(result.values())
 
 
+def committed_update(owner,worker,grant,cc,run,count):
+    """Return verified commit evidence, None for absence or False for conflicting evidence."""
+    sub=grant['sources'][cc]
+    source={'my':'cidb','vn':'vn_provincial','cn':'cn_gd_readymix'}[cc]
+    action=source+'_formal_admit'
+    actor=grant['binding']['owner']
+    with owner.service.connect() as db:
+        user=owner._current(db)
+        if not user or user['id']!=actor:return False
+        receipt=db.execute("""SELECT c.digest,c.result,a.at FROM commands c JOIN audit a
+            ON a.actor=c.actor AND a.target=c.operation_id
+            WHERE c.actor=? AND c.operation_id=? AND a.action=? AND a.result='success'""",
+            (actor,run,action)).fetchone()
+        if not receipt:
+            command=db.execute('SELECT 1 FROM commands WHERE actor=? AND operation_id=?',(actor,run)).fetchone()
+            audit=db.execute('SELECT 1 FROM audit WHERE actor=? AND target=? AND action=? AND result=?',
+                             (actor,run,action,'success')).fetchone()
+            return False if command or audit else None
+        saved=json.loads(receipt['result'])
+        if (saved.get('maintenance') is not True or saved.get('id')!=run or saved.get('added')!=0
+                or saved.get('targets')!=count or not 0<saved.get('writes',0)<=count):return False
+        refs={}
+        for eid,value in db.execute("SELECT natural_key,value FROM objects WHERE kind=? AND owner=?",
+                                    ('formal_lead_admission_'+cc,actor)):
+            ref=reference(cc,json.loads(value))
+            if not ref or ref.get('run')!=run:continue
+            if (eid not in sub['targets'] or ref.get('grant')!=sub['parent']
+                    or ref.get('maintenance')!=grant['revision']):return False
+            refs[eid]=ref
+        expected=fingerprint(dict(action=action,target=None,payload=dict(refs=refs),revision=None))
+        if receipt['digest']!=expected or len(refs)!=saved['writes']:return False
+        with worker.store.connect() as con:
+            usages={ticket:(key,status) for ticket,key,status in con.execute(
+                'SELECT id,operation,status FROM provider_usage WHERE provider=? AND run_id=?',(source,run))}
+        if len(usages)!=saved.get('requests'):return False
+        received={}
+        for (raw,) in db.execute("""SELECT value FROM objects WHERE owner=? AND kind=?
+                    AND json_extract(value,'$.execution_id')=?""",(actor,source+'_receive',run)):
+            row=json.loads(raw)
+            ticket=row.get('usage_id')
+            if (row.get('body_state')=='complete' and row.get('http_status')==200
+                    and usages.get(ticket)==(row.get('channel'),'ok') and row.get('body_sha256')):
+                if ticket in received:return False
+                received[ticket]=row['body_sha256']
+        for ref in refs.values():
+            tickets=ref.get('usage',[])
+            if not tickets or not set(tickets)<=received.keys():return False
+            if fingerprint([received[t] for t in tickets])!=ref['source_digest']:return False
+        return refs,receipt['at'],len(usages)
+
+
 class Batch:
     def __init__(self,owner,connection,grant,cc,run,enabled):
         self.cc,self.run,self.enabled,self.grant=cc,run,enabled,grant
@@ -180,13 +231,13 @@ class Batch:
                         (b'recaptcha',b'captcha challenge',b'cf-chl-',b'verify you are human')):
             self.challenges.add(key)
 
-    def received(self,key,ticket,status,digest):
+    def received(self,key,ticket,status,digest,*,received_at):
         with self.p.management.connect() as db:
             old=db.execute("""SELECT json_extract(value,'$.body_sha256') FROM objects
                 WHERE kind=? AND owner=? AND json_extract(value,'$.channel')=?
                 AND json_extract(value,'$.http_status')=200 AND json_extract(value,'$.execution_id')!=?
                 ORDER BY rowid DESC LIMIT 1""",(self.p.source+'_receive',self.actor.employee_id,key,self.run)).fetchone()
-        self.receipts[key]=dict(ticket=ticket,status=status,digest=digest,received=self.now(),
+        self.receipts[key]=dict(ticket=ticket,status=status,digest=digest,received=received_at,
                                 version='first' if not old else 'same' if old[0]==digest else 'new')
 
     @property
@@ -328,5 +379,6 @@ class Batch:
                         writes=len(refs),requests=len(self.attempts),partial=len(refs)<len(wanted),
                         changed=sum(r['changed'] is True for r in refs.values()),
                         change_unknown=sum(r['changed'] is None for r in refs.values()))
+        if getattr(self,'transport',None):self.transport(None,'admitting')
         p.command(self.scope,self.actor,self.run,p.source+'_formal_admit',dict(refs=refs),commit)
         return refs

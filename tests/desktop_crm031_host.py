@@ -24,7 +24,8 @@ PERF=os.environ.get('VERDANTROCK_MAP_PERF_TEST')=='1'
 DIRECTORY_TEST=os.environ.get('VERDANTROCK_CRM_DIRECTORY_TEST')=='1'
 PLACE_TEST=os.environ.get('VERDANTROCK_PLACES_TEST')=='1'
 PAGES=os.environ.get('VERDANTROCK_PAGE_TEST')=='1'
-if PERF:OUT=ROOT/'.desktop-tools'/('perf85' if PAGES else 'perf84' if PLACE_TEST else 'perf82' if DIRECTORY_TEST else 'perf81')/'crm031'
+REFRESH_TEST=os.environ.get('VERDANTROCK_REFRESH_TEST')=='1'
+if PERF:OUT=ROOT/'.desktop-tools'/('refresh012' if REFRESH_TEST else 'perf85' if PAGES else 'perf84' if PLACE_TEST else 'perf82' if DIRECTORY_TEST else 'perf81')/'crm031'
 EXE=OUT/'bin/verdantrock-desktop.exe'
 
 

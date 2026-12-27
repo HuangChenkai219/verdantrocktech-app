@@ -129,46 +129,118 @@ class Certification(Directory):
             except ProviderError as exc:
                 raise WorkerError('request_budget') from exc
             attempts.append(ticket)
-            time.sleep(ledger.wait_seconds(ticket))
+            # Journal only bounded phases. The reservation itself remains the send fence
+            # even if Windows exits or a second database cannot record the receipt.
+            trace = getattr(maintenance, 'transport', None)
+            def mark(phase):
+                if trace:
+                    trace(ticket, phase)
+
+            def finish(status):
+                try:
+                    ledger.finish(ticket, status, expected=(self.source,run,channel))
+                except Exception:
+                    mark('settlement_failed')
+                    raise WorkerError('unsafe_resume') from None
+
+            def reject_transport(reason, response=None, size=0):
+                record = dict(run=run, usage=ticket, rejection=ResponseRejection(
+                    stage='transport', code=reason).model_dump(mode='json'))
+                if response is not None:
+                    record['fingerprint'] = ResponseFingerprint.from_digest(
+                        execution_id=run, usage_id=ticket, format='binary', parser_version=self.source+'.v1',
+                        http_status=response.status_code, content_type=response.headers.get('Content-Type'),
+                        body_state='incomplete', byte_count=size, sha256=None).model_dump(mode='json')
+                self.audit(scope,actor,stable_id('transport-reject',self.source,run,str(ticket)),
+                           self.source+'_reject',record)
+
+            def transport_failure(reason, response=None, size=0):
+                try:
+                    mark(reason)
+                    reject_transport(reason,response,size)
+                except Exception:
+                    mark('receipt_failed')
+                    raise WorkerError('unsafe_resume') from None
+
             try:
+                mark('reserved')
+                time.sleep(ledger.wait_seconds(ticket))
                 self.check(scope)
                 if maintenance:
                     maintenance.fence()
+                cap = self.response_cap(channel)
+                mark('send_intent')
             except Exception:
-                ledger.finish(ticket, 'network_error')
+                # No call into the HTTP transport has occurred.
+                finish('network_error')
+                transport_failure('before_send_failed')
                 raise
+
+            response = None
             buf = bytearray()
             capped = False
-            cap = self.response_cap(channel)
             try:
-                with session.get(url, timeout=(getattr(self,'connect_timeout',30), 60), stream=True, allow_redirects=False) as response:
+                response = session.get(url, timeout=(getattr(self,'connect_timeout',30), 60),
+                                       stream=True, allow_redirects=False)
+                with response:
+                    mark('receiving')
                     for chunk in response.iter_content(65536):
                         buf.extend(chunk)
                         if len(buf) > cap:
                             capped = True
                             break
-            except (requests.ConnectTimeout, requests.exceptions.SSLError) as error:
-                ledger.finish(ticket, 'network_error')
-                raise WorkerError('task_timeout' if isinstance(error, requests.ConnectTimeout) else 'provider_error') from None
-            except requests.RequestException:
+                    # iter_content may finish without an exception even when an adapter
+                    # yields too little data. A compressed length describes the wire bytes.
+                    length = response.headers.get('Content-Length')
+                    if (not capped and length is not None and response.status_code == 200
+                            and not response.headers.get('Transfer-Encoding')
+                            and response.headers.get('Content-Encoding','identity').lower()=='identity'
+                            and (not length.strip().isdecimal() or int(length)!=len(buf))):
+                        raise requests.exceptions.ChunkedEncodingError('incomplete_body')
+            except Exception as exc:
+                if response is None:
+                    response = getattr(exc,'response',None)
+                # A returned Response (even a 4xx/5xx Response, which is falsey)
+                # proves headers arrived. TLS may fail while reading the first byte.
+                if response is not None:
+                    transport_failure('response_interrupted',response,len(buf))
+                elif isinstance(exc,requests.ConnectTimeout):
+                    finish('network_error')
+                    transport_failure('connect_failed')
+                    raise WorkerError('task_timeout') from None
+                else:
+                    transport_failure('send_unknown')
                 raise WorkerError('unsafe_resume') from None
+
+            received_at = self.worker.clock()
             raw = bytes(buf)
-            fp = ResponseFingerprint.from_body(execution_id=run, usage_id=ticket, format='binary',
-                parser_version=self.source+'.v1', http_status=response.status_code, content_type=response.headers.get('Content-Type'),
-                body=raw, body_state='too_large' if capped else 'complete')
-            self.audit(scope, actor, str(uuid4()), self.source+'_receive', dict(fp.model_dump(mode='json'), channel=channel))
+            invalid = (not raw or channel in ('book','book2024') and not raw.startswith(b'%PDF-'))
+            try:
+                mark('saving_receipt')
+                fp = ResponseFingerprint.from_body(execution_id=run, usage_id=ticket, format='binary',
+                    parser_version=self.source+'.v1', http_status=response.status_code,
+                    content_type=response.headers.get('Content-Type'), body=raw,
+                    body_state='too_large' if capped else 'complete')
+                self.audit(scope,actor,stable_id('transport-receive',self.source,run,str(ticket)),
+                           self.source+'_receive',dict(fp.model_dump(mode='json'),channel=channel,
+                               received_at=received_at.isoformat()))
+                if not capped and response.status_code == 200 and invalid:
+                    self.reject(scope,actor,run,ticket)
+            except Exception:
+                mark('receipt_failed')
+                raise WorkerError('unsafe_resume') from None
+            mark('settling')
+            status = ('response_limit' if capped else 'http_error' if response.status_code != 200
+                      else 'format_error' if invalid else 'ok')
+            finish(status)
+            mark('settled')
             if maintenance:
-                maintenance.received(channel, ticket, response.status_code, fp.body_sha256)
+                maintenance.received(channel,ticket,response.status_code,fp.body_sha256,received_at=received_at)
                 if hasattr(maintenance,'check_challenge'):
                     maintenance.check_challenge(channel,raw)
-            if capped or response.status_code != 200:
-                ledger.finish(ticket, 'response_limit' if capped else 'http_error')
-                raise WorkerError('response_limit' if capped else 'api_http_error')
-            if channel in ('book','book2024') and not raw.startswith(b'%PDF-') or not raw:
-                self.reject(scope, actor, run, ticket)
-                ledger.finish(ticket, 'format_error')
-                raise WorkerError('response_format')
-            ledger.finish(ticket, 'ok')
+            if status != 'ok':
+                raise WorkerError({'response_limit':'response_limit','http_error':'api_http_error',
+                                   'format_error':'response_format'}[status])
             self.check(scope)
             if not maintenance:
                 self.checkpoint(scope, channel, raw)

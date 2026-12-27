@@ -61,3 +61,18 @@ test('maintenance and one-shot reservations are not treated as newly created lea
  assert.deepEqual(filterRecords([check,planned,receipt],{text:'预约核验',country:'my'}),[planned])
  assert.equal(recordTitle(row(4,{kind:'request',source:'vn_sites',country:'vn'})),'越南企业官网')
 })
+
+test('maintenance distinguishes evidence stages, independent failures and unknown legacy rows',()=>{
+ const item=row(20,{kind:'request',provider:'cidb',status:'reserved'})
+ assert.match(summaryText({...item,stage:'response_interrupted',http:200}),/接收中断/)
+ assert.match(summaryText({...item,stage:'send_unknown'}),/发送结果/)
+ assert.match(summaryText({...item,stage:'receipt_failed'}),/回执保存失败/)
+ assert.match(summaryText({...item,stage:'settlement_failed'}),/账本/)
+ assert.match(summaryText({...item,stage:'before_send_failed',status:'network_error'}),/发送前/)
+ assert.match(summaryText({...item,stage:'connect_failed',status:'network_error'}),/连接超时/)
+ assert.match(summaryText(row(30,{trigger:'maintenance',status:'failed',stages:['write_failed']})),/写回失败/)
+ assert.match(summaryText(row(31,{trigger:'maintenance',status:'failed',stages:['write_unknown']})),/写回结果/)
+ assert.equal(displayStatus({...item,stage:'response_interrupted',http:200}).state,'pending')
+ assert.equal(summaryText(item),'结果未确认，请勿重复发送')
+ assert.doesNotMatch(summaryText({...item,stage:'private detail'}),/private/)
+})

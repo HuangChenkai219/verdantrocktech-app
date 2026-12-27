@@ -8,7 +8,7 @@ from fastapi import Body,Request
 import d4_workspaces as ws
 from dev_company_records import installed,seal,unseal
 from dev_refresh_review import MARKETS, allowed, decision, provider, admissions, reference, LIMITS, ROUTES
-from dev_refresh_sources import Batch,SONLA_QUERIES,sonla_dataset,sonla_prefix
+from dev_refresh_sources import Batch,SONLA_QUERIES,sonla_dataset,sonla_prefix,committed_update
 from dev_refresh_identity import source_row,cidb_proof,eligible
 from dev_cidb import renewal_due
 from verdantrock_leads.api.auth import ApiError
@@ -230,7 +230,7 @@ class Engine:
                     checks=[{k:v for k,v in row.items() if k!='id'} for row in data.get('checks',[])[-14:][::-1]],
                     next=data['next'] if active(cfg) and authorized else None,
                     running=running['cc'] if running else 'queued' if data['manual'] or self.checking else None,
-                    sources=sources,problem=data['problem'],history=[{k:v for k,v in row.items() if k!='run'} for row in data['history'][-12:][::-1]])
+                    sources=sources,problem=data['problem'],history=[{k:v for k,v in row.items() if k not in ('run','phases')} for row in data['history'][-12:][::-1]])
 
     def command(self,key,body):
         if str(UUID(key))!=key or not isinstance(body,dict):raise ValueError()
@@ -301,18 +301,94 @@ class Engine:
             data=self.load()
             return data['revision']==rev and active(data['settings'],cc)
 
+    def checkpoint(self,run,ticket,phase):
+        # Sparse progress in the existing sealed schedule. Terminal HTTP outcomes
+        # already have receipts in the original ledger. No URLs, inputs or bodies.
+        with self.lock:
+            data=self.load()
+            current=data.get('running')
+            if not current or current['id']!=run:raise WorkerError('operation_conflict')
+            if ticket is None:
+                current['write_stage']=phase
+            else:
+                phases=current.setdefault('phases',{})
+                if phase=='settled':phases.pop(str(ticket),None)
+                else:phases[str(ticket)]=phase
+            self.save(data)
+
+    def committed(self,grant,cc,run,count):
+        try:
+            return committed_update(self.ops.owner,self.ops.worker,grant,cc,run,count)
+        except Exception:
+            # Cannot prove or disprove a commit while the receipt store is unavailable.
+            # Do not turn a read failure into a second dispatch or block other markets.
+            return False
+
+    def recover(self,data,grant,now):
+        """The process lock is held. Reconcile local evidence only, never send here."""
+        old=data['running']
+        cc,run=old['cc'],old['id']
+        group=data['sources'][cc]
+        count=old['count']
+        proof=None
+        if old.get('write_stage')=='admitting':
+            proof=self.committed(grant,cc,run,count)
+        if proof:
+            refs,at,n=proof
+            record=result(range(count),refs,[],n,datetime.fromisoformat(at))
+            record['recovered']=True
+            group.update(blocked=bool(record['review']),status='review' if record['review'] else 'ready',
+                         last=at,held=sorted(set(group.get('held',[]))-set(refs)))
+        else:
+            n=None
+            if 'phases' in old:
+                with self.ops.worker.store.connect() as db:
+                    n=db.execute('SELECT count(*) FROM provider_usage WHERE provider=? AND run_id=?',
+                                 (PROVIDERS[cc],run)).fetchone()[0]
+            record=result(range(count),{},['interrupted'],n,now)
+            group.update(blocked=True,status='interrupted')
+        record['one_shot']=old.get('one_shot',False)
+        self.record(data,record)
+        self.save(data)
+
+    @staticmethod
+    def record(data,receipt):
+        running=data['running']
+        phases=running.get('phases',{})
+        stages=list(dict.fromkeys(phases.values()))
+        write=running.get('write_stage')
+        if write=='recovered':receipt['recovered']=True
+        if write and not receipt.get('success'):
+            stages.append('write_unknown' if write=='admitting' else write)
+        if stages:receipt['stages']=stages
+        cc=running['cc']
+        data['sources'][cc]['result']=receipt
+        row=dict(cc=cc,manual=running.get('manual',False),run=running['id'],**receipt)
+        if phases:row['phases']=phases
+        data['history']=(data['history']+[row])[-24:]
+        data['running']=None
+
     def dispatch(self,grant,cc,run,wanted,rev):
         batch=Batch(self.ops.owner,self.ops.connection,grant,cc,run,lambda:self.alive(cc,rev))
+        batch.transport=lambda ticket,phase:self.checkpoint(run,ticket,phase)
+        writing=False
         try:
             if cc=='my':
                 data=self.load()
                 if data.get('proof_revision')==grant['revision']:
                     batch.identity_proofs=data.get('identity_proofs',{})
             rows=batch.collect()
+            writing=True
             refs=batch.apply(rows,wanted)
             return refs,batch.errors,len(batch.attempts)
         except Exception as exc:
             reason=getattr(exc,'code','handler_failed')
+            if writing:
+                proof=self.committed(grant,cc,run,len(wanted))
+                if proof:
+                    self.checkpoint(run,None,'recovered')
+                    return proof[0],batch.errors,proof[2]
+                self.checkpoint(run,None,'write_unknown' if proof is False else 'write_failed')
             # A lost response and a local failure without a reservation need different follow-up.
             if reason=='handler_failed' and self.outstanding(cc,run)[0]:
                 reason='unsafe_resume'
@@ -344,12 +420,7 @@ class Engine:
             if data['running']:
                 # The outer OS lock proves the originating process released its lease.
                 # Never issue a second request for an indeterminate dispatch.
-                old=data['running']
-                record=data['sources'][old['cc']]
-                record.update(blocked=True,status='interrupted',result=result(range(old['count']),{},
-                              ['interrupted'],None,now))
-                data['running']=None
-                self.save(data)
+                self.recover(data,grant,now)
             if not active(cfg):return
             self.checking=True
             selected=data.pop('manual_source',None) if manual else None
@@ -475,7 +546,7 @@ class Engine:
                 return
             run=str(uuid4())
             group.update(day=now.astimezone(UTC).date().isoformat(),status='running')
-            data['running']=dict(cc=cc,id=run,count=len(wanted))
+            data['running']=dict(cc=cc,id=run,count=len(wanted),manual=bool(manual),one_shot=planned,phases={})
             self.save(data)
         refs,errors,requests=self.dispatch(grant,cc,run,wanted,rev)
         done=self.clock()
@@ -506,8 +577,7 @@ class Engine:
             group['retry_at']=next_quota_check(done,cfg['hours']).isoformat() if receipt['retry'] else None
             group.update(result=receipt,status='review' if held or blocked else 'retry' if receipt['retry'] else 'ready',
                          held=sorted(held),blocked=False,retries=retries+1 if receipt['retry'] else 0)
-            data['running']=None
-            data['history']=(data['history']+[dict(cc=cc,manual=bool(manual),run=run,**receipt)])[-24:]
+            self.record(data,receipt)
             self.save(data)
 
     def start(self):

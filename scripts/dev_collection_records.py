@@ -213,7 +213,22 @@ def read_records(worker,db,actor,allowed,section):
     if section=='requests':
         # Receipt metadata is joined by source, execution and usage, never by timestamp.
         responses={}
+        interrupted={}
         if allowed:
+            for kind,raw in db.execute("""SELECT kind,value FROM objects WHERE owner=?
+                    AND kind IN (SELECT value FROM json_each(?))
+                    AND json_extract(value,'$.rejection.stage')='transport'""",
+                    (actor.employee_id,json.dumps([p+'_reject' for p in sorted(allowed)]))):
+                info=json.loads(raw)
+                stage=info['rejection']['code']
+                if stage not in REFRESH_STAGES:continue
+                key=(kind[:-7],info.get('run'),str(info.get('usage')))
+                interrupted[key]=stage
+                proof=info.get('fingerprint') or {}
+                if (stage=='response_interrupted' and proof.get('body_state')=='incomplete'
+                        and proof.get('execution_id')==key[1] and str(proof.get('usage_id'))==key[2]
+                        and number(proof.get('http_status'))):
+                    responses[key]=proof['http_status']
             for r in db.execute("""SELECT kind,json_extract(value,'$.execution_id') AS run,
                     json_extract(value,'$.usage_id') AS usage,json_extract(value,'$.http_status') AS http
                     FROM objects WHERE owner=? AND kind IN (SELECT value FROM json_each(?))""",
@@ -234,7 +249,9 @@ def read_records(worker,db,actor,allowed,section):
             if parent:item['run']=parent['id'];item['plan']=parent['plan']
             if uid(u['run_id']) and provider in REGIONS:item['run']=u['run_id']
             if parent and parent['status']=='closed_unresolved':item['closed']=True
-            http=responses.get((provider,u['run_id'],str(u['id'])))
+            key=(provider,u['run_id'],str(u['id']))
+            if key in interrupted:item['stage']=interrupted[key]
+            http=responses.get(key)
             if http:item['http']=http
             if number(u['cost_microusd']):item['cost']=u['cost_microusd']
             rows.append(item)
@@ -279,6 +296,11 @@ def record_page(records,offset):
                 next_offset=offset+PAGE if offset+PAGE<len(records) else None)
 
 
+REFRESH_STAGES=frozenset({'reserved','send_intent','receiving','saving_receipt','settling',
+    'before_send_failed','connect_failed','send_unknown','response_interrupted','receipt_failed',
+    'settlement_failed','write_failed','write_unknown'})
+
+
 def refresh_records(state,allowed,section,existing):
     """Read actual local check/configuration receipts; never infer runs from timestamps."""
     providers={'my':'cidb','cn':'cn_gd_readymix','vn':'vn_provincial'}
@@ -300,6 +322,17 @@ def refresh_records(state,allowed,section,existing):
                 country=markets[0] if len(markets)==1 else '',action='check',
                 status='completed' if check.get('expected',len(markets))==len(markets) else 'partial',
                 processed=check['checked'],pending=check['pending']))
+    elif section=='requests':
+        phases={}
+        for record in state.get('history',[]):
+            provider=providers.get(record.get('cc'))
+            run=uid(record.get('run'))
+            if not run or provider not in allowed:continue
+            for ticket,stage in record.get('phases',{}).items():
+                if stage in REFRESH_STAGES:phases[(provider,run,ticket)]=stage
+        for item in existing:
+            stage=phases.get((item['provider'],item.get('run'),item['id']))
+            if stage:item['stage']=stage
     elif section=='runs':
         seen={row['id'] for row in existing}
         for record in state.get('history',[]):
@@ -310,7 +343,8 @@ def refresh_records(state,allowed,section,existing):
             problems=record['failed']+record['review']
             out.append(dict(kind='run',id=run,at=record['at'],country=cc,provider=providers[cc],
                 trigger='maintenance',requests=record['requests'],writes=record['success'],failures=record['failed'],
-                review=record['review'],status=('partial' if record['success'] else 'failed') if problems else 'completed'))
+                review=record['review'],stages=[s for s in record.get('stages',[]) if s in REFRESH_STAGES],
+                status=('partial' if record['success'] else 'failed') if problems else 'completed'))
     return out
 
 
@@ -329,7 +363,7 @@ def install(app,ops,require,respond,*,bca_task):
                 if not current or current['id']!=actor.employee_id:raise ApiError('owner_session_required',401)
                 rows=read_records(worker,db,actor,scope,section)
             refresh=getattr(app.state,'lead_refresh',None)
-            if refresh and section in ('runs','changes','events'):
+            if refresh and section in ('runs','changes','events','requests'):
                 with refresh.lock:
                     rows.extend(refresh_records(refresh.load(),scope,section,rows))
             rows.sort(key=lambda r:(r['at'],r['kind'],r['id']),reverse=True)

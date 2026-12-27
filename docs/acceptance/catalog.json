@@ -2896,8 +2896,8 @@
       "reports": [
         {
           "path": "docs/acceptance/lead-collection/LEAD-REFRESH-01.1_ACCEPTANCE_REPORT.md",
-          "status": "r80 修复回归通过 · LIVE 已补跑 · 78 家已更新 · 335 家待核对 · 收尾阻塞",
-          "verdict_quote": "2026-12-27（北京时间）。**LEAD-REFRESH-01.1-LIVE 未通过业务收尾。413 家中湛江 78 家已正式更新，CIDB 306 家与山罗省 29 家的本次写回均为 0。3 笔预留待对账。**"
+          "status": "01.1-LIVE 补跑未写回 · 01.2 可靠性修复与 r86 启用通过 · 三笔待核对 · 78 家已更新",
+          "verdict_quote": "2026-12-27（北京时间）。**LEAD-REFRESH-01.2 程序修复及 Windows 正常版启用通过。r86 已运行，r85 可回退。1016、1017、1018 保持原预留，累计正式更新 78 家，335 家仍待核对。**"
         }
       ],
       "archive_status": "唯一正文"

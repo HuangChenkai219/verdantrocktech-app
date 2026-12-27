@@ -725,6 +725,8 @@ untracked 文件；暂存为空。21 个定向保护对象和 23
 
 ### 13.1 已有基础
 
+**2026-12-27 · Windows r86 日常使用，r85 回退。** [LEAD-REFRESH-01.2](docs/acceptance/lead-collection/LEAD-REFRESH-01.1_ACCEPTANCE_REPORT.md) 已完成自动维护传输可靠性修复、隔离中断测试和正常窗口核对。保持原账本、原执行键和按来源独立处理。1016 至 1018 仍待核对，本次未新采集。413 家中累计 78 家已正式更新，另 335 家待处理。
+
 **2026-12-27 · Windows r85 日常使用，r84 回退。** 页面首次访问时加载，返回时恢复现有实例和浏览位置。身份或权限变化时清理旧页面。地图保留企业线索与企业客户两个标准图层，区域着色随选中图层变化。客户批量操作逐条核对版本与地域，整批提交或回滚，保留幂等回执。删除可以从回收站恢复。[核查摘要](docs/acceptance/platform/desktop/evidence/ui_r85/result.json)。
 
 **2026-12-27 · Windows r84 日常使用，r83 回退。** 企业地图在绑定工作区默认在线，支持离线备用和手动切换。OpenFreeMap 按本次独立签发许可使用，无每日或会话时长上限，仅限正常前台浏览。全球城市本机检索与逐次确认的公共搜索、路线分离。保留账本、急停、终端及数据外发限制。[核查摘要](docs/acceptance/lead-collection/evidence/map_r84/result.json)。

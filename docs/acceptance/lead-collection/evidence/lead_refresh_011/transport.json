@@ -1,0 +1,205 @@
+{
+  "task": "LEAD-REFRESH-01.2",
+  "date": "2026-12-27",
+  "zone": "Asia/Shanghai",
+  "base": "f791bf9",
+  "scope": "Existing approved targets only. Actual requests investigated from local evidence; test transport used fixtures or loopback.",
+  "software": "PASS",
+  "normal_activation": "PASS",
+  "historical_recovery": "BLOCKED",
+  "business_continuity": "NOT_VERIFIED",
+  "independent": {
+    "file": "tests/test_lead_refresh_transport.py",
+    "sha256": "5b750fb3e92b56261233db2e925a164956663ff987e3a7e1a98f0112d6964888",
+    "unaltered": true,
+    "before": {
+      "cases": 4,
+      "windows_cleanup_errors": 4,
+      "ssl_scenarios_failed": 2,
+      "failed_subtests": 6,
+      "passed_subtests": 3,
+      "attempts_per_ssl_case_across_days": 2
+    },
+    "after": {
+      "cases_passed": 4,
+      "subtests_passed": 9,
+      "windows_cleanup_errors": 0,
+      "attempts_per_ssl_case_across_days": 1
+    }
+  },
+  "tests": {
+    "python_passed": 238,
+    "subtests_passed": 13,
+    "desktop_passed": 67,
+    "transport_file_included": true,
+    "simulated": [
+      "pre_send",
+      "connect_timeout_bounded_retry",
+      "ssl_before_body",
+      "ssl_after_chunk",
+      "broken_stream",
+      "complete_500",
+      "interrupted_500",
+      "ambiguous_send",
+      "receipt_write_failure",
+      "ledger_finish_failure",
+      "formal_rollback",
+      "postcommit_crash",
+      "wrong_receipt_binding",
+      "force_process_exit_during_body",
+      "quota_reset",
+      "single_action",
+      "all_sources",
+      "prior_appointment",
+      "unknown",
+      "partial_availability"
+    ],
+    "loopback": {
+      "protocol": "HTTP",
+      "declared_bytes": 131072,
+      "bytes_observed": 65536,
+      "requests": 1,
+      "attempted_reopens": 1,
+      "second_gets": 0
+    },
+    "sqlite": {
+      "retry_same_receipt": true,
+      "writer_contention": true,
+      "stored_at_capture_time": true,
+      "unavailable_never_assumed_success": true
+    },
+    "native": {
+      "profile": "isolated",
+      "days": [
+        0,
+        30,
+        90,
+        365
+      ],
+      "business_requests": 0,
+      "crm_history": true,
+      "crm_integrity": "ok",
+      "synthetic_customers": 4,
+      "receipts": 17,
+      "relationships": 8,
+      "retained_pages": 6,
+      "scroll": [
+        44,
+        44
+      ],
+      "observed_failure_labels": [
+        "send_unknown",
+        "response_interrupted",
+        "receipt_failed"
+      ],
+      "disabled_reservation": true
+    }
+  },
+  "normal": {
+    "version": "r86",
+    "sha256": "f05df7a38c8291cf06b616869168ce3de53aebe9fcb944e3b5ed5b893fa5c398",
+    "rollback": "r85",
+    "rollback_sha256": "a12556d14db15df0bac7aae9d05e26a4bb97f7338e1fcbc5d3f95a0a7ca28c35",
+    "profile": "DEV_LOCAL_NORMAL",
+    "only_two_packages": true,
+    "renewed_expired_session": true,
+    "owner_preserved": true,
+    "previous_sessions_preserved": true,
+    "prior_host_drained": true,
+    "grants_unchanged": true,
+    "ledger_scoped_unchanged": true,
+    "admissions_unchanged": true,
+    "display_scope": 955,
+    "formal_keys": 961,
+    "archive": 542,
+    "locations_and_ids_preserved": true,
+    "located": 483,
+    "road": 388,
+    "crm_unchanged": true,
+    "active_customers": 1,
+    "recycled_customers": 2,
+    "crm_links": 3,
+    "schedule_unchanged": true,
+    "next_check": "2026-12-28T09:00:00+08:00",
+    "live_new_source_requests": 0,
+    "live_new_writes": 0,
+    "verified_at": "2026-12-27T21:22:13.486887+08:00",
+    "lists": {
+      "changes": 107,
+      "events": 1977,
+      "requests": 1019,
+      "runs": 129
+    },
+    "matching_history": [
+      "admission",
+      "usage",
+      "crm",
+      "settings",
+      "map",
+      "grants",
+      "owner",
+      "workstation"
+    ],
+    "unconfirmed_by_market": {
+      "my": 2,
+      "vn": 1,
+      "cn": 0
+    },
+    "reopened_by_market": {
+      "my": 306,
+      "vn": 29,
+      "cn": 78
+    },
+    "reopened_at": "2026-12-27T21:29:04+08:00"
+  },
+  "evidence": {
+    "tickets": [
+      {
+        "id": 1016,
+        "operation": "book",
+        "status": "reserved",
+        "http": null
+      },
+      {
+        "id": 1017,
+        "operation": "book2024",
+        "status": "reserved",
+        "http": null
+      },
+      {
+        "id": 1018,
+        "operation": "conformity_1",
+        "status": "reserved",
+        "http": null
+      }
+    ],
+    "historical_operations_matched": true,
+    "associated_provider_calls": 0,
+    "associated_response_records": 0,
+    "associated_rejections": 0,
+    "associated_admission_receipts": 0,
+    "proven_send_or_delivery": "unknown",
+    "cause": "unknown",
+    "replayed": 0,
+    "changed": 0,
+    "unrelated_pending_preserved": [
+      915,
+      919
+    ]
+  },
+  "business": {
+    "total": 413,
+    "previously_updated": 78,
+    "waiting": 335,
+    "cidb_unchanged": 306,
+    "sonla_unchanged": 29,
+    "sonla_needing_independent_evidence_included": 2,
+    "renewed_from_old_cache": 0,
+    "unchanged_expiry_2027": {
+      "01-14": 306,
+      "01-16": 3,
+      "01-19": 26,
+      "01-25": 78
+    }
+  }
+}

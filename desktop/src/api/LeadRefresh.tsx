@@ -3,6 +3,7 @@ import {useCallback,useEffect,useRef,useState} from 'react'
 import {CalendarClock,History,RefreshCw,ShieldAlert} from 'lucide-react'
 import {Drawer} from '../components/ui/Drawer'
 import {collectionApi} from './collection-control'
+import {refreshStageText} from './collection-records'
 import {displayTime} from './useCollectionDesk'
 import './lead-refresh.css'
 
@@ -12,7 +13,7 @@ const regions=Object.keys(labels) as Region[]
 export type RefreshSettings={enabled:boolean;paused:boolean;hours:number;days:number;sources:Record<Region,boolean>}
 type Action={settings:RefreshSettings}|{now:true;source?:Region}|{reserve:Region}|{unreserve:Region}
 export type RefreshCommand={revision:number}&Action
-type Outcome={success:number;changed:number;change_unknown?:number;failed:number;review:number;requests:number|null;at:string;reason:string;one_shot?:boolean}
+type Outcome={success:number;changed:number;change_unknown?:number;failed:number;review:number;requests:number|null;at:string;reason:string;one_shot?:boolean;stages?:string[];recovered?:boolean}
 type Entry={count:number|null;held:number;pending:number|null;expiry?:string;trigger?:string;last?:string;valid?:string;limit:number;status:string;result?:Outcome;
   executable:boolean;unconfirmed?:number|null;reserved?:string;exhausted:boolean;checked_today:boolean;can_reserve:boolean}
 type Check={at:string;mode:'automatic'|'startup'|'manual';late:boolean;markets:Region[];pending:number;checked:number}
@@ -151,7 +152,9 @@ export function LeadRefresh({stopped,revision,showSchedule}:{stopped:boolean;rev
           <strong>{labels[r.cc]} · {r.one_shot?'预约核验':r.manual?'手动更新':'定时维护'}</strong>
           <p>{displayTime(r.at)} · 请求 {fmt(r.requests)} 次</p>
           <p>成功 {r.success} 家，其中资料变化 {r.changed} 家。{r.change_unknown?'另有 '+r.change_unknown+' 家无法比较新旧内容。':''}失败 {r.failed} 家，需处理 {r.review} 家。</p>
-          {r.reason&&<p className="desk-reason">{explain(r.reason)}</p>}
+          {r.recovered&&<p>已按原入库回执核实写回结果。</p>}
+          {r.stages?.length?<p className="desk-reason">{refreshStageText(r.stages)}</p>:
+            r.reason&&<p className="desk-reason">{explain(r.reason)}</p>}
         </div>)}
       </div>
     </Drawer>

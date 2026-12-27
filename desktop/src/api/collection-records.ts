@@ -7,7 +7,7 @@ export type RecordRow={
   at:string;country:Country|'';provider:string;status:string
   plan?:string;trigger?:string;started?:string|null;ended?:string|null;error?:string|null
   synthetic?:boolean;tool?:boolean;source?:string;action?:string;run?:string;closed?:boolean
-  preview?:boolean;pending_external?:boolean;cost?:number;http?:number
+  preview?:boolean;pending_external?:boolean;cost?:number;http?:number;stage?:string;stages?:string[]
   processed?:number;requests?:number;added?:number;enriched?:number;existing?:number
   cached?:number;targets?:number;entries?:number;failures?:number;matched?:number
   pending?:number;review?:number;excluded?:number;duplicates?:number;records?:number
@@ -138,7 +138,20 @@ export function displayStatus(r:RecordRow):{label:string;tone:Tone;state:string}
   if(r.status==='failed'||reasons[r.status]||r.action==='reject')return status('失败','red','failed')
   return status('待确认','muted','unclassified')
 }
+const refreshLabels:Record<string,string>={
+  reserved:'已预留，发送情况待核对',send_intent:'发送结果待核对',receiving:'接收中断，需核对回执',
+  saving_receipt:'回执保存结果待核对',settling:'账本结算待核对',before_send_failed:'发送前检查未通过',
+  connect_failed:'连接超时，未建立连接',send_unknown:'发送结果未知，请勿重复提交',
+  response_interrupted:'接收中断，未取得完整内容',receipt_failed:'回执保存失败，请核对原请求',
+  settlement_failed:'账本结算未确认',write_failed:'正式写回失败',write_unknown:'正式写回结果待核对',
+}
+export function refreshStageText(stages?:string[]){
+  return [...new Set(stages?.filter(key=>Object.prototype.hasOwnProperty.call(refreshLabels,key)).map(key=>refreshLabels[key]))].join(' · ')
+}
+
 export function summaryText(r:RecordRow){
+  const detail=refreshStageText(r.stage?[r.stage]:r.stages)
+  if(detail&&!r.closed)return detail
   if(r.action==='check')return '检查 '+r.processed+' 家 · 临期 '+r.pending+' 家'
   if(r.trigger==='maintenance')return '更新 '+(r.writes??'—')+' 家 · 请求 '+(r.requests??'—')+' 次'
   if(r.action==='unreserve')return '已取消单次核验'

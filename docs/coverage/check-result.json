@@ -4,7 +4,7 @@
   "features": 172,
   "controls": 2018,
   "api_operations": 252,
-  "source_files": 1016,
+  "source_files": 1017,
   "requirement_documents": 490,
   "errors": [
     "WORKSPACE-DEVELOPMENT: invalid evidence {'path': 'desktop/evidence/ui03/final-normal.json'}: native claim needs JSON assertion",

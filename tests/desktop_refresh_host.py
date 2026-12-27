@@ -19,8 +19,9 @@ ROOT=Path(__file__).resolve().parents[1]
 def run(folder):
     home,binding,_=base.provision(folder)
     pending=os.environ.get('VERDANTROCK_PENDING_TEST')=='1'
-    path='live/bin' if pending else 'bin'
-    binary=ROOT/'.desktop-tools/refresh011'/path/'verdantrock-desktop.exe'
+    transport=pending and os.environ.get('VERDANTROCK_REFRESH_TEST')=='1'
+    path='refresh012/bin' if transport else 'refresh011/live/bin' if pending else 'refresh011/bin'
+    binary=ROOT/'.desktop-tools'/path/'verdantrock-desktop.exe'
     assert binary.is_file() and binary.stat().st_nlink==1 and home.resolve().is_relative_to(folder)
     with socket.socket() as listener:
         listener.bind(('127.0.0.1',0))
@@ -65,9 +66,20 @@ def run(folder):
                 from verdantrock_leads.multi_source.config import Limits
                 engine.ops.worker=base.WorkerService(home/'worker.sqlite3')
                 ledger=UsageLedger(engine.ops.worker.path,initialize=False,clock=engine.clock)
-                for source,key in [('cidb','book'),('cidb','book2024'),('vn_provincial','conformity_1')]:
-                    ledger.reserve(source,str(uuid4()),key,'public',0,Limits(max_requests_per_run=2,
-                        max_requests_per_day=80,min_interval_seconds=3,monthly_budget_usd=0))
+                fixture=engine.load()
+                outcomes={r['cc']:r for r in fixture['history']}
+                for cc,source,key,stage in [('my','cidb','book','response_interrupted'),
+                                             ('my','cidb','book2024','receipt_failed'),
+                                             ('vn','vn_provincial','conformity_1','send_unknown')]:
+                    row=outcomes[cc]
+                    ticket=ledger.reserve(source,row['run'] if transport else str(uuid4()),key,'public',0,
+                        Limits(max_requests_per_run=2,max_requests_per_day=80,min_interval_seconds=3,monthly_budget_usd=0))
+                    if transport:
+                        row.setdefault('phases',{})[str(ticket)]=stage
+                        row.setdefault('stages',[]).append(stage)
+                        row['requests']=len(row['phases'])
+                        fixture['sources'][cc]['result'].update(stages=row['stages'],requests=row['requests'])
+                if transport:engine.save(fixture)
             engine.t+=timedelta(days=1)
             engine.start()
             env=dict(os.environ,VERDANTROCK_D13_CONFIG=str(home/'desktop-connection.json'),

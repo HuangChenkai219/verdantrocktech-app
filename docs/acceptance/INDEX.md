@@ -210,7 +210,7 @@
 | CRM-03.1 | crm | 本机保护与 Windows 原生隔离验收通过 · 未迁移或切换 | [CRM-03.1_ACCEPTANCE_REPORT.md](<crm/CRM-03.1_ACCEPTANCE_REPORT.md>) | 唯一正文 |
 | CRM-03.1-LIVE | crm | Windows r77 正常工作区已启用 · 真实迁移 542 家 · 未新增真实客户 | [CRM-03.1-LIVE_ACCEPTANCE_REPORT.md](<crm/CRM-03.1-LIVE_ACCEPTANCE_REPORT.md>) | 唯一正文 |
 | LEAD-REFRESH-01 | lead-collection | r78 检查 413 家 · 联网匹配 384 家 · 湛江写入 78 家 · 山罗省 500 | [LEAD-REFRESH-01_ACCEPTANCE_REPORT.md](<lead-collection/LEAD-REFRESH-01_ACCEPTANCE_REPORT.md>) | 唯一正文 |
-| LEAD-REFRESH-01.1 | lead-collection | r80 修复回归通过 · LIVE 已补跑 · 78 家已更新 · 335 家待核对 · 收尾阻塞 | [LEAD-REFRESH-01.1_ACCEPTANCE_REPORT.md](<lead-collection/LEAD-REFRESH-01.1_ACCEPTANCE_REPORT.md>) | 唯一正文 |
+| LEAD-REFRESH-01.1 | lead-collection | 01.1-LIVE 补跑未写回 · 01.2 可靠性修复与 r86 启用通过 · 三笔待核对 · 78 家已更新 | [LEAD-REFRESH-01.1_ACCEPTANCE_REPORT.md](<lead-collection/LEAD-REFRESH-01.1_ACCEPTANCE_REPORT.md>) | 唯一正文 |
 
 ## 任务报告与配套资料
 

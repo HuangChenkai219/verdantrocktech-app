@@ -19,7 +19,8 @@ const perf=process.env.VERDANTROCK_MAP_PERF_TEST==='1'
 const directoryTest=process.env.VERDANTROCK_CRM_DIRECTORY_TEST==='1'
 const placeTest=process.env.VERDANTROCK_PLACES_TEST==='1'
 const pagesTest=process.env.VERDANTROCK_PAGE_TEST==='1'
-const out=resolve(desktop,'../.desktop-tools',perf?(pagesTest?'perf85':placeTest?'perf84':directoryTest?'perf82':'perf81'):process.env.VERDANTROCK_CARD_TEST==='1'?'ui-cards':'','crm031/native')
+const refreshTest=process.env.VERDANTROCK_REFRESH_TEST==='1'
+const out=resolve(desktop,'../.desktop-tools',perf?(refreshTest?'refresh012':pagesTest?'perf85':placeTest?'perf84':directoryTest?'perf82':'perf81'):process.env.VERDANTROCK_CARD_TEST==='1'?'ui-cards':'','crm031/native')
 await mkdir(out,{recursive:true})
 const reservation=createServer()
 reservation.listen(0,'127.0.0.1')
