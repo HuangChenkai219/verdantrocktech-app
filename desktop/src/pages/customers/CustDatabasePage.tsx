@@ -5,7 +5,7 @@ import {VisitActions} from '../../crm/VisitActions'
 import {useCrmActions} from '../../crm/client';
 import {PageActions} from '../../layouts/PageActions';
 import {useEffect,useRef,useState} from 'react';
-import {sourceLink} from '../../crm/access';
+import {crmCountries,preferredCountry,sourceLink} from '../../crm/access';
 import {Link,useSearchParams} from 'react-router-dom';
 import {Table,type Column} from '../../components/ui/Table';
 import {Drawer} from '../../components/ui/Drawer';
@@ -18,15 +18,18 @@ import {HistoryRows,PageFooter,RelStatus,money,when} from '../../crm/presentatio
 import {PlusIcon,EditIcon} from '../../components/ui/icons';
 import {ErrorNotice,useConnection} from '../../api/connection';
 import {useCrmRead,useCrmFlow,type CrmPage,type CrmRecord} from '../../crm/client';
-import {CrmConnection,CountrySelect,CustomerForm,ExportPanel,countryNames,customerBody,emptyCustomer,label,useCountry,useReceiptRefresh,type Customer,type CustomerValue,type Statistics,canRecord,type Employee,type Opportunity} from '../../crm/components';
+import {CrmConnection,CountrySelect,CustomerForm,ExportPanel,countryNames,customerBody,emptyCustomer,label,ownerLabel,useReceiptRefresh,type Customer,type CustomerValue,type Statistics,canRecord,type Employee,type Opportunity} from '../../crm/components';
 interface History {id:number;actor:string;action:string;revision:string;at:string}
 interface LinkValue {business_fields?:{phone?:string;email?:string;phones?:string[];website?:string;freshness?:string;verified_at?:string};country_code:string;active:boolean;current_eligible:boolean;directory_visible:boolean;lead_id:string;customer_id:string;source_status?:string}
 export default function CustDatabasePage(){
  const {session}=useConnection();
  const identity=session?.employee_id;
- const [country,setCountry]=useCountry();
- const actions=useCrmActions(country);
  const [query,setQuery]=useSearchParams();
+ const markets=crmCountries(session)
+ const requested=query.get('country')||''
+ const country=!markets.length?'':markets.includes(requested)?requested:'ALL'
+ const all=country==='ALL'
+ const defaultCountry=all?preferredCountry(markets):country
  const selectedQuery=query.get("customer");
  const [category,setCategory]=useState("");
  const [status,setStatus]=useState(()=>['prospect','active','inactive'].includes(query.get('status')||'')?query.get('status')!:'');
@@ -43,13 +46,15 @@ export default function CustDatabasePage(){
  const tabs=useRef<HTMLDivElement>(null)
 
  const {flow,locked}=useCrmFlow();
- const list=useCrmRead<CrmPage<Customer>>(country?{operation:'customers',country_code:country,text:search,...(category?{industry:category}:{}),...(status?{status}:{}),...(owner?{owner_id:owner}:{}),offset}:null);
+ const list=useCrmRead<CrmPage<Customer>&{industries?:string[]}>(country?{operation:'customers',country_code:country,text:search,...(category?{industry:category}:{}),...(status?{status}:{}),...(owner?{owner_id:owner}:{}),offset}:null);
  const detail=useCrmRead<Customer>(selected?{operation:'customer',id:selected}:null);
  const history=useCrmRead<CrmPage<History>>(selected?{operation:'customer_history',id:selected}:null);
  const employees=useCrmRead<CrmPage<Employee>>({operation:'employees'});
  const links=useCrmRead<CrmPage<CrmRecord<LinkValue>>>(selected?{operation:'links',customer_id:selected}:null);
- const showOpportunities=session?.countries.includes(detail.data?.value.country_code||country)
- const opps=useCrmRead<CrmPage<Opportunity>>(selected&&country&&showOpportunities?{operation:'opportunities',country_code:detail.data?.value.country_code||country,customer_id:selected}:null);
+ const recordCountry=detail.data?.value.country_code||defaultCountry
+ const actions=useCrmActions(form?.country_code||recordCountry)
+ const showOpportunities=session?.countries.includes(recordCountry)
+ const opps=useCrmRead<CrmPage<Opportunity>>(selected&&recordCountry&&showOpportunities?{operation:'opportunities',country_code:recordCountry,customer_id:selected}:null);
 
  const refresh=()=>{list.refresh();
  detail.refresh();
@@ -82,9 +87,13 @@ export default function CustDatabasePage(){
      setForm(null)
    }
  },[editing,form,data])
- const stats=useCrmRead<Statistics>(country?{operation:'stats',country_code:country}:null)
+ const stats=useCrmRead<Statistics>(country&&!all?{operation:'stats',country_code:country}:null)
  const automatic=actions.has('create_customer')
- const person=(id:string)=>id===identity?'本人':employees.data?.items.find(e=>e.id===id)?.display_name||'姓名待核'
+ const assignees=employees.data?.items.filter(e=>all||e.countries.includes(country))??[]
+ const person=(id:string)=>{
+   const entry=employees.data?.items.find(e=>e.id===id)
+   return entry?ownerLabel(entry,identity):id===identity?'本人':'姓名待核'
+ }
  useEffect(()=>{setSelected(selectedQuery);setTab('basic');setUnlink(null);editActivity(null)},[selectedQuery])
  useEffect(()=>{setForm(null);setExporting(false);editActivity(null)},[identity,country])
  useEffect(()=>{
@@ -93,14 +102,14 @@ export default function CustDatabasePage(){
  },[text])
  function reset(){
    setSearch('');setText('');setCategory('');setOwner('');setStatus('');setOffset(0)
-   setQuery({country})
+   setQuery({})
  }
  function openCustomer(row:Customer){
    setQuery({customer:row.id,country,...(status?{status}:{})})
  }
  const columns:Column<Customer>[]=[
    {key:'name',title:'企业名称',render:r=>{
-     const counts=[r.value.sites?.length&&r.value.sites.length+' 个基地',r.value.demands?.length&&r.value.demands.length+' 项需求'].filter(Boolean)
+     const counts=[all&&(countryNames[r.value.country_code]||r.value.country_code),r.value.sites?.length&&r.value.sites.length+' 个基地',r.value.demands?.length&&r.value.demands.length+' 项需求'].filter(Boolean)
      return <>
        <button type="button" className="crm-name" aria-haspopup="dialog" aria-expanded={selected===r.id}
          onClick={e=>{e.stopPropagation();openCustomer(r)}}>{r.value.name}</button>
@@ -124,13 +133,13 @@ export default function CustDatabasePage(){
      if(receipt?.id&&!editing){setStatus('');setCategory('');setText('');setSearch('');setOwner('');setOffset(0);setQuery({country,customer:receipt.id})}
    }
  }
- const categories=Object.keys(stats.data?.classification_counts||{}).filter(s=>s!=='Unclassified'&&s!=='资料待核')
+ const categories=(all?list.data?.industries??[]:Object.keys(stats.data?.classification_counts||{})).filter(s=>s!=='Unclassified'&&s!=='资料待核')
  return <div className="page crm-work" data-crm-page="database">
    <PageActions>
      <button className="btn" type="button" onClick={()=>{refresh();stats.refresh()}} aria-label="刷新后台记录">刷新记录</button>
-     {actions.has('create_export')&&<button className="btn" type="button" onClick={()=>setExporting(v=>!v)}>导出</button>}
+     {!all&&actions.has('create_export')&&<button className="btn" type="button" onClick={()=>setExporting(v=>!v)}>导出</button>}
      {automatic&&<button className="btn btn--primary" disabled={locked||!country} onClick={()=>{
-       markSent(false);setEditing(false);setForm({...emptyCustomer(country),owner_id:identity||''})
+       markSent(false);setEditing(false);setForm({...emptyCustomer(defaultCountry),owner_id:identity||''})
      }}><PlusIcon size={14}/> 新增客户</button>}
    </PageActions>
    <ErrorNotice error={list.error||employees.error||stats.error}/>
@@ -139,7 +148,11 @@ export default function CustDatabasePage(){
        <label className="biz-search"><Search size={16}/><input aria-label="搜索客户" maxLength={200}
          placeholder="搜索企业、基地、联系人或产品" value={text} onChange={e=>setText(e.target.value)}/></label>
        <span className="toolbar__spacer"/>
-       <CountrySelect country={country} onChange={c=>{setCountry(c);setOffset(0);setCategory('');setOwner('');setQuery({country:c})}}/>
+       <CountrySelect allowAll country={country} onChange={c=>{
+         setOffset(0);setCategory('')
+         if(c!=='ALL'&&!employees.data?.items.some(e=>e.id===owner&&e.countries.includes(c)))setOwner('')
+         setQuery({...(c==='ALL'?{}:{country:c}),...(status?{status}:{})})
+       }}/>
        <select aria-label="客户类别筛选" value={category} onChange={e=>{setCategory(e.target.value);setOffset(0)}}>
          <option value="">全部业务类型</option>{categories.map(v=><option key={v}>{v}</option>)}
        </select>
@@ -147,9 +160,9 @@ export default function CustDatabasePage(){
          <option value="">全部状态</option>{['prospect','active','inactive'].map(v=><option value={v} key={v}>{label(v)}</option>)}
        </select>
        <select aria-label="客户负责人筛选" value={owner} onChange={e=>{setOwner(e.target.value);setOffset(0)}}>
-         <option value="">全部负责人</option>{employees.data?.items.map(e=><option key={e.id} value={e.id}>{e.display_name}</option>)}
+         <option value="">全部负责人</option>{assignees.map(e=><option key={e.id} value={e.id}>{ownerLabel(e,identity)}</option>)}
        </select>
-       {(text||category||owner||status)&&<button type="button" className="btn btn--text" onClick={reset}>重置</button>}
+       {(!all||text||category||owner||status)&&<button type="button" className="btn btn--text" onClick={reset}>重置</button>}
      </form>
      <Table columns={columns} data={list.data?.items||[]} rowKey={r=>r.id} onRowClick={openCustomer} resizable
        emptyTitle={list.loading?'正在读取客户…':list.error?'客户资料暂不可用':'暂无匹配的客户'}
@@ -157,7 +170,7 @@ export default function CustDatabasePage(){
      <PageFooter page={list.data} offset={offset} setOffset={setOffset}/>
    </section>
    <CrmConnection/>
-   {actions.has('create_export')&&exporting&&<ExportPanel country={country}/>}
+   {!all&&actions.has('create_export')&&exporting&&<ExportPanel country={country}/>}
    <Drawer key={selected||'empty'} open={!!selected&&!form&&!entry} width={692}
      title={data?<RecordHeading icon={Building2} title="客户档案" name={data.name}>
        <span>{countryNames[data.country_code]||data.country_code}</span>
@@ -222,7 +235,7 @@ export default function CustDatabasePage(){
          <ErrorNotice error={opps.error}/>
          {opps.loading&&<p role="status">正在读取商机…</p>}
          {opps.data?.items.map(r=><article className="record-item" key={r.id}>
-           <header><Link className="crm-name" to={'/customers/opps?country='+country+'&opportunity='+r.id}>{r.value.title}</Link>
+           <header><Link className="crm-name" to={'/customers/opps?country='+recordCountry+'&opportunity='+r.id}>{r.value.title}</Link>
              <RelStatus value={r.value.stage}/></header>
            <RecordFacts rows={[[ '预计金额',money(r.value.amount,r.value.currency)],['预计成交',when(r.value.expected_close_at,false)]]}/>
          </article>)}
@@ -264,7 +277,7 @@ export default function CustDatabasePage(){
        onClick={()=>void save()}>{flow.state.busy?'保存中…':'保存客户'}</button>
    </>}>
      {form&&<>
-       <CustomerForm value={form} onChange={setForm} employees={employees.data?.items||[]} edit={editing}
+       <CustomerForm value={form} markets={all?markets:undefined} onChange={setForm} employees={employees.data?.items||[]} edit={editing}
          initialTab={editing&&['contacts','sites','demands'].includes(tab)?tab:'basic'}/>
        {checkCustomer(form)&&<p role="status" className="crm-help">{checkCustomer(form)}</p>}
        {editing&&active&&active.revision!==editingRevision&&<p role="alert">客户档案已更新，请重新打开后编辑。</p>}
@@ -275,6 +288,6 @@ export default function CustDatabasePage(){
        </label>}
      </>}
    </Drawer>
-   {entry&&<ActivityEditor editor={entry} country={country} close={()=>{editActivity(null);refresh()}}/>}
+   {entry&&<ActivityEditor editor={entry} country={recordCountry} close={()=>{editActivity(null);refresh()}}/>}
  </div>
 }

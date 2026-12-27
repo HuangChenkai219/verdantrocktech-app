@@ -62,7 +62,9 @@ pub(crate) fn route(r:&CrmRequest)->Result<(String,Vec<(String,String)>,Delivery
    format!("/v1/crm/followups/{id}/change")
   },
   CrmRequest::Schema{}=>"/v1/crm/schema".into(),CrmRequest::Employees{}=>"/v1/crm/employees".into(),
-  CrmRequest::Customers{country_code,text,offset,industry,status,owner_id}=>{scope(&mut query,country_code,*offset)?;if let Some(t)=text{if t.chars().count()>200{return Err(fault("invalid_input",422));}query.push(("text".into(),t.clone()));}if let Some(v)=industry{if v.chars().count()>150{return Err(fault("invalid_input",422));}query.push(("industry".into(),v.clone()));}if let Some(v)=status{if !["prospect","active","inactive"].contains(&v.as_str()){return Err(fault("invalid_input",422));}query.push(("status".into(),v.clone()));}if let Some(v)=owner_id{query.push(("owner_id".into(),identifier(v)?.into()));}"/v1/crm/customers".into()},
+  CrmRequest::Customers{country_code,text,offset,industry,status,owner_id}=>{
+   if country_code=="ALL"{page_scope(&mut query,country_code,*offset)?;}
+   else{scope(&mut query,country_code,*offset)?;}if let Some(t)=text{if t.chars().count()>200{return Err(fault("invalid_input",422));}query.push(("text".into(),t.clone()));}if let Some(v)=industry{if v.chars().count()>150{return Err(fault("invalid_input",422));}query.push(("industry".into(),v.clone()));}if let Some(v)=status{if !["prospect","active","inactive"].contains(&v.as_str()){return Err(fault("invalid_input",422));}query.push(("status".into(),v.clone()));}if let Some(v)=owner_id{query.push(("owner_id".into(),identifier(v)?.into()));}"/v1/crm/customers".into()},
   CrmRequest::Followups{country_code,customer_id,offset}|CrmRequest::Opportunities{country_code,customer_id,offset}=>{
    scope(&mut query,country_code,*offset)?;if let Some(id)=customer_id{query.push(("customer_id".into(),identifier(id)?.into()));}
    if matches!(r,CrmRequest::Followups{..}){"/v1/crm/followups".into()}else{"/v1/crm/opportunities".into()}
@@ -91,7 +93,11 @@ pub(crate) fn route(r:&CrmRequest)->Result<(String,Vec<(String,String)>,Delivery
  };Ok((path,query,delivery))
 }
 fn scope(q:&mut Vec<(String,String)>,country:&str,offset:Option<u32>)->Result<(),Fault>{
- if country.len()!=2||!country.bytes().all(|v|v.is_ascii_uppercase())||offset.unwrap_or(0)>10000{return Err(fault("invalid_input",422));}
+ if country.len()!=2||!country.bytes().all(|v|v.is_ascii_uppercase()){return Err(fault("invalid_input",422));}
+ page_scope(q,country,offset)
+}
+fn page_scope(q:&mut Vec<(String,String)>,country:&str,offset:Option<u32>)->Result<(),Fault>{
+ if offset.unwrap_or(0)>10000{return Err(fault("invalid_input",422));}
  q.extend([("country_code".into(),country.into()),("offset".into(),offset.unwrap_or(0).to_string()),("limit".into(),"100".into())]);Ok(())
 }
 #[tauri::command]
@@ -122,6 +128,18 @@ pub async fn api_crm(request:CrmRequest,window:tauri::WebviewWindow,state:tauri:
    assert!(identifier(&key).is_err());
   }
   for bad in ["sg:","zz:","cn:../","vn:cn:"]{assert!(lead_key(&format!("{bad}{id}")).is_err());}
+ }
+ #[test] fn all_countries_is_only_a_customer_list_filter(){
+  let listing=|country:&str,offset:u32|CrmRequest::Customers{
+   country_code:country.into(),text:None,offset:Some(offset),industry:None,status:None,owner_id:None};
+  let (path,params,write)=route(&listing("ALL",100)).unwrap();
+  assert_eq!(path,"/v1/crm/customers");
+  assert!(write.is_none() && params.contains(&("country_code".into(),"ALL".into())));
+  assert!(params.contains(&("offset".into(),"100".into())));
+  assert!(route(&listing("ALL",10001)).is_err());
+  assert!(route(&listing("ALL&x=1",0)).is_err());
+  assert!(route(&CrmRequest::Stats{country_code:"ALL".into()}).is_err());
+  assert!(route(&CrmRequest::Exports{country_code:"ALL".into(),offset:None}).is_err());
  }
  #[test] fn crm_is_closed_and_bounded(){
   for v in [json!({"operation":"fetch","url":"http://evil"}),json!({"operation":"save_export","operation_id":"x","id":"y","path":"C:/x"}),json!({"operation":"customer","id":"x","role":"admin"})]{assert!(serde_json::from_value::<CrmRequest>(v).is_err());}

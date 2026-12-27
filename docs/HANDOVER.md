@@ -4,6 +4,8 @@
 
 ## 当前任务
 
+**2026-12-27 · 客户档案和企业地图 r82**。本机 `dev/customer-management` 从 `f9842f7` 更新，回退 r81。[验证摘要](acceptance/crm/evidence/directory_r82/result.json)。客户档案默认显示全部授权国家，新建时选择实际国家。工作区 `crm-assignees-v1.dpapi` 只保存负责人名称和稳定标识，绑定原账号，保留原文件，禁止重建标识、上传姓名或将业务分配视作账号授权。未改真实客户归属。地图修复 180° 经线两侧错误连线，原始日期线数据未重新下载。
+
 **2026-12-27 · 企业地图与读取性能 r81**。本机 `dev/customer-management` 已从 `63a46c2` 更新桌面，回退 r80，保持原工作区和维护计划。[验证摘要](acceptance/lead-collection/evidence/display_r81/result.json)。省界补充通过一次原生签发和一笔用量回执完成，复读使用已有本机地图和摘要，勿重发。下次检查以正常工作区原账本和回执为准。12 月 27 日维护中的马来西亚和越南未决记录保持原操作键，未在本轮重试。
 
 **2026-12-26 · [LEAD-REFRESH-01.1 阶段收尾](acceptance/lead-collection/LEAD-REFRESH-01.1_ACCEPTANCE_REPORT.md)**。本机 `dev/customer-management` 从 `d675a0d` 更新至 r80，r79 回退。继续使用统一 Windows 入口。本人已批准的来源、上限和可用日期不变。未启动 CRM-04。

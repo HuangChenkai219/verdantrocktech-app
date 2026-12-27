@@ -42,8 +42,8 @@ export function SiteSelect({sites,value,onChange,title='所属基地'}:{
   </select></Field>
 }
 
-export function CustomerForm({value:v,onChange,employees,edit=false,initialTab='basic'}:{
-  value:CustomerValue;onChange:(v:CustomerValue)=>void;employees:Employee[];edit?:boolean;initialTab?:string
+export function CustomerForm({value:v,onChange,employees,edit=false,initialTab='basic',markets}:{
+  value:CustomerValue;onChange:(v:CustomerValue)=>void;employees:Employee[];edit?:boolean;initialTab?:string;markets?:string[]
 }){
   const [tab,setTab]=useState(initialTab)
   const sites=v.sites||[],contacts=v.contacts,demands=v.demands||[]
@@ -68,7 +68,14 @@ export function CustomerForm({value:v,onChange,employees,edit=false,initialTab='
     {tab==='basic'&&<>
       <div className="crm-form-grid">
         <div className="crm-wide">{input('name','企业名称',300,'填写法人企业全称')}</div>
-        <Field title="国家或地区"><input className="input" readOnly value={countryNames[v.country_code]||v.country_code}/></Field>
+        <Field title="国家或地区">{!edit&&markets?.length?
+          <select className="select" aria-label="客户国家或地区" value={v.country_code} onChange={e=>{
+            const country_code=e.target.value
+            const valid=employees.some(p=>p.id===v.owner_id&&p.countries.includes(country_code))
+            update({country_code,owner_id:valid?v.owner_id:'',different_entity_confirmed:false})
+          }}>
+            {markets.map(cc=><option key={cc} value={cc}>{countryNames[cc]||cc}</option>)}
+          </select>:<input className="input" readOnly value={countryNames[v.country_code]||v.country_code}/>}</Field>
         {input('registration_id',v.country_code==='CN'?'统一社会信用代码':'企业登记号',80,'未知可留空')}
         {input('industry','业务类型',150,'选择或填写','crm-industries')}
         <Field title="客户状态"><select aria-label="客户状态" className="select" value={v.status}

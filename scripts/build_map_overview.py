@@ -9,6 +9,25 @@ import sys
 import shapely
 
 
+def seam_safe(ring):
+    """Restore the side of the dateline lost in TopoJSON's shared endpoints."""
+    if not any(abs(x[0]-y[0])>180 for x,y in zip(ring,ring[1:])):
+        return ring
+    # The atlas already splits countries at the dateline. Some eastern
+    # polygons start with -180 while their remaining points are near +180.
+    if all(x>=0 or x==-180 for x,_ in ring):
+        ring=[(abs(x),y) for x,y in ring]
+    elif all(x<=0 or x==180 for x,_ in ring):
+        ring=[(-abs(x),y) for x,y in ring]
+    elif min(y for _,y in ring)<-80 and ring[0]==ring[-1] and ring[0][0]==-180 and ring[-2][0]>170:
+        # The Antarctic coastline wraps around the pole. Close it below
+        # Web Mercator's visible latitude rather than across the coastline.
+        ring=[*ring[:-1],(180,ring[-1][1]),(180,-90),(0,-90),(-180,-90),ring[0]]
+    if ring[0]!=ring[-1] or any(abs(x[0]-y[0])>180 for x,y in zip(ring,ring[1:])):
+        raise ValueError('unresolved antimeridian crossing')
+    return ring
+
+
 def generate(package,dest):
     spec=json.loads((package/'package.json').read_bytes())
     if (spec['name'],spec['version'])!=('world-atlas','2.0.2'):raise ValueError('wrong atlas')
@@ -43,10 +62,10 @@ def generate(package,dest):
                 ring=[]
                 for idx in chain:
                     ring.extend(arc(idx)[1:] if ring else arc(idx))
-                if len(ring)>=4:rings.append(ring)
+                if len(ring)>=4:rings.append(seam_safe(ring))
             if not rings:continue
             surface=shapely.Polygon(rings[0])
-            if surface.area<(.00075 if tag in ('156','458','702','704') else .008):continue
+            if surface.area<(.00075 if tag in ('156','458','702','704','242') else .008):continue
             output.append([tag,rings])
     if not {'156','458','702','704'}.issubset({r[0] for r in output}):raise ValueError('incomplete')
     (dest/'map-countries.json').write_bytes((json.dumps(output,separators=(',',':'))+'\n').encode())

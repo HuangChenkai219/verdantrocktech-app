@@ -61,7 +61,10 @@ class CrmService:
         result=[]
         for row in self.employee_directory(actor):
             value=row.get('value',row)
-            if value.get('enabled') and value.get('role') in {'admin','sales'} and set(value.get('countries',[]))&set(actor.countries):
+            # Only the administrator can assign a customer to a non-login label.
+            assignable=value.get('role') in {'admin','sales'} or (
+                actor.role=='admin' and value.get('role')=='assignee')
+            if value.get('enabled') and assignable and set(value.get('countries',[]))&set(actor.countries):
                 result.append(dict(id=row['id'],display_name=value.get('display_name',''),role=value['role'],countries=[c for c in value['countries'] if c in actor.countries]))
         if len(encoded(result).encode('utf-8'))>384*1024:raise ValueError('employee_directory_scope_too_large')
         return dict(items=result,total=len(result),next_offset=None,partial=False)
@@ -363,23 +366,33 @@ class CrmService:
         with self.repository.connect() as con:return self._get(con,actor,identity,'customer','display')
 
     def _list(self,actor,kind,*,country_code,offset=0,limit=50,text='',customer_id=None,industry=None,status=None,owner_id=None):
-        self._country(actor,country_code);result=[]
+        all_markets=kind=='customer' and country_code=='ALL'
+        if all_markets:
+            self._role(actor)
+            if not actor.countries:raise ValueError('scope_forbidden')
+        else:self._country(actor,country_code)
+        markets=set(actor.countries) if all_markets else {country_code}
+        result=[]
+        industries=set()
         with self.repository.connect() as con:
             for row in self.repository.rows(con,kind):
                 value=row['value']
-                if value['country_code']!=country_code or (actor.role=='sales' and value.get('owner_id')!=actor.employee_id):continue
+                if value['country_code'] not in markets or (actor.role=='sales' and value.get('owner_id')!=actor.employee_id):continue
                 if customer_id and value.get('customer_id')!=str(customer_id):continue
-                if status is not None and value.get('status')!=status:continue
-                if owner_id is not None and value.get('owner_id')!=str(owner_id):continue
                 try:row=self._access(con,actor,row,'display')
                 except ValueError as error:
                     if str(error)=='not_found':continue
                     raise
                 value=row['value']
+                if all_markets and value.get('industry'):industries.add(value['industry'])
+                if status is not None and value.get('status')!=status:continue
+                if owner_id is not None and value.get('owner_id')!=str(owner_id):continue
                 if industry is not None and value.get('industry')!=industry:continue
                 if text and daily.canonical(text) not in daily.search_values(value):continue
                 result.append(row)
-        return page(result,offset,limit)
+        result_page=page(result,offset,limit)
+        if all_markets:result_page['industries']=sorted(industries)
+        return result_page
 
     def customers(self,actor,**kwargs):return self._list(actor,'customer',**kwargs)
     def followups(self,actor,**kwargs):return self._list(actor,'followup',**kwargs)

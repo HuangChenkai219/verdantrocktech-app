@@ -725,6 +725,8 @@ untracked 文件；暂存为空。21 个定向保护对象和 23
 
 ### 13.1 已有基础
 
+**2026-12-27 · Windows r82 日常使用，r81 回退。** 客户档案默认跨已授权地域查询和分页，具体客户仍按实际国家核权。负责人名单沿用本人账号，另外两位只用于业务分配。地图修正跨日期变更线的边界连接。[本机验证摘要](docs/acceptance/crm/evidence/directory_r82/result.json)。
+
 **2026-12-27 · Windows r81 日常使用，r80 回退。** 线索库、客户档案和企业地图在同一会话内复用读取结果，数据修订、权限和有效期仍由后台核对。地图复用本机图块，按缩放层级显示配置国家及省州范围。地图着色不参与定位、业务准入或授权。[本机验收摘要](docs/acceptance/lead-collection/evidence/display_r81/result.json)。
 
 **2026-12-26 · Windows r80 日常使用，r79 回退。** [LEAD-REFRESH-01.1](docs/acceptance/lead-collection/LEAD-REFRESH-01.1_ACCEPTANCE_REPORT.md) 修复过期后同名误匹配和山罗省税号补查未随数据集停止的问题。支持单独更新、下个额度日一次核验、检查回执及维护授权到期汇总。保留原单一负责人及所有来源边界。

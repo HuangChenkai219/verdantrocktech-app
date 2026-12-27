@@ -1,0 +1,42 @@
+{
+  "task": "DIRECTORY-R82",
+  "date": "2026-12-27",
+  "base": "f9842f7",
+  "build": "4f7e7db8a03e4836c5f774ee78d71ba397f355ac7f5926f689c88544b809cc1a",
+  "rollback": "r81",
+  "map": {
+    "jumps_before": 9,
+    "jumps_after": 0,
+    "northern_coast_review": "verified in isolated native WebView2",
+    "companies": 955,
+    "road_or_better": 388
+  },
+  "isolated": {
+    "python": 104,
+    "rust": 80,
+    "node": 57,
+    "archive_days": [
+      0,
+      30,
+      90,
+      365
+    ],
+    "countries_shown": 4,
+    "reset_all": true,
+    "owner_filter": true,
+    "new_form_country_selection": true,
+    "assignment_write_and_readback": "temporary database only"
+  },
+  "normal": {
+    "profile": "DEV_LOCAL_NORMAL",
+    "default_filter": "ALL",
+    "customer_total": 2,
+    "all_equals_authorized_union": true,
+    "owner_choices": 3,
+    "original_account_preserved": true,
+    "new_logins": 0,
+    "existing_assignments_unchanged": true,
+    "customer_and_lead_store_hashes_unchanged": true,
+    "usage_and_schedule_unchanged": true
+  }
+}

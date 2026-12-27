@@ -132,7 +132,8 @@ def land(path,stamp):
 def land_shapes(path,box,zoom):
     resolution=0.65*360/(256*2**zoom)
     output=[]
-    for extent,polygon in land(path,path.stat().st_mtime_ns):
+    stat=path.stat()
+    for extent,polygon in land(path,(stat.st_ino,stat.st_size,stat.st_mtime_ns)):
         if not overlaps(box,extent):continue
         part=shapely.clip_by_rect(polygon,*box)
         if part.is_empty:continue
@@ -165,7 +166,8 @@ def outlines(root,cc,box,zoom):
     result=[]
     remaining=6500
     tolerance=.75*360/(256*2**zoom)
-    for level,extent,lines in _limits(path,path.stat().st_mtime_ns):
+    stat=path.stat()
+    for level,extent,lines in _limits(path,(stat.st_ino,stat.st_size,stat.st_mtime_ns)):
         if level>level_cap or not overlaps(box,extent):continue
         cut=shapely.clip_by_rect(lines,*box)
         if cut.is_empty:continue

@@ -21,7 +21,8 @@ from verdantrock_crm.models import FollowupWrite
 
 OUT=ROOT/'.desktop-tools'/('ui-cards/crm031' if os.environ.get('VERDANTROCK_CARD_TEST')=='1' else 'crm031')
 PERF=os.environ.get('VERDANTROCK_MAP_PERF_TEST')=='1'
-if PERF:OUT=ROOT/'.desktop-tools/perf81/crm031'
+DIRECTORY_TEST=os.environ.get('VERDANTROCK_CRM_DIRECTORY_TEST')=='1'
+if PERF:OUT=ROOT/'.desktop-tools'/('perf82' if DIRECTORY_TEST else 'perf81')/'crm031'
 EXE=OUT/'bin/verdantrock-desktop.exe'
 
 
@@ -43,6 +44,9 @@ def run(folder,ui):
     admin=base.DevLocalOwner(home)
     config=base.windows_dev.validate_local(home)
     who=admin.require_existing(config)
+    if DIRECTORY_TEST:
+        import dev_crm_assignees
+        dev_crm_assignees.initialize(home,who,['测试甲','测试乙','测试丙'])
     worker=base.WorkerService(home/'worker.sqlite3')
     with patch.object(access,'review',lambda *a,**kw:(admin,who,worker)):
         assert access.decide()=='approved'

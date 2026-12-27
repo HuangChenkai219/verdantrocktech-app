@@ -24,6 +24,16 @@ test('map scope is derived from configured markets and established province name
   }
 })
 
+test('country rings never span the canvas across the antimeridian',()=>{
+  const atlas=JSON.parse(readFileSync(new URL('../src/api/map-countries.json',import.meta.url)))
+  for(const [iso,polygon] of atlas)for(const ring of polygon){
+    assert.deepEqual(ring[0],ring.at(-1))
+    for(let i=1;i<ring.length;i++){
+      assert(Math.abs(ring[i-1][0]-ring[i][0])<=180,iso+' crosses the map at '+ring[i][1])
+    }
+  }
+})
+
 test('display reads coalesce by revision, discard failures, bypass partial results and clear on refresh',async()=>{
   const a={employee_id:'a',role:'admin',countries:['SG'],display_revision:'1',display_until:new Date(Date.now()+5000).toISOString()}
   const b={...a,display_revision:'2'}

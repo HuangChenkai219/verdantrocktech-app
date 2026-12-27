@@ -34,10 +34,11 @@ export const label=(s:string)=>labels[s]||s;
 export function Field({title,children}:{title:string;children:ReactNode}){return <label className="field-grid__item"><span className="field-grid__label">{title}</span>{children}</label>;}
 export function JsonDetail({value}:{value:unknown}){return <pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{JSON.stringify(value,null,2)}</pre>;}
 export const countryNames:Record<string,string>=Object.fromEntries(leadCountries.map(cc=>[cc.toUpperCase(),countryLabels[cc]]));
-export function CountrySelect({country,onChange,sharedOnly=false}:{country:string;onChange:(v:string)=>void;sharedOnly?:boolean}){
+export function CountrySelect({country,onChange,sharedOnly=false,allowAll=false}:{country:string;onChange:(v:string)=>void;sharedOnly?:boolean;allowAll?:boolean}){
  const {session}=useConnection();
  const countries=sharedOnly?(session?.countries??[]):crmCountries(session);
  return <select className="select" aria-label="CRM国家" value={country} disabled={!countries.length} onChange={e=>onChange(e.target.value)}>
+   {allowAll&&countries.length>0&&<option value="ALL">全部国家</option>}
    {!countries.length&&<option value="">暂无可用地区</option>}
    {countries.map(code=><option key={code} value={code}>{countryNames[code]||code}</option>)}
    {session&&Object.keys(countryNames).filter(code=>!countries.includes(code)).map(code=>
@@ -53,7 +54,17 @@ export function useCountry(sharedOnly=false){
  useEffect(()=>{setSelection(null)},[session?.employee_id,requested]);
  return [preferredCountry(countries,selection??requested),setSelection] as const;
 }
-export function OwnerSelect({value,onChange,employees,country}:{value:string;onChange:(v:string)=>void;employees:Employee[];country:string}){return <select className="select" aria-label="负责人" value={value} onChange={e=>onChange(e.target.value)} required><option value="">选择服务端员工</option>{employees.filter(e=>e.countries.includes(country)).map(e=><option key={e.id} value={e.id}>{e.display_name} · {e.role}</option>)}</select>;}
+export function ownerLabel(employee:Employee,identity?:string){
+  return employee.display_name+(employee.id===identity?'（本人）':'')
+}
+export function OwnerSelect({value,onChange,employees,country}:{value:string;onChange:(v:string)=>void;employees:Employee[];country:string}){
+  const {session}=useConnection()
+  return <select className="select" aria-label="负责人" value={value} onChange={e=>onChange(e.target.value)} required>
+    <option value="">请选择负责人</option>
+    {employees.filter(e=>e.countries.includes(country)).map(e=>
+      <option key={e.id} value={e.id}>{ownerLabel(e,session?.employee_id)}</option>)}
+  </select>
+}
 export function FlowNotice(){const {flow,state}=useCrmFlow();return <><ErrorNotice error={state.error}/>{state.error?.code==='crm_storage_unavailable'&&<p role="alert">无法可靠保存操作标记，CRM写入已关闭。</p>}{state.pending&&<div className="notice notice--warning" data-crm-pending>操作结果待确认，请先查询原记录。<button className="btn" disabled={state.busy} onClick={()=>void flow.reconcile()}>查询保存结果</button></div>}{state.receipt!=null&&<div className="notice" data-crm-receipt>操作已确认，最新资料以当前可见记录为准。</div>}</>;}
 export function CrmConnection(){
  const {session,health}=useConnection();

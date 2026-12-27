@@ -16,7 +16,8 @@ assert.equal(basename(config),'desktop-connection.json')
 assert(['0','30','90','365'].includes(phase))
 const {chromium}=createRequire(resolve(process.env.CODEX_NODE_MODULES,'playwright/package.json'))('playwright')
 const perf=process.env.VERDANTROCK_MAP_PERF_TEST==='1'
-const out=resolve(desktop,'../.desktop-tools',perf?'perf81':process.env.VERDANTROCK_CARD_TEST==='1'?'ui-cards':'','crm031/native')
+const directoryTest=process.env.VERDANTROCK_CRM_DIRECTORY_TEST==='1'
+const out=resolve(desktop,'../.desktop-tools',perf?(directoryTest?'perf82':'perf81'):process.env.VERDANTROCK_CARD_TEST==='1'?'ui-cards':'','crm031/native')
 await mkdir(out,{recursive:true})
 const reservation=createServer()
 reservation.listen(0,'127.0.0.1')
@@ -149,6 +150,17 @@ try{
       await btn('放大地图').click()
       await exact('已采集或配置的省州').waitFor()
       await snap('province')
+      if(directoryTest){
+        // Reproduce the high-latitude view from the dateline regression.
+        for(let i=0;i<3;i++){await btn('缩小地图').click();await delay(400)}
+        const sx=b.x+b.width*.54,sy=b.y+100
+        await page.mouse.move(sx,sy)
+        await page.mouse.down()
+        await page.mouse.move(sx+150,sy+Math.min(380,b.height-160),{steps:26})
+        await delay(180)
+        await page.mouse.up()
+        await snap('northern-europe')
+      }
       go('pan retained original tile and marker, zoom changed scope')
     }
     if(!n){
@@ -269,6 +281,46 @@ try{
         await list()
         await count(4)
         go('end repeat list visits '+JSON.stringify({firstCustomerMs:first,returnLeadMs:leadMs,returnCustomerMs:second}))
+        if(directoryTest){
+          go('default ALL, market and owner filters')
+          await customers()
+          const db=page.locator('[data-crm-page="database"]')
+          const cc=field('CRM国家',db),who=field('客户负责人筛选',db)
+          const names=['测试甲（本人）','测试乙','测试丙']
+          assert.equal(await cc.inputValue(),'ALL')
+          assert.equal(await cc.locator('option:checked').textContent(),'全部国家')
+          await db.locator('tbody tr').nth(3).waitFor()
+          assert.equal(await db.locator('tbody tr').count(),4)
+          assert.deepEqual(await who.locator('option').allTextContents(),['全部负责人',...names])
+          await snap('all-customers')
+          await who.selectOption({label:'测试乙'})
+          await exact('暂无匹配的客户',db).waitFor()
+          await who.selectOption('')
+          for(const [market,company] of [['CN',cn],['SG',sg],['MY',my],['VN',vn]]){
+            await cc.selectOption(market)
+            await db.locator('tbody tr').filter({hasText:company}).first().waitFor()
+            assert.equal(await db.locator('tbody tr').count(),1)
+          }
+          await btn('重置',db).click()
+          await db.locator('tbody tr').nth(3).waitFor()
+          assert.equal(await cc.inputValue(),'ALL')
+          await btn('新增客户').click()
+          const actual=field('客户国家或地区',drawer),responsible=field('负责人',drawer)
+          assert.equal(await actual.inputValue(),'CN')
+          assert.equal(await actual.locator('option[value=ALL]').count(),0)
+          assert.equal(await responsible.locator('option:checked').textContent(),names[0])
+          await actual.selectOption('MY')
+          await responsible.selectOption({label:'测试丙'})
+          assert.equal(await responsible.locator('option:checked').textContent(),'测试丙')
+          await snap('new-with-owner')
+          await btn('取消',drawer).click()
+          await db.locator('tbody .crm-name').filter({hasText:cn}).first().click()
+          await drawer.getByText('负责人 · 测试甲（本人）',{exact:true}).waitFor()
+          await closeDrawer()
+          go('verified all countries and three owner choices')
+          await list()
+          await count(4)
+        }
       }
       go('region filters with offline evidence')
       await page.locator('.biz-country-trigger').click()

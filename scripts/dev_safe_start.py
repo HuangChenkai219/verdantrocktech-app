@@ -452,8 +452,9 @@ def create_safe_api(directory, connection, *, candidate_stores=None, operational
                     visible.update(code+':'+r['enterprise_id'] for r in rows if r.get('country_code')==code.upper())
             return visible
 
+        from dev_crm_assignees import directory as crm_assignees
         app.state.crm=CrmService(CrmRepository(directory/'crm.sqlite3',isolated_root=directory),
-            employee_directory=lambda _:[crm_employee()],lead_projection=lead_projection,
+            employee_directory=lambda _:crm_assignees(directory,crm_employee()),lead_projection=lead_projection,
             visible_links=visible_links,check_independent=lambda key,data:transfer.check_independent(key,regional_listings,data),
             require_basis=True)
         warm_lock = threading.Lock()

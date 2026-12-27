@@ -61,7 +61,7 @@ def install(app, *, require, ok, key_revision, write_actions=CRM_ACTIONS):
     def employees(request:Request,principal=current):return ok(request,invoke('employees',principal))
 
     @app.get('/v1/crm/customers',response_model=Envelope[dict])
-    def customers(request:Request,country_code:str=Query(pattern=r'^[A-Z]{2}$'),text:str=Query(default='',max_length=300),industry:str|None=Query(default=None,max_length=150),status:Literal['prospect','active','inactive']|None=None,owner_id:UUID|None=None,offset:int=Query(default=0,ge=0,le=10000),limit:int=Query(default=50,ge=1,le=100),principal=current):
+    def customers(request:Request,country_code:str=Query(pattern=r'^(?:[A-Z]{2}|ALL)$'),text:str=Query(default='',max_length=300),industry:str|None=Query(default=None,max_length=150),status:Literal['prospect','active','inactive']|None=None,owner_id:UUID|None=None,offset:int=Query(default=0,ge=0,le=10000),limit:int=Query(default=50,ge=1,le=100),principal=current):
         return ok(request,invoke('customers',principal,country_code=country_code,text=text,industry=industry,status=status,owner_id=owner_id,offset=offset,limit=limit))
 
     @app.post('/v1/crm/customers',response_model=Envelope[dict],status_code=201)

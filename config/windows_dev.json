@@ -1,8 +1,8 @@
 {
   "profile": "DEV_LOCAL",
-  "desktop_sha256": "8786e5a2593c1f5c9ba527e343fec76ade670ce12bbb61f8d321c4dfaba7ad7d",
+  "desktop_sha256": "4f7e7db8a03e4836c5f774ee78d71ba397f355ac7f5926f689c88544b809cc1a",
   "api_version": "lead-http.v1",
   "lead_contract": "lead-collection.v1",
   "worker_contract": "lead-worker.v1",
-  "desktop_path": "desktop/artifacts/windows/dev-local/oss-01.5.6-live-r81/verdantrock-desktop.exe"
+  "desktop_path": "desktop/artifacts/windows/dev-local/oss-01.5.6-live-r82/verdantrock-desktop.exe"
 }

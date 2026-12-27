@@ -66,9 +66,11 @@ flowchart LR
 
 ## 客户管理
 
-**Windows 日常版为 r81，r80 可回退。** [企业地图与列表](docs/product/LEAD_COLLECTION_DAILY_OPERATIONS.md)按当前工作区短时复用已核权的读取结果。地图拖动复用已绘制图块，缩小时突出已配置国家，放大后突出有采集配置或正式线索的省州。
+**Windows 日常版为 r82，r81 可回退。** 客户档案默认显示全部已授权国家，支持按国家和负责人筛选。新增时指定实际国家，负责人默认选中本人。本机负责人名单独立加密保存，业务分配不会开通账号。企业地图已修复跨日期变更线造成的横条。
 
- [线索自动维护](docs/acceptance/lead-collection/LEAD-REFRESH-01.1_ACCEPTANCE_REPORT.md)支持按来源更新、预约单次核验、查看检查回执和集中提醒即将到期的授权。到期资料只按可核验的身份和版本证据恢复，名称派生键不能单独作为写回依据。 [企业卡片与客户档案](docs/product/LEAD_COLLECTION_DAILY_OPERATIONS.md#企业卡片与客户档案)沿用软件统一的按钮、图标和状态样式。列表右端提供地图与收藏。企业详情底部提供客户标记或已关联档案入口。客户档案可查看联系人、基地、需求和下一步计划，底部集中编辑与跟进。
+[企业地图与列表](docs/product/LEAD_COLLECTION_DAILY_OPERATIONS.md)按当前工作区短时复用已核权的读取结果。地图拖动复用已绘制图块，缩小时突出已配置国家，放大后突出有采集配置或正式线索的省州。
+
+[线索自动维护](docs/acceptance/lead-collection/LEAD-REFRESH-01.1_ACCEPTANCE_REPORT.md)支持按来源更新、预约单次核验、查看检查回执和集中提醒即将到期的授权。到期资料只按可核验的身份和版本证据恢复，名称派生键不能单独作为写回依据。 [企业卡片与客户档案](docs/product/LEAD_COLLECTION_DAILY_OPERATIONS.md#企业卡片与客户档案)沿用软件统一的按钮、图标和状态样式。列表右端提供地图与收藏。企业详情底部提供客户标记或已关联档案入口。客户档案可查看联系人、基地、需求和下一步计划，底部集中编辑与跟进。
 
 [线索自动维护](docs/acceptance/lead-collection/LEAD-REFRESH-01_ACCEPTANCE_REPORT.md)继续运行。在“采集任务 → 定时采集 → 线索自动维护”中管理 413 家临期资料，默认每天检查一次，提前 3 天从原来源重新获取。仅更新匹配的已有企业。来源异常、证据不足或授权终止时保留原有期限。见[日常操作](docs/product/LEAD_COLLECTION_DAILY_OPERATIONS.md#已有线索自动维护)。
 
