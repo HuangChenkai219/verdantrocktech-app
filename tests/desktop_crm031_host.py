@@ -22,7 +22,8 @@ from verdantrock_crm.models import FollowupWrite
 OUT=ROOT/'.desktop-tools'/('ui-cards/crm031' if os.environ.get('VERDANTROCK_CARD_TEST')=='1' else 'crm031')
 PERF=os.environ.get('VERDANTROCK_MAP_PERF_TEST')=='1'
 DIRECTORY_TEST=os.environ.get('VERDANTROCK_CRM_DIRECTORY_TEST')=='1'
-if PERF:OUT=ROOT/'.desktop-tools'/('perf82' if DIRECTORY_TEST else 'perf81')/'crm031'
+PLACE_TEST=os.environ.get('VERDANTROCK_PLACES_TEST')=='1'
+if PERF:OUT=ROOT/'.desktop-tools'/('perf83' if PLACE_TEST else 'perf82' if DIRECTORY_TEST else 'perf81')/'crm031'
 EXE=OUT/'bin/verdantrock-desktop.exe'
 
 
@@ -78,6 +79,32 @@ def run(folder,ui):
     def factory(*args,**kwargs):
         app=real(*args,**kwargs)
         current[:]=[app]
+        if ui and PERF and PLACE_TEST and day[0]==0:
+            # No live credentials or URLs. Use the real IPC and a tiny synthetic
+            # MVT line, then fail the next session to verify offline fallback.
+            import base64
+            from verdantrock_leads.api.auth import ApiError
+            class Preview:
+                starts=0
+                sent=0
+                def available(self):
+                    return dict(until=(datetime.now(timezone.utc)+timedelta(minutes=30)).isoformat(),remaining=256)
+                def submit(self,key,body):
+                    response=dict(operation_id=key)
+                    if body['action']=='global_open':
+                        self.starts+=1
+                        return dict(response,status='ready',view=uid(),until=self.available()['until'])
+                    if body['action']=='global_close':return dict(response,status='closed')
+                    if self.starts!=1:raise ApiError('trial_unavailable',503)
+                    self.sent+=1
+                    geom=bytes([9,20,20,10,192,62,192,62])
+                    feature=bytes([24,2,34,len(geom)])+geom
+                    name=b'transportation'
+                    layer=bytes([120,2,10,len(name)])+name+bytes([18,len(feature)])+feature
+                    raw=bytes([26,len(layer)])+layer
+                    return dict(response,remaining=256-self.sent,packet=base64.b64encode(raw).decode())
+            app.state.enterprise_map.trial=Preview()
+            app.state.mock_world_tiles=True
         if ui and day[0]==0 and os.environ.get('VERDANTROCK_CARD_TEST')=='1':
             # One read failure and a slow successful read, only for this isolated fixture.
             import asyncio
@@ -142,10 +169,21 @@ def run(folder,ui):
                 return dict(land=[],roads=[[3,'示例路',[(left,bottom),(right,top)]]],
                             labels=[],packs=['fixture'],outlines=[])
             stack.enter_context(patch('dev_enterprise_map.layer',tile))
+            if PLACE_TEST:
+                from dev_enterprise_map import directory_view
+                def mapped(service):
+                    return dict(directory_view(service),routing=['guangdong'])
+                def place(service,country,query):
+                    service.authorize()
+                    items=[dict(name='样例花园北门',region='广东省',address='出入口 · 测试路',
+                                point=[113.265,23.131],kind='gate')] if '样例花园' in query else []
+                    return dict(items=items,crs='WGS84',country=country)
+                stack.enter_context(patch('dev_enterprise_map.directory_view',mapped))
+                stack.enter_context(patch('dev_visit_search.search',place))
         for days in (0,30,90,365):
             day[0]=days
             clock[0]=datetime.now(timezone.utc)+timedelta(days=days)
-            with base.host(home,binding) as (crm,requests):
+            with base.host(home,binding,test_notebook=ui and PLACE_TEST and PERF) as (crm,requests):
                 app=current[0]
                 state=app.state
                 if days==0:

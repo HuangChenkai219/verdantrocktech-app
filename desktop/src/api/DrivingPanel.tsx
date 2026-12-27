@@ -7,7 +7,8 @@ import {MapNavigation} from './MapNavigation'
 import {plain} from './enterprise-map'
 import type {MappedLead,Pin} from './enterprise-map'
 import type {Coordinates} from './place-map'
-import {asPlace,deviceStart,type LocalPlace,roadStops,findStops,stopFromPin,waypoint,validJourney,journeyTime,journeyLength,
+import {findPublicPlaces,savedStops,type MapBook} from './map-book'
+import {deviceStart,roadStops,findStops,stopFromPin,waypoint,validJourney,journeyTime,journeyLength,
   type RouteView,type Side,type Stop,type Journey} from './driving'
 import './driving.css'
 
@@ -100,7 +101,11 @@ export function useDriving(rows:MappedLead[],localVisit=false){
       if(seq===request.current)pending(false)
     }
   }
-  return {options,unresolved,view,form,busy,message,locating,locateMe,open,pick,assign,plan,preview,resolve,
+  function openAt(side:Side,stop:Stop){
+    resetForm(n=>n+1)
+    replace({[side]:stop,view:0})
+  }
+  return {openAt,options,unresolved,view,form,busy,message,locating,locateMe,open,pick,assign,plan,preview,resolve,
     cancelLocation:()=>replace(view),
     cancelPreview:()=>replace(view&&{...view,preview:undefined}),
     choose:(side:Side)=>replace(view&&{...view,preview:undefined,choosing:view.choosing===side?undefined:side}),
@@ -111,9 +116,8 @@ export function useDriving(rows:MappedLead[],localVisit=false){
 type Driver=ReturnType<typeof useDriving>
 
 type Choice={name:string;detail:string;stop?:Stop;company?:MappedLead}
-type PlaceResult={country:Country;crs:string;items:LocalPlace[]}
 
-function StopPicker({side,driver,market,hint}:{side:Side;driver:Driver;market:Country;hint?:string}){
+function StopPicker({side,driver,market,hint,book}:{side:Side;driver:Driver;market:Country;hint?:string;book:MapBook}){
   const title=sideLabel[side]
   const selected=driver.view?.[side]
   const resolving=side==='end'?driver.view?.resolve:undefined
@@ -137,11 +141,9 @@ function StopPicker({side,driver,market,hint}:{side:Side;driver:Driver;market:Co
     feedback('正在搜索本机地图…')
     const delay=window.setTimeout(async()=>{
       try{
-        const {data}=await controlApi.execute<PlaceResult>({operation:'map_places',country,query:needle})
+        const results=await findPublicPlaces(country,needle)
         if(stale)return
-        if(data.country!==country||data.crs!=='WGS84')throw Error('invalid map')
-        const results=data.items.map(asPlace)
-        setPlaces(results);feedback(results.length?'':'没有匹配结果。可缩短关键词或在地图选点。')
+        setPlaces(results);feedback(results.length?'':'未找到匹配地点。可搜索附近道路，再选取小区出入口。')
       }catch{
         if(!stale)feedback('本机地点搜索暂不可用，请尝试地图选点。')
       }
@@ -161,7 +163,7 @@ function StopPicker({side,driver,market,hint}:{side:Side;driver:Driver;market:Co
     ...findStops(driver.options,word).map(stop=>({name:stop.name,detail:countryLabels[stop.pin!.company.country]+' · '+stop.detail,stop})),
     ...(side==='end'?driver.unresolved.filter(row=>plain(row.name+' '+row.address).includes(plain(word)))
       .map(company=>({name:company.name,detail:'待确认地点 · '+company.address,company})):[]),
-  ].slice(0,30):places.map(stop=>({name:stop.name,detail:stop.detail,stop}))):[]
+  ].slice(0,30):[...savedStops(book,needle).slice(0,8),...places].map(stop=>({name:stop.name,detail:stop.detail,stop}))):[]
   const choosing=driver.view?.choosing===side
   function select(choice:Choice){
     if(choice.company)driver.resolve(choice.company)
@@ -204,7 +206,7 @@ function StopPicker({side,driver,market,hint}:{side:Side;driver:Driver;market:Co
         {!business&&<select className="drive-market" aria-label={title+'搜索地区'} value={country} onChange={e=>{
           region(e.target.value as Country);update(word);input.current?.focus()
         }}>{countries.map(k=><option key={k} value={k}>{k==='cn'?'广东':countryLabels[k]}</option>)}</select>}
-        <input ref={input} className="drive-input" aria-label={'搜索'+title+(business?'企业':'地点')} placeholder={business?'搜索企业名称或地址':'道路、地址、酒店、园区'}
+        <input ref={input} className="drive-input" aria-label={'搜索'+title+(business?'企业':'地点')} placeholder={business?'搜索企业名称或地址':'小区、道路、常用地点'}
           value={word} maxLength={140} autoComplete="off" onFocus={()=>{focus(true);highlight(0)}}
           onClick={()=>focus(true)} onChange={e=>update(e.target.value)}
           onKeyDown={e=>{
@@ -221,7 +223,7 @@ function StopPicker({side,driver,market,hint}:{side:Side;driver:Driver;market:Co
       </>}
       {side==='end'&&<button type="button" className="icon-btn" aria-pressed={choosing} title={choosing?'取消地图选点':'地图选终点'}
         aria-label="地图选终点" disabled={driver.busy} onClick={()=>{focus(false);driver.choose(side)}}><MapPin size={17}/></button>}
-      {active&&!selected&&(business||needle.length>0)&&<div className="drive-choices" ref={list} aria-label={title+'匹配结果'}>
+      {active&&!selected&&(business||needle.length>0||choices.length>0)&&<div className="drive-choices" ref={list} aria-label={title+'匹配结果'}>
         {choices.map((s,i)=><button className="drive-choice" key={i} data-current={i===index} onMouseDown={e=>e.preventDefault()} onClick={()=>select(s)}>
           <strong>{s.name}</strong><small>{s.detail}</small>
         </button>)}
@@ -231,7 +233,7 @@ function StopPicker({side,driver,market,hint}:{side:Side;driver:Driver;market:Co
   </div>
 }
 
-export function DrivingPanel({driver,networks,market,visitAddress}:{driver:Driver;networks:string[];market:Country;visitAddress?:string}){
+export function DrivingPanel({driver,networks,market,visitAddress,book}:{book:MapBook;driver:Driver;networks:string[];market:Country;visitAddress?:string}){
   const {view,busy,message}=driver
   if(!view)return null
   const {start,end,journey,choosing,preview}=view
@@ -247,8 +249,8 @@ export function DrivingPanel({driver,networks,market,visitAddress}:{driver:Drive
     </div>
     <div className="drive-form">
       <div className="drive-pickers" key={driver.form}>
-        <StopPicker side="start" driver={driver} market={endPin?.company.country||visit?.country||market}/>
-        <StopPicker side="end" key={view.resolve?.id||visitAddress||'companies'} driver={driver} market={market} hint={visitAddress}/>
+        <StopPicker side="start" book={book} driver={driver} market={endPin?.company.country||visit?.country||market}/>
+        <StopPicker side="end" book={book} key={view.resolve?.id||visitAddress||'companies'} driver={driver} market={market} hint={visitAddress}/>
       </div>
       <button className="icon-btn" disabled={busy||!start&&!end||!!preview||!!view.resolve||driver.locating} title="交换起终点" aria-label="交换起终点" onClick={driver.swap}><ArrowDownUp size={17}/></button>
     </div>
@@ -256,6 +258,7 @@ export function DrivingPanel({driver,networks,market,visitAddress}:{driver:Drive
     {preview&&<div className="drive-preview">
       <strong>{preview.stop.name}</strong><small>{preview.stop.detail}</small>
       <div><button className="btn btn--primary btn--sm" onClick={()=>driver.assign(preview.side,preview.stop)}>确认为{sideLabel[preview.side]}</button>
+        <button className="btn btn--sm" onClick={()=>driver.choose(preview.side)}>调整位置</button>
         <button className="btn btn--sm" onClick={driver.cancelPreview}>取消</button></div>
     </div>}
     <div className="drive-submit">

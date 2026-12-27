@@ -1,0 +1,57 @@
+.geo-map .book-tools{top:136px;right:13px;overflow:hidden}
+.book-tools .geo-tool{height:49px;width:46px;align-content:center;gap:3px;font:inherit}
+.book-tools span{font-size:11px;line-height:14px;white-space:nowrap}
+.book-tools .geo-tool[aria-pressed=true]{background:var(--soft);color:var(--brand)}
+.geo-map .leaflet-control-scale{margin:0 15px 36px 0}
+.geo-map .leaflet-control-scale-line{font:500 10px/1.1 "Segoe UI",sans-serif;color:#31504c;border-color:#476560;background:#ffffffe0}
+.geo-map .book-picking{cursor:crosshair}
+.book-picking .leaflet-marker-icon{pointer-events:none}
+.book-pin{--pin:#1766cc;filter:drop-shadow(0 2px 3px #172c3240)}
+.book-pin.green{--pin:#06724d}.book-pin.amber{--pin:#af6406}.book-pin.plum{--pin:#7851ab}.book-pin.rose{--pin:#b3415c}
+.book-pin:before,.book-pin:after{content:"";position:absolute}
+.book-pin:before{inset:0 0 1px;box-sizing:border-box;background:var(--pin);border:2px solid white;border-radius:50% 50% 50% 0;transform:translateY(-15%) rotate(-45deg)}
+.book-pin:after{width:33%;height:33%;left:33%;top:17%;background:white;border-radius:50%}
+.book-panel,.book-hint{position:absolute;z-index:4;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 22px #223d4930;font-size:var(--font-size-sm);color:var(--ink)}
+.book-hint{top:62px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;white-space:nowrap;padding:6px 9px 6px 14px}
+.book-panel{box-sizing:border-box;top:62px;right:69px;display:flex;flex-direction:column;gap:10px;width:min(304px,calc(100% - 82px));max-height:calc(100% - 81px);overflow:auto;overscroll-behavior:contain;scrollbar-width:none;padding:0 14px 14px}
+.book-panel::-webkit-scrollbar{display:none}
+.book-panel>*{flex:none}
+.book-head,.book-row,.book-toggle,.book-line,.book-search{display:flex;align-items:center;gap:8px}
+.book-head{position:sticky;top:0;z-index:1;padding:10px 0 6px;background:var(--panel);border-bottom:1px solid var(--line);font-size:14px}
+.book-head strong,.book-row strong,.book-line span{flex:1;min-width:0;overflow-wrap:anywhere}
+.book-panel h4,.book-panel p{margin:0;font:inherit;line-height:1.6}
+.book-panel h4{font-weight:600;color:var(--brand)}
+.book-panel p,.book-panel small{display:block;color:var(--secondary);font-size:12px;line-height:1.55}
+.book-panel .book-title{font-size:15px;overflow-wrap:anywhere}
+.book-panel .book-warning,.book-panel .book-danger{color:#a44331}
+.book-panel .select,.book-panel .input{width:100%;height:34px;min-width:0;box-sizing:border-box;font:inherit}
+.book-search .select{width:94px;flex:none}
+.book-search .input{flex:1}
+.book-panel label:not(.book-toggle){display:grid;gap:5px}
+.book-toggle{justify-content:space-between;cursor:pointer;min-height:24px}
+.book-toggle input{appearance:auto;accent-color:var(--brand);width:15px;height:15px;margin:0}
+.book-row .btn{flex:1}
+.book-row i{width:10px;height:10px;border-radius:50%}
+.book-row .icon-btn,.book-head .icon-btn{width:26px;height:26px}
+.book-layer{border-top:1px solid var(--line);padding-top:6px}
+.book-color{width:24px;height:24px;border:0;display:grid;place-items:center;border-radius:50%;padding:0;color:white}
+.book-color[aria-pressed=true]{outline:1px solid var(--brand);outline-offset:2px}
+.book-line{width:100%;background:none;border:0;padding:7px;text-align:left;font:inherit;line-height:1.5;color:var(--ink);border-radius:8px;overflow-wrap:anywhere}
+.book-line:hover,.book-line:focus-visible{background:var(--soft);color:var(--brand)}
+.book-line svg{flex:none;color:var(--brand)}
+.book-line small{margin-top:3px}
+.book-line+.book-line{margin-top:-8px}
+.book-layer .book-line{padding-left:18px}
+.geo-map{container-type:inline-size}
+@container(max-width:620px){
+ .geo-map .book-panel{top:auto;bottom:6px;right:6px;left:6px;width:auto;max-height:48%}
+ .geo-map .book-tools{top:136px}
+ .geo-map .book-tools .geo-tool{height:35px;width:36px}
+ .geo-map .book-tools span{display:none}
+ .geo-map .geo-legend{max-width:calc(100% - 130px)}
+}
+
+.book-world{background:var(--soft);border-radius:10px;display:grid;gap:7px;padding:10px}
+.book-world strong,.book-world .btn{color:var(--brand)}
+.book-online{position:absolute;z-index:3;left:12px;bottom:68px;background:var(--panel);color:var(--brand);font:inherit;font-size:12px;border:1px solid var(--line);border-radius:20px;padding:6px 12px;max-width:70%;box-shadow:0 2px 9px #153c3021}
+.book-online:hover{background:var(--soft)}

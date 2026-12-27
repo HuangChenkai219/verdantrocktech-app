@@ -502,7 +502,7 @@ impl Bridge {
         let status=response.status().as_u16();
         let mut bytes=Vec::new();
         while let Some(chunk)=response.chunk().await.map_err(|e|fault(if e.is_timeout(){"api_timeout"}else{"api_disconnected"},0))? {
-            let limit = if path=="/v1/enterprise-map/route" ||
+            let limit = if path=="/v1/enterprise-map/route" || path=="/v1/enterprise-map" ||
                 (read_only && matches!(path,"/v1/malaysia-leads"|"/v1/vietnam"|"/v1/china"|"/v1/enterprise-map"|"/v1/enterprise-map/layer"))
                 {8*1024*1024}else{524288};
             if bytes.len()+chunk.len()>limit{return Err(fault("response_too_large",502));}bytes.extend_from_slice(&chunk);

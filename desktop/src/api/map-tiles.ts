@@ -1,10 +1,11 @@
 import type * as L from 'leaflet'
 import type {Coordinates,MapBounds} from './place-map'
+import type {Visibility} from './map-book'
 import {controlApi} from './control-client'
 import {drawAtlas,size,world} from './map-atlas'
 
-type Scene={land:Coordinates[][][];roads:[number,string,Coordinates[]][];labels:[string,number,number,number][];packs:string[];outlines?:[number,Coordinates[]][]}
-type Surface={boundaries:Parameters<typeof drawAtlas>[2];coverage:Parameters<typeof drawAtlas>[3];shade:boolean}
+type Scene={zones?:[string,Coordinates[][]][];landmarks?:[string,string,number,number][];land:Coordinates[][][];roads:[number,string,Coordinates[]][];labels:[string,number,number,number][];packs:string[];outlines?:[number,Coordinates[]][]}
+type Surface={cities:Parameters<typeof drawAtlas>[5];boundaries:Parameters<typeof drawAtlas>[2];coverage:Parameters<typeof drawAtlas>[3];shade:boolean;visible:Visibility}
 
 function canvas(){
   const tile=document.createElement('canvas')
@@ -13,7 +14,7 @@ function canvas(){
   tile.getContext('2d')!.scale(tile.width/size,tile.height/size)
   return tile
 }
-function paint(ctx:CanvasRenderingContext2D,coords:L.Coords,scene:Scene){
+function paint(ctx:CanvasRenderingContext2D,coords:L.Coords,scene:Scene,visible:Visibility){
   const zoom=coords.z,scale=256*2**zoom
   const project=(point:Coordinates)=>{
     const [x,y]=world(point)
@@ -38,6 +39,19 @@ function paint(ctx:CanvasRenderingContext2D,coords:L.Coords,scene:Scene){
       ctx.fill('evenodd')
     }
   }
+  const fills:Record<string,string>={residential:'#f4f2ec',industry:'#e9e5ea',campus:'#f6eccd',park:'#c6e3be',water:'#aed7eb',building:'#dedbd2'}
+  for(const [kind,color] of Object.entries(fills)){
+    if(!visible.buildings&&kind!=='water'&&kind!=='park')continue
+    ctx.fillStyle=color
+    ctx.strokeStyle='#c7c4ba';ctx.lineWidth=.7
+    for(const [area,rings] of scene.zones??[]){
+      if(area!==kind)continue
+      ctx.beginPath()
+      for(const ring of rings){path(ring);ctx.closePath()}
+      ctx.fill('evenodd')
+      if(kind==='building'&&zoom>=17)ctx.stroke()
+    }
+  }
   ctx.lineCap='round';ctx.lineJoin='round'
   ctx.save()
   for(const major of [false,true]){
@@ -49,7 +63,7 @@ function paint(ctx:CanvasRenderingContext2D,coords:L.Coords,scene:Scene){
     ctx.stroke()
   }
   ctx.restore()
-  for(let rank=7;rank>=0;rank--){
+  if(visible.roads)for(let rank=7;rank>=0;rank--){
     ctx.beginPath()
     for(const [order,,points] of scene.roads)if(order===rank)path(points)
     const width=(zoom>=17?11:zoom>=15?7:zoom>=13?4:zoom>=10?1.8:zoom>=8?1.1:.65)*
@@ -88,7 +102,17 @@ function paint(ctx:CanvasRenderingContext2D,coords:L.Coords,scene:Scene){
     if(p.x<0||p.x>tileSize.x||p.y<0||p.y>tileSize.y)continue
     if(label(name,p.x,p.y,rank))seen.add(name)
   }
-  if(zoom>=11)for(const [rank,name,points] of scene.roads){
+  if(visible.places)for(const [name,kind,lon,lat] of scene.landmarks??[]){
+    if(!name||seen.has(name))continue
+    const {x,y}=project([lon,lat])
+    if(label(name,x,y-10,kind==='community'?2:5)){
+      seen.add(name)
+      ctx.beginPath();ctx.arc(x,y+2,3,0,Math.PI*2)
+      ctx.fillStyle=kind==='community'?'#277a67':kind==='station'?'#3867b2':kind==='gate'?'#c97621':'#757c90'
+      ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.1;ctx.stroke()
+    }
+  }
+  if(visible.roads&&zoom>=11)for(const [rank,name,points] of scene.roads){
     if(!name||seen.has(name)||rank>3&&zoom<13||rank>5&&zoom<14)continue
     // Pick a visible, nearly straight section. A way may start and end off-screen.
     let best=0,x=0,y=0,angle=0
@@ -114,12 +138,12 @@ function paint(ctx:CanvasRenderingContext2D,coords:L.Coords,scene:Scene){
 // different view. The public atlas is independent of the local road worker.
 export function installTiles(L:typeof import('leaflet'),map:L.Map,initial:Surface,
   finished:Map<string,HTMLCanvasElement>,status:(s:string)=>void){
-  let surface=initial,closed=false,active=0
+  let surface=initial,closed=false,active=0,online=false
   const options={tileSize:size,noWrap:true,updateWhenIdle:false,keepBuffer:1,updateInterval:100}
   class Atlas extends L.GridLayer{
     protected createTile(coords:L.Coords){
       const tile=canvas()
-      drawAtlas(tile.getContext('2d')!,coords,surface.boundaries,surface.coverage,surface.shade)
+      drawAtlas(tile.getContext('2d')!,coords,surface.boundaries,surface.coverage,surface.shade,surface.cities)
       return tile
     }
   }
@@ -129,12 +153,13 @@ export function installTiles(L:typeof import('leaflet'),map:L.Map,initial:Surfac
     return available.some(([w,s,e,n])=>l<e&&r>w&&b<n&&t>s)
   }
   type Target={tile:HTMLCanvasElement;done:L.DoneCallback}
-  type Job={coords:L.Coords;bbox:MapBounds;targets:Target[];started:boolean}
+  const style=(v:Visibility)=>[+v.buildings,+v.places,+v.roads].join('')
+  type Job={coords:L.Coords;bbox:MapBounds;targets:Target[];started:boolean;visible:Visibility}
   const jobs=new Map<string,Job>()
   const errors=new Set<HTMLElement>()
   const removed=new WeakSet<HTMLElement>()
   function report(){
-    if(closed||!map.getZoom())return
+    if(closed||!map.getZoom()||online)return
     const b=map.getBounds()
     const outside=map.getZoom()>=7&&!intersects([b.getWest(),b.getSouth(),b.getEast(),b.getNorth()])
     status(outside?'此范围未装配详细道路':errors.size?'部分道路未能加载，移动地图或刷新后重试。':'')
@@ -152,7 +177,7 @@ export function installTiles(L:typeof import('leaflet'),map:L.Map,initial:Surfac
       if(closed)return
       if(!Array.isArray(data?.roads)||!Array.isArray(data.labels)||!data.packs?.length)throw Error('missing')
       const result=canvas()
-      paint(result.getContext('2d')!,job.coords,data)
+      paint(result.getContext('2d')!,job.coords,data,job.visible)
       if(finished.size>=18)finished.delete(finished.keys().next().value!)
       finished.set(key,result)
       for(const t of job.targets)finish(t,result)
@@ -179,7 +204,7 @@ export function installTiles(L:typeof import('leaflet'),map:L.Map,initial:Surfac
   }
   class Details extends L.GridLayer{
     protected createTile(coords:L.Coords,done:L.DoneCallback){
-      const key=coords.z+'/'+coords.x+'/'+coords.y
+      const key=style(surface.visible)+'/'+coords.z+'/'+coords.x+'/'+coords.y
       const t={tile:canvas(),done}
       const a=map.unproject([coords.x*size-2,coords.y*size-2],coords.z)
       const b=map.unproject([(coords.x+1)*size+2,(coords.y+1)*size+2],coords.z)
@@ -191,7 +216,7 @@ export function installTiles(L:typeof import('leaflet'),map:L.Map,initial:Surfac
       }else{
         const prior=jobs.get(key)
         if(prior)prior.targets.push(t)
-        else jobs.set(key,{coords,bbox,targets:[t],started:false})
+        else jobs.set(key,{coords,bbox,targets:[t],started:false,visible:surface.visible})
         queueMicrotask(pump)
       }
       return t.tile
@@ -202,7 +227,17 @@ export function installTiles(L:typeof import('leaflet'),map:L.Map,initial:Surfac
   roads.addTo(map)
   map.on('moveend',report)
   return {
-    setSurface(next:Surface){if(next!==surface){surface=next;base.redraw()}},
+    setWorld(enabled:boolean){
+      online=enabled
+      if(enabled){roads.remove();status('')}
+      else if(!map.hasLayer(roads)){roads.addTo(map);report()}
+    },
+    setSurface(next:Surface){
+      const prev=surface
+      surface=next
+      if(prev.cities!==next.cities||prev.boundaries!==next.boundaries||prev.coverage!==next.coverage||prev.shade!==next.shade)base.redraw()
+      if(!online&&style(prev.visible)!==style(next.visible))roads.redraw()
+    },
     retry(){if(errors.size){errors.clear();roads.redraw();report()}},
     close(){closed=true;jobs.clear();map.off('moveend',report)}
   }

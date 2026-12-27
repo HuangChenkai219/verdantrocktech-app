@@ -1,6 +1,7 @@
 """Local visitor search. Only map features are searched, never recent device fixes."""
 from contextlib import closing
 from functools import lru_cache
+import sqlite3
 import re
 
 import shapely
@@ -25,6 +26,7 @@ class Areas:
         self.cc=cc
         self.names=[]
         self.prefixes={}
+        self.districts={}
         polygons=[]
         if cc!='SG':
             aliases={}
@@ -40,6 +42,15 @@ class Areas:
                     if level==4:continue
                     if name.endswith(('市','区','县')):self.prefixes[name]=geom
                     if level==5 and name.endswith('市'):self.prefixes[name[:-1]]=geom
+                    if level==6 and len(name)>=3 and name.endswith(('区','县','市')):
+                        self.districts.setdefault(name[:-1],[]).append(geom)
+                elif cc in ('MY','VN'):
+                    for v in values:
+                        short=re.sub(r'^(?:thanh pho |tinh |daerah |negeri )| (?:city|province|district)$','',v)
+                        for label in {v,short}:
+                            if len(label)>=3:
+                                hits=self.districts.setdefault(label,[])
+                                if not hits or hits[-1] is not geom:hits.append(geom)
                 polygons.append(geom)
                 self.names.append(display(name))
         self.tree=shapely.STRtree(polygons)
@@ -49,15 +60,32 @@ class Areas:
         return ' · '.join(dict.fromkeys([MARKETS[self.cc],*(self.names[i] for i in sorted(indices))]))
 
     def split(self,text):
+        if self.cc=='SG':
+            return re.sub(r'^(?:singapore|新加坡) +| +(?:singapore|新加坡)$','',text),None
+        if self.cc in ('MY','VN'):
+            for label in sorted(self.districts,key=len,reverse=True):
+                if not (text.startswith(label+' ') or text.endswith(' '+label)):continue
+                polygons=self.districts[label]
+                if len(polygons)!=1:continue
+                rest=text[len(label)+1:] if text.startswith(label+' ') else text[:-len(label)-1]
+                if len(rest)>=2:return rest,polygons[0]
+            return text,None
         if self.cc!='CN':return text,None
         text=re.sub('^广东省? *','',text)
         boundary=None
         for _ in range(2):
-            part=next((s for s in sorted(self.prefixes,key=len,reverse=True) if text.startswith(s)
+            # A short district name is useful only under a matching city.
+            choices=self.prefixes.copy()
+            if boundary is not None:
+                for short,polys in self.districts.items():
+                    if not text.startswith(short):continue
+                    hits=[p for p in polys if boundary.intersects(p) and boundary.intersection(p).area>0]
+                    if len(hits)==1:choices[short]=hits[0]
+            part=next((s for s in sorted(choices,key=len,reverse=True) if text.startswith(s)
                        and len(text[len(s):].strip())>=2),None)
             if not part:break
             text=text[len(part):].strip()
-            poly=self.prefixes[part]
+            poly=choices[part]
             boundary=poly if boundary is None else boundary.intersection(poly)
         return text,boundary
 
@@ -82,9 +110,25 @@ def nearby_road(base,cc,x,y,exclude=''):
     return best[1]+'附近' if best else ''
 
 
-def lookup(base,aux,admin,text):
+HINTS={'community':'小区或街区范围 · 请核对实际入口','gate':'出入口 · 请核实通行条件',
+       'station':'车站','campus':'学校或园区','industry':'工业园区','hospital':'医疗机构',
+       'park':'公园绿地','hotel':'住宿','retail':'商业地点','service':'公共地点',
+       'building':'建筑位置','water':'水域'}
+
+
+def lookup(base,aux,admin,text,detail=None):
     cc=admin.cc
+    text={'my':{'吉隆坡双子塔':'petronas twin towers','双子塔':'petronas twin towers'},
+          'sg':{'滨海湾金沙':'marina bay sands','新加坡樟宜机场':'singapore changi airport'},
+          'vn':{'河内大剧院':'nha hat lon ha noi','滨城市场':'cho ben thanh'}}.get(cc.lower(),{}).get(text,text)
+    if cc=='VN':
+        text=re.sub(r'^tp hcm ','ho chi minh ',text)
+        text=re.sub(r'^tp ','thanh pho ',text)
     needle,boundary=admin.split(text)
+    if cc=='MY':
+        needle=re.sub(r'^jln ', 'jalan ',needle)
+        needle=re.sub(r'^lrg ', 'lorong ',needle)
+    if cc=='VN':needle=re.sub(r'^duong ', '',needle)
     if len(needle)<2 or boundary is not None and boundary.is_empty:return []
     west,south,east,north=boundary.bounds if boundary is not None else EXTENTS[cc]
     # Match a specific door number as such. A street alone is never that house.
@@ -98,23 +142,54 @@ def lookup(base,aux,admin,text):
     window=(cc,west,east,south,north)
     ranked=[]
     seen=set()
+    addresses={}
 
-    def add(ref,name,kind,x,y,road='',number='',postcode=''):
-        if not name or ref in seen or not inside(EXTENTS[cc],x,y):return
+    def add(ref,name,kind,x,y,road='',number='',postcode='',key=''):
+        if not name or not inside(EXTENTS[cc],x,y):return
         if boundary is not None and not shapely.intersects_xy(boundary,x,y):return
         if cc=='CN' and number.isdecimal():number+='号'
         addr=(road+number if cc=='CN' else ' '.join(filter(None,[number,road,postcode])))
-        score=(kind=='stop',name!=text,name!=needle,not addr,not name.startswith(needle),len(name))
+        if addr:addresses.setdefault(ref,addr)
+        if ref in seen:return
+        canonical=key or name
+        score=(kind=='stop',canonical!=text,canonical!=needle,canonical not in terms,kind=='station',
+               kind not in ('gate','community','address'),not name.startswith(needle),not addr,len(name))
         ranked.append((score,ref,name,kind,x,y,addr))
         seen.add(ref)
 
     # Try indexed prefixes first, then bounded substring matches for incomplete names.
-    terms=list(dict.fromkeys((text,needle)))
+    terms=list(dict.fromkeys((needle,text)))
+    if cc=='CN' and not house:
+        compact=re.sub(r'(?<=[一-龥]) +(?=[一-龥])','',needle)
+        if compact not in terms:terms.append(compact)
+        # Search colloquial residential suffixes only as a fallback. An
+        # explicit gate/door number is never normalized to a district centre.
+        short=re.sub(r'(?:住宅小区|住宅区|小区)$','',compact)
+        if len(short)>=3 and short not in terms:terms.append(short)
     if cc=='CN' and '科技工业园' in needle:terms.append(needle.replace('科技工业园','科技园'))
+    postcode=(cc=='SG' and re.fullmatch(r'[0-9]{6}',needle)) or (cc=='MY' and re.fullmatch(r'[0-9]{5}',needle))
+    if postcode:
+        # A postal code returns only recorded, named addresses, never a postcode centroid.
+        for name,kind,ref,x,y,road,num,postal in aux.execute("""SELECT term,kind,ref,x,y,street,house,postcode
+                FROM anchors WHERE cc=? AND postcode=? AND kind NOT IN ('place','stop') AND x BETWEEN ? AND ?
+                AND y BETWEEN ? AND ? ORDER BY street='',house='',length(term) LIMIT 150""",
+                (cc,needle,*window[1:])):
+            add(ref,name or ' '.join((num,road)).strip(),kind,x,y,road,num,postal)
+        terms=[]
+    if detail is not None and not house:
+        for term in terms:
+            for ref,title,kind,x,y,key in detail.execute("""SELECT p.ref,p.name,p.kind,p.x,p.y,n.term
+                    FROM names n JOIN places p ON n.id=p.id
+                    WHERE n.cc=? AND n.term>=? AND n.term<? AND p.cc=n.cc
+                    AND p.x BETWEEN ? AND ? AND p.y BETWEEN ? AND ?
+                    AND p.kind!='water' ORDER BY n.term,n.id LIMIT 96""",
+                    (cc,term,term+chr(0x10ffff),west,east,south,north)):
+                add(ref,title,kind,x,y,key=key)
     for term in terms:
         for match,params in [('term>=? AND term<?',(term,term+chr(0x10ffff))),
                              ('instr(term,?)>0',(term,))]:
-            if match.startswith('instr') and (len(ranked)>=16 or house):continue
+            if match.startswith('instr') and (len(ranked)>=16 or house or term==text and text!=needle
+                    or any(s[0][:3] in [(False,False,False),(False,True,False)] for s in ranked)):continue
             for name,kind,ref,x,y,road,num,postal in aux.execute("""SELECT term,kind,ref,x,y,street,house,postcode
                     FROM anchors WHERE cc=? AND x BETWEEN ? AND ? AND y BETWEEN ? AND ?
                     AND kind!='place' AND """+match+" LIMIT 180",(*window,*params)):
@@ -130,19 +205,24 @@ def lookup(base,aux,admin,text):
                 AND t.house IN (?,?) LIMIT 180""",(cc,street,house,house+'号')):
             add(ref,name or needle,'address',x,y,street,num,postal)
     else:
-        for term in dict.fromkeys((text,needle)):
+        for term in terms:
             for name,gid,x,y in aux.execute("""SELECT term,gid,x,y FROM roads WHERE cc=? AND x BETWEEN ? AND ?
-                    AND y BETWEEN ? AND ? AND term>=? AND term<? LIMIT 240""",(*window,term,term+chr(0x10ffff))):
+                    AND y BETWEEN ? AND ? AND gid IS NOT NULL AND term>=? AND term<? LIMIT 240""",(*window,term,term+chr(0x10ffff))):
                 add('road'+str(gid),name,'road',x,y)
     result=[]
+    if not postcode and text!=needle and any(not item[0][0] and not item[0][1] for item in ranked):
+        # Retain exact aliases even if the display title is in another script.
+        ranked=[item for item in ranked if not item[0][1] or text in normalize(item[2])]
     for _,ref,name,kind,x,y,addr in sorted(ranked):
+        addr=addresses.get(ref,addr)
         xy=[x,y]
-        if any(normalize(i['name'])==name and km(i['point'],xy)<(1.4 if kind=='road' else .12) for i in result):continue
+        if any(normalize(i['name'])==normalize(name) and km(i['point'],xy)<(1.4 if kind=='road' else .12) for i in result):continue
         region=admin.address(x,y)
         if not addr:
             near=nearby_road(base,cc,x,y,name if kind=='road' else '')
             addr=('路段 · '+(near or '选中后在地图核对')) if kind=='road' else near or '未标明街道，选中后在地图核对'
         if kind=='stop':addr='交通站点 · '+addr
+        if kind in HINTS and (ref not in addresses or kind in ('community','gate','station')):addr=HINTS[kind]+' · '+addr
         result.append(dict(name=display(name),kind=kind,region=region,address=display(addr),point=xy))
         if len(result)>=16:break
     return result
@@ -169,6 +249,12 @@ def search(service,country,query):
         with closing(aux):
             aux.execute('PRAGMA temp_store=MEMORY')
             admin=areas(boundary,boundary.stat().st_mtime_ns,cc,digest)
-            items=lookup(base,aux,admin,text)
+            from dev_map_detail import bound
+            try:extra=bound(root,pack,digest)
+            except (OSError,sqlite3.Error):extra=None
+            try:
+                items=lookup(base,aux,admin,text,extra)
+            finally:
+                if extra is not None:extra.close()
     if service.authorize()[0]!=scope:raise ApiError('scope_forbidden',403)
     return dict(items=items,crs='WGS84',country=country)

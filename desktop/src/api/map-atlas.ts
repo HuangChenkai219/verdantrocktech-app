@@ -5,6 +5,10 @@ import type {Coordinates} from './place-map'
 import {provinceZoom,type mapCoverage} from './map-coverage'
 
 type Coverage=ReturnType<typeof mapCoverage>
+export type City=[string,string,string,number,number,number]
+export function cityPoints(cities:City[]){
+  return cities.map(([,name,,x,y,level])=>({name,level,xy:world([x,y])}))
+}
 type Polygon=Coordinates[][]
 const markets:Record<string,Country>={'156':'cn','458':'my','704':'vn','702':'sg'}
 const titles:[string,number,number,number][]=[
@@ -81,7 +85,7 @@ export function boundaries(shapes:AreaShape[]){
 }
 export const size=512
 export function drawAtlas(ctx:CanvasRenderingContext2D,tile:{x:number;y:number;z:number},
-  outlines:Outline[],coverage:Coverage,shade:boolean){
+  outlines:Outline[],coverage:Coverage,shade:boolean,cities:ReturnType<typeof cityPoints>){
   const z=tile.z,scale=256*2**z,ox=tile.x*size,oy=tile.y*size
   const detailed=z>=provinceZoom
   ctx.fillStyle='#cce6ed'
@@ -132,6 +136,11 @@ export function drawAtlas(ctx:CanvasRenderingContext2D,tile:{x:number;y:number;z
     const [x,y]=world([lon,lat])
     const dx=name==='越南'&&z<=5?39:0
     labels.push([name,x*scale-ox+dx,y*scale-oy+(name==='新加坡'?26:0),false])
+  }
+  if(z>=5&&z<=13)for(const {name,level,xy} of cities){
+    if(z<level)continue
+    const x=xy[0]*scale-ox,y=xy[1]*scale-oy
+    if(x>=-100&&x<=size+100&&y>=-22&&y<=size+22)labels.push([name,x,y,false])
   }
   ctx.textBaseline='middle';ctx.textAlign='center'
   ctx.lineWidth=3

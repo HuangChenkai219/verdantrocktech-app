@@ -43,6 +43,7 @@ pub enum ControlRequest {
  LeadOverview{},
  CollectionRecords{section:CollectionSection,offset:u32},
  EnterpriseMap{},
+ MapNotebook{},
  MapPlaces{country:String,query:String},
  MapRoute{operation_id:String,start:Waypoint,end:Waypoint},
  MapDestinations{id:String},
@@ -128,6 +129,7 @@ pub(crate) fn route(r:&ControlRequest)->Result<(String,Vec<(String,String)>,Deli
    "/v1/experience/collection-records".into()
   },
   ControlRequest::EnterpriseMap{}=>"/v1/enterprise-map".into(),
+  ControlRequest::MapNotebook{}=>"/v1/enterprise-map/notebook".into(),
   ControlRequest::MapPlaces{country,query}=>{
    if !matches!(country.as_str(),"cn"|"my"|"sg"|"vn") || !(2..=140).contains(&query.trim().chars().count())
        || query.chars().any(char::is_control){return Err(fault("invalid_input",422));}
@@ -168,7 +170,7 @@ pub(crate) fn route(r:&ControlRequest)->Result<(String,Vec<(String,String)>,Deli
    "/v1/enterprise-map/layer".into()
   },
   ControlRequest::MapEdit{operation_id,body}=>{
-   if !matches!(body.get("action").and_then(Value::as_str),Some("save"|"retry")){return Err(fault("invalid_input",422));}
+   if !matches!(body.get("action").and_then(Value::as_str),Some("save"|"retry"|"notebook"|"global_open"|"global_tile"|"global_close")){return Err(fault("invalid_input",422));}
    write(operation_id,None,None,Value::Object(body.clone()),false)?;
    "/v1/enterprise-map".into()
   },

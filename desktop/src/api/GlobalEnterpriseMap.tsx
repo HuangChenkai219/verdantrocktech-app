@@ -22,6 +22,8 @@ import {areaLabel,blankFilters,citiesOf,countryBounds,coverage,detailLink,filter
   groupAreas,detailStatuses,correctionBounds,type AreaShape,type MapArea,
   purposeLabels,regionOf,statusLabels,topRank,visibleLocations,
   type LocationPurpose,type MapFilters,type MappedLead,type Position} from './enterprise-map'
+import type {City} from './map-atlas'
+import {useMapBook} from './map-book'
 import {MapCanvas} from './MapCanvas'
 import {MapNavigation} from './MapNavigation'
 import {useCompanyMark} from './LeadCustomerPanel'
@@ -29,8 +31,9 @@ import {useLeadLinks} from '../crm/useLeadLinks'
 import {useDriving,DrivingPanel} from './DrivingPanel'
 import './enterprise-map.css'
 
-type Directory={items:MappedLead[];total:number;packs:string[];routing?:string[];crs:string;valid_until:string;local_layers?:boolean;regions?:AreaShape[];provinces?:AreaShape[]}
+type Directory={items:MappedLead[];total:number;packs:string[];routing?:string[];crs:string;valid_until:string;local_layers?:boolean;regions?:AreaShape[];provinces?:AreaShape[];cities?:City[]}
 const noShapes:AreaShape[]=[]
+const noCities:City[]=[]
 const areaKey=(s:MapArea)=>s.country+':'+s.label
 const pageSize=20
 const home:MapBounds=[99,1,119.8,25.5]
@@ -93,7 +96,7 @@ function useMapDirectory(){
         if(left<86400000)expiry=window.setTimeout(()=>{set(undefined);fail({code:'authorization_expired',status:403,request_id:'',fields:[]})},left)
         set(prior=>!prior||prior===current?current:{...current,
           items:retain(prior.items,current.items),regions:retain(prior.regions,current.regions),
-          provinces:retain(prior.provinces,current.provinces)})
+          cities:retain(prior.cities,current.cities),provinces:retain(prior.provinces,current.provinces)})
         fail(null)
         if(connection.session?.countries.includes('SG')){
           const update=(value:Awaited<ReturnType<typeof existingLocations>>)=>{
@@ -120,7 +123,7 @@ function useMapDirectory(){
     return {...row,locations:[...manual,...linked.filter(p=>!manual.some(m=>m.address===p.address)),
       ...row.locations.filter(p=>!p.precision.startsWith('manual'))]}
   })??empty,[data?.items,legacy])
-  return {rows,loading,fault,partial:legacy?.partial,refresh:()=>{dropDisplays('map:');reload(r=>r+1)},packs:data?.packs,routing:data?.routing??[],shapes:data?.regions??noShapes,provinces:data?.provinces??noShapes}
+  return {rows,loading,fault,partial:legacy?.partial,refresh:()=>{dropDisplays('map:');reload(r=>r+1)},packs:data?.packs,routing:data?.routing??[],shapes:data?.regions??noShapes,provinces:data?.provinces??noShapes,cities:data?.cities??noCities}
 }
 
 function MapCorrection({edit,pick,save,close}:{edit:Editing;pick:()=>void;save:()=>void;close:()=>void}){
@@ -188,10 +191,11 @@ export function GlobalEnterpriseMap(){
   const requested=crm||destination?.id
   const account=useCrmRead<Customer>(requested?{operation:'customer',id:requested}:null)
   const hint=account.data?visitAddress(account.data,crm?site:destination?.site):null
-  const {rows,loading,fault,refresh,partial,packs,shapes,provinces,routing}=useMapDirectory()
+  const {rows,loading,fault,refresh,partial,packs,shapes,provinces,routing,cities:cityLabels}=useMapDirectory()
   const coverageShapes=useMemo(()=>[...provinces,...shapes.filter(s=>s.country!=='cn')],[provinces,shapes])
   const driver=useDriving(rows,!!hint&&!fault&&!!routing.length)
   const driving=driver.view
+  const mapBook=useMapBook()
   const [filters,setFilters]=useState<MapFilters>({...blankFilters})
   const [selection,select]=useState<Selected>()
   const [box,limit]=useState<MapBounds|null>(null)
@@ -339,7 +343,7 @@ export function GlobalEnterpriseMap(){
     {partial&&<small>新加坡已有场所关联暂未完整读取。</small>}
     {packs&&packs.length<3&&<small>部分离线区域包未就绪，缺失区域仍可查阅企业。</small>}
     <div className="geo-work" data-collapsed={!list&&!driving} data-driving={!!driving}>
-      {driving?<DrivingPanel driver={driver} networks={routing} market={filters.country as Country||'cn'} visitAddress={destination?hint?.address:undefined}/>:list&&<aside className="geo-sidebar">
+      {driving?<DrivingPanel book={mapBook} driver={driver} networks={routing} market={filters.country as Country||'cn'} visitAddress={destination?hint?.address:undefined}/>:list&&<aside className="geo-sidebar">
         <div className="geo-head"><span>企业列表 <small>{loading||fault?'…':matches.length+' 家'}</small></span>
           <button className="icon-btn" aria-label="收起企业列表" onClick={()=>toggle(false)}><PanelLeftClose size={16}/></button></div>
         <div className="geo-counts" aria-label="按定位状态筛选">
@@ -381,7 +385,9 @@ export function GlobalEnterpriseMap(){
       </aside>}
       <div className="geo-stage">
         {!list&&!driving&&<button className="geo-reveal" aria-label="展开企业列表" onClick={()=>toggle(true)}><PanelLeftOpen size={16}/> {matches.length} 家</button>}
-        <MapCanvas directory={rows} boundaries={coverageShapes} pins={pins} focus={driving?null:focus} fitKey={fitKey} home={range} picking={picking||!!driving?.choosing}
+        <MapCanvas cities={cityLabels} book={mapBook} market={filters.country as Country||'cn'}
+          onUsePlace={routing.length?(side,stop)=>{note('');select(undefined);inspect(false);driver.openAt(side,stop)}:undefined}
+          directory={rows} boundaries={coverageShapes} pins={pins} focus={driving?null:focus} fitKey={fitKey} home={range} picking={picking||!!driving?.choosing}
           pickBounds={picking&&edit&&!edit.point&&!edit.xy?correctionBounds(edit.company,shapes):undefined}
           route={driving} regions={driving?null:shownAreas} onRegion={r=>selectArea(areaKey(r))}
           onShowRegions={()=>{update({status:'unlocated'});toggle(true)}} onLeaveRegions={()=>update({status:''})}

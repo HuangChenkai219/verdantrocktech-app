@@ -71,7 +71,7 @@ def provision(folder):
 
 
 @contextmanager
-def host(home,binding):
+def host(home,binding,*,test_notebook=False):
     # Recreate the real DEV_LOCAL_NORMAL host for each desktop session. Do not launch its scheduler.
     assert ws.base_path()==home.parent and home.resolve().is_relative_to((ROOT/'.pytest-tmp').resolve())
     with socket.socket() as listener:
@@ -90,7 +90,12 @@ def host(home,binding):
         @app.middleware('http')
         async def isolate(request,call_next):
             if request.method!='GET' and not request.url.path.startswith('/v1/crm/'):
-                return JSONResponse({'error':{'code':'isolated_fixture_only'}},403)
+                # Only the disposable fixture may exercise its notebook and stub tile host.
+                if not (test_notebook and request.method=='POST' and request.url.path=='/v1/enterprise-map'
+                        and (await request.json()).get('action') in (
+                            ('notebook','global_open','global_tile','global_close')
+                            if getattr(app.state,'mock_world_tiles',False) else ('notebook',))):
+                    return JSONResponse({'error':{'code':'isolated_fixture_only'}},403)
             response=await call_next(request)
             if request.url.path.startswith('/v1/crm/'):
                 requests[(request.method,response.status_code)]+=1

@@ -120,7 +120,12 @@ def ramps(root,pack,box,zoom):
 
 @lru_cache(maxsize=1)
 def land(path,stamp):
-    features=shapely.from_geojson(path.read_bytes())
+    raw=path.read_bytes()
+    try:features=shapely.from_geojson(raw)
+    except shapely.errors.GEOSException:
+        import json
+        if json.loads(raw)=={'features':[]}:return []
+        raise
     geom=[]
     for feature in shapely.get_parts(features):
         for polygon in shapely.get_parts(feature):
@@ -192,7 +197,7 @@ def layer(root,box,zoom):
 
 @lru_cache(maxsize=16)
 def _scene(root,version,box,zoom):
-    result=dict(land=[],roads=[],labels=[],packs=[],outlines=[])
+    result=dict(land=[],roads=[],labels=[],packs=[],outlines=[],zones=[],landmarks=[])
     if not 2<=zoom<=20:
         raise ValueError('invalid zoom')
     coast=root/'land.geojson'
@@ -207,6 +212,13 @@ def _scene(root,version,box,zoom):
         general=zoom<=11 and low.is_file()
         with closing(_open_layer(low if general else path)) as db:
             page=features(db,box,zoom,general=general)
+            if zoom>=10:
+                from dev_map_detail import overlay
+                meta=db.execute('SELECT rev,digest FROM metadata').fetchone()
+                if meta and meta[0]==REV:
+                    zones,places=overlay(root,pack,meta[1],box,zoom)
+                    result['zones'].extend(zones)
+                    result['landmarks'].extend(places)
         result['packs'].append(pack)
         result['roads'].extend(page['roads'])
         if not general:result['roads'].extend(ramps(root,pack,box,zoom))

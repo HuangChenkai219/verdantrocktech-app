@@ -1,0 +1,176 @@
+{
+  "task": "MAP-R83",
+  "date": "2026-12-27",
+  "base": "f60250a",
+  "build": "9223d89d853e0b41233c2b283ca55df1b98eceafe4a947993d6a1265ff844d54",
+  "rollback": "r82",
+  "tests": {
+    "python": 65,
+    "rust": 80,
+    "node": 60,
+    "archive_days": [
+      0,
+      30,
+      90,
+      365
+    ],
+    "scope": "synthetic Tauri / WebView2",
+    "pan_and_return": true,
+    "map_book_roundtrip": true,
+    "route_from_mark": true,
+    "switch_and_fallback_stub": true
+  },
+  "normal": {
+    "profile": "DEV_LOCAL_NORMAL",
+    "companies": 955,
+    "road_or_better": 388,
+    "confirmed_local_search_and_gate_start_ui": true,
+    "observed_trial_button_default_offline": true,
+    "new_business_writes": 0,
+    "unchanged_customer_and_lead_stores": true,
+    "coverage": "Detailed offline map limited to Guangdong, Singapore, Malaysia and Vietnam. No live traffic, satellite or external place API. Test routes between public landmarks only; no user home provided.",
+    "route_fields": [
+      "metres",
+      "steps",
+      "road_offsets_m"
+    ],
+    "local_tests": {
+      "destination": "public landmark",
+      "reference_labels": {
+        "CN": 2393,
+        "MY": 23,
+        "SG": 1,
+        "VN": 609
+      },
+      "road_offsets_m": [
+        1,
+        15
+      ],
+      "route_m": 17700,
+      "routes": {
+        "cn": [
+          17700,
+          13,
+          [
+            1,
+            15
+          ]
+        ],
+        "my": [
+          11796,
+          14,
+          [
+            68,
+            111
+          ]
+        ],
+        "sg": [
+          33151,
+          13,
+          [
+            49,
+            4
+          ]
+        ],
+        "vn": [
+          1970,
+          8,
+          [
+            59,
+            146
+          ]
+        ]
+      },
+      "same_workspace": true,
+      "start": "public gate",
+      "steps": 13
+    },
+    "overlays": {
+      "guangdong": {
+        "groups": {
+          "community": 24323,
+          "gate": 963,
+          "industry": 8504,
+          "station": 4486
+        },
+        "markets": {
+          "CN": 167186
+        },
+        "places": 167186,
+        "surfaces": 611513
+      },
+      "malaysia": {
+        "groups": {
+          "community": 18195,
+          "gate": 602,
+          "industry": 2308,
+          "station": 1753
+        },
+        "markets": {
+          "MY": 166921,
+          "SG": 37030
+        },
+        "places": 203951,
+        "surfaces": 1766988
+      },
+      "vietnam": {
+        "groups": {
+          "community": 9697,
+          "gate": 498,
+          "industry": 1599,
+          "station": 1596
+        },
+        "markets": {
+          "VN": 134709
+        },
+        "places": 134709,
+        "surfaces": 1398159
+      }
+    },
+    "trial": {
+      "samples": {
+        "CN": {
+          "transportation": 577,
+          "building": 1,
+          "place": 56,
+          "poi": 26,
+          "water": 11,
+          "landuse": 94,
+          "transportation_name": 148
+        },
+        "SG": {
+          "transportation": 6081,
+          "building": 1,
+          "place": 42,
+          "poi": 55,
+          "water": 85,
+          "landuse": 190,
+          "transportation_name": 39
+        },
+        "MY": {
+          "transportation": 5028,
+          "building": 1,
+          "place": 46,
+          "poi": 52,
+          "water": 57,
+          "landuse": 269,
+          "transportation_name": 37
+        },
+        "VN": {
+          "transportation": 1946,
+          "building": 1,
+          "place": 41,
+          "poi": 9,
+          "water": 54,
+          "landuse": 165,
+          "transportation_name": 11
+        }
+      },
+      "network_bytes": 900618,
+      "requests": 6,
+      "cost": 0,
+      "valid_until": "2027-01-03T06:53:03.710540+00:00"
+    },
+    "validation": "Six ledger-backed requests for official style, metadata and four public city samples, downloaded and decoded. UI toggle and failure tested in an isolated fixture. Live interactive browsing remains user-initiated."
+  }
+}

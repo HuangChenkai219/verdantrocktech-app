@@ -4,21 +4,30 @@ import type * as L from 'leaflet'
 import license from './leaflet-license'
 import 'leaflet/dist/leaflet.css'
 import {Crosshair,Maximize,Minus,Plus,ScanSearch} from 'lucide-react'
+import vectorLicense from './vector-LICENSE.txt?raw'
 import atlasLicense from './world-atlas-LICENSE.txt?raw'
 import {displayView} from './display-reads'
 import {useConnection} from './connection'
 import {installTiles} from './map-tiles'
-import {boundaries,loadAtlas} from './map-atlas'
+import {MapTools} from './MapTools'
+import {worldLayer} from './world-tiles'
+import type {MapBook} from './map-book'
+import type {Country} from './lead-routes'
+import {boundaries,cityPoints,loadAtlas,type City} from './map-atlas'
 import {mapCoverage,provinceZoom} from './map-coverage'
 import type {AreaShape,MappedLead} from './enterprise-map'
 import {clusterPins,siteRank,type Pin,type MapArea} from './enterprise-map'
 import type {Coordinates,MapBounds} from './place-map'
-import type {RouteView} from './driving'
+import type {RouteView,Side,Stop} from './driving'
 import type {ReactNode} from 'react'
 
 type Leaf=typeof import('leaflet')
 interface Live{L:Leaf;map:L.Map;tiles:ReturnType<typeof installTiles>;group:L.LayerGroup}
 type Props={
+  cities:City[]
+  book:MapBook
+  market:Country
+  onUsePlace?:(side:Side,stop:Stop)=>void
   directory:MappedLead[]
   boundaries:AreaShape[]
   pins:Pin[]
@@ -78,9 +87,12 @@ export function MapCanvas(props:Props){
   lastView.current=view
   const [zoom,setZoom]=useState(0)
   const coverage=useMemo(()=>mapCoverage(props.directory),[props.directory])
+  const cities=useMemo(()=>cityPoints(props.cities),[props.cities])
   const outlines=useMemo(()=>boundaries(props.boundaries),[props.boundaries])
-  const shade=!props.regions&&!props.picking&&!props.route
-  const surface=useMemo(()=>({boundaries:outlines,coverage,shade}),[outlines,coverage,shade])
+  const {visible,world,stopWorld,quota,worldNote}=props.book
+  const worldRef=useRef<ReturnType<typeof worldLayer>>()
+  const shade=visible.coverage&&!props.regions&&!props.picking&&!props.route
+  const surface=useMemo(()=>({boundaries:outlines,coverage,shade,visible,cities}),[outlines,coverage,shade,visible,cities])
   const [status,setStatus]=useState('正在加载本机地图…')
   const [popup,setPopup]=useState<HTMLElement>()
   const [coincident,setCoincident]=useState<Pin[]>([])
@@ -92,6 +104,7 @@ export function MapCanvas(props:Props){
       const map=L.map(node.current,{zoomControl:false,attributionControl:false,minZoom:2,maxZoom:19,
         zoomAnimation:true,fadeAnimation:false,markerZoomAnimation:false,zoomSnap:1,
         maxBounds:[[-85,-180],[85,180]],maxBoundsViscosity:.96})
+      L.control.scale({imperial:false,maxWidth:95,position:'bottomright'}).addTo(map)
       const group=L.layerGroup().addTo(map)
       const tiles=installTiles(L,map,surface,view.tiles,setStatus)
       const instance={L,map,tiles,group}
@@ -123,7 +136,16 @@ export function MapCanvas(props:Props){
       view.position=undefined
     }else fit(live.map,p.pins,p.home,p.regions)
   },[live,props.fitKey])
-  useEffect(()=>{live?.tiles.setSurface(surface)},[live,surface])
+  useEffect(()=>{live?.tiles.setSurface(surface);worldRef.current?.update(surface.visible)},[live,surface])
+  useEffect(()=>{
+    if(!live||!world)return
+    live.tiles.setWorld(true)
+    const layer=worldLayer(live.L,live.map,world,latest.current.book.visible,quota,
+      ()=>stopWorld('全球图块不可用，已自动切换回离线地图。'))
+    worldRef.current=layer
+    return ()=>{layer.close();worldRef.current=undefined
+      if(live.map.getContainer().isConnected)live.tiles.setWorld(false)}
+  },[live,world,stopWorld,quota])
   useEffect(()=>{live?.tiles.retry()},[live,props.directory])
   useEffect(()=>{
     if(!live||!props.picking||!props.pickBounds)return
@@ -153,7 +175,7 @@ export function MapCanvas(props:Props){
         L.circleMarker(track[s.from_index],{radius:7,weight:3,color:'#fff',fillColor:'#095ac5',fillOpacity:1,interactive:false}).addTo(layer)
         map.setView(track[s.from_index],16,{animate:false})
       }else fitRoute(map,route)
-    }else if(start||end)fitRoute(map,route)
+    }else if(!route.choosing&&(start||end))fitRoute(map,route)
     for(const [stop,side] of [[start,'start'],[end,'end']] as const){
       if(!stop)continue
       const caption=side==='start'?'起':'终'
@@ -185,6 +207,7 @@ export function MapCanvas(props:Props){
       }
       return ()=>{group.clearLayers()}
     }
+    if(!visible.companies)return
     // World pixels have a stable origin. Panning must not regroup companies
     // or destroy focused markers. Only a zoom or a new result set changes them.
     const clusters=clusterPins(props.pins,p=>{const {x,y}=map.project([p.lat,p.lon]);return [x,y]})
@@ -224,7 +247,7 @@ export function MapCanvas(props:Props){
     sync()
     map.on('moveend',sync)
     return ()=>{map.off('moveend',sync);group.clearLayers()}
-  },[live,zoom,props.pins,props.focus,props.picking,props.regions,!!route])
+  },[live,zoom,props.pins,props.focus,props.picking,props.regions,!!route,visible.companies])
   useEffect(()=>{
     if(!live||!props.focus||props.picking){setPopup(undefined);return}
     const {map,L}=live,point=props.focus
@@ -244,6 +267,8 @@ export function MapCanvas(props:Props){
   },[live,props.focus?.company.id,props.focus?.address,props.focus?.lon,props.focus?.lat,props.picking])
   return <div className={'geo-map'+(props.picking?' picking':'')}>
     <div ref={node} role="region" aria-label="企业位置地图" className="geo-container"/>
+    <MapTools cities={props.cities} live={live} book={props.book} market={props.market} closePin={props.onClose} route={props.onUsePlace}
+      blocked={!!route||props.picking||!!popup||!!props.regions}/>
     {!route&&!props.picking&&!popup&&<div className="geo-search-area">
       {props.regions?<button className="geo-area-toggle" onClick={props.onLeaveRegions}>返回企业点位</button>:
         <><button className="geo-area-toggle" disabled={!live}
@@ -266,17 +291,21 @@ export function MapCanvas(props:Props){
       {coincident.map((p,i)=><button className="geo-choice" key={i} onClick={()=>{setCoincident([]);props.onSelect(p)}}>{p.company.name}<small>{p.address}</small></button>)}
       <button className="btn btn--sm" onClick={()=>setCoincident([])}>关闭</button>
     </div>}
-    {status&&<p role="status" className="geo-loading">{status}</p>}
+    {world&&<button className="book-online" onClick={()=>stopWorld()} title="切回本机地图">全球在线 · 返回离线</button>}
+    {worldNote&&<button className="book-online" onClick={()=>stopWorld()}>{worldNote} ×</button>}
+    {status&&!world&&!worldNote&&<p role="status" className="geo-loading">{status}</p>}
     <div className="geo-legend">{route?<span>{route.journey?'驾车路线 · Valhalla · 无实时路况':'本机驾车规划'}</span>:props.regions?<span>区域内的未定位企业 · 不代表企业地址</span>:<>
       {shade&&<span className="geo-scope">{zoom>=provinceZoom?'已采集或配置的省州':'已配置国家'}</span>}
-      <span className="geo-rank"><i className="verified"/>已核实</span><span><i className="exact"/>门牌匹配</span><span><i className="approx"/>近似位置</span></>}</div>
-    <button className="geo-attribution" onClick={()=>showCredit(!credit)}>© OpenStreetMap contributors · GeoNames · Natural Earth</button>
+      {visible.companies?<><span className="geo-rank"><i className="verified"/>已核实</span><span><i className="exact"/>门牌匹配</span><span><i className="approx"/>近似位置</span></>:<span>企业点位已隐藏</span>}</>}</div>
+    <button className="geo-attribution" onClick={()=>showCredit(!credit)}>{world?'OpenFreeMap © OpenMapTiles · Data from OpenStreetMap · GeoNames · Natural Earth':'© OpenStreetMap contributors · GeoNames · Natural Earth'}</button>
     {credit&&<div className="geo-credit">
-      <strong>离线地图 · WGS84</strong>
+      <strong>{world?'全球在线底图':'离线地图'} · WGS84</strong>
+      {world&&<p>openfreemap.org · © openmaptiles.org · openstreetmap.org/copyright。在线图块仅供显示，搜索和路线使用本机资料。</p>}
       <p>道路、区划及地点 © OpenStreetMap contributors · Geofabrik · ODbL 1.0 · openstreetmap.org/copyright</p>
       <p>地名 © GeoNames · CC BY 4.0 · geonames.org<br/>海岸线与行政区 Natural Earth · 公共领域 · world-atlas</p>
       <p>深绿色表示采集配置覆盖的国家。放大后，标出明确配置或已有正式线索的省、州及直辖市。新加坡按国家显示。区域着色不代表企业位置。</p>
       <p>边界经过简化，仅供内部访前参考。无实时路况，请以现场通行规定为准。</p>
+      <details><summary>向量地图组件许可</summary><pre>{vectorLicense}</pre></details>
       <details><summary>world-atlas 许可</summary><pre>{atlasLicense}</pre></details>
       <details><summary>Leaflet 许可</summary><pre>{license}</pre></details>
       <button className="btn btn--sm" onClick={()=>showCredit(false)}>关闭</button>

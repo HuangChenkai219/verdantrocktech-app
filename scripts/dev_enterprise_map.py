@@ -164,6 +164,8 @@ class EnterpriseMap(Certification):
         self.epoch=None
         self.contexts={}
         self.driver=LocalDriver()
+        from dev_global_basemap import Trial
+        self.trial=Trial(self)
 
     def root(self,scope):
         return workspaces.safe_path(self.owner.directory/'geography'/str(UUID(scope['revision'])))
@@ -478,6 +480,8 @@ def directory_view(service):
         markets={row['country'] for row in result['items']}
         result['regions']=regions(service.root(scope),markets)
         result['provinces']=provinces(service,scope,result['regions'])
+        from dev_map_cities import cities
+        result['cities']=cities(service.root(scope),scope)
     return result
 
 
@@ -495,6 +499,11 @@ def install(app,service,require,respond):
     @app.get('/v1/enterprise-map')
     def directory(request:Request,principal=Depends(require('read'))):
         return safe(lambda:directory_view(service))
+
+    @app.get('/v1/enterprise-map/notebook')
+    def notebook(principal=Depends(require('read'))):
+        from dev_map_book import read
+        return safe(lambda:dict(read(service),trial=service.trial.available()))
 
     @app.get('/v1/enterprise-map/layer')
     def geographic_layer(request:Request,bbox:str=Query(max_length=100),zoom:int=Query(ge=2,le=20),
@@ -522,6 +531,11 @@ def install(app,service,require,respond):
         def submit():
             operation=request.headers.get('idempotency-key','')
             if str(UUID(operation))!=operation:raise ValueError('operation')
+            if body.get('action') in ('global_open','global_tile','global_close'):
+                return service.trial.submit(operation,body)
+            if body.get('action')=='notebook':
+                from dev_map_book import save
+                return save(service,operation,body)
             if body=={'action':'retry'}:
                 snapshot=service.snapshot(retry=True)
                 return dict(status='completed',operation_id=operation,total=snapshot['total'])

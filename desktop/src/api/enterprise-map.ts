@@ -18,7 +18,8 @@ export type MappedLead={
 export type Pin=Position&{company:MappedLead}
 export type AreaShape={country:Country;label:string;shape:[number,number][][][]}
 export type MapArea=AreaShape&{count:number}
-export type MapRequest={operation:'enterprise_map'}|{operation:'map_layer';bbox:MapBounds;zoom:number}
+export type MapRequest={operation:'enterprise_map'}|{operation:'map_notebook'}
+  |{operation:'map_edit';operation_id:string;body:import('./map-book').BookCommand|{action:'global_open';confirmed:true}|{action:'global_tile';view:string;x:number;y:number;z:number}|{action:'global_close';view:string}}|{operation:'map_layer';bbox:MapBounds;zoom:number}
   |{operation:'map_places';country:Country;query:string}
   |{operation:'map_route';operation_id:string;start:Waypoint;end:Waypoint}
   |{operation:'map_destinations';id:string}
